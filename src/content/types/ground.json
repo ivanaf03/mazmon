@@ -3,5 +3,6 @@
   "name": "Tierra",
   "color": "#e2bf65",
   "strongAgainst": ["fire", "electric", "poison", "rock", "steel"],
-  "weakAgainst": ["grass", "bug", "flying"]
+  "weakAgainst": ["grass", "bug", "flying"],
+  "environment": "canyon"
 }

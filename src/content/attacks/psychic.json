@@ -6,5 +6,6 @@
   "power": 14,
   "cooldownMs": 450,
   "range": 220,
+  "obstacles": "block",
   "settings": { "speed": 120, "radius": 4, "homingTurnRate": 4 }
 }

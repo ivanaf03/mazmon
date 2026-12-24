@@ -3,6 +3,7 @@ export const COMBAT_EVENTS = Object.freeze({
   hit: 'hit',
   hurt: 'hurt',
   kill: 'kill',
+  roomCleared: 'roomCleared',
 });
 
 export function createCombatEvents() {

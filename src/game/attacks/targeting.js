@@ -15,10 +15,14 @@ export function sectorToward(fighter, aim, { range, degrees }) {
   };
 }
 
-export function strikeFoesWhere(kit, fighter, attack, isInside) {
+export function canReach(kit, from, foe, attack) {
+  return foe.alive && kit.terrain.hasClearShot(from, foe.actor, attack.obstacles);
+}
+
+export function strikeFoesWhere(kit, { fighter, attack }, { contains, from = positionOf(fighter) }) {
   const origin = positionOf(fighter);
   for (const foe of kit.foesOf(fighter)) {
-    if (foe.alive && isInside(foe.actor)) kit.strike(fighter, foe, attack, origin);
+    if (contains(foe.actor) && canReach(kit, from, foe, attack)) kit.strike(fighter, foe, attack, origin);
   }
 }
 

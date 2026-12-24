@@ -9,7 +9,9 @@
     "build": "vite build",
     "test": "vitest run",
     "lint": "eslint .",
-    "dps-table": "node tools/dps-table.js"
+    "dps-table": "node tools/dps-table.js",
+    "check-rooms": "node tools/check-rooms.js",
+    "recolor-tilesets": "node tools/recolor-tileset.js"
   },
   "dependencies": {
     "phaser": "^4.3.0",

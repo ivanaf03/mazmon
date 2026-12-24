@@ -3,5 +3,6 @@
   "name": "Acero",
   "color": "#b7b7ce",
   "strongAgainst": ["ice", "rock", "fairy"],
-  "weakAgainst": ["fire", "water", "electric", "steel"]
+  "weakAgainst": ["fire", "water", "electric", "steel"],
+  "environment": "foundry"
 }

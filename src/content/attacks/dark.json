@@ -6,6 +6,7 @@
   "power": 12,
   "cooldownMs": 400,
   "range": 30,
+  "obstacles": "block",
   "critChance": 0.35,
   "settings": { "arcDegrees": 120 }
 }

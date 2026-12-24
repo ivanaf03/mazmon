@@ -3,5 +3,6 @@
   "name": "Fantasma",
   "color": "#735797",
   "strongAgainst": ["psychic", "ghost"],
-  "weakAgainst": ["dark", "normal"]
+  "weakAgainst": ["dark", "normal"],
+  "environment": "crypt"
 }

@@ -11,7 +11,11 @@ export function createMeleeShape(kit) {
     animation: 'attack',
     perform(fighter, attack, aim) {
       const swipe = swipeOf(fighter, attack, aim);
-      strikeFoesWhere(kit, fighter, attack, (point) => isInSector(swipe, point, kit.hurtRadius));
+      strikeFoesWhere(
+        kit,
+        { fighter, attack },
+        { contains: (point) => isInSector(swipe, point, kit.hurtRadius) },
+      );
       const style = styleFor(kit, attack, kit.visuals.flashAlpha);
       kit.flashes.show((graphics) => drawSwipe(graphics, swipe, style), kit.visuals.flashMs);
     },

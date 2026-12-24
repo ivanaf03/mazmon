@@ -1,0 +1,16 @@
+{
+  "keptPieces": [21, 23, 31],
+  "variants": [
+    { "name": "peaks", "base": "meadow", "hueRange": [55, 170], "hueShift": 100, "saturationScale": 0.55, "lightnessScale": 1.1 },
+    { "name": "garden", "base": "meadow", "hueRange": [55, 170], "hueShift": 215, "saturationScale": 0.75, "lightnessScale": 1.1 },
+    { "name": "thicket", "base": "forest", "hueRange": [55, 170], "hueShift": -40, "saturationScale": 1.2 },
+    { "name": "swamp", "base": "forest", "hueRange": [55, 170], "hueShift": 170, "saturationScale": 0.7, "lightnessScale": 0.9 },
+    { "name": "canyon", "base": "cave", "hueShift": 8, "saturationScale": 2.2, "lightnessScale": 1.05 },
+    { "name": "badlands", "base": "cave", "hueShift": -22, "saturationScale": 2.2, "lightnessScale": 0.95 },
+    { "name": "lair", "base": "volcano", "hueShift": 235, "saturationScale": 0.75, "lightnessScale": 1.05 },
+    { "name": "crypt", "base": "ruins", "hueSet": 275, "saturationSet": 0.35, "lightnessScale": 0.75 },
+    { "name": "dusk", "base": "ruins", "hueSet": 25, "saturationSet": 0.12, "lightnessScale": 0.5 },
+    { "name": "powerplant", "base": "ruins", "hueSet": 50, "saturationSet": 0.45 },
+    { "name": "foundry", "base": "ruins", "hueSet": 205, "saturationSet": 0.18, "lightnessScale": 1.08 }
+  ]
+}

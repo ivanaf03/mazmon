@@ -3,5 +3,6 @@
   "name": "Psíquico",
   "color": "#f95587",
   "strongAgainst": ["fighting", "poison"],
-  "weakAgainst": ["psychic", "steel", "dark"]
+  "weakAgainst": ["psychic", "steel", "dark"],
+  "environment": "ruins"
 }

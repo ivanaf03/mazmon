@@ -11,7 +11,11 @@ export function createConeShape(kit) {
     animation: 'shoot',
     perform(fighter, attack, aim) {
       const cone = coneOf(fighter, attack, aim);
-      strikeFoesWhere(kit, fighter, attack, (point) => isInSector(cone, point, kit.hurtRadius));
+      strikeFoesWhere(
+        kit,
+        { fighter, attack },
+        { contains: (point) => isInSector(cone, point, kit.hurtRadius) },
+      );
       const style = styleFor(kit, attack, kit.visuals.flashAlpha);
       kit.flashes.show((graphics) => drawSector(graphics, cone, style), kit.visuals.flashMs);
     },

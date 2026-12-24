@@ -3,5 +3,6 @@
   "name": "Agua",
   "color": "#6390f0",
   "strongAgainst": ["fire", "ground", "rock"],
-  "weakAgainst": ["water", "grass", "dragon"]
+  "weakAgainst": ["water", "grass", "dragon"],
+  "environment": "coast"
 }

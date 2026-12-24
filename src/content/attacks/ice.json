@@ -6,6 +6,7 @@
   "power": 10,
   "cooldownMs": 420,
   "range": 64,
+  "obstacles": "block",
   "effects": [{ "id": "slow", "durationMs": 1500, "speedMultiplier": 0.6 }],
   "settings": { "angleDegrees": 70 }
 }

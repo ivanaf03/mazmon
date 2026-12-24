@@ -3,5 +3,6 @@
   "name": "Bicho",
   "color": "#a6b91a",
   "strongAgainst": ["grass", "psychic", "dark"],
-  "weakAgainst": ["fire", "fighting", "poison", "flying", "ghost", "steel", "fairy"]
+  "weakAgainst": ["fire", "fighting", "poison", "flying", "ghost", "steel", "fairy"],
+  "environment": "thicket"
 }

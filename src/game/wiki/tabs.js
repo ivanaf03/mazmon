@@ -7,6 +7,7 @@ const WIKI_TABS = [
   { key: 'pokemon', scene: 'Wiki' },
   { key: 'types', scene: 'WikiTypes' },
   { key: 'moves', scene: 'WikiMoves' },
+  { key: 'biomes', scene: 'WikiBiomes' },
 ];
 const TOP_LEFT = [0, 0];
 const TAB_GAP = 12;

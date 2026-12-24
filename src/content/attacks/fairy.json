@@ -6,6 +6,7 @@
   "power": 10,
   "cooldownMs": 700,
   "range": 52,
+  "obstacles": "block",
   "effects": [{ "id": "weaken", "durationMs": 3000, "damageMultiplier": 0.7 }],
   "settings": { "origin": "self", "radius": 52 }
 }

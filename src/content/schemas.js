@@ -123,6 +123,15 @@ function hasNoOverlap(type) {
   return type.weakAgainst.every((other) => !type.strongAgainst.includes(other));
 }
 
+const ENVIRONMENT_ID = /^[a-z]+$/;
+const TILESET_PATH = /^tilesets\/[a-z]+\.png$/;
+
+export const environmentSchema = z.strictObject({
+  id: z.string().regex(ENVIRONMENT_ID),
+  name: z.string().min(1),
+  tileset: z.string().regex(TILESET_PATH),
+});
+
 export const typeSchema = z
   .strictObject({
     id: z.enum(TYPE_IDS),
@@ -130,6 +139,7 @@ export const typeSchema = z
     color: z.string().regex(HEX_COLOR),
     strongAgainst: matchupList,
     weakAgainst: matchupList,
+    environment: z.string().regex(ENVIRONMENT_ID),
   })
   .refine(hasNoOverlap, {
     error: 'Strong and weak against the same type',

@@ -41,7 +41,6 @@ const projectileSettings = z.strictObject({
   spreadDegrees: z.number().min(0).max(MAX_SPREAD_DEGREES).default(0),
   pierce: z.number().int().min(0).default(0),
   homingTurnRate: z.number().min(0).default(0),
-  passesWalls: z.boolean().default(false),
 });
 
 const streamSettings = z.strictObject({
@@ -80,15 +79,18 @@ const commonFields = {
   effects: z.array(effectSchema).default([]).refine(hasUniqueIds, 'Repeated effect'),
 };
 
-function attackWith(shape, settings) {
-  return z.strictObject({ ...commonFields, shape: z.literal(shape), settings });
+const travelingObstacles = z.enum(['block', 'pass', 'break']);
+const reachingObstacles = z.enum(['block', 'pass']);
+
+function attackWith(shape, settings, obstacles) {
+  return z.strictObject({ ...commonFields, shape: z.literal(shape), obstacles, settings });
 }
 
 export const attackSchema = z.discriminatedUnion('shape', [
-  attackWith('projectile', projectileSettings),
-  attackWith('stream', streamSettings),
-  attackWith('cone', coneSettings),
-  attackWith('melee', meleeSettings),
-  attackWith('area', areaSettings),
-  attackWith('beam', beamSettings),
+  attackWith('projectile', projectileSettings, travelingObstacles),
+  attackWith('stream', streamSettings, travelingObstacles),
+  attackWith('cone', coneSettings, reachingObstacles),
+  attackWith('melee', meleeSettings, reachingObstacles),
+  attackWith('area', areaSettings, reachingObstacles),
+  attackWith('beam', beamSettings, travelingObstacles),
 ]);

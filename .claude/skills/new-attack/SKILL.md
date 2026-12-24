@@ -17,6 +17,7 @@ The move table (type, move, shape, effect, environment) and the rules are in `do
 
 ## Requirements
 
+- Every attack declares `obstacles`: `block` (stops at the first obstacle), `pass` (goes through obstacles) or `break` (removes the obstacle it hits, all four tiles of a large one, and stops). `break` is only valid for projectile, stream and beam. Melee, cone and area with `block` only hit foes with a clear line from their origin. Outer walls stop every attack, and water, lava and pits stop none.
 - The same attack works for the player and for enemies.
 - Enemies warn before attacking.
 - Power, cooldown and duration are data in `content`, with balance values in `balance.js`.

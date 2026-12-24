@@ -2,7 +2,7 @@ import { angleBetween } from '../../core/movement/direction.js';
 import { drawAimLine } from './drawing.js';
 import { positionOf } from './targeting.js';
 
-const STRAIGHT_FLIGHT = { pierce: 0, homingTurnRate: 0, passesWalls: false };
+const STRAIGHT_FLIGHT = { pierce: 0, homingTurnRate: 0 };
 
 function dropletSettings(attack) {
   const { speed, radius } = attack.settings;

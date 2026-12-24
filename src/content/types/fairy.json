@@ -3,5 +3,6 @@
   "name": "Hada",
   "color": "#d685ad",
   "strongAgainst": ["fighting", "dragon", "dark"],
-  "weakAgainst": ["fire", "poison", "steel"]
+  "weakAgainst": ["fire", "poison", "steel"],
+  "environment": "garden"
 }

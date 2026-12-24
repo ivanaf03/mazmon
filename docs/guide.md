@@ -164,24 +164,23 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 | Type     | Move (shown in Spanish) | Shape       | Effect                                  | Environment |
 | -------- | ----------------------- | ----------- | --------------------------------------- | ----------- |
 | Normal   | Rapidez                 | Projectile  | Veers slightly toward the enemy         | Meadow      |
-| Fighting | Golpe Kárate            | Melee       | Lots of damage and a brief stun         | Cave        |
-| Flying   | Tornado                 | Projectile  | Pierces enemies                         | Meadow      |
-| Poison   | Bomba Lodo              | Area        | Leaves a damaging puddle                | Forest      |
-| Ground   | Terratemblor            | Area        | Shockwave around you                    | Cave        |
+| Fighting | Golpe Kárate            | Melee       | Lots of damage and a brief stun         | Badlands    |
+| Flying   | Tornado                 | Projectile  | Pierces enemies                         | Peaks       |
+| Poison   | Bomba Lodo              | Area        | Leaves a damaging puddle                | Swamp       |
+| Ground   | Terratemblor            | Area        | Shockwave around you                    | Canyon      |
 | Rock     | Lanzarrocas             | Projectile  | Slow and strong, breaks obstacles       | Cave        |
-| Bug      | Chupavidas              | Melee       | Heals you for part of the damage        | Forest      |
-| Ghost    | Bola Sombra             | Projectile  | Passes through obstacles                | Ruins       |
-| Steel    | Foco Resplandor         | Beam        | Instant straight line                   | Ruins       |
+| Bug      | Chupavidas              | Melee       | Heals you for part of the damage        | Thicket     |
+| Ghost    | Bola Sombra             | Projectile  | Passes through obstacles                | Crypt       |
+| Steel    | Foco Resplandor         | Beam        | Instant straight line                   | Foundry     |
 | Fire     | Ascuas                  | Projectile  | Burns: damage over 3 s                  | Volcano     |
 | Water    | Pistola Agua            | Stream      | Pushes back                             | Coast       |
 | Grass    | Hoja Afilada            | Projectile  | Three leaves in a fan                   | Forest      |
-| Electric | Impactrueno             | Projectile  | Jumps to a second enemy                 | Ruins       |
+| Electric | Impactrueno             | Projectile  | Jumps to a second enemy                 | Powerplant  |
 | Psychic  | Confusión               | Projectile  | Slow, chases the target                 | Ruins       |
 | Ice      | Viento Hielo            | Cone        | Slows                                   | Snow        |
-| Dragon   | Dragoaliento            | Cone        | Short range, high damage                | Volcano     |
-| Dark     | Tajo Umbrío             | Melee       | Many critical hits                      | Ruins       |
-| Fairy    | Voz Cautivadora         | Area        | Enemies deal less damage                | Meadow      |
-
+| Dragon   | Dragoaliento            | Cone        | Short range, high damage                | Lair        |
+| Dark     | Tajo Umbrío             | Melee       | Many critical hits                      | Dusk        |
+| Fairy    | Voz Cautivadora         | Area        | Enemies deal less damage                | Garden      |
 ### The rules
 
 - **One type:** left click and nothing else. To compensate, its move recharges 20 % faster.
@@ -218,7 +217,9 @@ A floor of 8 rooms                   A room template: 25 × 15 tiles
 
 - **Fixed size:** 25 × 15 tiles of 16 px, which is 400 × 240. It fits on a 480 × 270 screen with room for the interface.
 - **The four doors are always in the middle of each side.** That way any room fits with any other. The code walls off the ones that are not used.
-- **The template does not know its type.** The type only changes the tile drawing. 10 combat templates with 7 environments are already 70 different rooms.
+- **The template does not know its type.** The type only changes the tile drawing. A room of a type uses that type's environment, and its enemies are Pokémon of that type, single or dual. 10 combat templates with 18 environments are already 180 different rooms.
+- **Map properties:** `class` (combat, start, rest or boss) and `name` (shown to the player). Spawn points are objects named `enemy` or `boss`. The player enters one tile inside the first used door, in the order south, west, east, north.
+- **Tile properties** in the embedded tileset `room-template`: `collides` (walls, closed doors, obstacles, water, lava and pits), `breakable` (obstacles) and `anchorX`/`anchorY` (offset from each piece of a large obstacle to its top-left piece). Walkers stop at any solid tile. Attacks stop only at solid tiles in `walls` and `obstacles`, so hazards on the floor never block a shot.
 - **Keep two tiles free in front of each door**, so nobody hits you on arrival.
 - **Between 6 and 8 enemy spots**, even if fewer are used. The game picks among them at random.
 - **Room classes:** besides combat there are _start_ (no enemies), _rest_ (heals the team once per floor) and _boss_.
@@ -250,17 +251,28 @@ Each environment is one image of 8 × 5 tiles of 16 px (128 × 80). Pieces are n
 
 ### Environments
 
-You do not need 18 tilesets. Seven environments with some color changes cover every type.
+Each type has its own environment. Seven are drawn by hand; the other eleven are color variants of one of them, generated by `npm run recolor-tilesets` from `tools/tileset-variants.json`. Each environment is a file in `src/content/environments/`, and each type points to one with the `environment` field of `src/content/types/{type}.json`. The wiki lists them in the Biomas tab.
 
-| Environment | Types                                                         |
-| ----------- | ------------------------------------------------------------- |
-| Meadow      | Normal, Flying, Fairy                                         |
-| Forest      | Grass, Bug, Poison (purple tones)                             |
-| Cave        | Rock, Ground, Fighting                                        |
-| Coast       | Water                                                         |
-| Volcano     | Fire, Dragon                                                  |
-| Snow        | Ice                                                           |
-| Ruins       | Psychic, Ghost, Dark, Electric and Steel (metallic tones)     |
+| Environment | Spanish name  | Type     | Drawn from |
+| ----------- | ------------- | -------- | ---------- |
+| meadow      | Pradera       | Normal   | Hand drawn |
+| peaks       | Cumbres       | Flying   | meadow     |
+| garden      | Jardín        | Fairy    | meadow     |
+| forest      | Bosque        | Grass    | Hand drawn |
+| thicket     | Espesura      | Bug      | forest     |
+| swamp       | Ciénaga       | Poison   | forest     |
+| cave        | Cueva         | Rock     | Hand drawn |
+| canyon      | Cañón         | Ground   | cave       |
+| badlands    | Tierras rojas | Fighting | cave       |
+| coast       | Costa         | Water    | Hand drawn |
+| volcano     | Volcán        | Fire     | Hand drawn |
+| lair        | Guarida       | Dragon   | volcano    |
+| snow        | Nieve         | Ice      | Hand drawn |
+| ruins       | Ruinas        | Psychic  | Hand drawn |
+| crypt       | Cripta        | Ghost    | ruins      |
+| dusk        | Ocaso         | Dark     | ruins      |
+| powerplant  | Central       | Electric | ruins      |
+| foundry     | Fundición     | Steel    | ruins      |
 
 ### How a floor is generated
 
@@ -371,6 +383,10 @@ The third-party ones do not come with the pieces in the same order. You will hav
 ```text
 src/content/sprites/
   0001.json          the manifest: offsets, frame sizes, durations
+src/content/rooms/
+  clearing.json  pillars.json  start.json  rest.json  boss.json ...
+src/content/environments/
+  meadow.json  cave.json ...   name and tileset of each environment
 public/assets/
   pokemon/
     0001/
@@ -379,9 +395,7 @@ public/assets/
       credits.txt
       portrait-credits.txt
   tilesets/
-    meadow.png  forest.png  cave.png  coast.png  volcano.png  snow.png  ruins.png
-  rooms/
-    combat-01.json  start.json  rest.json  boss.json ...
+    meadow.png  forest.png  cave.png ...   one per environment
   audio/
     sfx/  music/
   fonts/
@@ -397,8 +411,8 @@ public/assets/
 | Sprites and portraits   | [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab), with `fetch-pokemon.js`             | CC BY-NC 4.0: credit authors, no commercial use | `public/assets/pokemon/`             |
 | Stats, types and names  | `pokemon.json` of the pack, taken from [PokeAPI](https://pokeapi.co)                               | Credit the source                              | `src/content/pokemon.json`           |
 | Spanish cross-check     | [WikiDex](https://www.wikidex.net), base stats table                                               | CC BY-SA text; images are not free             | Only for cross-checking              |
-| Tilesets                | The seven of the pack                                                                              | Yours                                          | `public/assets/tilesets/`            |
-| Rooms                   | The eight of the pack, and yours in [Tiled](https://www.mapeditor.org)                             | Yours                                          | `public/assets/rooms/`               |
+| Tilesets                | The seven of the pack, plus eleven color variants                                                  | Yours                                          | `public/assets/tilesets/`            |
+| Rooms                   | The eight of the pack, and yours in [Tiled](https://www.mapeditor.org)                             | Yours                                          | `src/content/rooms/`                 |
 | Sound effects           | [jsfxr](https://sfxr.me): generate, tweak and export to WAV                                        | Free use                                       | `public/assets/audio/sfx/`           |
 | Music                   | [CC0 collection on OpenGameArt](https://opengameart.org/content/cc0-retro-music), for example [8-Bit Battle Loop](https://opengameart.org/content/8-bit-battle-loop) | CC0, check each track | `public/assets/audio/music/`         |
 | Typeface                | [Jersey 20](https://fonts.google.com/specimen/Jersey+20)                                           | OFL open license                               | `public/assets/fonts/`               |
@@ -494,10 +508,10 @@ src/
     scenes/     Boot  Menu  Wiki  Dungeon  Hud  Account  GameOver
     actors/     Actor.js  behaviors/
     attacks/    projectile  stream  cone  melee  area  beam
-    rooms/      roomLoader.js  doors.js
+    rooms/      roomLoader.js  doors.js  terrain.js  navigator.js
   platform/
     storage.js  cloud.js  sync.js  input.js  audio.js
-public/assets/  pokemon/  tilesets/  rooms/  audio/  fonts/
+public/assets/  pokemon/  tilesets/  audio/  fonts/
 tools/          fetch-pokemon.js  check-rooms.js
 docs/           guide.md
 ```
@@ -530,8 +544,8 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 | Another generation                | The generation number in `balance.js` and the sprite script | Code                                          |
 | A move with known shapes          | A file in `content/attacks`                              | `core` and `game`                                |
 | An attack shape                   | A file in `game/attacks`                                 | The other shapes                                 |
-| A room                            | A Tiled map in `public/assets/rooms`                     | Code                                             |
-| An environment                    | A 40-piece sheet                                         | The maps                                         |
+| A room                            | A Tiled map in `content/rooms`                           | Code                                             |
+| An environment                    | A 40-piece sheet and a file in `content/environments`    | The maps and the code                            |
 | A boss                            | A file in `content/bosses`                               | Combat                                           |
 | A berry or item                   | `content/items` and, if new, an effect                   | Attacks, enemies and rooms                       |
 | Another server instead of Supabase | `platform/cloud.js`                                     | Everything else                                  |
@@ -774,7 +788,7 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 
 **Goal:** drawn rooms that change environment by type.
 
-1. Copy the seven tilesets and eight rooms of the resource pack. Keep the 40-piece layout (see [The 40-piece sheet](#the-40-piece-sheet)).
+1. Copy the seven tilesets and eight rooms of the resource pack, and generate one color variant for each type without its own environment. Keep the 40-piece layout (see [The 40-piece sheet](#the-40-piece-sheet)). Rooms go to `src/content/rooms/`: they are bundled, so they cost no request, and validated at startup.
 2. Check in Tiled that a room has the layers `floor`, `walls`, `obstacles` and the object layer `spawns`, solid tiles with the `collides` property, and the tileset **embedded** with layers as CSV. Phaser does not load external `.tsx` tilesets or compressed layers.
 3. Write `roomLoader.js`: it receives template, environment and open doors, and builds the room.
 4. Draw the meadow for real, and check that changing the image is enough.

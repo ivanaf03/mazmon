@@ -6,5 +6,6 @@
   "power": 20,
   "cooldownMs": 500,
   "range": 40,
+  "obstacles": "block",
   "settings": { "angleDegrees": 80 }
 }
