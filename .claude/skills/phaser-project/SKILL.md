@@ -6,6 +6,25 @@ paths: src/game/**
 
 Read the official skill for the topic first (scenes, physics-arcade, tilemaps, animations...). This file only covers what is specific to the project. The user knows programming but not Phaser: when you use something new from Phaser, explain it in two sentences in the chat.
 
+## Official skills to load first
+
+Load the matching skill with the Skill tool before writing Phaser code. If the topic is not in the table, load `phaser4-core`: it maps every other Phaser skill.
+
+| Topic | Skill |
+| --- | --- |
+| Any Phaser 4 work, v3 habits that break v4 | `phaser4-core` |
+| Scenes, lifecycle, passing data, restart, SHUTDOWN | `scenes` |
+| Loading images, sheets, JSON, audio, Tiled maps | `loading-assets` |
+| Sprites, images, subclassing Sprite | `sprites-and-images` |
+| Frame animations, directions, animation events | `animations` |
+| Bodies, velocity, colliders, overlaps, world bounds | `physics-arcade` |
+| Pools of bullets and enemies, containers, HUD pieces | `groups-and-containers` |
+| Tiled rooms, tile collision, object layers | `tilemaps` |
+| Keyboard, mouse, aiming, pointer events | `input-keyboard-mouse-touch` |
+| Game size, FIT, snap, fullscreen, pixel-art scaling | `scale-and-responsive` |
+
+The skills copied from `node_modules/phaser/skills` are not edited by hand: when Phaser is updated, copy them again.
+
 ## Scenes
 
 - `Boot` loads the common assets. `Menu` and `Wiki` are independent. `Dungeon` runs the game and `Hud` runs on top of it. `Account` handles sign-in and `GameOver` the end screen.
