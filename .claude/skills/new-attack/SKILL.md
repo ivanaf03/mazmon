@@ -27,7 +27,7 @@ The move table (type, move, shape, effect, environment) and the rules are in `do
 
 ## Check
 
-1. The damage and the effect behave as designed. Automated tests are off for now, so verify with a throwaway script in `tools/` or in the test room.
+1. The damage and the effect behave as designed. The project has no automated tests, so verify with a throwaway script that is deleted afterwards, or in the test room.
 2. A recruited legendary still has only the moves of its types.
 3. It can be told apart from the rest in the test room.
 4. Compare its damage per second with the other moves and warn if it differs by more than 25 %.

@@ -1,0 +1,7 @@
+{
+  "id": "ice",
+  "name": "Hielo",
+  "color": "#96d9d6",
+  "strongAgainst": ["grass", "ground", "flying", "dragon"],
+  "weakAgainst": ["fire", "water", "ice", "steel"]
+}

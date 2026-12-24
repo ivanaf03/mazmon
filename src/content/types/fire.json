@@ -1,0 +1,7 @@
+{
+  "id": "fire",
+  "name": "Fuego",
+  "color": "#ee8130",
+  "strongAgainst": ["grass", "ice", "bug", "steel"],
+  "weakAgainst": ["fire", "water", "rock", "dragon"]
+}

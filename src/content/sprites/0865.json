@@ -1,0 +1,1 @@
+{"id":865,"image":"assets/pokemon/0865/sheet.png","directions":8,"animations":{"idle":{"x":720,"y":0,"frameWidth":40,"frameHeight":80,"durations":[500,200,500,200]},"walk":{"x":880,"y":0,"frameWidth":40,"frameHeight":80,"durations":[100,200,100,200]},"attack":{"x":0,"y":0,"frameWidth":80,"frameHeight":120,"durations":[33,17,33,33,50,33,33,17,17]}}}

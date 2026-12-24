@@ -1,0 +1,7 @@
+{
+  "id": "dark",
+  "name": "Siniestro",
+  "color": "#705746",
+  "strongAgainst": ["psychic", "ghost"],
+  "weakAgainst": ["fighting", "dark", "fairy"]
+}

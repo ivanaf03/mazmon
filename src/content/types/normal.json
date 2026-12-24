@@ -1,0 +1,7 @@
+{
+  "id": "normal",
+  "name": "Normal",
+  "color": "#a8a77a",
+  "strongAgainst": [],
+  "weakAgainst": ["rock", "steel", "ghost"]
+}

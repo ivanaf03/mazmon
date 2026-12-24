@@ -1,0 +1,1 @@
+{"id":1021,"image":"assets/pokemon/1021/sheet.png","directions":8,"animations":{"idle":{"x":936,"y":0,"frameWidth":48,"frameHeight":88,"durations":[1000]},"attack":{"x":0,"y":0,"frameWidth":104,"frameHeight":128,"durations":[33,17,33,33,50,33,33,17,17]}}}

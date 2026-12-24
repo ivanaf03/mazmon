@@ -1,0 +1,7 @@
+{
+  "id": "flying",
+  "name": "Volador",
+  "color": "#a98ff3",
+  "strongAgainst": ["grass", "fighting", "bug"],
+  "weakAgainst": ["electric", "rock", "steel"]
+}

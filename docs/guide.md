@@ -14,12 +14,12 @@ Nothing is pending. Each row says what was chosen and what it implies. Changing 
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- |
 | Name                        | Mazmon                                                                                                                       | Folder, repository and title                                                                                                              | 1      | Decided |
 | Odds per rarity             | 45 / 30 / 13 / 7 / 3.5 / 1.5                                                                                                 | They add up to 100 and keep the 1.5 % legendary                                                                                           | 3      | Decided |
-| Which Pokémon are in        | All 1025, but only the 975 with usable sprites can appear. Develop on Kanto (151) first                                      | The generation limit is one number in `balance.js`. Going from 151 to 975 needs no code changes                                           | 3      | Decided |
+| Which Pokémon are in        | All 1025, each with a sheet or a portrait token. Develop on Kanto (151) first                                                | The generation limit is one number in `balance.js`. Going from 151 to 1025 needs no code changes                                          | 3      | Decided |
 | Weak legendaries            | They stay legendary                                                                                                          | Cosmog shares the 1.5 % with the rest, but never becomes a boss because it does not reach the minimum stat sum                            | 3 and 9 | Decided |
 | After Kanto                 | All generations at once                                                                                                      | A given legendary drops from 0.30 % to 0.017 % per ally                                                                                   | 3      | Decided |
 | Source of stats             | PokeAPI, with WikiDex as a cross-check. Already baked into the `pokemon.json` of the resource pack                           | PokeAPI gives structured data. On WikiDex it is easy to read the Pokémon GO stats by mistake                                              | 3      | Decided |
 | Where defenses go           | Inside Health                                                                                                                | Only three stats. The alternative was Defense as a fourth                                                                                 | 3      | Decided |
-| Pokémon without sprites     | Wiki only, as "coming soon"                                                                                                  | They never appear in rooms, bosses or allies. Running `fetch-pokemon.js` again picks up any that get sprites later                        | 4      | Decided |
+| Pokémon without sprites     | Playable: partial sheets with at least `Idle`, and a portrait token for the rest                                             | All 1025 can appear. Running `fetch-pokemon.js` again replaces each token with the real sprite when SpriteCollab draws it                 | 3      | Decided |
 | In-game wiki                | Silhouette until recruited                                                                                                   | Number, silhouette, rarity and chance are visible. Name and stats appear after recruiting                                                 | 4      | Decided |
 | Type advantages             | Yes, soft: ×1.5 and ×0.67                                                                                                    | No immunities and no stacking with dual types. It gives meaning to typed rooms and to swapping Pokémon                                    | 5      | Decided |
 | Tile size                   | 16 px                                                                                                                        | Pokémon-style tilesets with a clear license are 16. Mystery Dungeon ones use 24                                                           | 6      | Decided |
@@ -33,12 +33,12 @@ Nothing is pending. Each row says what was chosen and what it implies. Changing 
 | Accounts                    | Google sign-in through Supabase, optional                                                                                    | No passwords and no mail server. The game works without an account                                                                        | 11     | Decided |
 | Who plays                   | You and your friends                                                                                                         | Private repository and Vercel-protected deployment with a shareable link                                                                  | 12     | Decided |
 | Language                    | Docs, skills and code in English. Player-facing text in Spanish                                                              | Pokémon and move names stay as in the Spanish games                                                                                       | All    | Decided |
-| Lint and tests              | ESLint is required. Automated tests are off for now                                                                          | See "Checks without tests" below                                                                                                          | All    | Decided |
+| Lint and tests              | ESLint is required. No automated tests                                                                                       | See "Checks without tests" below                                                                                                          | All    | Decided |
 | Skills                      | `.claude/skills` is the only source of truth                                                                                 | The guide describes them but never copies their text                                                                                      | All    | Decided |
 
 ### Checks without tests
 
-Vitest stays installed, but nothing in the workflow requires it. Wherever this guide says **Key check**, verify it with a throwaway script in `tools/` or by hand. When you turn tests on, those checks become the first ones to write. `npm run lint` is the one automatic gate: run it before finishing any change.
+The project has no automated tests and none are written. Wherever this guide says **Key check**, verify it with a throwaway script that is deleted afterwards, or by hand. `npm run lint` is the one automatic gate: run it before finishing any change.
 
 ## The game
 
@@ -333,18 +333,20 @@ Three details that will waste your time if you do not know them:
 - Durations are in sixtieths of a second and change from frame to frame.
 - Some animations have no image of their own: they carry a `CopyOf` that points to another.
 
-That is why the script converts each `AnimData.xml` into a simple JSON on download. The game never reads XML.
+That is why the script converts each `AnimData.xml` into a small manifest, `src/content/sprites/0001.json`, on download. The game never reads XML. The manifest lives in `content`, not in `public`: the registry validates it at startup with the rest of the data and it ships inside the bundle, so each Pokémon costs a single request, its image.
 
-**One image per Pokémon.** The script also joins the six sheets into a single image. Fewer requests per run is what matters for the free hosting plan (see [Deployment](#deployment)). Each Pokémon takes about 70 KB; Kanto is about 11 MB and everything about 73 MB.
+**One image per Pokémon.** The script also joins the six sheets into a single image. Fewer requests per run is what matters for the free hosting plan (see [Deployment](#deployment)). The sheet is saved with a palette (each one has about a dozen colors), so it takes about 30 KB: all 1025 sheets are about 30 MB, and about 39 MB with portraits and credits.
 
 ### What the data says about sprites
 
 - **Up to the fourth generation every Pokémon has usable sprites.** That is 493 Pokémon. The 50 without usable sprites start in the fifth generation, and 23 of them are from the ninth.
 - Of the other 975, 941 have all six animations and 34 have most of them. The usual gap is `Shoot`, replaced by `Attack`.
-- A Pokémon is _usable_ when it has `Idle`, `Walk` and at least `Attack` or `Shoot`.
-- Falinks, Gimmighoul, Ting-Lu and Miraidon only have sprites in an alternate form. The `c` field of their entry names the folder.
-- **Possible shortcut:** Jellicent, Sirfetch'd and Toedscool already have `Idle`, `Walk` and `Swing`. If you use `Swing` as the attack you can include them today. Pyroar too, with its female form.
+- A sheet is _usable_ when it has at least `Idle`. The game fills the gaps: a missing action falls back to `attack`, then `idle`.
+- Falinks, Gimmighoul, Ting-Lu and Miraidon only have sprites in an alternate form. The `c` field of their entry names the folder. Pyroar uses its female form, listed in the script.
+- Jellicent, Sirfetch'd, Toedscool, Pyroar and Raging Bolt use `Swing` as their attack. Ten more of the 50 have only `Idle`, or `Idle` and `Walk`, and enter with those.
+- **Portrait tokens:** every Pokémon has a portrait, so the rest (about 36) play as a token: the portrait cut into a still 26 px circle with a ring in the color of its first type. SpriteCollab is the only source: what it has not drawn yet stays still until it does. It is saved as `token.png`, never `sheet.png`, so every run of the script tries the real sprite again and replaces the token when it exists.
 - **Why 50 are missing:** the Nintendo DS Mystery Dungeon games stopped at the fourth generation. From the fifth on, volunteers draw them by hand, one by one, and these 50 have not had their turn. Run `fetch-pokemon.js` from time to time and any that get sprites will enter on their own.
+- `spriteStatus` in `pokemon.json` is a snapshot from when the file was made. To know whether a Pokémon has a sprite, look at `pokemon.sprite`, which comes from the manifests.
 
 ### Rooms
 
@@ -362,13 +364,15 @@ The third-party ones do not come with the pieces in the same order. You will hav
 ### Where everything is stored
 
 ```text
+src/content/sprites/
+  0001.json          the manifest: offsets, frame sizes, durations
 public/assets/
   pokemon/
     0001/
       sheet.png
-      animations.json
       portrait.png
       credits.txt
+      portrait-credits.txt
   tilesets/
     meadow.png  forest.png  cave.png  coast.png  volcano.png  snow.png  ruins.png
   rooms/
@@ -399,7 +403,7 @@ The resource pack (`recursos-mazmon.zip`, delivered earlier in the chat) holds `
 | For                | Use                                                                                                                  | From phase |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------- |
 | Programming        | [Node LTS](https://nodejs.org), [Git](https://git-scm.com), [VS Code](https://code.visualstudio.com) and [Claude Code](https://code.claude.com/docs) | 1          |
-| The game           | [Phaser 4](https://phaser.io), Vite, zod, ESLint and Prettier (Vitest installed but unused)                          | 1          |
+| The game           | [Phaser 4](https://phaser.io), Vite, zod, ESLint and Prettier                                                        | 1          |
 | Rooms              | [Tiled](https://www.mapeditor.org)                                                                                   | 6          |
 | Pixel touch-ups    | [Aseprite](https://www.aseprite.org), paid, or [LibreSprite](https://libresprite.github.io), free                    | 6          |
 | Accounts           | [Supabase](https://supabase.com), `@supabase/supabase-js` and [Google Cloud](https://console.cloud.google.com)       | 11         |
@@ -714,21 +718,20 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 
 ### Phase 3. Real data and sprites
 
-**Goal:** all 1025 Pokémon validated, the Kanto ones with sprites, and rarity ready.
+**Goal:** all 1025 Pokémon validated, every usable one with sprites, and changing Pokémon is changing one id.
 
-1. Copy `pokemon.json` from the resource pack to `src/content/`. Do not edit it.
-2. In `schemas.js`, define the Pokémon record with zod. It reads the compact keys and outputs English fields (see [The `pokemon.json` file](#the-pokemonjson-file)).
-3. Write `core/pokemon/ratings.js` (original stats to three ratings) and `core/recruit/rarity.js` (rarity from the sum and the odds). **Key check:** the Pokémon of this guide's table give exactly those ratings, and the whole file reproduces the ratings and rarities it ships with.
-4. Write `registry.js`, which loads every record and fails with a clear message if one is wrong. Add the generation limit to `balance.js`, set to Kanto for now.
-5. Write `tools/fetch-pokemon.js`. It downloads sprites and portraits for the usable Pokémon, resolves `CopyOf`, joins the six sheets into one image and generates `animations.json`.
-6. Make the script repeatable without downloading again what you already have, with a pause between requests.
-7. Try it with Bulbasaur, Charmander and Squirtle. When it works, run it for the 151.
-8. Replace the circles with sprites. Create eight animations per action, one per direction.
-9. Pick the row from the angle: the mouse's for the player and the target's for the enemy.
+1. Copy `pokemon.json` from the resource pack to `src/content/`. Do not edit it. Ratings and rarity ship inside it and are used as they are.
+2. In `schemas.js`, define the Pokémon record, the sprite manifest and the type with zod. The record reads the compact keys and outputs English fields (see [The `pokemon.json` file](#the-pokemonjson-file)).
+3. Write `registry.js`. It loads `pokemon.json`, `sprites/*.json` and `types/*.json` with `import.meta.glob`, reports every error together with file and field, rejects repeated ids, indexes by id, type and rarity, and freezes everything. **Key check:** 1000 generated entries validate and index in under one second.
+4. Write the 18 types in `content/types` and `core/combat/effectiveness.js` (see [The rules](#the-rules)). It is ready, but damage does not use it until phase 5.
+5. Write the formulas of [From rating to gameplay](#from-rating-to-gameplay) in `core/combat`, each with a list of modifiers, rounding only at the end. **Key check:** stats at 50 and power 10 give damage 10, health 140 and 50, speed 155 and 93.
+6. Write `tools/fetch-pokemon.js`. It downloads sprites and portraits, resolves `CopyOf`, joins the sheets into one image, writes the manifest and the credits, and skips what it already has. Try it with a few Pokémon, then run it for all.
+7. Write the loader in `game/assets`: only the requested ids, release the rest, a colored box if an image fails.
+8. Replace the circles with one `Actor` for player and enemy, with a behavior each. Pick the row from the angle: the mouse's for the player and the target's for the enemy.
 
 **Usual trap:** the collision box must not be the frame's, which carries a lot of air. Use a small fixed one at the feet.
 
-**Done when:** you control Charmander against a Rattata, and changing Pokémon is changing a name.
+**Done when:** you control Charmander against a Rattata, and changing Pokémon is changing `pokemonId` in `balance.js`.
 
 ### Phase 4. Menu and wiki
 
@@ -738,7 +741,7 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 2. Create the `Wiki` scene: a grid of portraits on the left and a sheet on the right.
 3. On the sheet, show the sprite with its `Idle` animation, name, types, three bars, rarity and chance.
 4. Calculate the chance with the same function the recruiting will use. Never type it by hand.
-5. Show unrecruited Pokémon as a silhouette, with only number, rarity and chance. Pokémon without usable sprites show "coming soon".
+5. Show unrecruited Pokémon as a silhouette, with only number, rarity and chance. Pokémon that play as a portrait token say so on their sheet.
 6. Add filters by type and rarity, and mouse wheel scrolling.
 7. Load the big sprites only when a sheet opens. All 151 at once would make you wait a long time.
 
