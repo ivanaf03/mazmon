@@ -1,6 +1,7 @@
 import { enemyBehavior } from '../actors/behaviors/enemyBehavior.js';
 import { playerControl } from '../actors/behaviors/playerControl.js';
 import { enemyPositions, entryPosition } from '../rooms/placement.js';
+import { PLAYER_COOLDOWN_MULTIPLIER, playerTraits } from '../run/squad.js';
 import { spawnFighter } from './spawn.js';
 
 function fighterContext(context) {
@@ -11,16 +12,11 @@ function fighterContext(context) {
 function spawnPlayer(scene, context) {
   const { balance, visit, room, layout, controls, camera, entrySide } = context;
   const spec = {
+    ...playerTraits(balance),
     pokemon: visit.player,
-    team: 'player',
     position: entryPosition(room, { layout, sides: visit.sides, feet: balance.actor.feet, entrySide }),
     behaviorFor: () => playerControl(controls, camera),
-    cooldownMultiplier: 1,
-    invulnerabilityMs: balance.player.invulnerabilityMs,
-    knockback: balance.player.knockback,
-    aimsLive: true,
-    warns: false,
-    shakesCamera: true,
+    cooldownMultiplier: PLAYER_COOLDOWN_MULTIPLIER,
   };
   const player = spawnFighter(scene, spec, fighterContext(context));
   player.actor.setCollideWorldBounds(true);
@@ -57,7 +53,7 @@ function spawnEnemies(scene, context, player) {
   room.collideWith(enemyActors);
   scene.physics.add.collider(enemyActors);
   scene.physics.add.collider(player.actor, enemyActors, (playerActor, enemyActor) =>
-    context.onContact(context.fighters.get(enemyActor.fighterId), player),
+    context.onContact(context.fighters.get(enemyActor.fighterId), context.fighters.get(playerActor.fighterId)),
   );
   return enemies;
 }

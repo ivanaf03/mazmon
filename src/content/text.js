@@ -8,11 +8,19 @@ export const text = {
     wiki: 'Wiki',
     testRoom: 'Sala de pruebas',
   },
+  select: {
+    title: 'Elige tu Pokémon',
+    start: 'Empezar (Enter)',
+  },
   run: {
     floor: 'Piso {floor}',
     title: '{floor} · {room}',
     health: 'PS {current}/{max}',
-    rested: 'Descansas: +{amount} PS',
+    slotHealth: '{current}/{max}',
+    slotKey: '{key}',
+    rested: 'Descansas: el equipo recupera el {percent} de sus PS',
+    allyPrompt: 'E: ver',
+    joined: '¡{name} se une al equipo!',
     loading: 'Piso {floor}',
     mixed: 'Mixta',
     roomClasses: {
@@ -20,6 +28,19 @@ export const text = {
       rest: 'Descanso',
       boss: 'Jefe',
     },
+  },
+  recruit: {
+    owned: 'Ya está en tu colección',
+    newEntry: 'Nuevo en tu colección',
+    attacks: 'Ataques: {attacks}',
+    stat: '{name} {value}',
+    recruit: 'Reclutar',
+    leave: 'Dejar',
+    help: 'Flechas y Enter: elegir · Esc: cerrar',
+    replaceTitle: 'Equipo lleno: ¿a quién sustituye?',
+    replaceHelp: '1-3 o clic: sustituir · Esc: volver',
+    newcomer: 'Nuevo',
+    defeated: 'Debilitado',
   },
   gameOver: {
     outcomes: {

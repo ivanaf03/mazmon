@@ -28,8 +28,8 @@ export function createCombatSystem(scene, context) {
   const events = createCombatEvents();
   const now = () => scene.time.now;
 
-  function afterDamage(attacker, target, amount) {
-    events.emit(COMBAT_EVENTS.hurt, { attacker, target, amount });
+  function afterDamage(attacker, target, damage) {
+    events.emit(COMBAT_EVENTS.hurt, { attacker, target, ...damage });
     if (!isDefeated(target.combatant)) return;
     fighters.remove(target);
     events.emit(COMBAT_EVENTS.kill, { attacker, target });
@@ -44,7 +44,7 @@ export function createCombatSystem(scene, context) {
     target.combatant = result.combatant;
     feedback.showStrike(target, { damage, origin, color: context.colorOf(attack.type) });
     events.emit(COMBAT_EVENTS.hit, { attacker, target, attack, damage, origin, chained: false });
-    afterDamage(attacker, target, damage.amount);
+    afterDamage(attacker, target, damage);
   }
 
   function touch(attacker, target, power) {
@@ -54,14 +54,14 @@ export function createCombatSystem(scene, context) {
     if (!result.landed) return;
     target.combatant = result.combatant;
     feedback.showContact(target, attacker.actor);
-    afterDamage(attacker, target, amount);
+    afterDamage(attacker, target, { amount });
   }
 
   function hurt(attacker, target, amount) {
     if (!target.alive) return;
     target.combatant = hurtCombatant(target.combatant, amount);
     feedback.showTick(target);
-    afterDamage(attacker, target, amount);
+    afterDamage(attacker, target, { amount });
   }
 
   function update(delta) {
@@ -70,7 +70,7 @@ export function createCombatSystem(scene, context) {
       fighter.combatant = ticked.combatant;
       if (ticked.damage === 0) continue;
       feedback.showTick(fighter);
-      afterDamage(null, fighter, ticked.damage);
+      afterDamage(null, fighter, { amount: ticked.damage });
     }
   }
 

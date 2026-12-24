@@ -9,14 +9,19 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
     super(scene, x, y, textureKey);
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.textureKey = textureKey;
-    this.spriteData = spriteDataFor(scene, textureKey);
     this.behavior = behavior;
     this.feet = feet;
-    this.facing = { row: 0, flipX: false };
     this.stunnedUntil = 0;
-    this.oneShot = { action: null, until: 0 };
     this.body.setSize(feet.width, feet.height, false);
+    this.become(textureKey);
+  }
+
+  become(textureKey) {
+    this.textureKey = textureKey;
+    this.spriteData = spriteDataFor(this.scene, textureKey);
+    this.oneShot = { action: null, until: 0 };
+    this.facing = { row: 0, flipX: false };
+    this.setTexture(textureKey).setFlipX(false);
     this.play(this.animationFor('idle'));
   }
 

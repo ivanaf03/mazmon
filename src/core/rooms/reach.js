@@ -33,3 +33,17 @@ export function walkableTiles(room) {
   }
   return tiles;
 }
+
+function squaredDistance(first, second) {
+  return (first.x - second.x) ** 2 + (first.y - second.y) ** 2;
+}
+
+export function nearestWalkable(room, tile) {
+  return walkableTiles(room).reduce((nearest, candidate) =>
+    squaredDistance(candidate, tile) < squaredDistance(nearest, tile) ? candidate : nearest,
+  );
+}
+
+export function centerTile(room) {
+  return { x: Math.floor(room.width / 2), y: Math.floor(room.height / 2) };
+}

@@ -10,10 +10,6 @@ export function healHealth(health, amount) {
   return { ...health, current: Math.min(health.max, health.current + amount) };
 }
 
-export function withCurrentHealth(health, current) {
-  return { ...health, current: Math.min(health.max, Math.max(health.minimum, current)) };
-}
-
 export function isDead(health) {
   return health.current === 0;
 }

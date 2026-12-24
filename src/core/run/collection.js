@@ -14,3 +14,7 @@ export function add(collection, pokemonId) {
 export function count(collection) {
   return Object.keys(collection.recruited).length;
 }
+
+export function recruitedIds(collection) {
+  return Object.keys(collection.recruited).map(Number);
+}

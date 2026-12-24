@@ -1,6 +1,6 @@
 import { enemyMaxHealth, enemySpeed, playerMaxHealth, playerSpeed } from './derivedStats.js';
 import { NO_STATUSES, applyStatus, updateStatuses } from './effects/statuses.js';
-import { createHealth, healHealth, isDead, takeDamage, takeHit, withCurrentHealth } from './health.js';
+import { createHealth, healHealth, isDead, takeDamage, takeHit } from './health.js';
 
 const ROLE_FORMULAS = {
   player: { maxHealth: playerMaxHealth, speed: playerSpeed },
@@ -41,10 +41,6 @@ export function hurtCombatant(combatant, amount) {
 
 export function healCombatant(combatant, amount) {
   return { ...combatant, health: healHealth(combatant.health, amount) };
-}
-
-export function setCombatantHealth(combatant, current) {
-  return { ...combatant, health: withCurrentHealth(combatant.health, current) };
 }
 
 export function addStatus(combatant, effect) {

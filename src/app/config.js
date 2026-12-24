@@ -13,6 +13,8 @@ import { Dungeon } from '../game/scenes/Dungeon.js';
 import { GameOver } from '../game/scenes/GameOver.js';
 import { Hud } from '../game/scenes/Hud.js';
 import { Menu } from '../game/scenes/Menu.js';
+import { RecruitCard } from '../game/scenes/RecruitCard.js';
+import { TeamSelect } from '../game/scenes/TeamSelect.js';
 import { TestSetup } from '../game/scenes/TestSetup.js';
 import { Wiki } from '../game/scenes/Wiki.js';
 import { WikiBiomes } from '../game/scenes/WikiBiomes.js';
@@ -68,8 +70,10 @@ export function createGameConfig() {
       WikiTypes,
       WikiMoves,
       WikiBiomes,
+      TeamSelect,
       Dungeon,
       Hud,
+      RecruitCard,
       GameOver,
       ...(DEV_TOOLS ? [TestSetup] : []),
     ],

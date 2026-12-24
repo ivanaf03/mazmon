@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
+import { createPortraitLoader } from '../assets/portraits.js';
 import { HUD_KEYS, HUD_SCENE } from '../run/runFlow.js';
 import { fillTemplate } from '../ui/format.js';
 import { drawMinimap, minimapSize } from '../ui/minimap.js';
-import { FILLS, TEXT_STYLES } from '../ui/style.js';
+import { SIDE_PANEL_WIDTH, TEXT_STYLES } from '../ui/style.js';
+import { createTeamPanel } from '../ui/teamPanel.js';
 
-const MARGIN = 4;
-const HEALTH_BAR = { width: 80, height: 6, textGap: 6 };
+const MARGIN = 2;
+const TEAM_PANEL_TOP = 14;
 
 export class Hud extends Phaser.Scene {
   constructor() {
@@ -13,19 +15,30 @@ export class Hud extends Phaser.Scene {
   }
 
   create() {
+    const pokedex = this.registry.get('pokedex');
+    const balance = this.registry.get('balance');
     this.text = this.registry.get('text').run;
-    const { width, height } = this.scale;
-    this.title = this.add.text(width / 2, 0, '', TEXT_STYLES.body).setOrigin(0.5, 0);
-    this.healthBar = this.add.graphics();
-    this.healthBarY = height - MARGIN - HEALTH_BAR.height;
-    this.healthText = this.add
-      .text(MARGIN + HEALTH_BAR.width + HEALTH_BAR.textGap, height, '', TEXT_STYLES.body)
-      .setOrigin(0, 1);
+    const titleX = SIDE_PANEL_WIDTH + (this.scale.width - SIDE_PANEL_WIDTH) / 2;
+    this.title = this.add.text(titleX, 0, '', TEXT_STYLES.body).setOrigin(0.5, 0);
     this.minimap = this.add.graphics();
+    this.portraits = createPortraitLoader(this, pokedex.typeChart);
+    this.teamPanel = createTeamPanel(this, {
+      x: MARGIN,
+      y: TEAM_PANEL_TOP,
+      slotCount: balance.team.maxSize,
+      portraits: this.portraits,
+      pokedex,
+      text: this.text,
+    });
     this.drawRoom(this.registry.get(HUD_KEYS.room));
-    this.drawHealth(this.registry.get(HUD_KEYS.health));
+    this.teamPanel.draw(this.registry.get(HUD_KEYS.team) ?? null);
     this.listen(HUD_KEYS.room, (value) => this.drawRoom(value));
-    this.listen(HUD_KEYS.health, (value) => this.drawHealth(value));
+    this.listen(HUD_KEYS.team, (value) => this.teamPanel.draw(value));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.portraits.stop());
+  }
+
+  update() {
+    this.teamPanel.updateCooldowns(this.time.now);
   }
 
   listen(key, draw) {
@@ -39,16 +52,7 @@ export class Hud extends Phaser.Scene {
     if (!room) return;
     const floor = fillTemplate(this.text.floor, { floor: room.floor });
     this.title.setText(fillTemplate(this.text.title, { floor, room: room.name }));
-    const origin = { x: this.scale.width - MARGIN - minimapSize(room.grid).width, y: MARGIN };
+    const origin = { x: MARGIN, y: this.scale.height - MARGIN - minimapSize(room.grid).height };
     drawMinimap(this.minimap, room, origin);
-  }
-
-  drawHealth(health) {
-    if (!health) return;
-    const ratio = health.max > 0 ? health.current / health.max : 0;
-    this.healthBar.clear();
-    this.healthBar.fillStyle(FILLS.barTrack).fillRect(MARGIN, this.healthBarY, HEALTH_BAR.width, HEALTH_BAR.height);
-    this.healthBar.fillStyle(FILLS.barFill).fillRect(MARGIN, this.healthBarY, HEALTH_BAR.width * ratio, HEALTH_BAR.height);
-    this.healthText.setText(fillTemplate(this.text.health, health));
   }
 }

@@ -1,6 +1,7 @@
-import { enemyIdsOf, roomOf } from '../../core/dungeon/floorPlan.js';
+import { allyIdsOf, enemyIdsOf, roomOf } from '../../core/dungeon/floorPlan.js';
 import { sidesFromNeighbors } from '../../core/rooms/doors.js';
 import { isCleared } from '../../core/run/runState.js';
+import { leaderOf } from '../../core/run/team.js';
 import { choosePlace, sideNames } from '../rooms/place.js';
 
 function templateOf(pokedex, planned) {
@@ -15,7 +16,7 @@ function environmentOf(pokedex, plan, encounter) {
   return pokedex.environmentForType(type);
 }
 
-export function runVisit({ pokedex, layout, balance }, { plan, run }) {
+export function runVisit({ pokedex, layout }, { plan, run }) {
   const planned = roomOf(plan, run.currentRoom);
   const { encounter } = planned;
   const enemyIds = encounter && !isCleared(run, planned.cell) ? encounter.enemies : [];
@@ -24,7 +25,7 @@ export function runVisit({ pokedex, layout, balance }, { plan, run }) {
     room: templateOf(pokedex, planned),
     environment: environmentOf(pokedex, plan, encounter),
     sides: sidesFromNeighbors(sideNames(layout), planned.doors),
-    player: pokedex.getPokemon(balance.player.pokemonId),
+    player: pokedex.getPokemon(leaderOf(run.team).pokemonId),
     enemies: enemyIds.map((id) => pokedex.getPokemon(id)),
   };
 }
@@ -39,8 +40,10 @@ export function testVisit({ pokedex, layout }, setup, roll) {
   };
 }
 
-export function floorPokemon(pokedex, plan, player) {
-  return [player, ...enemyIdsOf(plan).map((id) => pokedex.getPokemon(id))];
+export function floorPokemon(pokedex, { plan, run }) {
+  const teamIds = run.team.members.map((member) => member.pokemonId);
+  const ids = new Set([...teamIds, ...enemyIdsOf(plan), ...allyIdsOf(plan)]);
+  return [...ids].map((id) => pokedex.getPokemon(id));
 }
 
 export function roomNameOf(planned, { typeChart, text }) {

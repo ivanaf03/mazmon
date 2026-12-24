@@ -61,6 +61,26 @@ export const balance = {
     critical: { color: 0xffd84a, sparks: 6, sparkLength: 10 },
     statusColors: { burn: 0xf08030, slow: 0x98d8f8, stun: 0xf8d030, weaken: 0xee99ac },
     statusIcon: { spacing: 6, offsetY: 20 },
+    healthBar: {
+      width: 16,
+      height: 2,
+      offsetY: 15,
+      trackColor: 0x15151f,
+      colors: { player: 0x7ec850, enemy: 0xd04040 },
+    },
+    damageNumbers: {
+      poolSize: 32,
+      offsetY: 12,
+      riseY: 14,
+      durationMs: 650,
+      colors: {
+        effective: '#ff9a3c',
+        neutral: '#ffffff',
+        resisted: '#9a9ab0',
+        critical: '#ffd84a',
+        taken: '#ff5050',
+      },
+    },
   },
   dpsCheck: {
     attackRating: 50,
@@ -73,7 +93,23 @@ export const balance = {
     dpsWindowMs: 3000,
     largeStep: 10,
   },
+  team: {
+    maxSize: 3,
+    switchCooldownMs: 1000,
+    switchInvulnerabilityMs: 300,
+    replacementInvulnerabilityMs: 1000,
+  },
   recruit: {
+    chance: 0.15,
+    interactDistance: 28,
+    entrance: {
+      common: { color: 0xb0b0c0, durationMs: 400 },
+      uncommon: { color: 0x7ec850, durationMs: 600 },
+      rare: { color: 0x4a90e8, durationMs: 900 },
+      veryRare: { color: 0xa860e8, durationMs: 1200 },
+      epic: { color: 0xf08a30, durationMs: 1600 },
+      legendary: { color: 0xffd84a, durationMs: 2000 },
+    },
     rarityWeights: {
       common: 45,
       uncommon: 30,

@@ -3,6 +3,8 @@ export const FONT = {
   url: 'assets/fonts/monogram-extended.ttf',
 };
 
+export const SIDE_PANEL_WIDTH = 80;
+
 const BODY_SIZE = '16px';
 const TITLE_SIZE = '32px';
 
