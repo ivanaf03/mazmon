@@ -1,6 +1,6 @@
 import { isInCircle } from '../../core/combat/geometry.js';
 import { drawCircle } from './drawing.js';
-import { styleFor } from './targeting.js';
+import { canReach, styleFor } from './targeting.js';
 
 const ZONE_DEPTH = 1;
 
@@ -9,9 +9,8 @@ function tickZone(kit, zone) {
   const due = Math.floor(Math.min(zone.elapsedMs, durationMs) / tickMs);
   for (; zone.ticksDealt < due; zone.ticksDealt += 1) {
     for (const foe of kit.foesOf(zone.fighter)) {
-      if (foe.alive && isInCircle(zone.center, zone.attack.settings.radius, foe.actor, kit.hurtRadius)) {
-        kit.hurt(zone.fighter, foe, power);
-      }
+      if (!isInCircle(zone.center, zone.attack.settings.radius, foe.actor, kit.hurtRadius)) continue;
+      if (canReach(kit, zone.center, foe, zone.attack)) kit.hurt(zone.fighter, foe, power);
     }
   }
 }

@@ -1,10 +1,6 @@
 export const balance = {
-  room: {
-    width: 400,
-    height: 240,
-    wallThickness: 15,
-    floorColor: 0x2b2b3a,
-    wallColor: 0x6b6b80,
+  navigation: {
+    refreshMs: 250,
   },
   player: {
     pokemonId: 4,
@@ -16,7 +12,6 @@ export const balance = {
     count: 1,
     contactPower: 20,
     knockback: { speed: 140, durationMs: 100 },
-    spawnRing: { radius: 95, startDegrees: -25 },
     warningMs: 400,
     cooldownMultiplier: 3,
     meleeRange: 48,

@@ -3,5 +3,6 @@
   "name": "Lucha",
   "color": "#c22e28",
   "strongAgainst": ["normal", "ice", "rock", "dark", "steel"],
-  "weakAgainst": ["poison", "flying", "psychic", "bug", "fairy", "ghost"]
+  "weakAgainst": ["poison", "flying", "psychic", "bug", "fairy", "ghost"],
+  "environment": "badlands"
 }

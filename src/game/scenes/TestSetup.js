@@ -1,21 +1,25 @@
 import Phaser from 'phaser';
+import { DOOR_STATES, sidesFromMask } from '../../core/rooms/doors.js';
 import { listenNavigation } from '../../platform/input.js';
+import { ALL_DOORS_MASK, sideNames } from '../rooms/place.js';
 import { addBackControl } from '../ui/backControl.js';
 import { createButton } from '../ui/button.js';
 import { fillTemplate } from '../ui/format.js';
 import { COLORS, TEXT_STYLES } from '../ui/style.js';
 
 const LAYOUT = {
-  titleY: 28,
-  firstRowY: 74,
-  rowSpacing: 24,
+  titleY: 22,
+  firstRowY: 52,
+  rowSpacing: 21,
   labelX: 24,
   previousX: 118,
   valueX: 132,
   nextX: 466,
-  startY: 186,
-  helpY: 244,
+  startY: 212,
+  helpY: 248,
 };
+const DOOR_COMBINATIONS = ALL_DOORS_MASK + 1;
+const DOOR_SEPARATOR = ' ';
 const BACK_POSITION = { x: 4, y: 0, origin: [0, 0] };
 const LEFT_MIDDLE = [0, 0.5];
 const SETUP_KEY = 'testRoomSetup';
@@ -31,8 +35,11 @@ export class TestSetup extends Phaser.Scene {
     this.balance = this.registry.get('balance');
     this.pokedex = this.registry.get('pokedex');
     this.text = this.registry.get('text');
+    this.roomLayout = this.registry.get('roomLayout');
     this.pokemonList = this.pokedex.allPokemon();
-    this.setup = this.registry.get(SETUP_KEY) ?? this.defaultSetup();
+    this.roomIds = [null, ...this.pokedex.allRooms().map((room) => room.id)];
+    this.environmentIds = [null, ...this.pokedex.allEnvironments().map((environment) => environment.id)];
+    this.setup = { ...this.defaultSetup(), ...this.registry.get(SETUP_KEY) };
   }
 
   defaultSetup() {
@@ -42,6 +49,9 @@ export class TestSetup extends Phaser.Scene {
       enemyId: enemy.pokemonId,
       enemyCount: enemy.count,
       immortal: true,
+      roomId: null,
+      environmentId: null,
+      doorMask: ALL_DOORS_MASK,
     };
   }
 
@@ -87,7 +97,53 @@ export class TestSetup extends Phaser.Scene {
         change: () => this.save({ immortal: !this.setup.immortal }),
         describe: () => (this.setup.immortal ? text.yes : text.no),
       },
+      {
+        label: text.room,
+        change: (step) => this.stepOption('roomId', this.roomIds, step),
+        describe: () => this.describeRoom(),
+      },
+      {
+        label: text.environment,
+        change: (step) => this.stepOption('environmentId', this.environmentIds, step),
+        describe: () => this.describeEnvironment(),
+      },
+      {
+        label: text.doors,
+        change: (step) =>
+          this.save({ doorMask: Phaser.Math.Wrap(this.setup.doorMask + step, 0, DOOR_COMBINATIONS) }),
+        describe: () => this.describeDoors(),
+      },
     ];
+  }
+
+  stepOption(key, options, step) {
+    const next = Phaser.Math.Wrap(options.indexOf(this.setup[key]) + step, 0, options.length);
+    this.save({ [key]: options[next] });
+  }
+
+  describeRoom() {
+    const text = this.text.testRoom;
+    if (!this.setup.roomId) return text.anyRoom;
+    const room = this.pokedex.getRoom(this.setup.roomId);
+    return fillTemplate(text.roomDescription, {
+      name: room.name,
+      roomClass: text.roomClasses[room.roomClass],
+    });
+  }
+
+  describeEnvironment() {
+    if (this.setup.environmentId) return this.pokedex.getEnvironment(this.setup.environmentId).name;
+    const [enemyType] = this.pokedex.getPokemon(this.setup.enemyId).types;
+    const { name } = this.pokedex.environmentForType(enemyType);
+    return fillTemplate(this.text.testRoom.environmentByEnemy, { name });
+  }
+
+  describeDoors() {
+    const { doorLetters, wallMark } = this.text.testRoom;
+    const sides = sidesFromMask(sideNames(this.roomLayout), this.setup.doorMask);
+    return Object.entries(sides)
+      .map(([side, state]) => (state === DOOR_STATES.wall ? wallMark : doorLetters[side]))
+      .join(DOOR_SEPARATOR);
   }
 
   createRow(definition, index) {

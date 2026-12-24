@@ -3,5 +3,6 @@
   "name": "Dragón",
   "color": "#6f35fc",
   "strongAgainst": ["dragon"],
-  "weakAgainst": ["steel", "fairy"]
+  "weakAgainst": ["steel", "fairy"],
+  "environment": "lair"
 }

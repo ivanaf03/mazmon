@@ -17,8 +17,10 @@ export function createAreaShape(kit) {
     perform(fighter, attack, aim) {
       const center = centerOf(fighter, attack, aim);
       const { radius, zone } = attack.settings;
-      strikeFoesWhere(kit, fighter, attack, (point) =>
-        isInCircle(center, radius, point, kit.hurtRadius),
+      strikeFoesWhere(
+        kit,
+        { fighter, attack },
+        { contains: (point) => isInCircle(center, radius, point, kit.hurtRadius), from: center },
       );
       const style = styleFor(kit, attack, kit.visuals.flashAlpha);
       kit.flashes.show((graphics) => drawCircle(graphics, center, radius, style), kit.visuals.flashMs);

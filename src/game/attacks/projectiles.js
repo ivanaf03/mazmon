@@ -23,6 +23,7 @@ function createShot(scene, pool) {
     settings: null,
     angle: 0,
     traveled: 0,
+    launchTile: null,
     hitIds: new Set(),
   };
   releaseShot(shot);
@@ -73,10 +74,25 @@ function checkHits(kit, shot) {
   }
 }
 
+function isSameTile(first, second) {
+  return first !== null && first.x === second.x && first.y === second.y;
+}
+
+function hitsTerrain(kit, shot) {
+  const { flight } = shot;
+  const tile = kit.terrain.tileAt(shot);
+  if (isSameTile(flight.launchTile, tile)) return false;
+  flight.launchTile = null;
+  const stop = kit.terrain.attackStopAt(tile, flight.attack.obstacles);
+  if (!stop) return false;
+  if (stop.breaks) kit.terrain.breakAt(tile);
+  return true;
+}
+
 function advance(kit, shot, delta) {
   const { flight } = shot;
   flight.traveled += (flight.settings.speed * delta) / MS_PER_SECOND;
-  if (flight.traveled >= flight.attack.range) {
+  if (flight.traveled >= flight.attack.range || hitsTerrain(kit, shot)) {
     releaseShot(shot);
     return;
   }
@@ -88,14 +104,12 @@ export function createProjectiles(kit, size) {
   const { scene } = kit;
   const pool = scene.physics.add.group({ maxSize: size });
   for (let index = 0; index < size; index += 1) createShot(scene, pool);
-  scene.physics.add.overlap(pool, kit.walls, (shot) => {
-    if (!shot.flight.settings.passesWalls) releaseShot(shot);
-  });
 
   function launch(fighter, attack, angle, settings) {
     const shot = pool.getFirstDead(false);
     if (!shot) return;
-    Object.assign(shot.flight, { fighter, attack, angle, settings, traveled: 0 });
+    const launchTile = kit.terrain.tileAt(fighter.actor);
+    Object.assign(shot.flight, { fighter, attack, angle, settings, traveled: 0, launchTile });
     shot.flight.hitIds.clear();
     shot.setRadius(settings.radius).setFillStyle(kit.colorOf(attack.type));
     shot.body.enable = true;

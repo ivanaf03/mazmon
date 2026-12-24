@@ -3,5 +3,6 @@
   "name": "Planta",
   "color": "#7ac74c",
   "strongAgainst": ["water", "ground", "rock"],
-  "weakAgainst": ["fire", "grass", "poison", "flying", "bug", "dragon", "steel"]
+  "weakAgainst": ["fire", "grass", "poison", "flying", "bug", "dragon", "steel"],
+  "environment": "forest"
 }

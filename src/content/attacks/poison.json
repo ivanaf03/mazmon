@@ -6,6 +6,7 @@
   "power": 10,
   "cooldownMs": 900,
   "range": 150,
+  "obstacles": "block",
   "settings": {
     "origin": "target",
     "radius": 22,

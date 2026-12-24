@@ -1,20 +1,22 @@
 import Phaser from 'phaser';
 import { isStunned, speedMultiplierOf } from '../../core/combat/effects/statuses.js';
-import { ringPositions } from '../../core/movement/formation.js';
+import { COMBAT_EVENTS } from '../../core/combat/events.js';
 import { createRandom } from '../../core/random/rng.js';
 import { createInput, listenNavigation } from '../../platform/input.js';
-import { enemyBehavior } from '../actors/behaviors/enemyBehavior.js';
-import { playerControl } from '../actors/behaviors/playerControl.js';
 import { loadPokemonSprites, releaseUnusedSprites } from '../assets/pokemonSprites.js';
 import { createAttackSystem } from '../attacks/attackSystem.js';
 import { createAttackController } from '../combat/attackController.js';
 import { createCombatRules, createTypeColors } from '../combat/combatRules.js';
 import { createCombatSystem } from '../combat/combatSystem.js';
 import { createFighters } from '../combat/fighters.js';
-import { spawnFighter } from '../combat/spawn.js';
+import { spawnRoomFighters } from '../combat/roomSpawns.js';
 import { createHitFeedback } from '../effects/hitFeedback.js';
 import { createStatusTextures } from '../effects/statusIcons.js';
-import { createRoom } from '../rooms/arena.js';
+import { createDoors } from '../rooms/doors.js';
+import { createNavigator, feetOf } from '../rooms/navigator.js';
+import { ALL_DOORS_MASK, choosePlace } from '../rooms/place.js';
+import { createRoom, loadRoom } from '../rooms/roomLoader.js';
+import { createTerrain } from '../rooms/terrain.js';
 import { addBackControl } from '../ui/backControl.js';
 import { createDpsReadout } from '../ui/dpsReadout.js';
 import { TEXT_STYLES } from '../ui/style.js';
@@ -23,6 +25,8 @@ const BACK_POSITION = { x: 4, y: 0, origin: [0, 0] };
 const DPS_POSITION = { x: 476, y: 0 };
 const HELP_POSITION = { x: 476, y: 270, origin: [1, 1] };
 const COMBAT_CHANNEL = 'combat';
+const ROOM_CHANNEL = 'room';
+const SPAWN_CHANNEL = 'spawns';
 
 export class Dungeon extends Phaser.Scene {
   constructor() {
@@ -32,10 +36,12 @@ export class Dungeon extends Phaser.Scene {
   init(data) {
     this.balance = this.registry.get('balance');
     this.pokedex = this.registry.get('pokedex');
+    this.roomLayout = this.registry.get('roomLayout');
     this.text = this.registry.get('text');
     this.testRoom = data?.testRoom ?? null;
     this.dpsReadout = null;
     this.setup = this.testRoom ?? this.defaultSetup();
+    this.random = createRandom(Date.now());
   }
 
   defaultSetup() {
@@ -45,6 +51,9 @@ export class Dungeon extends Phaser.Scene {
       enemyId: enemy.pokemonId,
       enemyCount: enemy.count,
       immortal: false,
+      roomId: null,
+      environmentId: null,
+      doorMask: ALL_DOORS_MASK,
     };
   }
 
@@ -59,19 +68,25 @@ export class Dungeon extends Phaser.Scene {
       typeChart: this.pokedex.typeChart,
       fallbackSize: this.balance.actor.fallbackSpriteSize,
     });
+    const context = { pokedex: this.pokedex, layout: this.roomLayout, setup: this.setup };
+    this.place = choosePlace(context, this.random.channel(ROOM_CHANNEL));
+    loadRoom(this, this.place);
   }
 
   create() {
-    this.walls = createRoom(this, this.balance.room);
+    this.room = createRoom(this, { ...this.place, layout: this.roomLayout });
+    this.terrain = createTerrain(this.room);
+    this.navigator = createNavigator(this.room, this.terrain, this.balance.navigation);
     this.controls = createInput(this.input);
     this.createCombat();
-    this.spawnPlayer();
-    this.spawnEnemies();
+    this.spawnFighters();
+    this.createDoors();
     this.createInterface();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.combat.destroy());
   }
 
   update(time, delta) {
+    this.navigator.update(delta, feetOf(this.player.actor));
     this.attacks.update(delta);
     this.combat.update(delta);
     for (const fighter of this.fighters.living()) this.driveFighter(fighter, time);
@@ -86,7 +101,7 @@ export class Dungeon extends Phaser.Scene {
     this.attacks = createAttackSystem(this, {
       visuals: balance.attackVisuals,
       hurtRadius,
-      walls: this.walls,
+      terrain: this.terrain,
       colorOf,
       foesOf: (fighter) => this.fighters.foesOf(fighter),
       strike: (...hit) => this.combat.strike(...hit),
@@ -96,7 +111,7 @@ export class Dungeon extends Phaser.Scene {
     this.combat = createCombatSystem(this, {
       fighters: this.fighters,
       rules: createCombatRules(balance, pokedex.typeChart),
-      roll: createRandom(Date.now()).channel(COMBAT_CHANNEL),
+      roll: this.random.channel(COMBAT_CHANNEL),
       feedback: createHitFeedback(this, { config: balance.feedback, flashes, hurtRadius }),
       colorOf,
       flashes,
@@ -111,60 +126,31 @@ export class Dungeon extends Phaser.Scene {
     createStatusTextures(this, balance.feedback.statusColors);
   }
 
-  spawnContext() {
-    return { balance: this.balance, pokedex: this.pokedex, fighters: this.fighters };
+  spawnFighters() {
+    const { balance, setup } = this;
+    const { player } = spawnRoomFighters(this, {
+      balance,
+      pokedex: this.pokedex,
+      fighters: this.fighters,
+      roster: this.roster,
+      room: this.room,
+      layout: this.roomLayout,
+      sides: this.place.sides,
+      controls: this.controls,
+      camera: this.cameras.main,
+      navigator: this.navigator,
+      immortal: setup.immortal,
+      enemyCount: setup.enemyCount,
+      roll: this.random.channel(SPAWN_CHANNEL),
+      onContact: (enemy, target) => this.combat.touch(enemy, target, balance.enemy.contactPower),
+    });
+    this.player = player;
   }
 
-  spawnPlayer() {
-    const { width, height } = this.scale;
-    const { player } = this.balance;
-    const spec = {
-      pokemon: this.roster.player,
-      team: 'player',
-      position: { x: width / 2, y: height / 2 },
-      behaviorFor: () => playerControl(this.controls, this.cameras.main),
-      cooldownMultiplier: 1,
-      invulnerabilityMs: player.invulnerabilityMs,
-      knockback: player.knockback,
-      aimsLive: true,
-      warns: false,
-      shakesCamera: true,
-    };
-    this.player = spawnFighter(this, spec, this.spawnContext());
-    this.physics.add.collider(this.player.actor, this.walls);
-  }
-
-  enemySpec(position) {
-    const { enemy, actor } = this.balance;
-    return {
-      pokemon: this.roster.enemy,
-      team: 'enemy',
-      position,
-      behaviorFor: (slots) =>
-        enemyBehavior(this.player.actor, slots, { ...enemy, hurtRadius: actor.hurtRadius }),
-      cooldownMultiplier: enemy.cooldownMultiplier,
-      immortal: this.setup.immortal,
-      knockback: enemy.knockback,
-      aimsLive: false,
-      warns: true,
-      shakesCamera: false,
-    };
-  }
-
-  spawnEnemies() {
-    const { width, height } = this.scale;
-    const { enemy } = this.balance;
-    const center = { x: width / 2, y: height / 2 };
-    const positions = ringPositions(center, this.setup.enemyCount, enemy.spawnRing);
-    const enemies = positions.map((position) =>
-      spawnFighter(this, this.enemySpec(position), this.spawnContext()),
-    );
-    const enemyActors = this.add.group(enemies.map((fighter) => fighter.actor));
-    this.physics.add.collider(enemyActors, this.walls);
-    this.physics.add.collider(enemyActors);
-    this.physics.add.collider(this.player.actor, enemyActors, (playerActor, enemyActor) =>
-      this.combat.touch(this.fighters.get(enemyActor.fighterId), this.player, enemy.contactPower),
-    );
+  createDoors() {
+    const doors = createDoors(this.room, { layout: this.roomLayout, sides: this.place.sides });
+    doors.lock(this.fighters.team('enemy').length > 0);
+    this.combat.events.on(COMBAT_EVENTS.roomCleared, () => doors.lock(false));
   }
 
   speedOf(fighter) {
@@ -186,7 +172,11 @@ export class Dungeon extends Phaser.Scene {
   onDefeat(fighter) {
     fighter.actor.defeat();
     fighter.icons.hide();
-    if (fighter === this.player) this.scene.restart();
+    if (fighter === this.player) {
+      this.scene.restart();
+      return;
+    }
+    if (this.fighters.team('enemy').length === 0) this.combat.events.emit(COMBAT_EVENTS.roomCleared, {});
   }
 
   createInterface() {

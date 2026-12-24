@@ -6,6 +6,7 @@
   "power": 14,
   "cooldownMs": 450,
   "range": 30,
+  "obstacles": "block",
   "effects": [{ "id": "heal", "ratio": 0.3 }],
   "settings": { "arcDegrees": 90 }
 }

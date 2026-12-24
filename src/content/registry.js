@@ -1,45 +1,13 @@
 import { attackSchema } from './attackSchema.js';
+import { readEnvironments, readRooms } from './places.js';
+import { SEPARATOR, addUnique, deepFreeze, readFolder, validate } from './readFiles.js';
 import { TYPE_IDS, pokemonSchema, spriteSchema, typeSchema } from './schemas.js';
 
 const POKEMON_FILE = 'pokemon.json';
 const SPRITES_FOLDER = 'sprites/';
 const TYPES_FOLDER = 'types/';
 const ATTACKS_FOLDER = 'attacks/';
-const SEPARATOR = ' › ';
 const NO_ENTRIES = Object.freeze([]);
-
-function fileLabel(path) {
-  return path.replace(/^\.\//, '');
-}
-
-function filesIn(files, folder) {
-  return Object.entries(files)
-    .map(([path, data]) => [fileLabel(path), data])
-    .filter(([label]) => label.startsWith(folder));
-}
-
-function deepFreeze(value) {
-  if (value === null || typeof value !== 'object') return value;
-  Object.values(value).forEach(deepFreeze);
-  return Object.freeze(value);
-}
-
-function validate(schema, data, location, errors) {
-  const result = schema.safeParse(data);
-  if (result.success) return result.data;
-  for (const issue of result.error.issues) {
-    errors.push(`${location}${SEPARATOR}${issue.path.join('.')}: ${issue.message}`);
-  }
-  return null;
-}
-
-function addUnique(byId, entry, errors) {
-  if (byId.has(entry.value.id)) {
-    errors.push(`${entry.location}${SEPARATOR}id: Repeated id`);
-    return;
-  }
-  byId.set(entry.value.id, entry);
-}
 
 function pokemonLocation(record, index) {
   const entry = Number.isInteger(record?.id) ? `id ${record.id}` : `entry ${index}`;
@@ -58,15 +26,6 @@ function readPokemon(files, errors) {
   return new Map([...byId].map(([id, entry]) => [id, entry.value]));
 }
 
-function readFolder(files, folder, schema, errors) {
-  const byId = new Map();
-  for (const [location, data] of filesIn(files, folder)) {
-    const value = validate(schema, data, location, errors);
-    if (value) addUnique(byId, { value, location }, errors);
-  }
-  return byId;
-}
-
 function attachSprites(files, pokemonById, errors) {
   for (const { value, location } of readFolder(
     files,
@@ -82,10 +41,14 @@ function attachSprites(files, pokemonById, errors) {
   }
 }
 
-function readTypeChart(files, errors) {
+function readTypes(files, errors) {
   const typesById = readFolder(files, TYPES_FOLDER, typeSchema, errors);
   const missing = TYPE_IDS.filter((id) => !typesById.has(id));
   missing.forEach((id) => errors.push(`types${SEPARATOR}${id}: Missing type`));
+  return typesById;
+}
+
+function typeChartOf(typesById) {
   const present = TYPE_IDS.filter((id) => typesById.has(id));
   return Object.fromEntries(present.map((id) => [id, typesById.get(id).value]));
 }
@@ -117,7 +80,29 @@ function groupBy(list, keysOf) {
   return groups;
 }
 
-function createLookups({ pokemonById, typeChart, attacksByType }) {
+function lookupOrThrow(map, key, label) {
+  if (!map.has(key)) throw new Error(`No ${label} ${key}`);
+  return map.get(key);
+}
+
+function placeLookups({ typeChart, environmentsById, rooms }) {
+  const environments = deepFreeze([...environmentsById.values()]);
+  const frozenRooms = deepFreeze(rooms);
+  const roomsById = new Map(frozenRooms.map((room) => [room.id, room]));
+  const roomsByClass = groupBy(frozenRooms, (room) => [room.roomClass]);
+  return {
+    allEnvironments: () => environments,
+    getEnvironment: (id) => lookupOrThrow(environmentsById, id, 'environment'),
+    environmentForType: (type) =>
+      lookupOrThrow(environmentsById, typeChart[type]?.environment, 'environment for type'),
+    allRooms: () => frozenRooms,
+    getRoom: (id) => lookupOrThrow(roomsById, id, 'room'),
+    roomsOfClass: (roomClass) => roomsByClass.get(roomClass) ?? NO_ENTRIES,
+  };
+}
+
+function createLookups(content) {
+  const { pokemonById, typeChart, attacksByType } = content;
   const all = deepFreeze([...pokemonById.values()]);
   const attacks = deepFreeze([...attacksByType.values()]);
   const byType = groupBy(all, (pokemon) => pokemon.types);
@@ -126,17 +111,12 @@ function createLookups({ pokemonById, typeChart, attacksByType }) {
   return Object.freeze({
     typeChart: deepFreeze(typeChart),
     allPokemon: () => all,
-    getPokemon(id) {
-      if (!pokemonById.has(id)) throw new Error(`No Pokémon with id ${id}`);
-      return pokemonById.get(id);
-    },
+    getPokemon: (id) => lookupOrThrow(pokemonById, id, 'Pokémon with id'),
     pokemonOfType: (type) => byType.get(type) ?? NO_ENTRIES,
     pokemonOfRarity: (rarity) => byRarity.get(rarity) ?? NO_ENTRIES,
     allAttacks: () => attacks,
-    attackForType(type) {
-      if (!attacksByType.has(type)) throw new Error(`No attack for type ${type}`);
-      return attacksByType.get(type);
-    },
+    attackForType: (type) => lookupOrThrow(attacksByType, type, 'attack for type'),
+    ...placeLookups(content),
   });
 }
 
@@ -144,16 +124,26 @@ export function buildRegistry(files) {
   const errors = [];
   const pokemonById = readPokemon(files, errors);
   attachSprites(files, pokemonById, errors);
-  const typeChart = readTypeChart(files, errors);
+  const typesById = readTypes(files, errors);
   const attacksByType = readAttacks(files, errors);
+  const environmentsById = readEnvironments(files, typesById, errors);
+  const rooms = readRooms(files, errors);
   if (errors.length > 0) {
     throw new Error(`Invalid content (${errors.length} errors):\n${errors.join('\n')}`);
   }
-  return createLookups({ pokemonById, typeChart, attacksByType });
+  const typeChart = typeChartOf(typesById);
+  return createLookups({ pokemonById, typeChart, attacksByType, environmentsById, rooms });
 }
 
 const contentFiles = import.meta.glob(
-  ['./pokemon.json', './sprites/*.json', './types/*.json', './attacks/*.json'],
+  [
+    './pokemon.json',
+    './sprites/*.json',
+    './types/*.json',
+    './attacks/*.json',
+    './environments/*.json',
+    './rooms/*.json',
+  ],
   { eager: true, import: 'default' },
 );
 

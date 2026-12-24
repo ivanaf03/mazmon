@@ -3,5 +3,6 @@
   "name": "Normal",
   "color": "#a8a77a",
   "strongAgainst": [],
-  "weakAgainst": ["rock", "steel", "ghost"]
+  "weakAgainst": ["rock", "steel", "ghost"],
+  "environment": "meadow"
 }

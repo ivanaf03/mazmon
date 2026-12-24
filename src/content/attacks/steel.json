@@ -6,5 +6,6 @@
   "power": 16,
   "cooldownMs": 550,
   "range": 180,
+  "obstacles": "block",
   "settings": { "width": 6 }
 }

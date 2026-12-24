@@ -3,5 +3,6 @@
   "name": "Volador",
   "color": "#a98ff3",
   "strongAgainst": ["grass", "fighting", "bug"],
-  "weakAgainst": ["electric", "rock", "steel"]
+  "weakAgainst": ["electric", "rock", "steel"],
+  "environment": "peaks"
 }

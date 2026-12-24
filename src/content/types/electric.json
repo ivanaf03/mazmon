@@ -3,5 +3,6 @@
   "name": "Eléctrico",
   "color": "#f7d02c",
   "strongAgainst": ["water", "flying"],
-  "weakAgainst": ["electric", "grass", "dragon", "ground"]
+  "weakAgainst": ["electric", "grass", "dragon", "ground"],
+  "environment": "powerplant"
 }

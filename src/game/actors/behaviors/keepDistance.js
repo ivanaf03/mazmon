@@ -1,22 +1,27 @@
 import { angleBetween, directionBetween } from '../../../core/movement/direction.js';
+import { feetOf } from '../../rooms/navigator.js';
 import { createReachCheck } from './reach.js';
 
 const STILL = Object.freeze({ x: 0, y: 0 });
 
-function moveFor(actor, target, distance, { preferred, tolerance }) {
+function spacingMove(actor, target, distance, { preferred, tolerance }) {
   const toward = directionBetween(actor, target);
   if (distance > preferred + tolerance) return toward;
   if (distance < preferred - tolerance) return { x: -toward.x, y: -toward.y };
   return STILL;
 }
 
-export function keepDistance(target, reaches, spacing) {
-  const checkReach = createReachCheck(target, reaches);
+export function keepDistance(target, plan, spacing) {
+  const checkReach = createReachCheck(target, plan);
+  const [primaryRule] = plan.rules;
   return {
     decide(actor) {
       const { distance, attacks } = checkReach(actor);
+      const hasClearShot = plan.navigator.hasClearShot(actor, target, primaryRule);
       return {
-        move: moveFor(actor, target, distance, spacing),
+        move: hasClearShot
+          ? spacingMove(actor, target, distance, spacing)
+          : plan.navigator.moveToward(feetOf(actor), feetOf(target)),
         faceAngle: angleBetween(actor, target),
         aim: target,
         attacks,

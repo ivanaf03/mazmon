@@ -6,5 +6,6 @@
   "power": 26,
   "cooldownMs": 700,
   "range": 200,
+  "obstacles": "break",
   "settings": { "speed": 130, "radius": 5 }
 }

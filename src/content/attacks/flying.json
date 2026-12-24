@@ -6,5 +6,6 @@
   "power": 8,
   "cooldownMs": 320,
   "range": 200,
+  "obstacles": "block",
   "settings": { "speed": 200, "radius": 4, "pierce": 2 }
 }

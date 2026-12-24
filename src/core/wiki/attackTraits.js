@@ -15,11 +15,6 @@ const SETTING_TRAITS = [
     values: () => ({}),
   },
   {
-    id: 'passesWalls',
-    applies: (settings) => settings.passesWalls === true,
-    values: () => ({}),
-  },
-  {
     id: 'stream',
     applies: (settings) => settings.droplets > 0,
     values: ({ droplets, durationMs }) => ({ droplets, durationMs }),
@@ -53,10 +48,22 @@ function criticalTraits(attack) {
   return [{ id: 'critical', values: { critChance: attack.critChance } }];
 }
 
+const OBSTACLE_TRAITS = { pass: 'passesObstacles', break: 'breaksObstacles' };
+
+function obstacleTraits(attack) {
+  const id = OBSTACLE_TRAITS[attack.obstacles];
+  return id ? [{ id, values: {} }] : [];
+}
+
 function effectTraits(effects = []) {
   return effects.map(({ id, ...values }) => ({ id, values }));
 }
 
 export function attackTraits(attack) {
-  return [...settingTraits(attack.settings), ...criticalTraits(attack), ...effectTraits(attack.effects)];
+  return [
+    ...settingTraits(attack.settings),
+    ...obstacleTraits(attack),
+    ...criticalTraits(attack),
+    ...effectTraits(attack.effects),
+  ];
 }

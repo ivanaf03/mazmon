@@ -6,6 +6,7 @@
   "power": 22,
   "cooldownMs": 600,
   "range": 30,
+  "obstacles": "block",
   "effects": [{ "id": "stun", "durationMs": 350 }],
   "settings": { "arcDegrees": 110 }
 }

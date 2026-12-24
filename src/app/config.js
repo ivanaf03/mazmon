@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { balance } from '../content/balance.js';
 import { pokedex } from '../content/registry.js';
+import { roomLayout } from '../content/roomLayout.js';
 import { text } from '../content/text.js';
 import { findUnhandledEffects } from '../core/combat/effects/handlers.js';
 import { createCollection } from '../core/run/collection.js';
@@ -10,6 +11,7 @@ import { Dungeon } from '../game/scenes/Dungeon.js';
 import { Menu } from '../game/scenes/Menu.js';
 import { TestSetup } from '../game/scenes/TestSetup.js';
 import { Wiki } from '../game/scenes/Wiki.js';
+import { WikiBiomes } from '../game/scenes/WikiBiomes.js';
 import { WikiMoves } from '../game/scenes/WikiMoves.js';
 import { WikiTypes } from '../game/scenes/WikiTypes.js';
 
@@ -50,11 +52,12 @@ export function createGameConfig() {
       default: 'arcade',
       arcade: { gravity: { x: 0, y: 0 } },
     },
-    scene: [Boot, Menu, Wiki, WikiTypes, WikiMoves, Dungeon, ...(DEV_TOOLS ? [TestSetup] : [])],
+    scene: [Boot, Menu, Wiki, WikiTypes, WikiMoves, WikiBiomes, Dungeon, ...(DEV_TOOLS ? [TestSetup] : [])],
     callbacks: {
       preBoot: (game) => {
         game.registry.set('balance', balance);
         game.registry.set('pokedex', pokedex);
+        game.registry.set('roomLayout', roomLayout);
         game.registry.set('text', text);
         game.registry.set('devTools', DEV_TOOLS);
         game.registry.set('collection', createCollection(balance.collection.starterIds));
