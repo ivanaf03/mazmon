@@ -1,0 +1,7 @@
+{
+  "id": "poison",
+  "name": "Veneno",
+  "color": "#a33ea1",
+  "strongAgainst": ["grass", "fairy"],
+  "weakAgainst": ["poison", "ground", "rock", "ghost", "steel"]
+}

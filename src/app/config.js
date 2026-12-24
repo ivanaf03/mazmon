@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { balance } from '../content/balance.js';
+import { pokedex } from '../content/registry.js';
 import { Boot } from '../game/scenes/Boot.js';
 import { Dungeon } from '../game/scenes/Dungeon.js';
 
@@ -27,7 +28,10 @@ export function createGameConfig() {
     },
     scene: [Boot, Dungeon],
     callbacks: {
-      preBoot: (game) => game.registry.set('balance', balance),
+      preBoot: (game) => {
+        game.registry.set('balance', balance);
+        game.registry.set('pokedex', pokedex);
+      },
     },
   };
 }

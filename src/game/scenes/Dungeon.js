@@ -1,14 +1,24 @@
 import Phaser from 'phaser';
+import { createCombatant } from '../../core/combat/combatant.js';
 import { createCooldown, isCooldownReady, startCooldown } from '../../core/combat/cooldown.js';
-import { createHealth, isDead, takeDamage, takeHit } from '../../core/combat/health.js';
+import { calculateDamage } from '../../core/combat/damage.js';
+import { isDead, takeDamage, takeHit } from '../../core/combat/health.js';
 import { createInput } from '../../platform/input.js';
-import { chaseTarget, createEnemy, deactivateEnemy } from '../actors/enemy.js';
-import { applyKnockback, flashShape, shakeCamera } from '../effects/hitFeedback.js';
+import { Actor } from '../actors/Actor.js';
+import { chase } from '../actors/behaviors/chase.js';
+import { playerControl } from '../actors/behaviors/playerControl.js';
+import {
+  loadPokemonSprites,
+  releaseUnusedSprites,
+  textureKeyFor,
+} from '../assets/pokemonSprites.js';
 import {
   createProjectilePool,
   deactivateProjectile,
+  findProjectileHit,
   fireProjectile,
 } from '../attacks/projectile.js';
+import { shakeCamera } from '../effects/hitFeedback.js';
 
 function createWallShapes(room, gameWidth, gameHeight) {
   const { width, height, wallThickness } = room;
@@ -33,73 +43,116 @@ export class Dungeon extends Phaser.Scene {
 
   init() {
     this.balance = this.registry.get('balance');
+    this.pokedex = this.registry.get('pokedex');
+  }
+
+  preload() {
+    const { player, enemy, actor } = this.balance;
+    this.roster = {
+      player: this.pokedex.getPokemon(player.pokemonId),
+      enemy: this.pokedex.getPokemon(enemy.pokemonId),
+    };
+    const pokemonList = Object.values(this.roster);
+    releaseUnusedSprites(this, pokemonList);
+    loadPokemonSprites(this, pokemonList, {
+      typeChart: this.pokedex.typeChart,
+      fallbackSize: actor.fallbackSpriteSize,
+    });
   }
 
   create() {
     this.createFloor();
     this.createWalls();
+    this.createCombatants();
+    this.controls = createInput(this.input);
     this.createPlayer();
-    this.physics.add.collider(this.player, this.walls);
     this.createProjectiles();
     this.createEnemy();
-    this.controls = createInput(this.input);
     this.fireCooldown = createCooldown();
-    this.playerHealth = createHealth(this.balance.player.maxHealth);
-    this.playerKnockbackUntil = 0;
-    this.enemyKnockbackUntil = 0;
   }
 
-  update(time) {
+  update() {
     const now = this.time.now;
-    const intents = this.controls.read(this.cameras.main);
-    if (now >= this.playerKnockbackUntil) this.movePlayer(intents.move);
-    if (intents.attack) this.tryFire(intents.aim, time);
-    if (this.enemy.active && now >= this.enemyKnockbackUntil) {
-      chaseTarget(this, this.enemy, this.player, this.balance.enemy.speed);
-    }
+    const intent = this.player.act(now, this.combatants.player.speed);
+    if (intent.attack) this.tryFire(intent.aim, now);
+    if (!this.enemy.active) return;
+    this.enemy.act(now, this.combatants.enemy.speed);
+    this.checkProjectileHits();
+  }
+
+  checkProjectileHits() {
+    const { hurtRadius } = this.balance.actor;
+    const projectile = findProjectileHit(this.projectiles, this.enemy, hurtRadius);
+    if (projectile) this.onEnemyHit(projectile);
+  }
+
+  createCombatants() {
+    const { formulas } = this.balance;
+    this.combatants = {
+      player: createCombatant({ pokemon: this.roster.player, role: 'player' }, formulas),
+      enemy: createCombatant({ pokemon: this.roster.enemy, role: 'enemy' }, formulas),
+    };
+  }
+
+  spawnActor(role, position, behavior) {
+    return new Actor(this, {
+      ...position,
+      textureKey: textureKeyFor(this.roster[role].id),
+      behavior,
+      feet: this.balance.actor.feet,
+    });
+  }
+
+  createPlayer() {
+    const { width, height } = this.scale;
+    const behavior = playerControl(this.controls, this.cameras.main);
+    this.player = this.spawnActor('player', { x: width / 2, y: height / 2 }, behavior);
+    this.physics.add.collider(this.player, this.walls);
   }
 
   createEnemy() {
     const { width, height } = this.scale;
-    const { spawnOffsetX, spawnOffsetY, maxHealth } = this.balance.enemy;
+    const { spawnOffsetX, spawnOffsetY } = this.balance.enemy;
     const position = { x: width / 2 + spawnOffsetX, y: height / 2 + spawnOffsetY };
-    this.enemy = createEnemy(this, this.balance.enemy, position);
-    this.enemyHealth = createHealth(maxHealth);
+    this.enemy = this.spawnActor('enemy', position, chase(this.player));
     this.physics.add.collider(this.enemy, this.walls);
-    this.physics.add.overlap(this.enemy, this.projectiles, (enemy, projectile) =>
-      this.onEnemyHit(projectile),
-    );
     this.physics.add.collider(this.player, this.enemy, () => this.onPlayerTouched());
   }
 
+  damageFrom(attacker, power) {
+    return calculateDamage(
+      { power, attack: this.combatants[attacker].attack },
+      this.balance.formulas,
+    );
+  }
+
   onEnemyHit(projectile) {
-    const { enemy, feedback } = this.balance;
+    const { enemy, feedback, projectile: projectileConfig } = this.balance;
     deactivateProjectile(projectile);
-    this.enemyHealth = takeDamage(this.enemyHealth, this.balance.projectile.damage);
-    if (isDead(this.enemyHealth)) {
-      deactivateEnemy(this.enemy);
+    const damage = this.damageFrom('player', projectileConfig.power);
+    const health = takeDamage(this.combatants.enemy.health, damage);
+    this.combatants.enemy = { ...this.combatants.enemy, health };
+    if (isDead(health)) {
+      this.enemy.defeat();
       return;
     }
-    flashShape(this, this.enemy, enemy.color, feedback);
-    this.enemyKnockbackUntil = applyKnockback(this, this.enemy, projectile, enemy.knockback);
+    this.enemy.flash(feedback);
+    this.enemy.knockBack(projectile, enemy.knockback, this.time.now);
   }
 
   onPlayerTouched() {
     const { enemy, player, feedback } = this.balance;
-    const { health, landed } = takeHit(
-      this.playerHealth,
-      enemy.contactDamage,
-      this.time.now,
-      player.invulnerabilityMs,
-    );
-    this.playerHealth = health;
-    if (!landed) return;
-    if (isDead(health)) {
+    const now = this.time.now;
+    const damage = this.damageFrom('enemy', enemy.contactPower);
+    const hit = takeHit(this.combatants.player.health, damage, now, player.invulnerabilityMs);
+    this.combatants.player = { ...this.combatants.player, health: hit.health };
+    if (!hit.landed) return;
+    if (isDead(hit.health)) {
       this.scene.restart();
       return;
     }
-    flashShape(this, this.player, player.color, feedback);
-    this.playerKnockbackUntil = applyKnockback(this, this.player, this.enemy, player.knockback);
+    this.player.flash(feedback);
+    this.player.knockBack(this.enemy, player.knockback, now);
     shakeCamera(this, feedback);
   }
 
@@ -108,24 +161,17 @@ export class Dungeon extends Phaser.Scene {
     this.physics.add.overlap(this.projectiles, this.walls, deactivateProjectile);
   }
 
-  tryFire(target, time) {
-    if (!isCooldownReady(this.fireCooldown, time)) return;
-    const fired = fireProjectile(this.projectiles, this.player, target, this.balance.projectile.speed);
+  tryFire(target, now) {
+    if (!isCooldownReady(this.fireCooldown, now)) return;
+    const fired = fireProjectile(
+      this.projectiles,
+      this.player,
+      target,
+      this.balance.projectile.speed,
+    );
     if (!fired) return;
-    this.fireCooldown = startCooldown(this.fireCooldown, time, this.balance.player.fireCooldownMs);
-  }
-
-  createPlayer() {
-    const { width, height } = this.scale;
-    const { radius, color } = this.balance.player;
-    this.player = this.add.circle(width / 2, height / 2, radius, color);
-    this.physics.add.existing(this.player);
-    this.player.body.setCircle(radius);
-  }
-
-  movePlayer(move) {
-    const { speed } = this.balance.player;
-    this.player.body.setVelocity(move.x * speed, move.y * speed);
+    this.player.performOnce('shoot', now);
+    this.fireCooldown = startCooldown(this.fireCooldown, now, this.balance.player.fireCooldownMs);
   }
 
   createFloor() {

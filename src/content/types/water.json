@@ -1,0 +1,7 @@
+{
+  "id": "water",
+  "name": "Agua",
+  "color": "#6390f0",
+  "strongAgainst": ["fire", "ground", "rock"],
+  "weakAgainst": ["water", "grass", "dragon"]
+}

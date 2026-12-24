@@ -1,0 +1,7 @@
+{
+  "id": "rock",
+  "name": "Roca",
+  "color": "#b6a136",
+  "strongAgainst": ["fire", "ice", "flying", "bug"],
+  "weakAgainst": ["fighting", "ground", "steel"]
+}

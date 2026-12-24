@@ -11,13 +11,13 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 ## Source of truth
 
 - `src/content/pokemon.json` comes from the resource pack and is never edited by hand. It keeps its compact keys; `schemas.js` (zod) converts them to English fields. Field meanings are in the guide, "The pokemon.json file".
-- Ratings and rarity are produced by `core/pokemon/ratings.js` and `core/recruit/rarity.js`. If a number looks unfair, say so and propose a formula change instead of patching the JSON.
-- Only Pokémon with sprite status 1 or 2 are usable in rooms, bosses and allies. Status 0 shows only in the wiki as "coming soon".
+- Ratings and rarity ship in the JSON (`n` and `r`) and are used as they are. If a number looks unfair, say so and propose a formula change instead of patching the JSON.
+- Every Pokémon is playable: with its sheet, or with a portrait token when SpriteCollab has no usable sheet. The `s` field is a snapshot; `pokemon.sprite` is the truth.
 
 ## Steps
 
 1. If `tools/fetch-pokemon.js` exists, run it with the requested Pokémon. If not, create it following the sprite rules below.
-2. Cross-check the file against the conversion functions: every record's ratings and rarity must match what they compute. Report any mismatch.
+2. Check that `src/content/registry.js` loads every record and manifest without errors: start the game with `npm run dev`, which fails at startup naming file and field. Report any mismatch.
 3. Show a table: name, types, attack, health, speed, average, rarity, sprite status and missing animations.
 4. If the user asks to cross-check, compare with WikiDex.
 5. Run `npm run lint`.
@@ -35,12 +35,16 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 - Base URL: `https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/`
 - Four-digit number: `sprite/0001/` and `portrait/0001/`. If the record has a sprite folder field, use that folder instead.
 - Download `Idle`, `Walk`, `Attack`, `Shoot`, `Charge` and `Hurt`, plus `AnimData.xml`, `credits.txt` and the portrait `Normal.png`.
-- Resolve `CopyOf`. If `Shoot` is missing, `Attack` replaces it.
-- Convert `AnimData.xml` to `animations.json`: frame width, height and durations in milliseconds (value * 1000 / 60) per animation.
+- Resolve `CopyOf`. If `Attack` is missing, `Swing` replaces it. If `Shoot` is missing, the game falls back to `Attack`.
+- Convert `AnimData.xml` to the manifest `src/content/sprites/0001.json` (`spriteSchema`): per animation its offset in the sheet, frame width, height and durations in milliseconds (value * 1000 / 60). The registry validates it at startup and attaches it as the Pokémon's `sprite`.
 - Check that image width = frame width * number of durations, and that there are 8 rows.
-- Join the six sheets into one `sheet.png` per Pokémon and record each animation's offset in `animations.json`.
-- Usable means `Idle`, `Walk` and at least `Attack` or `Shoot`.
-- Destination: `public/assets/pokemon/0001/`. Re-running must skip what already exists.
+- Join the sheets into one `sheet.png` per Pokémon.
+- SpriteCollab is the only source of Pokémon sprites and portraits. Never use other packs, game rips, or work-in-progress links from the tracker. What is missing stays still until SpriteCollab publishes it.
+- A sheet is usable when it has at least `Idle`. Without one, the script builds `token.png` from the portrait (a still 26 px circle, ring in the first type's color, 1 direction) and writes its manifest. Tokens are retried on every run and replaced when a real sheet appears.
+- Alternate form folders that the JSON does not carry (like Pyroar's female form) go in `ALTERNATE_FORM_FOLDERS` in the script.
+- Destination: `public/assets/pokemon/0001/` for `sheet.png`, `portrait.png`, `credits.txt` and `portrait-credits.txt`. Re-running must skip what already exists.
+- Usage: `node tools/fetch-pokemon.js` for all, or `node tools/fetch-pokemon.js 1 4 19-25`.
+- The script rewrites the generated table of `public/assets/CREDITS.md`. Never edit that table by hand.
 - Add each new author to `public/assets/CREDITS.md` as the files are downloaded.
 
 ## New generations

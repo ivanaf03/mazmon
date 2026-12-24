@@ -1,0 +1,7 @@
+{
+  "id": "dragon",
+  "name": "Dragón",
+  "color": "#6f35fc",
+  "strongAgainst": ["dragon"],
+  "weakAgainst": ["steel", "fairy"]
+}

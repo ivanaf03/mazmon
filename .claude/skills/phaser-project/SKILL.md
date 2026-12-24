@@ -45,13 +45,15 @@ The skills copied from `node_modules/phaser/skills` are not edited by hand: when
 - Projectiles, enemies and effects come from groups with `maxSize`.
 - To return an object with a physics body, use `disableBody(true, true)`.
 - Never create objects in `update`.
-- Load only the sprites of the current floor, during the floor change. Each Pokémon is one `sheet.png` plus `animations.json`.
+- Load only the sprites of the current floor, during the floor change, with `game/assets/pokemonSprites.js`. Each Pokémon is one `sheet.png`: its manifest is bundled from `src/content/sprites/`, so it costs no request.
 
 ## Mystery Dungeon sprites
 
 - Rows: down, down-right, right, up-right, up, up-left, left, down-left.
-- Animation key: `{number}-{action}-{row}`, for example `0004-walk-2`.
-- Sizes and durations come from `animations.json`. Each animation has its own frame size.
+- Texture key `pokemon-{number}`. Animation key `{texture}-{action}-{row}`, for example `pokemon-0004-walk-2`.
+- Sizes, offsets and durations come from the manifest in `src/content/sprites/{number}.json` (`sprite` field of the Pokémon). Each animation has its own frame size; frames share the same center, and the feet sit about 7 px below it.
+- A sheet has 1, 4 or 8 rows. With 4: down, right, up, left. With 1 the sprite faces right and flips horizontally.
+- Missing action: fall back to `attack`, then `idle`. An image that fails to load becomes a box in the color of the first type.
 - Pixel art: `pixelArt: true`, `FIT` scale with `snap`, game size 480 x 270, tiles of 16 px.
 
 ## Phaser 4, not 3

@@ -1,6 +1,6 @@
 ---
 name: clean-code
-description: Clean-code rules for this JavaScript project. Use whenever you write, refactor or review code in src, tools or tests.
+description: Clean-code rules for this JavaScript project. Use whenever you write, refactor or review code in src or tools.
 ---
 
 ## Names and size
@@ -37,4 +37,4 @@ description: Clean-code rules for this JavaScript project. Use whenever you writ
 
 1. Reread the change and look for duplicates and weak names.
 2. Check it respects the layers in `CLAUDE.md`.
-3. Run `npm run lint`. Automated tests are off for now, so do not run or write them unless asked.
+3. Run `npm run lint`. The project has no automated tests: never write or run them. Verify by hand or with a throwaway script that is deleted afterwards.

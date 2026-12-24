@@ -1,0 +1,7 @@
+{
+  "id": "psychic",
+  "name": "Psíquico",
+  "color": "#f95587",
+  "strongAgainst": ["fighting", "poison"],
+  "weakAgainst": ["psychic", "steel", "dark"]
+}

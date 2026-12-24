@@ -1,0 +1,7 @@
+{
+  "id": "fairy",
+  "name": "Hada",
+  "color": "#d685ad",
+  "strongAgainst": ["fighting", "dragon", "dark"],
+  "weakAgainst": ["fire", "poison", "steel"]
+}
