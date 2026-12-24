@@ -1,0 +1,44 @@
+import { isStunned } from '../../core/combat/effects/statuses.js';
+import { COMBAT_EVENTS } from '../../core/combat/events.js';
+
+const CHARGE_ANIMATION = 'charge';
+
+export function createAttackController({ attacks, events, warningMs }) {
+  function canAct(fighter) {
+    return fighter.alive && !isStunned(fighter.combatant.statuses);
+  }
+
+  function fire(fighter, slot, aim, now) {
+    slot.readyAt = now + slot.cooldownMs;
+    if (!fighter.aimsLive) fighter.aim = aim;
+    attacks.perform(fighter, slot.attack, aim);
+    fighter.actor.performOnce(attacks.animationFor(slot.attack), now);
+    events.emit(COMBAT_EVENTS.fire, { attacker: fighter, attack: slot.attack });
+  }
+
+  function warn(fighter, slot, aim, now) {
+    const lockedAim = { x: aim.x, y: aim.y };
+    fighter.warning = { slot, aim: lockedAim, firesAt: now + warningMs };
+    attacks.warn(fighter, slot.attack, lockedAim, warningMs);
+    fighter.actor.performOnce(CHARGE_ANIMATION, now);
+  }
+
+  function request(fighter, slotIndex, aim, now) {
+    const slot = fighter.slots[slotIndex];
+    if (!slot || fighter.warning || !canAct(fighter) || now < slot.readyAt) return;
+    if (fighter.warns) {
+      warn(fighter, slot, aim, now);
+      return;
+    }
+    fire(fighter, slot, aim, now);
+  }
+
+  function update(fighter, now) {
+    const { warning } = fighter;
+    if (!warning || now < warning.firesAt) return;
+    fighter.warning = null;
+    if (canAct(fighter)) fire(fighter, warning.slot, warning.aim, now);
+  }
+
+  return { request, update };
+}

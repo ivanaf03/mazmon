@@ -1,0 +1,10 @@
+{
+  "id": "twister",
+  "name": "Tornado",
+  "type": "flying",
+  "shape": "projectile",
+  "power": 8,
+  "cooldownMs": 320,
+  "range": 200,
+  "settings": { "speed": 200, "radius": 4, "pierce": 2 }
+}

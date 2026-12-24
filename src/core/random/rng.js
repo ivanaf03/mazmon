@@ -1,0 +1,32 @@
+const FNV_OFFSET = 2166136261;
+const FNV_PRIME = 16777619;
+const MULBERRY_INCREMENT = 0x6d2b79f5;
+const UINT32_RANGE = 4294967296;
+
+function hashChannel(seed, name) {
+  let hash = (FNV_OFFSET ^ seed) >>> 0;
+  for (const character of name) {
+    hash = Math.imul(hash ^ character.charCodeAt(0), FNV_PRIME);
+  }
+  return hash >>> 0;
+}
+
+function mulberry32(initialState) {
+  let state = initialState;
+  return () => {
+    state = (state + MULBERRY_INCREMENT) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / UINT32_RANGE;
+  };
+}
+
+export function createRandom(seed) {
+  const channels = new Map();
+  return {
+    channel(name) {
+      if (!channels.has(name)) channels.set(name, mulberry32(hashChannel(seed, name)));
+      return channels.get(name);
+    },
+  };
+}

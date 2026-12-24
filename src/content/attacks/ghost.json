@@ -1,0 +1,10 @@
+{
+  "id": "shadowBall",
+  "name": "Bola Sombra",
+  "type": "ghost",
+  "shape": "projectile",
+  "power": 11,
+  "cooldownMs": 380,
+  "range": 200,
+  "settings": { "speed": 170, "radius": 4, "passesWalls": true }
+}

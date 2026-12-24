@@ -1,9 +1,13 @@
-export function createHealth(max) {
-  return { current: max, max, invulnerableUntil: 0 };
+export function createHealth(max, minimum = 0) {
+  return { current: max, max, minimum, invulnerableUntil: 0 };
 }
 
 export function takeDamage(health, amount) {
-  return { ...health, current: Math.max(0, health.current - amount) };
+  return { ...health, current: Math.max(health.minimum, health.current - amount) };
+}
+
+export function healHealth(health, amount) {
+  return { ...health, current: Math.min(health.max, health.current + amount) };
 }
 
 export function isDead(health) {

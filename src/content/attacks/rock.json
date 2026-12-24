@@ -1,0 +1,10 @@
+{
+  "id": "rockThrow",
+  "name": "Lanzarrocas",
+  "type": "rock",
+  "shape": "projectile",
+  "power": 26,
+  "cooldownMs": 700,
+  "range": 200,
+  "settings": { "speed": 130, "radius": 5 }
+}

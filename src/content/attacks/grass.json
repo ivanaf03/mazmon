@@ -1,0 +1,10 @@
+{
+  "id": "razorLeaf",
+  "name": "Hoja Afilada",
+  "type": "grass",
+  "shape": "projectile",
+  "power": 5,
+  "cooldownMs": 480,
+  "range": 170,
+  "settings": { "speed": 210, "radius": 3, "count": 3, "spreadDegrees": 24 }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "sludgeBomb",
+  "name": "Bomba Lodo",
+  "type": "poison",
+  "shape": "area",
+  "power": 10,
+  "cooldownMs": 900,
+  "range": 150,
+  "settings": {
+    "origin": "target",
+    "radius": 22,
+    "zone": { "durationMs": 2000, "tickMs": 500, "power": 3 }
+  }
+}

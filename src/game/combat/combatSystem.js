@@ -1,0 +1,87 @@
+import {
+  hitCombatant,
+  hurtCombatant,
+  isDefeated,
+  tickCombatant,
+} from '../../core/combat/combatant.js';
+import { calculateDamage, contactDamage } from '../../core/combat/damage.js';
+import { connectEffects } from '../../core/combat/effects/connectEffects.js';
+import { EFFECT_HANDLERS } from '../../core/combat/effects/handlers.js';
+import { outgoingDamageModifiers } from '../../core/combat/effects/statuses.js';
+import { COMBAT_EVENTS, createCombatEvents } from '../../core/combat/events.js';
+import { createOutcomeHandlers } from './outcomes.js';
+
+function damageFor(attacker, target, attack, context) {
+  const hit = {
+    power: attack.power,
+    attack: attacker.combatant.attack,
+    attackType: attack.type,
+    defenderTypes: target.combatant.types,
+    critChance: attack.critChance,
+    modifiers: outgoingDamageModifiers(attacker.combatant.statuses),
+  };
+  return calculateDamage(hit, context.rules, context.roll);
+}
+
+export function createCombatSystem(scene, context) {
+  const { fighters, feedback, onDefeat } = context;
+  const events = createCombatEvents();
+  const now = () => scene.time.now;
+
+  function afterDamage(attacker, target, amount) {
+    events.emit(COMBAT_EVENTS.hurt, { attacker, target, amount });
+    if (!isDefeated(target.combatant)) return;
+    fighters.remove(target);
+    events.emit(COMBAT_EVENTS.kill, { attacker, target });
+    onDefeat(target);
+  }
+
+  function strike(attacker, target, attack, origin) {
+    if (!target.alive) return;
+    const damage = damageFor(attacker, target, attack, context);
+    const result = hitCombatant(target.combatant, damage.amount, now());
+    if (!result.landed) return;
+    target.combatant = result.combatant;
+    feedback.showStrike(target, { damage, origin, color: context.colorOf(attack.type) });
+    events.emit(COMBAT_EVENTS.hit, { attacker, target, attack, damage, origin, chained: false });
+    afterDamage(attacker, target, damage.amount);
+  }
+
+  function touch(attacker, target, power) {
+    if (!attacker.alive || !target.alive) return;
+    const amount = contactDamage(power, attacker.combatant.attack, context.rules.formulas);
+    const result = hitCombatant(target.combatant, amount, now());
+    if (!result.landed) return;
+    target.combatant = result.combatant;
+    feedback.showContact(target, attacker.actor);
+    afterDamage(attacker, target, amount);
+  }
+
+  function hurt(attacker, target, amount) {
+    if (!target.alive) return;
+    target.combatant = hurtCombatant(target.combatant, amount);
+    feedback.showTick(target);
+    afterDamage(attacker, target, amount);
+  }
+
+  function update(delta) {
+    for (const fighter of fighters.living()) {
+      const ticked = tickCombatant(fighter.combatant, delta);
+      fighter.combatant = ticked.combatant;
+      if (ticked.damage === 0) continue;
+      feedback.showTick(fighter);
+      afterDamage(null, fighter, ticked.damage);
+    }
+  }
+
+  const system = { events, strike, touch, hurt, update };
+  const outcomes = createOutcomeHandlers({ ...context, combat: system, now });
+  const disconnect = connectEffects(events, EFFECT_HANDLERS, (outcome) =>
+    outcomes[outcome.kind](outcome),
+  );
+  system.destroy = () => {
+    disconnect();
+    events.clear();
+  };
+  return system;
+}

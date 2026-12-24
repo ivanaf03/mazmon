@@ -2,22 +2,42 @@ import Phaser from 'phaser';
 import { balance } from '../content/balance.js';
 import { pokedex } from '../content/registry.js';
 import { text } from '../content/text.js';
+import { findUnhandledEffects } from '../core/combat/effects/handlers.js';
 import { createCollection } from '../core/run/collection.js';
+import { attackTraits } from '../core/wiki/attackTraits.js';
 import { Boot } from '../game/scenes/Boot.js';
 import { Dungeon } from '../game/scenes/Dungeon.js';
 import { Menu } from '../game/scenes/Menu.js';
+import { TestSetup } from '../game/scenes/TestSetup.js';
 import { Wiki } from '../game/scenes/Wiki.js';
+import { WikiMoves } from '../game/scenes/WikiMoves.js';
+import { WikiTypes } from '../game/scenes/WikiTypes.js';
 
 const GAME_WIDTH = 480;
 const GAME_HEIGHT = 270;
 const CONTAINER_ID = 'game';
+const DEV_TOOLS = import.meta.env.DEV;
+
+function assertEffectsHandled() {
+  const unhandled = findUnhandledEffects(pokedex.allAttacks());
+  if (unhandled.length > 0) throw new Error(`Effects without handler: ${unhandled.join(', ')}`);
+}
+
+function assertTraitsDescribed() {
+  const traitIds = pokedex.allAttacks().flatMap((attack) => attackTraits(attack).map((trait) => trait.id));
+  const undescribed = [...new Set(traitIds)].filter((id) => !text.wiki.moves.traits[id]);
+  if (undescribed.length > 0) throw new Error(`text.js wiki.moves.traits: missing ${undescribed.join(', ')}`);
+}
 
 export function createGameConfig() {
+  assertEffectsHandled();
+  assertTraitsDescribed();
   return {
     type: Phaser.AUTO,
     parent: CONTAINER_ID,
     backgroundColor: '#000000',
     pixelArt: true,
+    disableContextMenu: true,
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -30,12 +50,13 @@ export function createGameConfig() {
       default: 'arcade',
       arcade: { gravity: { x: 0, y: 0 } },
     },
-    scene: [Boot, Menu, Wiki, Dungeon],
+    scene: [Boot, Menu, Wiki, WikiTypes, WikiMoves, Dungeon, ...(DEV_TOOLS ? [TestSetup] : [])],
     callbacks: {
       preBoot: (game) => {
         game.registry.set('balance', balance);
         game.registry.set('pokedex', pokedex);
         game.registry.set('text', text);
+        game.registry.set('devTools', DEV_TOOLS);
         game.registry.set('collection', createCollection(balance.collection.starterIds));
       },
     },

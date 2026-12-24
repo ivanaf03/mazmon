@@ -23,6 +23,12 @@ export const FILLS = {
   barFill: 0x7ec850,
   unknownType: 0x4a4a5a,
   silhouette: 0x0d0d14,
+  divider: 0x3a3a52,
+  matchups: {
+    effective: 0x5fb34a,
+    neutral: 0x2a2a3c,
+    resisted: 0xb8453f,
+  },
 };
 
 export const TEXT_STYLES = {

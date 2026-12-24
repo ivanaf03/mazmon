@@ -1,0 +1,10 @@
+{
+  "id": "earthquake",
+  "name": "Terratemblor",
+  "type": "ground",
+  "shape": "area",
+  "power": 20,
+  "cooldownMs": 800,
+  "range": 44,
+  "settings": { "origin": "self", "radius": 44 }
+}

@@ -7,6 +7,8 @@ const NAVIGATION_KEYS = {
   right: ['RIGHT', 'D'],
   confirm: ['ENTER', 'SPACE'],
   back: ['ESC'],
+  restart: ['R'],
+  nextTab: ['TAB'],
 };
 
 function setNormalized(target, x, y) {
@@ -18,12 +20,18 @@ function setNormalized(target, x, y) {
 export function createInput(input) {
   const { W, A, S, D } = input.keyboard.addKeys('W,A,S,D');
   const pointer = input.mousePointer;
-  const intents = { move: { x: 0, y: 0 }, aim: { x: 0, y: 0 }, attack: false };
+  const intents = {
+    move: { x: 0, y: 0 },
+    aim: { x: 0, y: 0 },
+    primary: false,
+    secondary: false,
+  };
 
   function read(camera) {
     setNormalized(intents.move, Number(D.isDown) - Number(A.isDown), Number(S.isDown) - Number(W.isDown));
     pointer.positionToCamera(camera, intents.aim);
-    intents.attack = pointer.leftButtonDown();
+    intents.primary = pointer.leftButtonDown();
+    intents.secondary = pointer.rightButtonDown();
     return intents;
   }
 
