@@ -5,8 +5,12 @@ const TEXTURE_PREFIX = 'pokemon-';
 const NUMBER_DIGITS = 4;
 const FALLBACK_FRAME_MS = 1000;
 
+export function pokemonNumber(pokemonId) {
+  return String(pokemonId).padStart(NUMBER_DIGITS, '0');
+}
+
 export function textureKeyFor(pokemonId) {
-  return `${TEXTURE_PREFIX}${String(pokemonId).padStart(NUMBER_DIGITS, '0')}`;
+  return `${TEXTURE_PREFIX}${pokemonNumber(pokemonId)}`;
 }
 
 export function spriteDataFor(scene, textureKey) {
@@ -55,18 +59,26 @@ export function loadPokemonSprites(scene, pokemonList, options) {
     queued.set(textureKeyFor(pokemon.id), pokemon);
     queueImage(scene, pokemon);
   }
-  scene.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file) => {
+  if (queued.size === 0) return;
+  const onError = (file) => {
     if (queued.has(file.key)) createFallback(scene, queued.get(file.key), options);
+  };
+  scene.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
+  scene.load.once(Phaser.Loader.Events.COMPLETE, () => {
+    scene.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
   });
+}
+
+export function releasePokemonSprite(scene, textureKey) {
+  if (!scene.textures.exists(textureKey)) return;
+  removeAnimations(scene, textureKey, spriteDataFor(scene, textureKey));
+  scene.textures.remove(textureKey);
 }
 
 export function releaseUnusedSprites(scene, keptPokemon) {
   const kept = new Set(keptPokemon.map((pokemon) => textureKeyFor(pokemon.id)));
-  const unused = scene.textures
+  scene.textures
     .getTextureKeys()
-    .filter((textureKey) => textureKey.startsWith(TEXTURE_PREFIX) && !kept.has(textureKey));
-  for (const textureKey of unused) {
-    removeAnimations(scene, textureKey, spriteDataFor(scene, textureKey));
-    scene.textures.remove(textureKey);
-  }
+    .filter((textureKey) => textureKey.startsWith(TEXTURE_PREFIX) && !kept.has(textureKey))
+    .forEach((textureKey) => releasePokemonSprite(scene, textureKey));
 }

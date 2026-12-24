@@ -49,4 +49,17 @@ export const balance = {
     shakeMs: 100,
     shakeIntensity: 0.003,
   },
+  recruit: {
+    rarityWeights: {
+      common: 45,
+      uncommon: 30,
+      rare: 13,
+      veryRare: 7,
+      epic: 3.5,
+      legendary: 1.5,
+    },
+  },
+  collection: {
+    starterIds: [1, 4, 7],
+  },
 };

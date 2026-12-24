@@ -19,6 +19,9 @@ import {
   fireProjectile,
 } from '../attacks/projectile.js';
 import { shakeCamera } from '../effects/hitFeedback.js';
+import { addBackControl } from '../ui/backControl.js';
+
+const BACK_POSITION = { x: 4, y: 0, origin: [0, 0] };
 
 function createWallShapes(room, gameWidth, gameHeight) {
   const { width, height, wallThickness } = room;
@@ -69,6 +72,15 @@ export class Dungeon extends Phaser.Scene {
     this.createProjectiles();
     this.createEnemy();
     this.fireCooldown = createCooldown();
+    this.createBackControl();
+  }
+
+  createBackControl() {
+    addBackControl(this, {
+      ...BACK_POSITION,
+      label: this.registry.get('text').back,
+      onBack: () => this.scene.start('Menu'),
+    });
   }
 
   update() {

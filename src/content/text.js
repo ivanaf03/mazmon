@@ -1,0 +1,48 @@
+export const text = {
+  locale: 'es-ES',
+  percent: '{value} %',
+  back: 'Menú (Esc)',
+  menu: {
+    title: 'Mazmon',
+    play: 'Jugar',
+    wiki: 'Wiki',
+  },
+  wiki: {
+    unknown: '???',
+    number: 'Nº {number}',
+    rarity: 'Rareza: {rarity}',
+    chance: 'Probabilidad: {chance}',
+    token: 'Juega como ficha de retrato',
+    results: '{count} Pokémon',
+    noResults: 'Ningún Pokémon coincide',
+    anyType: 'Todos',
+    anyRarity: 'Todas',
+    filters: {
+      type: 'Tipo: {value}',
+      rarity: 'Rareza: {value}',
+      sort: 'Orden: {value}',
+      search: 'Buscar: {value}',
+      clear: 'Limpiar',
+    },
+    sorts: {
+      number: 'Número',
+      name: 'Nombre',
+      attack: 'Ataque',
+      health: 'Salud',
+      speed: 'Velocidad',
+    },
+    stats: {
+      attack: 'Ataque',
+      health: 'Salud',
+      speed: 'Velocidad',
+    },
+  },
+  rarities: {
+    common: 'Común',
+    uncommon: 'Poco común',
+    rare: 'Rara',
+    veryRare: 'Muy rara',
+    epic: 'Épica',
+    legendary: 'Legendaria',
+  },
+};
