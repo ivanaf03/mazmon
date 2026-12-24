@@ -68,7 +68,7 @@ Run loop (five floors, recruits are kept)
 - **Controls:** WASD to move, mouse to aim, left click for the first type's move and right click for the second. Keys 1, 2 and 3 switch Pokémon.
 - **Team:** up to three Pokémon. You control one and the others wait without taking damage. Each has its own health.
 - **Menu:** two options, _Play_ and _Wiki_.
-- **Wiki:** animated sprite, name, types, the three stats as bars, rarity and chance of appearing. Filter by type and rarity.
+- **Wiki:** three tabs. _Pokémon_: animated sprite, name, types, the three stats as bars, rarity and chance of appearing, with filters by type and rarity. _Tipos_: the 18 × 18 type chart, with what each type beats, fails against, fears and resists. _Movimientos_: the move of each type with its shape, numbers and effects, described from the data.
 - **Defeat:** the run ends when all three have fallen.
 - **Accounts:** optional. Without an account everything is saved in the browser.
 
@@ -189,6 +189,11 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 - **Enemies:** use the same moves you do, so each attack is programmed once.
 - **Recruited legendaries:** only have the moves of their types. Boss attacks live in the boss definition, not in the Pokémon, so they can never leak.
 - **Advantages:** ×1.5 when effective and ×0.67 when not, with no immunities and no stacking with dual types. A ×2 or a ×0 in real time frustrates more than it entertains.
+
+- **Damage order:** `power × (0.6 + 0.8 × Attack / 100)`, then × type advantage, then × critical (5 % base, ×1.5, an attack may set its own chance), then the modifiers in list order (weaken, later items), and only then round, with a minimum of 1. The critical roll uses the seeded `combat` channel of `core/random`.
+- **Attack data:** each attack is one file in `content/attacks/{type}.json` with power, cooldown, range, shape settings and effects. Status numbers (burn ticks, slow amount, durations) live in the effect entry of the attack. Global numbers (critical, multipliers, enemy warning) live in `balance.js`.
+- **Statuses:** burn, slow, stun and weaken live in the combatant state, advance with `delta`, refresh on reapply without stacking and are cleared on defeat.
+- **Balance check:** `npm run dps-table` prints the DPS of every attack. None may exceed the average by more than 25 %, except slow or short-range ones.
 
 Build **Ember, Water Gun and Razor Leaf** first (Ascuas, Pistola Agua and Hoja Afilada, the moves of your starters). They cover projectile, stream and fan, and the rest are variations.
 
@@ -523,7 +528,7 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 | I want to add                     | I touch                                                  | I do not touch                                   |
 | --------------------------------- | -------------------------------------------------------- | ------------------------------------------------ |
 | Another generation                | The generation number in `balance.js` and the sprite script | Code                                          |
-| A move with known shapes          | A file in `content/types`                                | `core` and `game`                                |
+| A move with known shapes          | A file in `content/attacks`                              | `core` and `game`                                |
 | An attack shape                   | A file in `game/attacks`                                 | The other shapes                                 |
 | A room                            | A Tiled map in `public/assets/rooms`                     | Code                                             |
 | An environment                    | A 40-piece sheet                                         | The maps                                         |
@@ -756,7 +761,7 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 3. Program the `projectile` and `stream` shapes, and with them Ember, Water Gun and Razor Leaf.
 4. Create the combat announcements (shoot, hit, take damage, defeat, room cleared) and connect the first effect, burn.
 5. Add the other four shapes: `cone`, `melee`, `area` and `beam`.
-6. Complete the 18 types in `content/types`. From here almost everything is data.
+6. Complete the 18 attacks in `content/attacks`, one per type. From here almost everything is data.
 7. Assign the second type to the right click.
 8. Make enemies attack with the same system, with a visual warning before shooting.
 9. Create two behaviors: chase for close attacks and keep distance for the rest.

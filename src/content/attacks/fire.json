@@ -1,0 +1,11 @@
+{
+  "id": "ember",
+  "name": "Ascuas",
+  "type": "fire",
+  "shape": "projectile",
+  "power": 8,
+  "cooldownMs": 300,
+  "range": 180,
+  "effects": [{ "id": "burn", "durationMs": 3000, "tickMs": 500, "power": 2 }],
+  "settings": { "speed": 220, "radius": 3 }
+}

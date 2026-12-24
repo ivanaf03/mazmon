@@ -1,0 +1,10 @@
+{
+  "id": "confusion",
+  "name": "Confusión",
+  "type": "psychic",
+  "shape": "projectile",
+  "power": 14,
+  "cooldownMs": 450,
+  "range": 220,
+  "settings": { "speed": 120, "radius": 4, "homingTurnRate": 4 }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "swift",
+  "name": "Rapidez",
+  "type": "normal",
+  "shape": "projectile",
+  "power": 9,
+  "cooldownMs": 300,
+  "range": 190,
+  "settings": { "speed": 230, "radius": 3, "homingTurnRate": 1.5 }
+}

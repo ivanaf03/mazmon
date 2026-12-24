@@ -1,0 +1,11 @@
+{
+  "id": "waterGun",
+  "name": "Pistola Agua",
+  "type": "water",
+  "shape": "stream",
+  "power": 3,
+  "cooldownMs": 650,
+  "range": 110,
+  "effects": [{ "id": "push", "speed": 90, "durationMs": 80 }],
+  "settings": { "speed": 260, "radius": 2, "droplets": 6, "durationMs": 300 }
+}

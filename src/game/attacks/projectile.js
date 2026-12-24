@@ -1,45 +1,34 @@
 import Phaser from 'phaser';
+import { angleBetween } from '../../core/movement/direction.js';
+import { drawAimLine } from './drawing.js';
+import { positionOf } from './targeting.js';
 
-const ABOVE_ACTORS_DEPTH = 1000;
-
-export function createProjectilePool(scene, config) {
-  const pool = scene.physics.add.group({ maxSize: config.poolSize });
-
-  for (let index = 0; index < config.poolSize; index += 1) {
-    const projectile = scene.add.circle(0, 0, config.radius, config.color);
-    projectile.setDepth(ABOVE_ACTORS_DEPTH);
-    pool.add(projectile);
-    projectile.body.setCircle(config.radius);
-    deactivateProjectile(projectile);
-  }
-
-  return pool;
+function fanAngles(baseAngle, { count, spreadDegrees }) {
+  if (count === 1) return [baseAngle];
+  const spread = Phaser.Math.DegToRad(spreadDegrees);
+  return Array.from(
+    { length: count },
+    (unused, index) => baseAngle - spread / 2 + (spread * index) / (count - 1),
+  );
 }
 
-export function deactivateProjectile(projectile) {
-  projectile.body.stop();
-  projectile.body.enable = false;
-  projectile.setActive(false).setVisible(false);
-}
-
-export function findProjectileHit(pool, target, hurtRadius) {
-  return pool
-    .getChildren()
-    .find(
-      (projectile) =>
-        projectile.active &&
-        Phaser.Math.Distance.Between(projectile.x, projectile.y, target.x, target.y) <= hurtRadius,
-    );
-}
-
-export function fireProjectile(pool, origin, target, speed) {
-  const projectile = pool.getFirstDead(false);
-  if (!projectile) return false;
-
-  const angle = Math.atan2(target.y - origin.y, target.x - origin.x);
-  projectile.body.enable = true;
-  projectile.body.reset(origin.x, origin.y);
-  projectile.setActive(true).setVisible(true);
-  projectile.body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
-  return true;
+export function createProjectileShape(kit) {
+  const projectiles = kit.createProjectiles(kit.visuals.pools.projectiles);
+  return {
+    animation: 'shoot',
+    perform(fighter, attack, aim) {
+      const baseAngle = angleBetween(fighter.actor, aim);
+      for (const angle of fanAngles(baseAngle, attack.settings)) {
+        projectiles.launch(fighter, attack, angle, attack.settings);
+      }
+    },
+    outline(graphics, fighter, attack, aim, style) {
+      const origin = positionOf(fighter);
+      const angle = angleBetween(origin, aim);
+      fanAngles(angle, attack.settings).forEach((lineAngle) =>
+        drawAimLine(graphics, origin, { angle: lineAngle, length: attack.range }, style),
+      );
+    },
+    update: projectiles.update,
+  };
 }

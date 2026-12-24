@@ -1,0 +1,10 @@
+{
+  "id": "dragonBreath",
+  "name": "Dragoaliento",
+  "type": "dragon",
+  "shape": "cone",
+  "power": 20,
+  "cooldownMs": 500,
+  "range": 40,
+  "settings": { "angleDegrees": 80 }
+}

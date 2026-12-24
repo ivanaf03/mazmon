@@ -17,8 +17,9 @@ export class Menu extends Phaser.Scene {
     const centerX = this.scale.width / 2;
     this.add.text(centerX, TITLE_Y, text.title, TEXT_STYLES.title).setOrigin(0.5);
     this.options = [
-      { label: text.play, target: 'Dungeon' },
+      { label: text.play, target: 'Dungeon', data: { testRoom: null } },
       { label: text.wiki, target: 'Wiki' },
+      ...(this.registry.get('devTools') ? [{ label: text.testRoom, target: 'TestSetup' }] : []),
     ];
     this.buttons = this.options.map((option, index) =>
       createButton(this, {
@@ -49,6 +50,7 @@ export class Menu extends Phaser.Scene {
   }
 
   choose(index) {
-    this.scene.start(this.options[index].target);
+    const { target, data } = this.options[index];
+    this.scene.start(target, data);
   }
 }

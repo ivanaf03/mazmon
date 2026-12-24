@@ -1,0 +1,11 @@
+{
+  "id": "disarmingVoice",
+  "name": "Voz Cautivadora",
+  "type": "fairy",
+  "shape": "area",
+  "power": 10,
+  "cooldownMs": 700,
+  "range": 52,
+  "effects": [{ "id": "weaken", "durationMs": 3000, "damageMultiplier": 0.7 }],
+  "settings": { "origin": "self", "radius": 52 }
+}

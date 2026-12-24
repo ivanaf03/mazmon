@@ -1,0 +1,10 @@
+{
+  "id": "flashCannon",
+  "name": "Foco Resplandor",
+  "type": "steel",
+  "shape": "beam",
+  "power": 16,
+  "cooldownMs": 550,
+  "range": 180,
+  "settings": { "width": 6 }
+}

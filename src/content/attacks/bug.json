@@ -1,0 +1,11 @@
+{
+  "id": "leechLife",
+  "name": "Chupavidas",
+  "type": "bug",
+  "shape": "melee",
+  "power": 14,
+  "cooldownMs": 450,
+  "range": 30,
+  "effects": [{ "id": "heal", "ratio": 0.3 }],
+  "settings": { "arcDegrees": 90 }
+}

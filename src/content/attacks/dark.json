@@ -1,0 +1,11 @@
+{
+  "id": "nightSlash",
+  "name": "Tajo Umbrío",
+  "type": "dark",
+  "shape": "melee",
+  "power": 12,
+  "cooldownMs": 400,
+  "range": 30,
+  "critChance": 0.35,
+  "settings": { "arcDegrees": 120 }
+}

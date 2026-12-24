@@ -1,0 +1,11 @@
+{
+  "id": "karateChop",
+  "name": "Golpe Kárate",
+  "type": "fighting",
+  "shape": "melee",
+  "power": 22,
+  "cooldownMs": 600,
+  "range": 30,
+  "effects": [{ "id": "stun", "durationMs": 350 }],
+  "settings": { "arcDegrees": 110 }
+}

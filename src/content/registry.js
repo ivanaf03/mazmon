@@ -1,8 +1,10 @@
+import { attackSchema } from './attackSchema.js';
 import { TYPE_IDS, pokemonSchema, spriteSchema, typeSchema } from './schemas.js';
 
 const POKEMON_FILE = 'pokemon.json';
 const SPRITES_FOLDER = 'sprites/';
 const TYPES_FOLDER = 'types/';
+const ATTACKS_FOLDER = 'attacks/';
 const SEPARATOR = ' › ';
 const NO_ENTRIES = Object.freeze([]);
 
@@ -88,6 +90,21 @@ function readTypeChart(files, errors) {
   return Object.fromEntries(present.map((id) => [id, typesById.get(id).value]));
 }
 
+function readAttacks(files, errors) {
+  const attacksByType = new Map();
+  const attacksById = readFolder(files, ATTACKS_FOLDER, attackSchema, errors);
+  for (const { value, location } of attacksById.values()) {
+    if (attacksByType.has(value.type)) {
+      errors.push(`${location}${SEPARATOR}type: Type ${value.type} already has an attack`);
+      continue;
+    }
+    attacksByType.set(value.type, value);
+  }
+  const missing = TYPE_IDS.filter((type) => !attacksByType.has(type));
+  missing.forEach((type) => errors.push(`attacks${SEPARATOR}${type}: Missing attack`));
+  return attacksByType;
+}
+
 function groupBy(list, keysOf) {
   const groups = new Map();
   for (const item of list) {
@@ -100,8 +117,9 @@ function groupBy(list, keysOf) {
   return groups;
 }
 
-function createLookups(pokemonById, typeChart) {
+function createLookups({ pokemonById, typeChart, attacksByType }) {
   const all = deepFreeze([...pokemonById.values()]);
+  const attacks = deepFreeze([...attacksByType.values()]);
   const byType = groupBy(all, (pokemon) => pokemon.types);
   const byRarity = groupBy(all, (pokemon) => [pokemon.rarity]);
 
@@ -114,6 +132,11 @@ function createLookups(pokemonById, typeChart) {
     },
     pokemonOfType: (type) => byType.get(type) ?? NO_ENTRIES,
     pokemonOfRarity: (rarity) => byRarity.get(rarity) ?? NO_ENTRIES,
+    allAttacks: () => attacks,
+    attackForType(type) {
+      if (!attacksByType.has(type)) throw new Error(`No attack for type ${type}`);
+      return attacksByType.get(type);
+    },
   });
 }
 
@@ -122,15 +145,16 @@ export function buildRegistry(files) {
   const pokemonById = readPokemon(files, errors);
   attachSprites(files, pokemonById, errors);
   const typeChart = readTypeChart(files, errors);
+  const attacksByType = readAttacks(files, errors);
   if (errors.length > 0) {
     throw new Error(`Invalid content (${errors.length} errors):\n${errors.join('\n')}`);
   }
-  return createLookups(pokemonById, typeChart);
+  return createLookups({ pokemonById, typeChart, attacksByType });
 }
 
-const contentFiles = import.meta.glob(['./pokemon.json', './sprites/*.json', './types/*.json'], {
-  eager: true,
-  import: 'default',
-});
+const contentFiles = import.meta.glob(
+  ['./pokemon.json', './sprites/*.json', './types/*.json', './attacks/*.json'],
+  { eager: true, import: 'default' },
+);
 
 export const pokedex = buildRegistry(contentFiles);

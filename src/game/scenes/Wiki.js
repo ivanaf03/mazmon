@@ -8,12 +8,14 @@ import { addBackControl } from '../ui/backControl.js';
 import { createDetailPanel } from '../wiki/detailPanel.js';
 import { createFilterBar } from '../wiki/filterBar.js';
 import { createWikiGrid } from '../wiki/grid.js';
+import { addWikiTabs } from '../wiki/tabs.js';
 
 const LAYOUT = {
-  filterBar: { x: 4, y: 2 },
-  back: { x: 476, y: 17, origin: [1, 0] },
-  grid: { x: 4, y: 34, columns: 6, rows: 5, cellSize: 44 },
-  detail: { x: 276, y: 34, width: 200, height: 232 },
+  tabs: { x: 4, y: 0, width: 472 },
+  filterBar: { x: 4, y: 18 },
+  back: { x: 476, y: 0, origin: [1, 0] },
+  grid: { x: 4, y: 48, columns: 6, rows: 5, cellSize: 44 },
+  detail: { x: 276, y: 48, width: 200, height: 218 },
 };
 
 export class Wiki extends Phaser.Scene {
@@ -36,6 +38,7 @@ export class Wiki extends Phaser.Scene {
   }
 
   create() {
+    addWikiTabs(this, { ...LAYOUT.tabs, text: this.text, current: 'pokemon' });
     this.portraits = createPortraitLoader(this, this.pokedex.typeChart);
     this.detail = createDetailPanel(this, {
       ...LAYOUT.detail,
