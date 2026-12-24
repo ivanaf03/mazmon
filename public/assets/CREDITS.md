@@ -6,6 +6,10 @@ Mazmon is a fan project with no relation to Nintendo, Creatures Inc., GAME FREAK
 
 - Stats, types and names: [PokeAPI](https://pokeapi.co), through `src/content/pokemon.json`.
 
+## Font
+
+- `fonts/monogram-extended.ttf`: [monogram](https://datagoblin.itch.io/monogram) by Vinícius Menézio (datagoblin), under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [gitlab.com/datagoblin/monogram](https://gitlab.com/datagoblin/monogram).
+
 ## Pokémon sprites and portraits
 
 From [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab), under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): attribution required, no commercial use. Sheets are joined into one image per Pokémon by `tools/fetch-pokemon.js`. Pokémon without a usable sheet play as a token: their portrait, cut into a circle, scaled down and framed with a ring; that is an adaptation of the portrait, credited in the Portrait column. `CHUNSOFT` marks sprites taken from the original Mystery Dungeon games.

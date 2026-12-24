@@ -1,3 +1,14 @@
+import Phaser from 'phaser';
+
+const NAVIGATION_KEYS = {
+  up: ['UP', 'W'],
+  down: ['DOWN', 'S'],
+  left: ['LEFT', 'A'],
+  right: ['RIGHT', 'D'],
+  confirm: ['ENTER', 'SPACE'],
+  back: ['ESC'],
+};
+
 function setNormalized(target, x, y) {
   const length = Math.hypot(x, y);
   target.x = length > 0 ? x / length : 0;
@@ -17,4 +28,12 @@ export function createInput(input) {
   }
 
   return { read };
+}
+
+export function listenNavigation(keyboard, handlers) {
+  const bindings = Object.entries(handlers).flatMap(([intent, handler]) =>
+    NAVIGATION_KEYS[intent].map((key) => [Phaser.Input.Keyboard.Events.KEY_DOWN + key, handler]),
+  );
+  bindings.forEach(([event, handler]) => keyboard.on(event, handler));
+  return () => bindings.forEach(([event, handler]) => keyboard.off(event, handler));
 }

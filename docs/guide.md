@@ -14,9 +14,9 @@ Nothing is pending. Each row says what was chosen and what it implies. Changing 
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- |
 | Name                        | Mazmon                                                                                                                       | Folder, repository and title                                                                                                              | 1      | Decided |
 | Odds per rarity             | 45 / 30 / 13 / 7 / 3.5 / 1.5                                                                                                 | They add up to 100 and keep the 1.5 % legendary                                                                                           | 3      | Decided |
-| Which Pokémon are in        | All 1025, each with a sheet or a portrait token. Develop on Kanto (151) first                                                | The generation limit is one number in `balance.js`. Going from 151 to 1025 needs no code changes                                          | 3      | Decided |
+| Which Pokémon are in        | All 1025 from phase 4, each with a sheet or a portrait token                                                                 | The pool is every Pokémon in `pokemon.json`. Kanto (151) stays only as a reference in the rarity table                                    | 3      | Decided |
 | Weak legendaries            | They stay legendary                                                                                                          | Cosmog shares the 1.5 % with the rest, but never becomes a boss because it does not reach the minimum stat sum                            | 3 and 9 | Decided |
-| After Kanto                 | All generations at once                                                                                                      | A given legendary drops from 0.30 % to 0.017 % per ally                                                                                   | 3      | Decided |
+| After Kanto                 | All generations at once                                                                                                      | A given legendary drops from 0.30 % to 0.016 % per ally                                                                                   | 3      | Decided |
 | Source of stats             | PokeAPI, with WikiDex as a cross-check. Already baked into the `pokemon.json` of the resource pack                           | PokeAPI gives structured data. On WikiDex it is easy to read the Pokémon GO stats by mistake                                              | 3      | Decided |
 | Where defenses go           | Inside Health                                                                                                                | Only three stats. The alternative was Defense as a fourth                                                                                 | 3      | Decided |
 | Pokémon without sprites     | Playable: partial sheets with at least `Idle`, and a portrait token for the rest                                             | All 1025 can appear. Running `fetch-pokemon.js` again replaces each token with the real sprite when SpriteCollab draws it                 | 3      | Decided |
@@ -110,14 +110,14 @@ These rows are the reference cases for the **Key check** of the conversion.
 
 Rarity comes from the sum of the six original stats. Legendaries and mythicals are flagged separately, because PokeAPI already marks them.
 
-| Rarity    | Original sum | Chance | Kanto (151) | All usable (975) | Each one, Kanto | Each one, all usable |
-| --------- | ------------ | ------ | ----------- | ---------------- | --------------- | -------------------- |
-| Common    | Under 330    | 45 %   | 48          | 264              | 0.94 %          | 0.17 %               |
-| Uncommon  | 330 to 429   | 30 %   | 33          | 193              | 0.91 %          | 0.16 %               |
-| Rare      | 430 to 489   | 13 %   | 25          | 174              | 0.52 %          | 0.075 %              |
-| Very rare | 490 to 519   | 7 %    | 26          | 128              | 0.27 %          | 0.055 %              |
-| Epic      | 520 or more  | 3.5 %  | 14          | 126              | 0.25 %          | 0.028 %              |
-| Legendary | Flagged      | 1.5 %  | 5           | 90               | 0.30 %          | 0.017 %              |
+| Rarity    | Original sum | Chance | Kanto (151) | All (1025) | Each one, Kanto | Each one, all |
+| --------- | ------------ | ------ | ----------- | ---------- | --------------- | ------------- |
+| Common    | Under 330    | 45 %   | 48          | 267        | 0.94 %          | 0.17 %        |
+| Uncommon  | 330 to 429   | 30 %   | 33          | 203        | 0.91 %          | 0.15 %        |
+| Rare      | 430 to 489   | 13 %   | 25          | 186        | 0.52 %          | 0.070 %       |
+| Very rare | 490 to 519   | 7 %    | 26          | 141        | 0.27 %          | 0.050 %       |
+| Epic      | 520 or more  | 3.5 %  | 14          | 134        | 0.25 %          | 0.026 %       |
+| Legendary | Flagged      | 1.5 %  | 5           | 94         | 0.30 %          | 0.016 %       |
 
 - **Two rolls:** first the rarity, then a random Pokémon within it. The last columns are what the wiki shows, and they are calculated, never typed by hand.
 - **Edge cases:** ultra beasts and paradox Pokémon are not flagged legendary, so they come out as epic. Some legendaries are very weak (Cosmog has a total of 200, Meltan 300) and stay legendary.
@@ -291,7 +291,7 @@ Of the 90 usable legendaries, 36 can be bosses on floors 1 to 3, 24 on floor 4 a
 | Kanto only           | 8       | 11      | 13      | 14      | 16      |
 | Up to Johto          | 10      | 14      | 16      | 18      | 18      |
 | Up to Hoenn          | 15      | 18      | 18      | 18      | 18      |
-| All (975 usable)     | 18      | 18      | 18      | 18      | 18      |
+| All (1025)           | 18      | 18      | 18      | 18      | 18      |
 
 - On Kanto floor 1 you get Normal, Flying, Poison, Ground, Bug, Water, Grass and Psychic. Fire stays at the door with two.
 - **Kanto has no Dark Pokémon and only two Steel ones**, so those types have no room of their own until you add more generations.
@@ -743,9 +743,9 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 4. Calculate the chance with the same function the recruiting will use. Never type it by hand.
 5. Show unrecruited Pokémon as a silhouette, with only number, rarity and chance. Pokémon that play as a portrait token say so on their sheet.
 6. Add filters by type and rarity, and mouse wheel scrolling.
-7. Load the big sprites only when a sheet opens. All 151 at once would make you wait a long time.
+7. Load the big sprites only when a sheet opens. All 1025 at once would make you wait a long time.
 
-**Done when:** you walk through all 151 without errors and the chances add up to 100.
+**Done when:** you walk through all 1025 without errors and the chances add up to 100.
 
 ### Phase 5. Types and moves
 

@@ -1,0 +1,39 @@
+export const FONT = {
+  family: 'monogram',
+  url: 'assets/fonts/monogram-extended.ttf',
+};
+
+const BODY_SIZE = '16px';
+const TITLE_SIZE = '32px';
+
+export const COLORS = {
+  text: '#e8e8f0',
+  muted: '#8a8aa0',
+  highlight: '#ffd84a',
+  outline: '#15151f',
+};
+
+export const FILLS = {
+  panel: 0x26263a,
+  cell: 0x3a3a52,
+  hiddenCell: 0x15151f,
+  selection: 0xffd84a,
+  field: 0x15151f,
+  barTrack: 0x15151f,
+  barFill: 0x7ec850,
+  unknownType: 0x4a4a5a,
+  silhouette: 0x0d0d14,
+};
+
+export const TEXT_STYLES = {
+  title: { fontFamily: FONT.family, fontSize: TITLE_SIZE, color: COLORS.text },
+  body: { fontFamily: FONT.family, fontSize: BODY_SIZE, color: COLORS.text },
+  muted: { fontFamily: FONT.family, fontSize: BODY_SIZE, color: COLORS.muted },
+  chip: {
+    fontFamily: FONT.family,
+    fontSize: BODY_SIZE,
+    color: COLORS.text,
+    stroke: COLORS.outline,
+    strokeThickness: 2,
+  },
+};
