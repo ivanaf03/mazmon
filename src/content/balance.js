@@ -86,4 +86,19 @@ export const balance = {
   collection: {
     starterIds: [1, 4, 7],
   },
+  dungeon: {
+    layout: {
+      grid: { width: 9, height: 8 },
+      startCell: { x: 4, y: 3 },
+      branchSkipChance: 0.5,
+      minBossDistance: 2,
+      maxAttempts: 500,
+    },
+    encounters: {
+      minimumPerType: 3,
+      weightPower: 2,
+    },
+    restHealRatio: 0.5,
+    transitionFadeMs: 150,
+  },
 };

@@ -1,5 +1,5 @@
 import { attackSchema } from './attackSchema.js';
-import { readEnvironments, readRooms } from './places.js';
+import { readEnvironments, readFloors, readRooms } from './places.js';
 import { SEPARATOR, addUnique, deepFreeze, readFolder, validate } from './readFiles.js';
 import { TYPE_IDS, pokemonSchema, spriteSchema, typeSchema } from './schemas.js';
 
@@ -85,9 +85,10 @@ function lookupOrThrow(map, key, label) {
   return map.get(key);
 }
 
-function placeLookups({ typeChart, environmentsById, rooms }) {
+function placeLookups({ typeChart, environmentsById, rooms, floors }) {
   const environments = deepFreeze([...environmentsById.values()]);
   const frozenRooms = deepFreeze(rooms);
+  const frozenFloors = deepFreeze(floors);
   const roomsById = new Map(frozenRooms.map((room) => [room.id, room]));
   const roomsByClass = groupBy(frozenRooms, (room) => [room.roomClass]);
   return {
@@ -98,6 +99,7 @@ function placeLookups({ typeChart, environmentsById, rooms }) {
     allRooms: () => frozenRooms,
     getRoom: (id) => lookupOrThrow(roomsById, id, 'room'),
     roomsOfClass: (roomClass) => roomsByClass.get(roomClass) ?? NO_ENTRIES,
+    allFloors: () => frozenFloors,
   };
 }
 
@@ -128,11 +130,12 @@ export function buildRegistry(files) {
   const attacksByType = readAttacks(files, errors);
   const environmentsById = readEnvironments(files, typesById, errors);
   const rooms = readRooms(files, errors);
+  const floors = readFloors(files, environmentsById, errors);
   if (errors.length > 0) {
     throw new Error(`Invalid content (${errors.length} errors):\n${errors.join('\n')}`);
   }
   const typeChart = typeChartOf(typesById);
-  return createLookups({ pokemonById, typeChart, attacksByType, environmentsById, rooms });
+  return createLookups({ pokemonById, typeChart, attacksByType, environmentsById, rooms, floors });
 }
 
 const contentFiles = import.meta.glob(
@@ -143,6 +146,7 @@ const contentFiles = import.meta.glob(
     './attacks/*.json',
     './environments/*.json',
     './rooms/*.json',
+    './floors/*.json',
   ],
   { eager: true, import: 'default' },
 );

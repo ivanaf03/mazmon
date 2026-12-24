@@ -1,0 +1,7 @@
+{
+  "id": 5,
+  "rooms": 10,
+  "enemyCap": null,
+  "budget": 300,
+  "environment": "ruins"
+}

@@ -1,0 +1,7 @@
+{
+  "id": 4,
+  "rooms": 10,
+  "enemyCap": 60,
+  "budget": 240,
+  "environment": "volcano"
+}

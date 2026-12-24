@@ -17,7 +17,7 @@ export class Menu extends Phaser.Scene {
     const centerX = this.scale.width / 2;
     this.add.text(centerX, TITLE_Y, text.title, TEXT_STYLES.title).setOrigin(0.5);
     this.options = [
-      { label: text.play, target: 'Dungeon', data: { testRoom: null } },
+      { label: text.play, target: 'Dungeon', data: { run: null } },
       { label: text.wiki, target: 'Wiki' },
       ...(this.registry.get('devTools') ? [{ label: text.testRoom, target: 'TestSetup' }] : []),
     ];

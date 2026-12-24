@@ -1,10 +1,7 @@
+import { pickOne } from '../../core/random/pick.js';
 import { sidesFromMask } from '../../core/rooms/doors.js';
 
 export const ALL_DOORS_MASK = 0b1111;
-
-function pickOne(list, roll) {
-  return list[Math.floor(roll() * list.length)];
-}
 
 export function sideNames(layout) {
   return Object.keys(layout.doors);

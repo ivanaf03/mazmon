@@ -2,6 +2,7 @@ const FNV_OFFSET = 2166136261;
 const FNV_PRIME = 16777619;
 const MULBERRY_INCREMENT = 0x6d2b79f5;
 const UINT32_RANGE = 4294967296;
+const FLOOR_CHANNELS = ['map', 'encounters', 'allies', 'boss'];
 
 function hashChannel(seed, name) {
   let hash = (FNV_OFFSET ^ seed) >>> 0;
@@ -29,4 +30,11 @@ export function createRandom(seed) {
       return channels.get(name);
     },
   };
+}
+
+export function floorRandom(seed, floor) {
+  const random = createRandom(seed);
+  return Object.fromEntries(
+    FLOOR_CHANNELS.map((name) => [name, random.channel(`${name}/${floor}`)]),
+  );
 }

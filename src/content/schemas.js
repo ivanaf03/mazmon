@@ -126,6 +126,14 @@ function hasNoOverlap(type) {
 const ENVIRONMENT_ID = /^[a-z]+$/;
 const TILESET_PATH = /^tilesets\/[a-z]+\.png$/;
 
+export const floorSchema = z.strictObject({
+  id: positiveInteger,
+  rooms: positiveInteger,
+  enemyCap: stat.nullable(),
+  budget: positiveInteger,
+  environment: z.string().regex(ENVIRONMENT_ID),
+});
+
 export const environmentSchema = z.strictObject({
   id: z.string().regex(ENVIRONMENT_ID),
   name: z.string().min(1),

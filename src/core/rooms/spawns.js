@@ -9,13 +9,16 @@ function shuffled(list, roll) {
   return copy;
 }
 
-export function pickSpawns(spawns, { name, count }, roll) {
-  const candidates = spawns.filter((spawn) => spawn.name === name);
-  return shuffled(candidates, roll).slice(0, count);
+export function spawnsNamed(spawns, name) {
+  return spawns.filter((spawn) => spawn.name === name);
 }
 
-export function entryTile(layout, sides) {
-  const used = layout.entryOrder.find((side) => sides[side] !== DOOR_STATES.wall);
+export function pickSpawns(spawns, { name, count }, roll) {
+  return shuffled(spawnsNamed(spawns, name), roll).slice(0, count);
+}
+
+export function entryTile(layout, sides, entrySide = null) {
+  const used = entrySide ?? layout.entryOrder.find((side) => sides[side] !== DOOR_STATES.wall);
   const door = layout.doors[used ?? layout.entryOrder[0]];
   const tile = middleTile(door);
   return { x: tile.x + door.inward.x, y: tile.y + door.inward.y };

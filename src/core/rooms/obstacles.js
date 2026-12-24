@@ -1,4 +1,4 @@
-import { EMPTY_PIECE, propertiesAt } from './tiles.js';
+import { EMPTY_PIECE, propertiesAt, tileKey } from './tiles.js';
 
 function anchorOf(room, layer, tile) {
   const { anchorX = 0, anchorY = 0 } = propertiesAt(room, layer, tile.x, tile.y);
@@ -34,4 +34,12 @@ export function obstacleRemoval(room, x, y) {
   const layer = room.rules.breakableLayer;
   const anchor = anchorOf(room, layer, { x, y });
   return partsOf(room, layer, anchor).map((part) => ({ ...part, piece: EMPTY_PIECE }));
+}
+
+export function removalKeys(room, removal) {
+  return removal.map(({ x, y }) => tileKey(room, x, y));
+}
+
+export function removalFromKeys(room, keys) {
+  return keys.map((key) => ({ x: key % room.width, y: Math.floor(key / room.width), piece: EMPTY_PIECE }));
 }
