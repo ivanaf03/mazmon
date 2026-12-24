@@ -1,0 +1,34 @@
+---
+name: new-attack
+description: Create or change a move, an attack shape or a combat effect. Use when talking about attacks, types, status effects or type advantages. Boss attacks go through new-boss.
+argument-hint: [move name]
+---
+
+Attack requested: $ARGUMENTS
+
+The move table (type, move, shape, effect, environment) and the rules are in `docs/guide.md`, "Types and moves". The six shapes are projectile, stream, cone, melee, area and beam.
+
+## First, classify
+
+- Shape and effect already exist: only a data file in `src/content/types`. Do not touch code.
+- New effect: a file in `src/core/combat/effects`, connected to a combat announcement (on shoot, on hit, on taking damage, on defeat, on room cleared).
+- New shape: a file in `src/game/attacks`. First ask whether combining the six current shapes is enough.
+- Boss attack: use `new-boss`. It lives in `src/content/bosses`, never in the Pokémon's record.
+
+## Requirements
+
+- The same attack works for the player and for enemies.
+- Enemies warn before attacking.
+- Power, cooldown and duration are data in `content`, with balance values in `balance.js`.
+- An effect's duration updates with `delta` and dies with the actor.
+- Damage goes through the damage function in `core/combat`, with the soft type advantage: x1.5 effective, x0.67 resisted, no immunities, no stacking.
+- A single-type Pokémon only has the left-click move, which recharges 20 % faster. Two types: first on left click, second on right click.
+- Recruited legendaries only have the moves of their types.
+
+## Check
+
+1. The damage and the effect behave as designed. Automated tests are off for now, so verify with a throwaway script in `tools/` or in the test room.
+2. A recruited legendary still has only the moves of its types.
+3. It can be told apart from the rest in the test room.
+4. Compare its damage per second with the other moves and warn if it differs by more than 25 %.
+5. Run `npm run lint`.

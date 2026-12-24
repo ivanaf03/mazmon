@@ -1,0 +1,920 @@
+# Mazmon: complete guide to the Pokémon roguelite
+
+Dec 24, 2026 · @Iván
+
+A room-based roguelite in the style of _Isaac_, built with JavaScript and Phaser 4, with rarity-based recruiting and an in-game wiki. It is built in 12 phases, and each one ends in something you can play or test.
+
+This guide is the design reference. The procedures live in the project skills (see [Skills](#skills)). If this guide and a skill disagree, fix the skill. If this guide and the interactive design book (the Mazmon artifact) disagree, the artifact wins, because it holds the latest decisions.
+
+## Decisions
+
+Nothing is pending. Each row says what was chosen and what it implies. Changing a row only affects the phase listed.
+
+| Decision                    | Chosen                                                                                                                       | What it implies                                                                                                                           | Phase  | Status  |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- |
+| Name                        | Mazmon                                                                                                                       | Folder, repository and title                                                                                                              | 1      | Decided |
+| Odds per rarity             | 45 / 30 / 13 / 7 / 3.5 / 1.5                                                                                                 | They add up to 100 and keep the 1.5 % legendary                                                                                           | 3      | Decided |
+| Which Pokémon are in        | All 1025, but only the 975 with usable sprites can appear. Develop on Kanto (151) first                                      | The generation limit is one number in `balance.js`. Going from 151 to 975 needs no code changes                                           | 3      | Decided |
+| Weak legendaries            | They stay legendary                                                                                                          | Cosmog shares the 1.5 % with the rest, but never becomes a boss because it does not reach the minimum stat sum                            | 3 and 9 | Decided |
+| After Kanto                 | All generations at once                                                                                                      | A given legendary drops from 0.30 % to 0.017 % per ally                                                                                   | 3      | Decided |
+| Source of stats             | PokeAPI, with WikiDex as a cross-check. Already baked into the `pokemon.json` of the resource pack                           | PokeAPI gives structured data. On WikiDex it is easy to read the Pokémon GO stats by mistake                                              | 3      | Decided |
+| Where defenses go           | Inside Health                                                                                                                | Only three stats. The alternative was Defense as a fourth                                                                                 | 3      | Decided |
+| Pokémon without sprites     | Wiki only, as "coming soon"                                                                                                  | They never appear in rooms, bosses or allies. Running `fetch-pokemon.js` again picks up any that get sprites later                        | 4      | Decided |
+| In-game wiki                | Silhouette until recruited                                                                                                   | Number, silhouette, rarity and chance are visible. Name and stats appear after recruiting                                                 | 4      | Decided |
+| Type advantages             | Yes, soft: ×1.5 and ×0.67                                                                                                    | No immunities and no stacking with dual types. It gives meaning to typed rooms and to swapping Pokémon                                    | 5      | Decided |
+| Tile size                   | 16 px                                                                                                                        | Pokémon-style tilesets with a clear license are 16. Mystery Dungeon ones use 24                                                           | 6      | Decided |
+| Where the boss is           | One at the end of each floor                                                                                                 | A dungeon is 5 floors. Bosses get stronger on every floor                                                                                 | 7 and 9 | Decided |
+| The three starters          | You own all three but pick one to start a run                                                                                | You enter the dungeon with a single Pokémon, so recruiting feels exciting                                                                 | 8      | Decided |
+| Where recruits come from    | The whole game, by rarity only                                                                                               | If they depended on room type, the chance shown in the wiki would stop being true                                                         | 8      | Decided |
+| Ally from the boss          | None. Only the 15 % after each combat room                                                                                   | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
+| Duplicate ally              | Usable for that run, no reward                                                                                               | The card says you already own it. The collection does not change                                                                          | 8      | Decided |
+| On death                    | Recruits stay in your collection forever                                                                                     | A reason to play again. The alternative, losing them, is harsher                                                                          | 8 and 10 | Decided |
+| Evolutions                  | Not for now                                                                                                                  | Each stage is already a different Pokémon in the wiki. Can be added later as an item (stones)                                             | Future | Decided |
+| Accounts                    | Google sign-in through Supabase, optional                                                                                    | No passwords and no mail server. The game works without an account                                                                        | 11     | Decided |
+| Who plays                   | You and your friends                                                                                                         | Private repository and Vercel-protected deployment with a shareable link                                                                  | 12     | Decided |
+| Language                    | Docs, skills and code in English. Player-facing text in Spanish                                                              | Pokémon and move names stay as in the Spanish games                                                                                       | All    | Decided |
+| Lint and tests              | ESLint is required. Automated tests are off for now                                                                          | See "Checks without tests" below                                                                                                          | All    | Decided |
+| Skills                      | `.claude/skills` is the only source of truth                                                                                 | The guide describes them but never copies their text                                                                                      | All    | Decided |
+
+### Checks without tests
+
+Vitest stays installed, but nothing in the workflow requires it. Wherever this guide says **Key check**, verify it with a throwaway script in `tools/` or by hand. When you turn tests on, those checks become the first ones to write. `npm run lint` is the one automatic gate: run it before finishing any change.
+
+## The game
+
+You enter a room, the doors close, you defeat everyone, and you choose where to go next. At the end of each floor a legendary waits.
+
+```text
+Run loop (five floors, recruits are kept)
+
+  Menu: Play / Wiki
+        |
+  Pick your leader (one of your collection)
+        |
+  +-> Room of a type ---> defeat everyone ---> maybe an ally (15 %)
+  |        |                                          |
+  |        +-- rooms left on this floor <-------------+
+  |                                                   |
+  |                                    floor explored v
+  +---- floors 1 to 4 <------------------ Legendary boss
+                                                |
+                                      floor 5 cleared
+                                                v
+                                         End of the run ---> Collection (always saved)
+
+  If all three team members fall at any point, the run ends too.
+```
+
+- **Controls:** WASD to move, mouse to aim, left click for the first type's move and right click for the second. Keys 1, 2 and 3 switch Pokémon.
+- **Team:** up to three Pokémon. You control one and the others wait without taking damage. Each has its own health.
+- **Menu:** two options, _Play_ and _Wiki_.
+- **Wiki:** animated sprite, name, types, the three stats as bars, rarity and chance of appearing. Filter by type and rarity.
+- **Defeat:** the run ends when all three have fallen.
+- **Accounts:** optional. Without an account everything is saved in the browser.
+
+## Stats and rarity
+
+The six original stats are reduced to three ratings from 0 to 100. The numbers here come from PokeAPI data for all 1025 Pokémon.
+
+### From six stats to three
+
+1. **Attack:** 70 % of the higher of Attack and Special Attack, plus 30 % of the lower. Neither physical nor special attackers are penalized.
+2. **Health:** 50 % of HP, 25 % of Defense and 25 % of Special Defense.
+3. **Speed:** the original, unchanged.
+
+Each result is mapped to the scale with these limits. Anything outside is clamped to 1 or 100.
+
+| Rating | Is 0 at | Is 100 at | Example: Bulbasaur                              |
+| ------ | ------- | --------- | ----------------------------------------------- |
+| Attack | 20      | 150       | 0.7 × 65 + 0.3 × 49 = 60.2 → **31**             |
+| Health | 25      | 125       | 0.5 × 45 + 0.25 × 49 + 0.25 × 65 = 51 → **26**  |
+| Speed  | 5       | 150       | 45 → **28**                                     |
+
+Very few Pokémon are clamped: Rayquaza and Deoxys touch 100 in attack, seven reach it in health and five in speed. The limits work for every generation, so nothing needs recalculating.
+
+| Pokémon    | Attack | Health | Speed | Average | Rarity    |
+| ---------- | ------ | ------ | ----- | ------- | --------- |
+| Bulbasaur  | 31     | 26     | 28    | 28      | Common    |
+| Charmander | 29     | 18     | 41    | 29      | Common    |
+| Squirtle   | 23     | 29     | 26    | 26      | Common    |
+| Pikachu    | 26     | 15     | 59    | 33      | Common    |
+| Gengar     | 70     | 39     | 72    | 60      | Very rare |
+| Snorlax    | 59     | 99     | 17    | 58      | Epic      |
+| Charizard  | 63     | 55     | 66    | 61      | Epic      |
+| Articuno   | 55     | 76     | 55    | 62      | Legendary |
+| Mewtwo     | 93     | 73     | 86    | 84      | Legendary |
+
+These rows are the reference cases for the **Key check** of the conversion.
+
+### How rarity is decided
+
+Rarity comes from the sum of the six original stats. Legendaries and mythicals are flagged separately, because PokeAPI already marks them.
+
+| Rarity    | Original sum | Chance | Kanto (151) | All usable (975) | Each one, Kanto | Each one, all usable |
+| --------- | ------------ | ------ | ----------- | ---------------- | --------------- | -------------------- |
+| Common    | Under 330    | 45 %   | 48          | 264              | 0.94 %          | 0.17 %               |
+| Uncommon  | 330 to 429   | 30 %   | 33          | 193              | 0.91 %          | 0.16 %               |
+| Rare      | 430 to 489   | 13 %   | 25          | 174              | 0.52 %          | 0.075 %              |
+| Very rare | 490 to 519   | 7 %    | 26          | 128              | 0.27 %          | 0.055 %              |
+| Epic      | 520 or more  | 3.5 %  | 14          | 126              | 0.25 %          | 0.028 %              |
+| Legendary | Flagged      | 1.5 %  | 5           | 90               | 0.30 %          | 0.017 %              |
+
+- **Two rolls:** first the rarity, then a random Pokémon within it. The last columns are what the wiki shows, and they are calculated, never typed by hand.
+- **Edge cases:** ultra beasts and paradox Pokémon are not flagged legendary, so they come out as epic. Some legendaries are very weak (Cosmog has a total of 200, Meltan 300) and stay legendary.
+- **Real pace:** with 30 combat rooms per run and 15 % per room you get 4.5 allies per complete run, and in 1,000 simulated runs a legendary every 13 runs.
+
+### From rating to gameplay
+
+The rating is not used directly. A formula turns it into gameplay values, and that formula is what you will tune while balancing.
+
+| Gameplay value | Starting formula                    | With rating 30    | With rating 90     |
+| -------------- | ----------------------------------- | ----------------- | ------------------ |
+| Damage per hit | power × (0.6 + 0.8 × Attack / 100)  | 8.4 with power 10 | 13.2 with power 10 |
+| Player health  | 80 + 1.2 × Health                   | 116               | 188                |
+| Enemy health   | 20 + 0.6 × Health                   | 38                | 74                 |
+| Player speed   | 110 + 0.9 × Speed, in px/s          | 137               | 191                |
+| Enemy speed    | 60 % of the player's                | 82                | 115                |
+
+At three shots per second, a floor 1 enemy falls in about 1.5 seconds if every shot lands. These are starting values, untested in play: tune them in phase 2 and again in phase 10, only inside `balance.js`.
+
+### The `pokemon.json` file
+
+The resource pack ships one file with all 1025 entries, using compact keys. It stays exactly as delivered. The zod schema in `schemas.js` reads it and converts it to English fields, so the rest of the code never sees the short keys.
+
+| Key  | Meaning                                                                    | English field in code |
+| ---- | -------------------------------------------------------------------------- | --------------------- |
+| `id` | National Pokédex number                                                    | `id`                  |
+| `nombre` | Spanish name                                                           | `name`                |
+| `en` | English name, only when it differs                                         | `englishName`         |
+| `g`  | Generation, 1 to 9                                                         | `generation`          |
+| `t`  | Types, as indexes 0 to 17 (order below)                                    | `types`               |
+| `b`  | Six original stats: HP, Attack, Defense, Sp. Atk, Sp. Def, Speed          | `base`                |
+| `n`  | The three ratings: Attack, Health, Speed                                   | `stats`               |
+| `r`  | Rarity, 0 (common) to 5 (legendary)                                        | `rarity`              |
+| `s`  | Sprite status: 2 complete, 1 some animation missing, 0 no usable sprites   | `spriteStatus`        |
+| `f`  | Animations that are missing, when `s` is 1                                 | `missingAnimations`   |
+| `c`  | Alternate sprite folder, for the few with sprites only in another form     | `spriteFolder`        |
+
+Type index order: 0 Normal, 1 Fighting, 2 Flying, 3 Poison, 4 Ground, 5 Rock, 6 Bug, 7 Ghost, 8 Steel, 9 Fire, 10 Water, 11 Grass, 12 Electric, 13 Psychic, 14 Ice, 15 Dragon, 16 Dark, 17 Fairy.
+
+## Types and moves
+
+Each type has one move with a way of attacking and an effect. The 18 combinations come from only six attack shapes, which is what you actually program.
+
+| Type     | Move (shown in Spanish) | Shape       | Effect                                  | Environment |
+| -------- | ----------------------- | ----------- | --------------------------------------- | ----------- |
+| Normal   | Rapidez                 | Projectile  | Veers slightly toward the enemy         | Meadow      |
+| Fighting | Golpe Kárate            | Melee       | Lots of damage and a brief stun         | Cave        |
+| Flying   | Tornado                 | Projectile  | Pierces enemies                         | Meadow      |
+| Poison   | Bomba Lodo              | Area        | Leaves a damaging puddle                | Forest      |
+| Ground   | Terratemblor            | Area        | Shockwave around you                    | Cave        |
+| Rock     | Lanzarrocas             | Projectile  | Slow and strong, breaks obstacles       | Cave        |
+| Bug      | Chupavidas              | Melee       | Heals you for part of the damage        | Forest      |
+| Ghost    | Bola Sombra             | Projectile  | Passes through obstacles                | Ruins       |
+| Steel    | Foco Resplandor         | Beam        | Instant straight line                   | Ruins       |
+| Fire     | Ascuas                  | Projectile  | Burns: damage over 3 s                  | Volcano     |
+| Water    | Pistola Agua            | Stream      | Pushes back                             | Coast       |
+| Grass    | Hoja Afilada            | Projectile  | Three leaves in a fan                   | Forest      |
+| Electric | Impactrueno             | Projectile  | Jumps to a second enemy                 | Ruins       |
+| Psychic  | Confusión               | Projectile  | Slow, chases the target                 | Ruins       |
+| Ice      | Viento Hielo            | Cone        | Slows                                   | Snow        |
+| Dragon   | Dragoaliento            | Cone        | Short range, high damage                | Volcano     |
+| Dark     | Tajo Umbrío             | Melee       | Many critical hits                      | Ruins       |
+| Fairy    | Voz Cautivadora         | Area        | Enemies deal less damage                | Meadow      |
+
+### The rules
+
+- **One type:** left click and nothing else. To compensate, its move recharges 20 % faster.
+- **Two types:** the first on left click and the second on right click, with separate cooldowns.
+- **Enemies:** use the same moves you do, so each attack is programmed once.
+- **Recruited legendaries:** only have the moves of their types. Boss attacks live in the boss definition, not in the Pokémon, so they can never leak.
+- **Advantages:** ×1.5 when effective and ×0.67 when not, with no immunities and no stacking with dual types. A ×2 or a ×0 in real time frustrates more than it entertains.
+
+Build **Ember, Water Gun and Razor Leaf** first (Ascuas, Pistola Agua and Hoja Afilada, the moves of your starters). They cover projectile, stream and fan, and the rest are variations.
+
+## Rooms, floors and bosses
+
+Draw about 10 combat rooms by hand in Tiled and let chance place them. A room generated entirely by code tends to feel bland or unfair. It is also what _Isaac_ does.
+
+```text
+A floor of 8 rooms                   A room template: 25 × 15 tiles
+
+        [Rest]--[Water]                   +-----------[N]-----------+
+                  |                       |                         |
+ [Bug]--[Grass]--[Start]--[Normal]--[Ground]--[Boss]                |
+                                         [W]    enemy spots (6-8)  [E]
+ Doors are always in the middle of        |    obstacles            |
+ each side, three tiles wide.             +-----------[S]-----------+
+```
+
+### How a room is designed
+
+[Tiled](https://www.mapeditor.org) is a free map editor that exports JSON, and Phaser reads it directly. Each template has three tile layers (floor, walls, obstacles) and one object layer with the enemy positions.
+
+- **Fixed size:** 25 × 15 tiles of 16 px, which is 400 × 240. It fits on a 480 × 270 screen with room for the interface.
+- **The four doors are always in the middle of each side.** That way any room fits with any other. The code walls off the ones that are not used.
+- **The template does not know its type.** The type only changes the tile drawing. 10 combat templates with 7 environments are already 70 different rooms.
+- **Keep two tiles free in front of each door**, so nobody hits you on arrival.
+- **Between 6 and 8 enemy spots**, even if fewer are used. The game picks among them at random.
+- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (heals the team once per floor) and _boss_.
+
+For the drawing to be swappable, every tileset must have the same pieces in the same place of the image. This is the most important rule of this part.
+
+### The 40-piece sheet
+
+Each environment is one image of 8 × 5 tiles of 16 px (128 × 80). Pieces are numbered 0 to 39, left to right and top to bottom.
+
+| Pieces            | What they are                                  |
+| ----------------- | ---------------------------------------------- |
+| 0 to 2            | Floor, three variants                          |
+| 3                 | Floor with decoration                          |
+| 4, 5 and 22       | Path and door threshold                        |
+| 6                 | Floor in shadow, under the wall                |
+| 7                 | Path with edges                                |
+| 8 to 15           | Top-down wall, edges and corners               |
+| 16 to 18          | Front-facing wall, the last one decorated      |
+| 19                | Door frame                                     |
+| 20                | Open door, far side                            |
+| 21 and 23         | Closed door, front and side                    |
+| 24 and 25         | Single-piece obstacles                         |
+| 26, 27, 32 and 33 | Large four-piece obstacle                      |
+| 28                | Decoration without collision                   |
+| 29 and 30         | Water, lava or pit                             |
+| 31                | Attack warning                                 |
+| 34 to 39          | Free, for berries and items                    |
+
+### Environments
+
+You do not need 18 tilesets. Seven environments with some color changes cover every type.
+
+| Environment | Types                                                         |
+| ----------- | ------------------------------------------------------------- |
+| Meadow      | Normal, Flying, Fairy                                         |
+| Forest      | Grass, Bug, Poison (purple tones)                             |
+| Cave        | Rock, Ground, Fighting                                        |
+| Coast       | Water                                                         |
+| Volcano     | Fire, Dragon                                                  |
+| Snow        | Ice                                                           |
+| Ruins       | Psychic, Ghost, Dark, Electric and Steel (metallic tones)     |
+
+### How a floor is generated
+
+A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac). The resource pack's `generador.js` already implements it and was run on 20,000 different floors without errors. Use it as the base of `core/dungeon`, split into files.
+
+1. Place the start room at the center of a 9 × 8 grid and push it into a queue.
+2. Pop a room from the queue and look at its four neighbors.
+3. Discard a neighbor if it is occupied, if it already touches another room, if there are no rooms left to place or, half of the time, at random.
+4. If it passes the filter, create the room and add it to the queue. A room that creates no neighbor is a dead end.
+5. The farthest dead end is the boss. Another dead end is the rest room, which heals the team.
+6. If rooms are missing or the boss touches the start, discard the map and repeat. It takes milliseconds.
+
+Then every combat room gets a template and a type. Types are drawn from a bag: all available types appear once before any repeats. The room is filled with enemies of that type, weighted toward the cap, until the budget or the spots run out. The 15 % ally roll is made per combat room, at generation time, so the same seed always gives the same allies.
+
+### Difficulty: cap and budget
+
+Your idea of a stat ceiling works very well. The **cap** limits each enemy's average and the **budget** limits the sum of averages in a room. The game adds enemies, preferring those close to the cap, until the budget is spent.
+
+| Floor | Rooms | Average cap | Budget | Enemies per room | Boss, by stat sum (and in Kanto) |
+| ----- | ----- | ----------- | ------ | ---------------- | -------------------------------- |
+| 1     | 8     | 30          | 80     | 3 on average     | 534 to 589 (a legendary bird)    |
+| 2     | 8     | 40          | 130    | 4                | 534 to 589                       |
+| 3     | 9     | 50          | 180    | 5                | 534 to 589                       |
+| 4     | 10    | 60          | 240    | 5                | 590 to 659 (Mew)                 |
+| 5     | 10    | No cap      | 300    | 6                | 660 or more (Mewtwo)             |
+
+Of the 90 usable legendaries, 36 can be bosses on floors 1 to 3, 24 on floor 4 and 23 on floor 5. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.
+
+"Types available" counts the types that have at least three non-legendary Pokémon under the cap, so rooms do not repeat too much.
+
+| Pokémon in play      | Floor 1 | Floor 2 | Floor 3 | Floor 4 | Floor 5 |
+| -------------------- | ------- | ------- | ------- | ------- | ------- |
+| Kanto only           | 8       | 11      | 13      | 14      | 16      |
+| Up to Johto          | 10      | 14      | 16      | 18      | 18      |
+| Up to Hoenn          | 15      | 18      | 18      | 18      | 18      |
+| All (975 usable)     | 18      | 18      | 18      | 18      | 18      |
+
+- On Kanto floor 1 you get Normal, Flying, Poison, Ground, Bug, Water, Grass and Psychic. Fire stays at the door with two.
+- **Kanto has no Dark Pokémon and only two Steel ones**, so those types have no room of their own until you add more generations.
+
+### Bosses
+
+With 90 usable legendaries you will not program 90 fights. Build five patterns and combine them with the boss's type: the pattern decides where and when, the type decides color and effect. Boss health is that of a normal enemy × 15, plus 25 % per floor. Every attack warns half a second ahead with a mark on the floor.
+
+| Pattern  | Attack                             | Under half health          | Debut    |
+| -------- | ---------------------------------- | -------------------------- | -------- |
+| Circles  | Zones on the floor that burst      | They leave the floor harmful | Articuno |
+| Columns  | Vertical beams with gaps           | The columns move           | Zapdos   |
+| Rings    | Waves with one opening             | Two at once                | Moltres  |
+| Copy     | Uses your leader's move            | Changes type every 5 s     | Mew      |
+| Spiral   | Teleports and shoots while turning | Adds zones that burst      | Mewtwo   |
+
+## Sprites and tilesets
+
+Pokémon come from PMD SpriteCollab and rooms from fan-made or self-drawn tilesets. Everything is stored in `public/assets`, which Vite serves as is. See `.claude/skills/pokemon-data` for the download procedure.
+
+### Pokémon
+
+To browse, use [sprites.pmdcollab.org](https://sprites.pmdcollab.org). For the game, download them with a script from the [repository](https://github.com/PMDCollab/SpriteCollab), because by hand it would be hundreds of files. Paths use the four-digit Pokédex number:
+
+| What      | Path in the repository       | What for                              |
+| --------- | ---------------------------- | ------------------------------------- |
+| Animation | `sprite/0001/Walk-Anim.png`  | Sheet of frames                       |
+| Sizes     | `sprite/0001/AnimData.xml`   | Size and duration of every frame      |
+| Portrait  | `portrait/0001/Normal.png`   | Interface and wiki, 40 × 40 px        |
+| Authors   | `sprite/0001/credits.txt`    | Credits screen                        |
+
+**Which animations to download:** `Idle`, `Walk`, `Attack`, `Shoot`, `Charge` and `Hurt`. Most Pokémon have all six. Many lack `Shoot`, and `Attack` replaces it.
+
+**How to read a sheet:** each row is a direction and each column a frame. Rows go in this order: down, down-right, right, up-right, up, up-left, left and down-left.
+
+Three details that will waste your time if you do not know them:
+
+- Each animation has its own frame size. For Bulbasaur, `Walk` is 40 × 40 and `Attack` is 64 × 72.
+- Durations are in sixtieths of a second and change from frame to frame.
+- Some animations have no image of their own: they carry a `CopyOf` that points to another.
+
+That is why the script converts each `AnimData.xml` into a simple JSON on download. The game never reads XML.
+
+**One image per Pokémon.** The script also joins the six sheets into a single image. Fewer requests per run is what matters for the free hosting plan (see [Deployment](#deployment)). Each Pokémon takes about 70 KB; Kanto is about 11 MB and everything about 73 MB.
+
+### What the data says about sprites
+
+- **Up to the fourth generation every Pokémon has usable sprites.** That is 493 Pokémon. The 50 without usable sprites start in the fifth generation, and 23 of them are from the ninth.
+- Of the other 975, 941 have all six animations and 34 have most of them. The usual gap is `Shoot`, replaced by `Attack`.
+- A Pokémon is _usable_ when it has `Idle`, `Walk` and at least `Attack` or `Shoot`.
+- Falinks, Gimmighoul, Ting-Lu and Miraidon only have sprites in an alternate form. The `c` field of their entry names the folder.
+- **Possible shortcut:** Jellicent, Sirfetch'd and Toedscool already have `Idle`, `Walk` and `Swing`. If you use `Swing` as the attack you can include them today. Pyroar too, with its female form.
+- **Why 50 are missing:** the Nintendo DS Mystery Dungeon games stopped at the fourth generation. From the fifth on, volunteers draw them by hand, one by one, and these 50 have not had their turn. Run `fetch-pokemon.js` from time to time and any that get sprites will enter on their own.
+
+### Rooms
+
+| Tileset                                                                                                                                           | Size    | License                       | Recommended use                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------------- | -------------------------------- |
+| The seven of the resource pack                                                                                                                    | 16 px   | Yours                         | All environments, ready to use   |
+| [Pokemon-inspired 16x16 tiles](https://opengameart.org/content/pokemon-inspired-16x16-tiles), by Red_Voxel                                        | 16 px   | CC-BY-SA 3.0                  | Meadow and forest                |
+| [Tuxemon tileset](https://opengameart.org/content/tuxemon-tileset), by Buch                                                                       | 16 px   | CC-BY-SA 3.0                  | Coast and paths                  |
+| [DungeonTileset II](https://0x72.itch.io/dungeontileset-ii), by 0x72                                                                              | 16 px   | CC0                           | Cave and ruins                   |
+| [Dense Forest](https://monkeyimage.itch.io/dense-forest-tilesheet), by MonkeyImage                                                                | Unknown | Unknown: ask the author       | Closest to Mystery Dungeon       |
+| [Explorers of Sky](https://projectpokemon.org/home/gallery/category/12-pok%C3%A9mon-mystery-dungeon-explorers-of-sky/), extracted from the game   | 24 px   | Nintendo's                    | Private tests only               |
+
+The third-party ones do not come with the pieces in the same order. You will have to build your own sheet per environment, copying the 40 pieces to the same positions. [Aseprite](https://www.aseprite.org) or [LibreSprite](https://libresprite.github.io) work for that. Never ship tilesets, music or cries extracted from the games: they are Nintendo's and the first thing you would be asked to remove.
+
+### Where everything is stored
+
+```text
+public/assets/
+  pokemon/
+    0001/
+      sheet.png
+      animations.json
+      portrait.png
+      credits.txt
+  tilesets/
+    meadow.png  forest.png  cave.png  coast.png  volcano.png  snow.png  ruins.png
+  rooms/
+    combat-01.json  start.json  rest.json  boss.json ...
+  audio/
+    sfx/  music/
+  fonts/
+  CREDITS.md
+```
+
+**Licenses:** SpriteCollab asks for attribution and forbids commercial use (CC BY-NC 4.0). CC-BY-SA asks for attribution and sharing your changes alike. Write each resource into `CREDITS.md` the day you add it. The characters still belong to Nintendo, so all of this is valid for a personal project, not for one that earns money.
+
+### Resource pack and tools
+
+| What                    | Where from                                                                                         | Terms                                          | Stored in                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------ |
+| Sprites and portraits   | [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab), with `fetch-pokemon.js`             | CC BY-NC 4.0: credit authors, no commercial use | `public/assets/pokemon/`             |
+| Stats, types and names  | `pokemon.json` of the pack, taken from [PokeAPI](https://pokeapi.co)                               | Credit the source                              | `src/content/pokemon.json`           |
+| Spanish cross-check     | [WikiDex](https://www.wikidex.net), base stats table                                               | CC BY-SA text; images are not free             | Only for cross-checking              |
+| Tilesets                | The seven of the pack                                                                              | Yours                                          | `public/assets/tilesets/`            |
+| Rooms                   | The eight of the pack, and yours in [Tiled](https://www.mapeditor.org)                             | Yours                                          | `public/assets/rooms/`               |
+| Sound effects           | [jsfxr](https://sfxr.me): generate, tweak and export to WAV                                        | Free use                                       | `public/assets/audio/sfx/`           |
+| Music                   | [CC0 collection on OpenGameArt](https://opengameart.org/content/cc0-retro-music), for example [8-Bit Battle Loop](https://opengameart.org/content/8-bit-battle-loop) | CC0, check each track | `public/assets/audio/music/`         |
+| Typeface                | [Jersey 20](https://fonts.google.com/specimen/Jersey+20)                                           | OFL open license                               | `public/assets/fonts/`               |
+
+The resource pack (`recursos-mazmon.zip`, delivered earlier in the chat) holds `pokemon.json`, the seven tilesets, a placeholder sheet of 18 creature drawings (one per type), eight Tiled rooms (five combat plus start, rest and boss) and `generador.js`. It is not in the repository yet: copy each piece in during the phase that uses it.
+
+| For                | Use                                                                                                                  | From phase |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Programming        | [Node LTS](https://nodejs.org), [Git](https://git-scm.com), [VS Code](https://code.visualstudio.com) and [Claude Code](https://code.claude.com/docs) | 1          |
+| The game           | [Phaser 4](https://phaser.io), Vite, zod, ESLint and Prettier (Vitest installed but unused)                          | 1          |
+| Rooms              | [Tiled](https://www.mapeditor.org)                                                                                   | 6          |
+| Pixel touch-ups    | [Aseprite](https://www.aseprite.org), paid, or [LibreSprite](https://libresprite.github.io), free                    | 6          |
+| Accounts           | [Supabase](https://supabase.com), `@supabase/supabase-js` and [Google Cloud](https://console.cloud.google.com)       | 11         |
+| Publishing         | [GitHub](https://github.com) and [Vercel](https://vercel.com)                                                        | 1, private |
+
+## Phaser and JavaScript, just enough
+
+Phaser is a loop that repeats about 60 times per second: it reads keys, moves objects, checks collisions and draws. You fill in the gaps.
+
+### Phaser translated to what you already know
+
+| In Phaser                       | Think of it as                           | You will use it for                         |
+| ------------------------------- | ---------------------------------------- | ------------------------------------------- |
+| `Game`                          | The application container                | A single global configuration               |
+| `Scene`                         | A screen with its own lifecycle          | Menu, wiki, run, interface, pause           |
+| `preload` / `create` / `update` | Load, build, update                      | `update` runs on every frame                |
+| `Sprite`                        | A visual object with position and animation | Pokémon and projectiles                  |
+| `Body` (Arcade Physics)         | The sprite's collision box               | Moving and colliding                        |
+| `Group`                         | A collection with object recycling       | Projectiles and enemies                     |
+| `collider` / `overlap`          | A collision observer                     | `collider` stops, `overlap` only notifies   |
+| `Tilemap`                       | A matrix of tiles                        | The Tiled rooms                             |
+| `Tween`                         | An animation of values                   | Blinks, transitions                         |
+| `EventEmitter`                  | Publish and subscribe                    | Notifying the interface                     |
+
+### Five Phaser rules that save headaches
+
+1. **Move with velocity, not by changing `x` and `y`.** If you change the position by hand you will walk through walls.
+2. **Your own calculations use `delta`**, the milliseconds since the previous frame. Otherwise the game runs faster on 144 Hz screens.
+3. **Do not create objects in `update`.** Recycle them with a `Group` of limited size.
+4. **Scenes are reused.** When closing one, remove the events you added to global emitters, in the `SHUTDOWN` event. Otherwise they pile up on restart.
+5. **Turn on `pixelArt: true`** and the `FIT` scale mode with `snap` to the game size. That way each pixel grows in whole multiples and does not blur.
+
+Most tutorials are for Phaser 3 and this project uses 4. What you will notice most: `setTintFill` and `Geom.Point` no longer exist, and `Math.TAU` changed value. If an example fails, check the [migration guide](https://raw.githubusercontent.com/phaserjs/phaser/HEAD/changelog/v4/4.0/MIGRATION-GUIDE.md).
+
+### JavaScript, brought up to date
+
+- **Modules:** `import` and `export` in every file. No global variables.
+- **Variables:** `const` by default, `let` if it changes and `var` never.
+- **Comparisons:** always `===`.
+- **Arrow functions:** keep the outer `this`. Use them in Phaser callbacks or `this` will not be the scene.
+- **Destructuring:** `const { attack, health } = stats` pulls fields out of an object.
+- **Missing values:** `a?.b` does not fail if `a` does not exist, and `a ?? 10` sets a default.
+- **Data:** `Map` and `Set` to look up by key, and `map`, `filter` and `reduce` to transform lists.
+- **Classes:** they exist, with private fields `#field`. Prefer combining small objects to inheriting.
+- **Asynchrony:** `async` and `await` in the download scripts and in `cloud.js`. Inside the game, load with Phaser.
+
+For autocomplete and type warnings without moving to TypeScript, create a `jsconfig.json` with `checkJs` on. Phaser already ships its types.
+
+## Architecture
+
+The key to growing is separating three things: the **rules**, the **data** and what is **drawn**. Each layer may only import the ones below it.
+
+```text
+  app       starts the game, validates the data, wires the pieces
+   |
+   +--> content    data only: Pokémon, types, bosses, floors, balance
+   +--> game       Phaser: scenes, sprites, collisions, interface
+   +--> platform   outside world: local save, Supabase, controls, sound
+
+  game --> platform
+  game --> core
+
+  core      pure rules: damage, effects, rarity, floor generation, run state.
+            Imports nothing from the other layers.
+```
+
+`app` loads the content, validates it and hands it to `game`. `game` passes to `core` the data it needs in each call. An ESLint rule, `no-restricted-imports`, prevents skipping these limits.
+
+```text
+src/
+  app/          main.js  config.js
+  core/
+    combat/     damage.js  effectiveness.js  effects/
+    pokemon/    ratings.js
+    recruit/    rarity.js
+    dungeon/    layout.js  encounters.js
+    run/        runState.js  team.js
+    random/     rng.js
+  content/
+    pokemon.json  types/  bosses/  floors/
+    balance.js  registry.js  schemas.js
+  game/
+    scenes/     Boot  Menu  Wiki  Dungeon  Hud  Account  GameOver
+    actors/     Actor.js  behaviors/
+    attacks/    projectile  stream  cone  melee  area  beam
+    rooms/      roomLoader.js  doors.js
+  platform/
+    storage.js  cloud.js  sync.js  input.js  audio.js
+public/assets/  pokemon/  tilesets/  rooms/  audio/  fonts/
+tools/          fetch-pokemon.js  check-rooms.js
+docs/           guide.md
+```
+
+Code is in English and the text the player sees is in Spanish. That way everything reads like Phaser and its examples.
+
+### Six decisions that hold everything up
+
+1. **Run state is a plain object.** It holds team, health, floor and seed. Sprites reflect it, never the other way around. Saving the run is converting it to JSON, in the browser or in Supabase.
+2. **Randomness has a seed and channels.** Separate generators for map, encounters, boss and allies. With the same seed you can repeat an exact bug. `Math.random` is forbidden.
+3. **Attack shapes and effects are separate.** Water is "stream + push". Combining them differently needs no new code.
+4. **An actor is composed, not inherited.** Player, enemy and boss are the same `Actor` with a different brain: keyboard, chase, keep distance or boss pattern.
+5. **Numbers live in `balance.js`.** Odds, caps, budgets, multipliers and the generation limit, together in a single file.
+6. **The game never waits for the network.** It writes locally and `sync.js` uploads changes when it can.
+
+### The life of a shot
+
+1. `input.js` turns the click into "attack toward here".
+2. `Actor` checks the cooldown and asks for the shape of its type.
+3. `projectile.js` takes a bullet from the recycled group.
+4. Phaser detects the collision and notifies the scene.
+5. `damage.js` computes the damage and returns the new state.
+6. Effects react to the "on hit" notification.
+7. The sprite blinks and the interface reads the new health.
+
+### What you touch to add things
+
+| I want to add                     | I touch                                                  | I do not touch                                   |
+| --------------------------------- | -------------------------------------------------------- | ------------------------------------------------ |
+| Another generation                | The generation number in `balance.js` and the sprite script | Code                                          |
+| A move with known shapes          | A file in `content/types`                                | `core` and `game`                                |
+| An attack shape                   | A file in `game/attacks`                                 | The other shapes                                 |
+| A room                            | A Tiled map in `public/assets/rooms`                     | Code                                             |
+| An environment                    | A 40-piece sheet                                         | The maps                                         |
+| A boss                            | A file in `content/bosses`                               | Combat                                           |
+| A berry or item                   | `content/items` and, if new, an effect                   | Attacks, enemies and rooms                       |
+| Another server instead of Supabase | `platform/cloud.js`                                     | Everything else                                  |
+
+### Ready for berries and items
+
+Do not program them yet, but leave the hook in place in phase 5. Combat announces fixed moments: on shoot, on hit, on taking damage, on defeat and on clearing a room. Type effects already use those announcements. A berry will be another effect connected to the same place.
+
+Stats also always go through one function that applies modifiers, even if at first the list is empty. That way "+10 % Attack" is data, not a patch.
+
+## Accounts
+
+Playing without registering works, with everything saved in the browser. Someone who signs in with Google, through Supabase, keeps their collection and continues a run on another device. See `.claude/skills/supabase-accounts` for the procedure.
+
+| State           | What happens                                                             |
+| --------------- | ------------------------------------------------------------------------ |
+| No account      | Collection and run in `localStorage`. Clearing the browser loses them    |
+| Signs in        | What they already had is uploaded automatically. They do not start over  |
+| With an account | Saved locally at once and uploaded when each room is cleared             |
+
+| Data                       | Table        | If phone and PC disagree                          |
+| -------------------------- | ------------ | ------------------------------------------------- |
+| Recruited Pokémon          | `recruits`   | Both are merged. A recruit is never lost          |
+| Run in progress            | `saves`      | The game asks which one to continue               |
+| Google email, name, photo  | Supabase Auth| Not applicable: there is no password to keep      |
+| Volume and controls        | None, local  | They belong to each device                        |
+
+Paste this in the Supabase SQL editor. Each user reads and writes only their own rows, and without a session nothing gets in.
+
+```sql
+create table public.recruits (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  pokemon_id smallint not null check (pokemon_id between 1 and 1025),
+  recruited_at timestamptz not null default now(),
+  primary key (user_id, pokemon_id)
+);
+
+create table public.saves (
+  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
+  version smallint not null,
+  state jsonb not null check (pg_column_size(state) < 65536),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.recruits enable row level security;
+alter table public.saves enable row level security;
+
+create policy "own recruits" on public.recruits
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create policy "own save" on public.saves
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+grant select, insert, delete on public.recruits to authenticated;
+grant select, insert, update, delete on public.saves to authenticated;
+
+create function public.delete_account()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from auth.users where id = (select auth.uid());
+$$;
+
+revoke execute on function public.delete_account() from public, anon;
+grant execute on function public.delete_account() to authenticated;
+```
+
+The `grant` lines are not optional. Since 2026 Supabase [does not expose new tables](https://supabase.com/changelog/45329) to the API unless you add them, and the error is misleading.
+
+### Setting it up
+
+1. Create a Supabase project, in a European Union region, and run the SQL.
+2. In Google Cloud create a project and configure _Google Auth Platform_ with only `openid`, email and profile.
+3. Create a client of type "web application". In origins put your Vercel address and `http://localhost:5173`.
+4. In "redirect URI" paste the one Supabase shows on its Google provider page.
+5. Copy the client ID and secret into Supabase. The secret stays there, never in your code.
+6. Copy the Supabase URL and the `sb_publishable_…` key into `.env.local`.
+7. Write `cloud.js`: sign in with `signInWithOAuth`, sign out, read, upload and delete account.
+8. Write `sync.js`: merge collections and choose a run.
+9. Add the `Account` scene with a Google button. You need no forms.
+
+### Security and privacy
+
+- The **publishable** key may go in the browser. The `sb_secret_…` one, never: it skips all access rules.
+- Do not use the `anon` key from old tutorials. Supabase retires it in early 2027.
+- The game runs in the browser, so anyone can invent their collection. It does not matter while it only affects them. **Do not build a leaderboard** until a server validates runs.
+- Asking only for name, email and profile means [Google does not force](https://support.google.com/cloud/answer/15549945) you to list your friends as test users or expire their permission.
+- Signing in takes the browser out of the game and back. Save the run right before.
+- Email, name and photo from Google are personal data and GDPR applies. You need a privacy page and a way to delete the account. Deletion is already done: `delete_account()` removes user, collection and run. Do not copy that data into your tables or ask for more.
+- The free plan has [two active projects](https://supabase.com/pricing), 500 MB of database and 50,000 users a month. It pauses after a week without activity (the game works locally, so nobody is left without playing) and has no automatic backups.
+
+## Deployment
+
+The game is a static site: Vercel builds it on each `git push` and you need no server. Connect it in phase 1 and there will be no surprises at the end.
+
+1. Push the project to a **private** GitHub repository.
+2. In Vercel, create a project and import the repository.
+3. Check that it detects Vite: command `npm run build` and folder `dist`.
+4. Turn on Vercel Authentication for production and previews. Friends enter with a shareable link. The free plan gives [one per account](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/sharable-links): give everybody the same one.
+5. In phase 11, add the two environment variables and redeploy.
+6. In Supabase, set the production address as the site URL. Test Google sign-in there, because every preview has another address.
+7. From then on each branch has its own preview and `main` is production.
+
+Environment variables (everything starting with `VITE_` ends up visible in the browser, so only the public key goes here; keep `.env.local` out of Git):
+
+```text
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
+```
+
+`vercel.json` makes the browser keep sprites for a week instead of asking on every run:
+
+```json
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/assets/(pokemon|tilesets|audio)/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+    }
+  ]
+}
+```
+
+### The limit is requests, not megabytes
+
+The free Vercel plan includes [100 GB and one million requests a month](https://vercel.com/docs/plans/hobby). A full Kanto run loads about 84 distinct species:
+
+| Layout                                     | Requests per run | Runs per month |
+| ------------------------------------------ | ---------------- | -------------- |
+| Six sheets and one JSON per Pokémon        | 588              | about 1,700    |
+| One image and one JSON per Pokémon         | 168              | about 5,950    |
+
+In megabytes there is plenty: about 6 MB per run, 17,000 runs a month. With all Pokémon it is about 136 species and 272 requests: about 3,700 runs. These figures assume nobody has anything cached, so in practice you will go further. If you go over, Vercel may pause the project.
+
+### If you ever make it public
+
+- **They may ask you to take it down.** The characters are Nintendo's, and being free does not protect you: it has [closed many fan games](https://en.wikipedia.org/wiki/Nintendo_and_fan_games). Sharing only with friends greatly reduces that risk.
+- **No ads, donations or payments.** The sprite license does not allow it either.
+- **Visible credits** for every author of sprites, tilesets and music.
+- A fan-project notice, with no relation to Nintendo or The Pokémon Company.
+- A privacy page and a button to delete the account.
+- A plan B: if you swap names and sprites for your own creatures, the rest of the game is still yours. The architecture already allows it, because all of that is data.
+
+This is not legal advice. If you ever want to make money from it, talk to a lawyer first.
+
+## Step by step
+
+Twelve phases in order. Do not move on until you meet the "Done when" and make a _commit_ at the end of each one. Where a step says **Key check**, see [Checks without tests](#checks-without-tests).
+
+### Phase 1. Set up the project
+
+**Goal:** an empty Phaser screen that reloads itself on save, already published privately.
+
+1. Install the Node LTS and create the project with Vite, _vanilla_ JavaScript template.
+2. Install `phaser` and `zod`. As dev dependencies: `vitest`, `eslint` and `prettier`.
+3. Have `CLAUDE.md` and the skills of `.claude/skills` in place. Do it now, because they will help with everything else.
+4. Create `src/app/config.js` with a game size of 480 × 270, `pixelArt`, `FIT` scale with `snap`, and Arcade physics without gravity.
+5. Create the `Boot` scene, which only writes a text on screen.
+6. Configure ESLint with the limits between layers and the ban on `Math.random`.
+7. Start Git, push to a private GitHub repository and connect Vercel with Authentication on.
+
+**You will learn:** how Phaser starts and what a scene is.
+
+**Done when:** you change a text, push, and see it published.
+
+### Phase 2. A room with geometric shapes
+
+**Goal:** moving and shooting is fun, without a single drawing.
+
+1. Create the `Dungeon` scene with four walls made of static rectangles.
+2. Add the player as a circle with a physics body. Read WASD and normalize the direction, or you will go faster diagonally.
+3. Create `platform/input.js`, which translates keys and mouse into intentions: move, aim, attack. The game never asks for a specific key.
+4. Shoot toward the mouse with a `Group` of recycled projectiles and a cooldown.
+5. Disable the projectile when it touches a wall.
+6. Add an enemy that chases you, with health and contact damage.
+7. Give the player half a second of invulnerability after each hit.
+8. Add hit feel: a white blink, a small push and a very light camera shake.
+
+**Usual trap:** contact hits repeat on every frame. Without invulnerability, you die instantly.
+
+**Done when:** you play two minutes in a row for fun. Spend as long as needed here, because everything else rests on this.
+
+### Phase 3. Real data and sprites
+
+**Goal:** all 1025 Pokémon validated, the Kanto ones with sprites, and rarity ready.
+
+1. Copy `pokemon.json` from the resource pack to `src/content/`. Do not edit it.
+2. In `schemas.js`, define the Pokémon record with zod. It reads the compact keys and outputs English fields (see [The `pokemon.json` file](#the-pokemonjson-file)).
+3. Write `core/pokemon/ratings.js` (original stats to three ratings) and `core/recruit/rarity.js` (rarity from the sum and the odds). **Key check:** the Pokémon of this guide's table give exactly those ratings, and the whole file reproduces the ratings and rarities it ships with.
+4. Write `registry.js`, which loads every record and fails with a clear message if one is wrong. Add the generation limit to `balance.js`, set to Kanto for now.
+5. Write `tools/fetch-pokemon.js`. It downloads sprites and portraits for the usable Pokémon, resolves `CopyOf`, joins the six sheets into one image and generates `animations.json`.
+6. Make the script repeatable without downloading again what you already have, with a pause between requests.
+7. Try it with Bulbasaur, Charmander and Squirtle. When it works, run it for the 151.
+8. Replace the circles with sprites. Create eight animations per action, one per direction.
+9. Pick the row from the angle: the mouse's for the player and the target's for the enemy.
+
+**Usual trap:** the collision box must not be the frame's, which carries a lot of air. Use a small fixed one at the feet.
+
+**Done when:** you control Charmander against a Rattata, and changing Pokémon is changing a name.
+
+### Phase 4. Menu and wiki
+
+**Goal:** the two sections you asked for, and a way to review the data at a glance.
+
+1. Create the `Menu` scene with _Play_ and _Wiki_.
+2. Create the `Wiki` scene: a grid of portraits on the left and a sheet on the right.
+3. On the sheet, show the sprite with its `Idle` animation, name, types, three bars, rarity and chance.
+4. Calculate the chance with the same function the recruiting will use. Never type it by hand.
+5. Show unrecruited Pokémon as a silhouette, with only number, rarity and chance. Pokémon without usable sprites show "coming soon".
+6. Add filters by type and rarity, and mouse wheel scrolling.
+7. Load the big sprites only when a sheet opens. All 151 at once would make you wait a long time.
+
+**Done when:** you walk through all 151 without errors and the chances add up to 100.
+
+### Phase 5. Types and moves
+
+**Goal:** each type attacks differently.
+
+1. Move the damage calculation to `core/combat`: power, attack rating, type advantage and modifiers.
+2. Define the advantage table as data. **Key check:** effective gives ×1.5, resisted ×0.67, never an immunity, and a dual type never stacks.
+3. Program the `projectile` and `stream` shapes, and with them Ember, Water Gun and Razor Leaf.
+4. Create the combat announcements (shoot, hit, take damage, defeat, room cleared) and connect the first effect, burn.
+5. Add the other four shapes: `cone`, `melee`, `area` and `beam`.
+6. Complete the 18 types in `content/types`. From here almost everything is data.
+7. Assign the second type to the right click.
+8. Make enemies attack with the same system, with a visual warning before shooting.
+9. Create two behaviors: chase for close attacks and keep distance for the rest.
+
+**Usual trap:** timed effects must be stored in the actor and updated with `delta`. If you use loose timers they will stay alive after it dies.
+
+**Done when:** there is a test room where you pick any Pokémon and enemy, and the 18 moves can be told apart without reading the name.
+
+### Phase 6. Rooms with Tiled
+
+**Goal:** drawn rooms that change environment by type.
+
+1. Copy the seven tilesets and eight rooms of the resource pack. Keep the 40-piece layout (see [The 40-piece sheet](#the-40-piece-sheet)).
+2. Check in Tiled that a room has the layers `floor`, `walls`, `obstacles` and the object layer `spawns`, solid tiles with the `collides` property, and the tileset **embedded** with layers as CSV. Phaser does not load external `.tsx` tilesets or compressed layers.
+3. Write `roomLoader.js`: it receives template, environment and open doors, and builds the room.
+4. Draw the meadow for real, and check that changing the image is enough.
+5. Add doors: closed while enemies live, open when the room is clear. Wall off unused doors.
+6. Draw five more combat templates to reach ten: two open, three with obstacles, two with corridors and the rest of your choice.
+7. Write `tools/check-rooms.js`, which checks size, free doors, free tiles in front of doors and that every spawn is reachable.
+
+**Usual trap:** the tileset name in Tiled must match the one you use in code. If not, Phaser returns `null`.
+
+**Done when:** the same template looks like meadow and like cave without touching the map.
+
+### Phase 7. Procedural floors
+
+**Goal:** a complete floor, different every time and repeatable from its seed.
+
+1. Write `rng.js`, a seeded generator with channels (map, encounters, boss, allies). Do not use Phaser's, so `core` stays independent.
+2. Write `layout.js` from the pack's `generador.js`, with nothing graphical. Print it to the console as text.
+3. **Key check** with 1,000 seeds: the right number of rooms, everything connected and the boss far from the start.
+4. Write `encounters.js`: choose room type and fill with enemies by cap and budget.
+5. **Key check** with the same seeds: no room goes over the cap or ends up empty.
+6. Connect the doors: they close on entering and open when the room is cleared.
+7. When crossing, scroll the camera or do a short fade and place the player at the opposite door.
+8. Remember which rooms are cleared.
+9. Create the `Hud` scene, which runs on top of the game, with health, portraits and minimap.
+10. Load only the sprites the floor needs, during the floor change.
+
+**Done when:** you walk a whole floor, type the seed again and the same one comes out.
+
+### Phase 8. Recruiting and team
+
+**Goal:** the mechanic that makes your game special.
+
+1. When a combat room is cleared, use the ally already rolled for that room: a 15 % chance to start.
+2. If it appears, roll the rarity and then the Pokémon from the allowed generations. Use the recruiting random channel.
+3. Make it enter the scene with a color by rarity. A legendary deserves sound and a pause.
+4. Show a card with its stats and types: recruit or let go. If you already own it, say so: you can use it this run, nothing else changes.
+5. If the team is full, choose who it replaces.
+6. Program leader switching with 1, 2 and 3, with a one-second cooldown and a moment of invulnerability.
+7. If the leader falls, the next one comes in. If all fall, the run ends.
+8. Save each new Pokémon to the collection, which also removes its silhouette in the wiki.
+
+**Key check:** 100,000 rolls show that rarities come out at their percentages.
+
+**Done when:** you switch Pokémon in the middle of a fight because it suits you by type.
+
+### Phase 9. Bosses
+
+**Goal:** an end of floor that is remembered.
+
+1. Create the boss brain: a list of attacks, with waits between them and two phases by health.
+2. Create the warning system: a mark on the floor for half a second and then the hit.
+3. Start with the Circles pattern (Articuno). It is the simplest.
+4. Separate the health multiplier, the damage multiplier and the floor multiplier in `balance.js`.
+5. Add a big health bar, the name and a short entrance that can be skipped.
+6. Continue with Columns (Zapdos) and Rings (Moltres). Leave Copy (Mew) and Spiral (Mewtwo) for last.
+7. Pick the boss by the floor's stat-sum range. Combine pattern and type.
+8. On winning, heal part of the team and open the exit. No guaranteed ally.
+
+**Key check:** a recruited legendary only has the moves of its types.
+
+**Done when:** you lose to a boss and know exactly why.
+
+### Phase 10. The complete run
+
+**Goal:** a game you start, finish and want to repeat.
+
+1. Chain the five floors with the difficulty table.
+2. Create the leader selection screen with your collection. At first only the three starters are there.
+3. Save the collection and the run in progress to `localStorage`, with a version number. Save when each room is cleared.
+4. Create the end screen: floor reached, defeated, recruited and seed.
+5. Add pause, volume and an option to turn off camera shake.
+6. Add sounds for shooting, hit, door, recruiting and boss, and one music track per environment.
+7. Create the credits screen from `CREDITS.md` and the `credits.txt` files.
+8. Balance: play 10 runs, note where you die and touch only `balance.js`.
+9. Ask two people to play without explaining anything. Watch and do not help.
+
+**Done when:** someone who is not you finishes a run and starts another.
+
+### Phase 11. Accounts
+
+**Goal:** a collection and a run that follow you across devices.
+
+1. Create the Supabase project and run the SQL of [Accounts](#accounts).
+2. Configure Google sign-in and the two environment variables, locally and in Vercel.
+3. Write `cloud.js` and `sync.js`. **Key check:** merging collections never loses a recruit, and two different runs trigger the question of which to keep.
+4. Add the `Account` scene with a Google button and a delete-account button.
+5. Save the run right before the sign-in redirect.
+6. Add the privacy page.
+
+**Done when:** you start on the PC and continue in another browser.
+
+### Phase 12. Launch
+
+**Goal:** your friends playing it for real.
+
+1. Check requests per run against the free plan (one image per Pokémon, cache headers).
+2. Send the shareable link to your friends, all the same one.
+3. Make sure credits are visible and the fan-project notice is in place.
+4. Watch what happens during a week: note crashes, odd balance and what they ask for.
+
+**Done when:** five friends play for a week without serious failures.
+
+### After
+
+In this order, which goes from less to more work:
+
+1. **Berries:** healing and short upgrades dropped by enemies.
+2. **Equippable items:** one per Pokémon, with effects connected to the combat announcements.
+3. **Evolution stones and a daily challenge** with the same seed for everybody.
+4. **More dungeons**, each with its own floors and legendaries.
+
+## Skills
+
+The skills live in `.claude/skills/<name>/SKILL.md`, inside the project and in Git. That folder is the only source of truth: this guide describes them and never copies their text. For a short tour, see the [README](../README.md).
+
+| Skill              | When it is used                                    | Example                      |
+| ------------------ | -------------------------------------------------- | ---------------------------- |
+| `pokemon-data`     | Add, review or refresh Pokémon, stats and sprites  | `/pokemon-data gengar`       |
+| `clean-code`       | When writing or reviewing code                     | Automatic                    |
+| `phaser-project`   | When touching `src/game`                           | Automatic                    |
+| `new-attack`       | Create a move, shape or effect                     | `/new-attack Shadow Ball`    |
+| `new-boss`         | Create or tune a boss and its pattern              | `/new-boss Zapdos`           |
+| `new-room`         | Create or review Tiled maps                        | `/new-room combat-06`        |
+| `new-tileset`      | Create or reorder an environment sheet             | `/new-tileset swamp`         |
+| `supabase-accounts`| Google sign-in, tables, sync and account deletion  | `/supabase-accounts sync`    |
+| `explain`          | Understand JS or Phaser code                       | `/explain Dungeon.js`        |
+| `close-phase`      | Finish a phase of this guide                       | `/close-phase 3`             |
+
+### Phaser's official skills
+
+Phaser 4 already ships 33 skills inside its own package, in `node_modules/phaser/skills`. They always match the version you have installed, so no generic Phaser skill is needed.
+
+Copy these ten to `.claude/skills/`, which cover the whole game: `phaser4-core`, `scenes`, `loading-assets`, `sprites-and-images`, `animations`, `physics-arcade`, `groups-and-containers`, `tilemaps`, `input-keyboard-mouse-touch` and `scale-and-responsive`. When you update Phaser, copy them again.
+
+## Working with Claude Code
+
+1. **One phase per conversation.** Start with "Let's do phase 2, read `docs/guide.md`" and ask for a plan before code.
+2. **Small steps.** Ask for one numbered item at a time and try it in the browser.
+3. **Ask with `/explain`** before accepting something you do not understand.
+4. **Close with `/close-phase`** and make the _commit_.
+5. **If you correct the same thing twice**, add that rule to the matching skill.
+
+## Sources
+
+- [PokeAPI](https://pokeapi.co): stats, types and legendaries
+- [WikiDex](https://www.wikidex.net/wiki/WikiDex:Acerca_de): CC-BY-SA texts; the images have their own license
+- [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab): sprites and portraits, CC-BY-NC 4.0 license
+- [Phaser](https://github.com/phaserjs/phaser): version 4.3.0 and its skills
+- [Room generation in The Binding of Isaac](https://boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac)
+- [Supabase](https://supabase.com/docs) and [Vercel](https://vercel.com/docs)
+- [Claude Code skills documentation](https://code.claude.com/docs/en/skills)
