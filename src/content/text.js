@@ -8,6 +8,28 @@ export const text = {
     wiki: 'Wiki',
     testRoom: 'Sala de pruebas',
   },
+  run: {
+    floor: 'Piso {floor}',
+    title: '{floor} · {room}',
+    health: 'PS {current}/{max}',
+    rested: 'Descansas: +{amount} PS',
+    loading: 'Piso {floor}',
+    mixed: 'Mixta',
+    roomClasses: {
+      start: 'Inicio',
+      rest: 'Descanso',
+      boss: 'Jefe',
+    },
+  },
+  gameOver: {
+    outcomes: {
+      victory: '¡Victoria!',
+      defeat: 'Derrota',
+    },
+    floor: 'Piso alcanzado: {floor}',
+    seed: 'Semilla: {seed}',
+    back: 'Volver al menú (Enter)',
+  },
   testRoom: {
     title: 'Sala de pruebas',
     player: 'Jugador',

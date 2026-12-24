@@ -1,0 +1,7 @@
+{
+  "id": 2,
+  "rooms": 8,
+  "enemyCap": 40,
+  "budget": 130,
+  "environment": "forest"
+}

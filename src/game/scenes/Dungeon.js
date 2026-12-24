@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
+import { playerMaxHealth } from '../../core/combat/derivedStats.js';
 import { isStunned, speedMultiplierOf } from '../../core/combat/effects/statuses.js';
 import { COMBAT_EVENTS } from '../../core/combat/events.js';
 import { createRandom } from '../../core/random/rng.js';
+import { seedFromTime } from '../../core/random/seed.js';
 import { createInput, listenNavigation } from '../../platform/input.js';
 import { loadPokemonSprites, releaseUnusedSprites } from '../assets/pokemonSprites.js';
 import { createAttackSystem } from '../attacks/attackSystem.js';
@@ -14,11 +16,15 @@ import { createHitFeedback } from '../effects/hitFeedback.js';
 import { createStatusTextures } from '../effects/statusIcons.js';
 import { createDoors } from '../rooms/doors.js';
 import { createNavigator, feetOf } from '../rooms/navigator.js';
-import { ALL_DOORS_MASK, choosePlace } from '../rooms/place.js';
 import { createRoom, loadRoom } from '../rooms/roomLoader.js';
 import { createTerrain } from '../rooms/terrain.js';
+import { fadeInThenUnlock } from '../rooms/transition.js';
+import { floorPokemon, roomNameOf, runVisit, testVisit } from '../run/roomVisit.js';
+import { closeRun, createRunFlow } from '../run/runFlow.js';
 import { addBackControl } from '../ui/backControl.js';
 import { createDpsReadout } from '../ui/dpsReadout.js';
+import { fillTemplate } from '../ui/format.js';
+import { showLoadingBar } from '../ui/loadingBar.js';
 import { TEXT_STYLES } from '../ui/style.js';
 
 const BACK_POSITION = { x: 4, y: 0, origin: [0, 0] };
@@ -38,59 +44,76 @@ export class Dungeon extends Phaser.Scene {
     this.pokedex = this.registry.get('pokedex');
     this.roomLayout = this.registry.get('roomLayout');
     this.text = this.registry.get('text');
+    this.planner = this.registry.get('floorPlanner');
+    this.random = createRandom(seedFromTime(Date.now()));
     this.testRoom = data?.testRoom ?? null;
     this.dpsReadout = null;
-    this.setup = this.testRoom ?? this.defaultSetup();
-    this.random = createRandom(Date.now());
+    this.flow = null;
+    this.locked = true;
+    const context = { pokedex: this.pokedex, layout: this.roomLayout, balance: this.balance };
+    this.session = this.testRoom ? null : this.sessionFrom(data);
+    this.visit = this.session
+      ? runVisit(context, this.session)
+      : testVisit(context, this.testRoom, this.random.channel(ROOM_CHANNEL));
   }
 
-  defaultSetup() {
-    const { player, enemy } = this.balance;
-    return {
-      playerId: player.pokemonId,
-      enemyId: enemy.pokemonId,
-      enemyCount: enemy.count,
-      immortal: false,
-      roomId: null,
-      environmentId: null,
-      doorMask: ALL_DOORS_MASK,
-    };
+  sessionFrom(data) {
+    if (data?.run) return data;
+    const seed = this.registry.get('seedOverride') ?? seedFromTime(Date.now());
+    const player = this.pokedex.getPokemon(this.balance.player.pokemonId);
+    return this.planner.startRun(seed, playerMaxHealth(player.stats.health, this.balance.formulas));
   }
 
   preload() {
-    this.roster = {
-      player: this.pokedex.getPokemon(this.setup.playerId),
-      enemy: this.pokedex.getPokemon(this.setup.enemyId),
-    };
-    const pokemonList = Object.values(this.roster);
-    releaseUnusedSprites(this, pokemonList);
+    const { session, visit } = this;
+    const pokemonList = session
+      ? floorPokemon(this.pokedex, session.plan, visit.player)
+      : [visit.player, ...new Set(visit.enemies)];
+    if (!session || session.newFloor) releaseUnusedSprites(this, pokemonList);
+    if (session?.newFloor) showLoadingBar(this, fillTemplate(this.text.run.loading, { floor: session.run.floor }));
     loadPokemonSprites(this, pokemonList, {
       typeChart: this.pokedex.typeChart,
       fallbackSize: this.balance.actor.fallbackSpriteSize,
     });
-    const context = { pokedex: this.pokedex, layout: this.roomLayout, setup: this.setup };
-    this.place = choosePlace(context, this.random.channel(ROOM_CHANNEL));
-    loadRoom(this, this.place);
+    loadRoom(this, this.visit);
   }
 
   create() {
-    this.room = createRoom(this, { ...this.place, layout: this.roomLayout });
-    this.terrain = createTerrain(this.room);
+    this.room = createRoom(this, { ...this.visit, layout: this.roomLayout });
+    if (this.session) this.flow = this.createFlow();
+    this.terrain = createTerrain(this.room, this.flow?.onBreak);
     this.navigator = createNavigator(this.room, this.terrain, this.balance.navigation);
     this.controls = createInput(this.input);
     this.createCombat();
     this.spawnFighters();
     this.createDoors();
     this.createInterface();
+    this.flow?.enter(this.player);
+    fadeInThenUnlock(this, this.balance.dungeon.transitionFadeMs);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.combat.destroy());
   }
 
+  createFlow() {
+    return createRunFlow(this, {
+      session: this.session,
+      visit: this.visit,
+      room: this.room,
+      planner: this.planner,
+      layout: this.roomLayout,
+      balance: this.balance,
+      text: this.text.run,
+      roomName: roomNameOf(this.visit.planned, { typeChart: this.pokedex.typeChart, text: this.text.run }),
+    });
+  }
+
   update(time, delta) {
+    if (this.locked) return;
     this.navigator.update(delta, feetOf(this.player.actor));
     this.attacks.update(delta);
     this.combat.update(delta);
     for (const fighter of this.fighters.living()) this.driveFighter(fighter, time);
     this.dpsReadout?.update(time);
+    if (this.player.alive) this.flow?.update(this.player);
   }
 
   createCombat() {
@@ -127,20 +150,19 @@ export class Dungeon extends Phaser.Scene {
   }
 
   spawnFighters() {
-    const { balance, setup } = this;
+    const { balance } = this;
     const { player } = spawnRoomFighters(this, {
       balance,
       pokedex: this.pokedex,
       fighters: this.fighters,
-      roster: this.roster,
+      visit: this.visit,
+      entrySide: this.session?.entrySide ?? null,
       room: this.room,
       layout: this.roomLayout,
-      sides: this.place.sides,
       controls: this.controls,
       camera: this.cameras.main,
       navigator: this.navigator,
-      immortal: setup.immortal,
-      enemyCount: setup.enemyCount,
+      immortal: this.testRoom?.immortal ?? false,
       roll: this.random.channel(SPAWN_CHANNEL),
       onContact: (enemy, target) => this.combat.touch(enemy, target, balance.enemy.contactPower),
     });
@@ -148,9 +170,12 @@ export class Dungeon extends Phaser.Scene {
   }
 
   createDoors() {
-    const doors = createDoors(this.room, { layout: this.roomLayout, sides: this.place.sides });
+    const doors = createDoors(this.room, { layout: this.roomLayout, sides: this.visit.sides });
     doors.lock(this.fighters.team('enemy').length > 0);
-    this.combat.events.on(COMBAT_EVENTS.roomCleared, () => doors.lock(false));
+    this.combat.events.on(COMBAT_EVENTS.roomCleared, () => {
+      doors.lock(false);
+      this.flow?.onCleared();
+    });
   }
 
   speedOf(fighter) {
@@ -173,19 +198,23 @@ export class Dungeon extends Phaser.Scene {
     fighter.actor.defeat();
     fighter.icons.hide();
     if (fighter === this.player) {
-      this.scene.restart();
+      this.onPlayerDefeat();
       return;
     }
     if (this.fighters.team('enemy').length === 0) this.combat.events.emit(COMBAT_EVENTS.roomCleared, {});
   }
 
+  onPlayerDefeat() {
+    if (this.flow) {
+      this.flow.onDefeat();
+      return;
+    }
+    this.scene.restart();
+  }
+
   createInterface() {
-    const target = this.testRoom ? 'TestSetup' : 'Menu';
-    addBackControl(this, {
-      ...BACK_POSITION,
-      label: this.text.back,
-      onBack: () => this.scene.start(target),
-    });
+    const onBack = this.testRoom ? () => this.scene.start('TestSetup') : () => closeRun(this, 'Menu');
+    addBackControl(this, { ...BACK_POSITION, label: this.text.back, onBack });
     if (this.testRoom) this.createTestInterface();
   }
 

@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "dps-table": "node tools/dps-table.js",
     "check-rooms": "node tools/check-rooms.js",
+    "print-floor": "node tools/print-floor.js",
     "recolor-tilesets": "node tools/recolor-tileset.js"
   },
   "dependencies": {

@@ -6,8 +6,8 @@ function actorPositionAt(room, localFeet, feet) {
   return { x: world.x, y: world.y - feet.belowCenter };
 }
 
-export function entryPosition(room, { layout, sides, feet }) {
-  const tile = entryTile(layout, sides);
+export function entryPosition(room, { layout, sides, feet, entrySide }) {
+  const tile = entryTile(layout, sides, entrySide);
   return actorPositionAt(room, centerOf(room.model, tile), feet);
 }
 

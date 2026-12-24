@@ -9,11 +9,11 @@ function fighterContext(context) {
 }
 
 function spawnPlayer(scene, context) {
-  const { balance, roster, room, layout, sides, controls, camera } = context;
+  const { balance, visit, room, layout, controls, camera, entrySide } = context;
   const spec = {
-    pokemon: roster.player,
+    pokemon: visit.player,
     team: 'player',
-    position: entryPosition(room, { layout, sides, feet: balance.actor.feet }),
+    position: entryPosition(room, { layout, sides: visit.sides, feet: balance.actor.feet, entrySide }),
     behaviorFor: () => playerControl(controls, camera),
     cooldownMultiplier: 1,
     invulnerabilityMs: balance.player.invulnerabilityMs,
@@ -28,11 +28,11 @@ function spawnPlayer(scene, context) {
   return player;
 }
 
-function enemySpec(context, position, target) {
+function enemySpec(context, { position, pokemon }, target) {
   const { enemy, actor } = context.balance;
   const config = { ...enemy, hurtRadius: actor.hurtRadius, navigator: context.navigator };
   return {
-    pokemon: context.roster.enemy,
+    pokemon,
     team: 'enemy',
     position,
     behaviorFor: (slots) => enemyBehavior(target.actor, slots, config),
@@ -46,11 +46,12 @@ function enemySpec(context, position, target) {
 }
 
 function spawnEnemies(scene, context, player) {
-  const { balance, room, layout, enemyCount, roll } = context;
-  const placement = { layout, count: enemyCount, feet: balance.actor.feet };
-  const enemies = enemyPositions(room, placement, roll).map((position) =>
-    spawnFighter(scene, enemySpec(context, position, player), fighterContext(context)),
-  );
+  const { balance, room, layout, visit, roll } = context;
+  const placement = { layout, count: visit.enemies.length, feet: balance.actor.feet };
+  const enemies = enemyPositions(room, placement, roll).map((position, index) => {
+    const spec = enemySpec(context, { position, pokemon: visit.enemies[index] }, player);
+    return spawnFighter(scene, spec, fighterContext(context));
+  });
   const enemyActors = scene.add.group(enemies.map((fighter) => fighter.actor));
   enemies.forEach((fighter) => fighter.actor.setCollideWorldBounds(true));
   room.collideWith(enemyActors);

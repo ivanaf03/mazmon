@@ -5,7 +5,9 @@ import { isOuterSolid, stopsAttack, tileOf } from '../../core/rooms/tiles.js';
 
 const BREAK_RULE = 'break';
 
-export function createTerrain(room) {
+const IGNORE_BREAK = () => {};
+
+export function createTerrain(room, onBreak = IGNORE_BREAK) {
   const localTile = (point) => tileOf(room.model, room.toLocal(point));
 
   function breaksAt(tile, rule) {
@@ -14,7 +16,9 @@ export function createTerrain(room) {
 
   function breakAt(tile) {
     const removal = obstacleRemoval(room.model, tile.x, tile.y);
-    if (removal.length > 0) room.change(room.model.rules.breakableLayer, removal);
+    if (removal.length === 0) return;
+    room.change(room.model.rules.breakableLayer, removal);
+    onBreak(removal);
   }
 
   function attackStopAt(tile, rule) {

@@ -24,6 +24,13 @@ export const FILLS = {
   unknownType: 0x4a4a5a,
   silhouette: 0x0d0d14,
   divider: 0x3a3a52,
+  exit: 0x0d0d14,
+  minimap: {
+    current: 0xffffff,
+    visited: 0x9a9ab0,
+    seen: 0x4a4a5a,
+    icons: { boss: 0xd04040, rest: 0x7ec850 },
+  },
   matchups: {
     effective: 0x5fb34a,
     neutral: 0x2a2a3c,

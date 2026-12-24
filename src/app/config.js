@@ -4,10 +4,14 @@ import { pokedex } from '../content/registry.js';
 import { roomLayout } from '../content/roomLayout.js';
 import { text } from '../content/text.js';
 import { findUnhandledEffects } from '../core/combat/effects/handlers.js';
+import { parseSeed } from '../core/random/seed.js';
 import { createCollection } from '../core/run/collection.js';
 import { attackTraits } from '../core/wiki/attackTraits.js';
+import { createFloorPlanner } from '../game/run/floorPlanner.js';
 import { Boot } from '../game/scenes/Boot.js';
 import { Dungeon } from '../game/scenes/Dungeon.js';
+import { GameOver } from '../game/scenes/GameOver.js';
+import { Hud } from '../game/scenes/Hud.js';
 import { Menu } from '../game/scenes/Menu.js';
 import { TestSetup } from '../game/scenes/TestSetup.js';
 import { Wiki } from '../game/scenes/Wiki.js';
@@ -19,6 +23,11 @@ const GAME_WIDTH = 480;
 const GAME_HEIGHT = 270;
 const CONTAINER_ID = 'game';
 const DEV_TOOLS = import.meta.env.DEV;
+const SEED_PARAMETER = 'seed';
+
+function seedFromAddress() {
+  return parseSeed(new URLSearchParams(window.location.search).get(SEED_PARAMETER));
+}
 
 function assertEffectsHandled() {
   const unhandled = findUnhandledEffects(pokedex.allAttacks());
@@ -52,7 +61,18 @@ export function createGameConfig() {
       default: 'arcade',
       arcade: { gravity: { x: 0, y: 0 } },
     },
-    scene: [Boot, Menu, Wiki, WikiTypes, WikiMoves, WikiBiomes, Dungeon, ...(DEV_TOOLS ? [TestSetup] : [])],
+    scene: [
+      Boot,
+      Menu,
+      Wiki,
+      WikiTypes,
+      WikiMoves,
+      WikiBiomes,
+      Dungeon,
+      Hud,
+      GameOver,
+      ...(DEV_TOOLS ? [TestSetup] : []),
+    ],
     callbacks: {
       preBoot: (game) => {
         game.registry.set('balance', balance);
@@ -61,6 +81,8 @@ export function createGameConfig() {
         game.registry.set('text', text);
         game.registry.set('devTools', DEV_TOOLS);
         game.registry.set('collection', createCollection(balance.collection.starterIds));
+        game.registry.set('floorPlanner', createFloorPlanner({ pokedex, balance, layout: roomLayout }));
+        game.registry.set('seedOverride', seedFromAddress());
       },
     },
   };
