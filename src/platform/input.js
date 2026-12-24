@@ -1,0 +1,20 @@
+function setNormalized(target, x, y) {
+  const length = Math.hypot(x, y);
+  target.x = length > 0 ? x / length : 0;
+  target.y = length > 0 ? y / length : 0;
+}
+
+export function createInput(input) {
+  const { W, A, S, D } = input.keyboard.addKeys('W,A,S,D');
+  const pointer = input.mousePointer;
+  const intents = { move: { x: 0, y: 0 }, aim: { x: 0, y: 0 }, attack: false };
+
+  function read(camera) {
+    setNormalized(intents.move, Number(D.isDown) - Number(A.isDown), Number(S.isDown) - Number(W.isDown));
+    pointer.positionToCamera(camera, intents.aim);
+    intents.attack = pointer.leftButtonDown();
+    return intents;
+  }
+
+  return { read };
+}

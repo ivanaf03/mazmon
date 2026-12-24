@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { balance } from '../content/balance.js';
 import { Boot } from '../game/scenes/Boot.js';
+import { Dungeon } from '../game/scenes/Dungeon.js';
 
 const GAME_WIDTH = 480;
 const GAME_HEIGHT = 270;
@@ -23,6 +25,9 @@ export function createGameConfig() {
       default: 'arcade',
       arcade: { gravity: { x: 0, y: 0 } },
     },
-    scene: [Boot],
+    scene: [Boot, Dungeon],
+    callbacks: {
+      preBoot: (game) => game.registry.set('balance', balance),
+    },
   };
 }

@@ -1,0 +1,41 @@
+export const balance = {
+  room: {
+    width: 400,
+    height: 240,
+    wallThickness: 15,
+    floorColor: 0x2b2b3a,
+    wallColor: 0x6b6b80,
+  },
+  player: {
+    radius: 6,
+    speed: 110,
+    color: 0x4fc3f7,
+    maxHealth: 5,
+    invulnerabilityMs: 500,
+    fireCooldownMs: 250,
+    knockback: { speed: 180, durationMs: 120 },
+  },
+  projectile: {
+    radius: 2,
+    speed: 220,
+    poolSize: 20,
+    damage: 1,
+    color: 0xffeb3b,
+  },
+  feedback: {
+    flashColor: 0xffffff,
+    flashMs: 80,
+    shakeMs: 100,
+    shakeIntensity: 0.003,
+  },
+  enemy: {
+    radius: 7,
+    speed: 60,
+    maxHealth: 3,
+    contactDamage: 1,
+    knockback: { speed: 140, durationMs: 100 },
+    color: 0xef5350,
+    spawnOffsetX: 120,
+    spawnOffsetY: -50,
+  },
+};
