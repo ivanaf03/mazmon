@@ -1,3 +1,4 @@
+import { centerTile, nearestWalkable } from '../../core/rooms/reach.js';
 import { entryTile, pickSpawns } from '../../core/rooms/spawns.js';
 import { centerOf } from '../../core/rooms/tiles.js';
 
@@ -8,6 +9,11 @@ function actorPositionAt(room, localFeet, feet) {
 
 export function entryPosition(room, { layout, sides, feet, entrySide }) {
   const tile = entryTile(layout, sides, entrySide);
+  return actorPositionAt(room, centerOf(room.model, tile), feet);
+}
+
+export function centerPosition(room, feet) {
+  const tile = nearestWalkable(room.model, centerTile(room.model));
   return actorPositionAt(room, centerOf(room.model, tile), feet);
 }
 

@@ -9,7 +9,14 @@ const NAVIGATION_KEYS = {
   back: ['ESC'],
   restart: ['R'],
   nextTab: ['TAB'],
+  interact: ['E'],
 };
+
+const SLOT_KEYS = [
+  ['ONE', 'NUMPAD_ONE'],
+  ['TWO', 'NUMPAD_TWO'],
+  ['THREE', 'NUMPAD_THREE'],
+];
 
 function setNormalized(target, x, y) {
   const length = Math.hypot(x, y);
@@ -38,10 +45,21 @@ export function createInput(input) {
   return { read };
 }
 
+function bindKeys(keyboard, bindings) {
+  bindings.forEach(([event, handler]) => keyboard.on(event, handler));
+  return () => bindings.forEach(([event, handler]) => keyboard.off(event, handler));
+}
+
 export function listenNavigation(keyboard, handlers) {
   const bindings = Object.entries(handlers).flatMap(([intent, handler]) =>
     NAVIGATION_KEYS[intent].map((key) => [Phaser.Input.Keyboard.Events.KEY_DOWN + key, handler]),
   );
-  bindings.forEach(([event, handler]) => keyboard.on(event, handler));
-  return () => bindings.forEach(([event, handler]) => keyboard.off(event, handler));
+  return bindKeys(keyboard, bindings);
+}
+
+export function listenSlotKeys(keyboard, onSlot) {
+  const bindings = SLOT_KEYS.flatMap((keys, slotIndex) =>
+    keys.map((key) => [Phaser.Input.Keyboard.Events.KEY_DOWN + key, () => onSlot(slotIndex)]),
+  );
+  return bindKeys(keyboard, bindings);
 }

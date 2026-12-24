@@ -20,7 +20,8 @@ function describeRoom(room, namesById) {
   if (!room.encounter) return `${position} ${room.roomClass}`;
   const { type, template, enemies } = room.encounter;
   const names = enemies.map((id) => namesById.get(id)).join(', ');
-  return `${position} ${type ?? 'mixed'} · ${template} · ${names}`;
+  const ally = room.ally === null ? '' : ` · ally ${namesById.get(room.ally)}`;
+  return `${position} ${type ?? 'mixed'} · ${template} · ${names}${ally}`;
 }
 
 const content = loadDungeonContent();

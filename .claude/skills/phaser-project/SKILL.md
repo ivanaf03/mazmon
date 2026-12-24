@@ -27,7 +27,7 @@ The skills copied from `node_modules/phaser/skills` are not edited by hand: when
 
 ## Scenes
 
-- `Boot` loads the common assets. `Menu` and `Wiki` are independent. `Dungeon` runs the game and `Hud` runs on top of it. `Account` handles sign-in and `GameOver` the end screen.
+- `Boot` loads the common assets. `Menu` and `Wiki` are independent. `TeamSelect` picks the starter before a run. `Dungeon` runs the game and `Hud` runs on top of it, with the team on the left. `RecruitCard` opens over a paused `Dungeon`. `Account` handles sign-in and `GameOver` the end screen.
 - Scenes coordinate. Logic goes in `core` and behavior goes in `actors` and `attacks`.
 - Every event added to a global emitter is removed on `SHUTDOWN`.
 - Scenes never wait for the network. They read and write local state; `platform/sync.js` talks to the cloud.

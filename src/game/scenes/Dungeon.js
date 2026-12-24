@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { playerMaxHealth } from '../../core/combat/derivedStats.js';
 import { isStunned, speedMultiplierOf } from '../../core/combat/effects/statuses.js';
 import { COMBAT_EVENTS } from '../../core/combat/events.js';
 import { createRandom } from '../../core/random/rng.js';
 import { seedFromTime } from '../../core/random/seed.js';
-import { createInput, listenNavigation } from '../../platform/input.js';
+import { createTeam } from '../../core/run/team.js';
+import { createInput, listenNavigation, listenSlotKeys } from '../../platform/input.js';
 import { loadPokemonSprites, releaseUnusedSprites } from '../assets/pokemonSprites.js';
 import { createAttackSystem } from '../attacks/attackSystem.js';
 import { createAttackController } from '../combat/attackController.js';
@@ -12,6 +12,7 @@ import { createCombatRules, createTypeColors } from '../combat/combatRules.js';
 import { createCombatSystem } from '../combat/combatSystem.js';
 import { createFighters } from '../combat/fighters.js';
 import { spawnRoomFighters } from '../combat/roomSpawns.js';
+import { createDamageNumbers } from '../effects/damageNumbers.js';
 import { createHitFeedback } from '../effects/hitFeedback.js';
 import { createStatusTextures } from '../effects/statusIcons.js';
 import { createDoors } from '../rooms/doors.js';
@@ -19,8 +20,10 @@ import { createNavigator, feetOf } from '../rooms/navigator.js';
 import { createRoom, loadRoom } from '../rooms/roomLoader.js';
 import { createTerrain } from '../rooms/terrain.js';
 import { fadeInThenUnlock } from '../rooms/transition.js';
+import { createRecruiting } from '../run/recruiting.js';
 import { floorPokemon, roomNameOf, runVisit, testVisit } from '../run/roomVisit.js';
 import { closeRun, createRunFlow } from '../run/runFlow.js';
+import { createSquad, newMember } from '../run/squad.js';
 import { addBackControl } from '../ui/backControl.js';
 import { createDpsReadout } from '../ui/dpsReadout.js';
 import { fillTemplate } from '../ui/format.js';
@@ -49,6 +52,7 @@ export class Dungeon extends Phaser.Scene {
     this.testRoom = data?.testRoom ?? null;
     this.dpsReadout = null;
     this.flow = null;
+    this.recruiting = null;
     this.locked = true;
     const context = { pokedex: this.pokedex, layout: this.roomLayout, balance: this.balance };
     this.session = this.testRoom ? null : this.sessionFrom(data);
@@ -60,15 +64,13 @@ export class Dungeon extends Phaser.Scene {
   sessionFrom(data) {
     if (data?.run) return data;
     const seed = this.registry.get('seedOverride') ?? seedFromTime(Date.now());
-    const player = this.pokedex.getPokemon(this.balance.player.pokemonId);
-    return this.planner.startRun(seed, playerMaxHealth(player.stats.health, this.balance.formulas));
+    const starter = this.pokedex.getPokemon(data.starterId);
+    return this.planner.startRun(seed, createTeam(newMember(starter, this.balance.formulas)));
   }
 
   preload() {
     const { session, visit } = this;
-    const pokemonList = session
-      ? floorPokemon(this.pokedex, session.plan, visit.player)
-      : [visit.player, ...new Set(visit.enemies)];
+    const pokemonList = session ? floorPokemon(this.pokedex, session) : [visit.player, ...new Set(visit.enemies)];
     if (!session || session.newFloor) releaseUnusedSprites(this, pokemonList);
     if (session?.newFloor) showLoadingBar(this, fillTemplate(this.text.run.loading, { floor: session.run.floor }));
     loadPokemonSprites(this, pokemonList, {
@@ -88,9 +90,14 @@ export class Dungeon extends Phaser.Scene {
     this.spawnFighters();
     this.createDoors();
     this.createInterface();
-    this.flow?.enter(this.player);
+    this.flow?.enter(this.squad);
+    this.listenTeamKeys();
     fadeInThenUnlock(this, this.balance.dungeon.transitionFadeMs);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.combat.destroy());
+  }
+
+  get player() {
+    return this.squad.fighter;
   }
 
   createFlow() {
@@ -101,7 +108,7 @@ export class Dungeon extends Phaser.Scene {
       planner: this.planner,
       layout: this.roomLayout,
       balance: this.balance,
-      text: this.text.run,
+      text: this.text,
       roomName: roomNameOf(this.visit.planned, { typeChart: this.pokedex.typeChart, text: this.text.run }),
     });
   }
@@ -113,7 +120,8 @@ export class Dungeon extends Phaser.Scene {
     this.combat.update(delta);
     for (const fighter of this.fighters.living()) this.driveFighter(fighter, time);
     this.dpsReadout?.update(time);
-    if (this.player.alive) this.flow?.update(this.player);
+    this.recruiting?.update(this.player.actor);
+    if (this.player.alive) this.flow?.update(this.squad);
   }
 
   createCombat() {
@@ -146,15 +154,17 @@ export class Dungeon extends Phaser.Scene {
       events: this.combat.events,
       warningMs: balance.enemy.warningMs,
     });
+    const damageNumbers = createDamageNumbers(this, balance.feedback.damageNumbers);
+    this.combat.events.on(COMBAT_EVENTS.hurt, damageNumbers.show);
     createStatusTextures(this, balance.feedback.statusColors);
   }
 
   spawnFighters() {
-    const { balance } = this;
+    const { balance, pokedex, fighters } = this;
     const { player } = spawnRoomFighters(this, {
       balance,
-      pokedex: this.pokedex,
-      fighters: this.fighters,
+      pokedex,
+      fighters,
       visit: this.visit,
       entrySide: this.session?.entrySide ?? null,
       room: this.room,
@@ -166,15 +176,42 @@ export class Dungeon extends Phaser.Scene {
       roll: this.random.channel(SPAWN_CHANNEL),
       onContact: (enemy, target) => this.combat.touch(enemy, target, balance.enemy.contactPower),
     });
-    this.player = player;
+    const team = this.flow?.team ?? createTeam(newMember(this.visit.player, balance.formulas));
+    this.squad = createSquad(team, { pokedex, balance, fighters });
+    this.squad.take(player);
   }
 
   createDoors() {
     const doors = createDoors(this.room, { layout: this.roomLayout, sides: this.visit.sides });
     doors.lock(this.fighters.team('enemy').length > 0);
+    if (this.flow && this.flow.pendingAlly() !== null) this.recruiting = this.createRecruiting();
     this.combat.events.on(COMBAT_EVENTS.roomCleared, () => {
       doors.lock(false);
       this.flow?.onCleared();
+      this.recruiting?.onCleared();
+    });
+  }
+
+  createRecruiting() {
+    return createRecruiting(this, {
+      flow: this.flow,
+      squad: this.squad,
+      pokedex: this.pokedex,
+      balance: this.balance,
+      text: this.text,
+      room: this.room,
+    });
+  }
+
+  listenTeamKeys() {
+    const whenFree = (action) => (...args) => {
+      if (!this.locked && this.player.alive) action(...args);
+    };
+    const stopSlots = listenSlotKeys(this.input.keyboard, whenFree((index) => this.squad.switchTo(index, this.time.now)));
+    const stopInteract = listenNavigation(this.input.keyboard, { interact: whenFree(() => this.recruiting?.open()) });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      stopSlots();
+      stopInteract();
     });
   }
 
@@ -192,12 +229,16 @@ export class Dungeon extends Phaser.Scene {
     });
     this.controller.update(fighter, now);
     fighter.icons.update(fighter.actor, fighter.combatant.statuses);
+    fighter.healthBar.update(fighter.actor, fighter.combatant.health);
   }
 
   onDefeat(fighter) {
+    const isLeader = fighter === this.player;
+    if (isLeader && this.squad.sendNextIn(this.time.now)) return;
     fighter.actor.defeat();
     fighter.icons.hide();
-    if (fighter === this.player) {
+    fighter.healthBar.hide();
+    if (isLeader) {
       this.onPlayerDefeat();
       return;
     }

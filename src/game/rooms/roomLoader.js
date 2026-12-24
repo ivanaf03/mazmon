@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { readTemplate } from '../../core/rooms/template.js';
 import { withPieces } from '../../core/rooms/tiles.js';
+import { SIDE_PANEL_WIDTH } from '../ui/style.js';
 import { applyPieces } from './tileChanges.js';
 
 const ASSETS_ROOT = 'assets/';
@@ -22,7 +23,7 @@ export function loadRoom(scene, { room, environment }) {
 
 function centeredOrigin(scene, map) {
   return {
-    x: (scene.scale.width - map.widthInPixels) / 2,
+    x: SIDE_PANEL_WIDTH + (scene.scale.width - SIDE_PANEL_WIDTH - map.widthInPixels) / 2,
     y: (scene.scale.height - map.heightInPixels) / 2,
   };
 }

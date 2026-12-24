@@ -30,6 +30,7 @@ export function loadDungeonContent() {
     pool,
     levels,
     rules: balance.dungeon,
+    allies: balance.recruit,
     templates: combatTemplates(readRooms(), roomLayout),
   };
 }
