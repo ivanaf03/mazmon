@@ -32,7 +32,11 @@ export class WikiBiomes extends Phaser.Scene {
     const pokedex = this.registry.get('pokedex');
     const { previewPieces } = this.registry.get('roomLayout');
     addWikiTabs(this, { ...LAYOUT.tabs, text, current: 'biomes' });
-    addBackControl(this, { ...LAYOUT.back, label: text.back, onBack: () => this.scene.start('Menu') });
+    addBackControl(this, {
+      ...LAYOUT.back,
+      label: text.back,
+      onBack: () => this.scene.start('Menu'),
+    });
     createBiomeList(this, { ...LAYOUT.list, pokedex, text, previewPieces });
   }
 }

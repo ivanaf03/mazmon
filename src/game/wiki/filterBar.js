@@ -40,7 +40,11 @@ function createSearchField(scene, x, y) {
 export function createFilterBar(scene, config) {
   const { x, y, text, typeChart, rarities, onChange } = config;
   const wikiText = text.wiki;
-  const choices = { type: [null, ...Object.keys(typeChart)], rarity: [null, ...rarities], sort: SORT_KEYS };
+  const choices = {
+    type: [null, ...Object.keys(typeChart)],
+    rarity: [null, ...rarities],
+    sort: SORT_KEYS,
+  };
   const valueLabels = {
     type: (type) => (type ? typeChart[type].name : wikiText.anyType),
     rarity: (rarity) => (rarity ? text.rarities[rarity] : wikiText.anyRarity),
@@ -74,7 +78,9 @@ export function createFilterBar(scene, config) {
 
   function render() {
     Object.entries(buttons).forEach(([key, button]) =>
-      button.setLabel(fillTemplate(wikiText.filters[key], { value: valueLabels[key](filters[key]) })),
+      button.setLabel(
+        fillTemplate(wikiText.filters[key], { value: valueLabels[key](filters[key]) }),
+      ),
     );
     const value = typing ? `${filters.search}${CARET}` : filters.search;
     search.label.setText(fillTemplate(wikiText.filters.search, { value }));

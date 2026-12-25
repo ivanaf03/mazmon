@@ -10,10 +10,10 @@ const LAYOUT = {
   rarityY: TOP + 4,
   columnY: TOP + 18,
   attacksY: TOP + 22 + COLUMN_HEIGHT,
-  ownedY: TOP + 192,
-  buttonsY: TOP + 220,
+  ownedY: TOP + 200,
+  buttonsY: TOP + 224,
   buttonsSpacing: 90,
-  helpY: TOP + 236,
+  helpY: TOP + 240,
   textWidth: 188,
 };
 const FRAME_LINE_WIDTH = 1;
@@ -27,12 +27,19 @@ function createLines(scene, config) {
   const { pokemon, owned, rarityColor, attackNames, text } = config;
   const centered = (y, label, style) => scene.add.text(0, y, label, style).setOrigin(0.5, 0);
   return [
-    centered(LAYOUT.rarityY, text.rarities[pokemon.rarity], { ...TEXT_STYLES.body, color: colorString(rarityColor) }),
-    centered(LAYOUT.attacksY, fillTemplate(text.recruit.attacks, { attacks: attackNames.join(ATTACK_SEPARATOR) }), {
+    centered(LAYOUT.rarityY, text.rarities[pokemon.rarity], {
       ...TEXT_STYLES.body,
-      align: 'center',
-      wordWrap: { width: LAYOUT.textWidth },
+      color: colorString(rarityColor),
     }),
+    centered(
+      LAYOUT.attacksY,
+      fillTemplate(text.recruit.attacks, { attacks: attackNames.join(ATTACK_SEPARATOR) }),
+      {
+        ...TEXT_STYLES.body,
+        align: 'center',
+        wordWrap: { width: LAYOUT.textWidth },
+      },
+    ),
     centered(LAYOUT.ownedY, owned ? text.recruit.owned : text.recruit.newEntry, TEXT_STYLES.muted),
     centered(LAYOUT.helpY, text.recruit.help, TEXT_STYLES.muted),
   ];
@@ -44,7 +51,11 @@ export function createCardView(scene, config) {
   const panel = scene.add
     .rectangle(0, 0, PANEL.width, PANEL.height, FILLS.panel)
     .setStrokeStyle(FRAME_LINE_WIDTH, rarityColor);
-  const column = scene.add.container(0, LAYOUT.columnY, createPokemonColumn(scene, { pokemon, health, typeChart, text }));
+  const column = scene.add.container(
+    0,
+    LAYOUT.columnY,
+    createPokemonColumn(scene, { pokemon, health, typeChart, text }),
+  );
   const buttons = choices.map((choice, index) =>
     createButton(scene, {
       x: (index - (choices.length - 1) / 2) * LAYOUT.buttonsSpacing,

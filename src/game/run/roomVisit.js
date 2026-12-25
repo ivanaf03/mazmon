@@ -1,4 +1,5 @@
-import { allyIdsOf, enemyIdsOf, roomOf } from '../../core/dungeon/floorPlan.js';
+import { allyIdsOf, bossIdOf, enemyIdsOf, roomOf } from '../../core/dungeon/floorPlan.js';
+import { ROOM_CLASSES } from '../../core/dungeon/layout.js';
 import { sidesFromNeighbors } from '../../core/rooms/doors.js';
 import { isCleared } from '../../core/run/runState.js';
 import { leaderOf } from '../../core/run/team.js';
@@ -16,11 +17,21 @@ function environmentOf(pokedex, plan, encounter) {
   return pokedex.environmentForType(type);
 }
 
+function bossOf(pokedex, { plan, run, planned }) {
+  if (planned.roomClass !== ROOM_CLASSES.boss || isCleared(run, planned.cell)) return null;
+  return {
+    pokemon: pokedex.getPokemon(bossIdOf(plan)),
+    data: pokedex.getBoss(bossIdOf(plan)),
+    floor: run.floor,
+  };
+}
+
 export function runVisit({ pokedex, layout }, { plan, run }) {
   const planned = roomOf(plan, run.currentRoom);
   const { encounter } = planned;
   const enemyIds = encounter && !isCleared(run, planned.cell) ? encounter.enemies : [];
   return {
+    boss: bossOf(pokedex, { plan, run, planned }),
     planned,
     room: templateOf(pokedex, planned),
     environment: environmentOf(pokedex, plan, encounter),
@@ -30,19 +41,33 @@ export function runVisit({ pokedex, layout }, { plan, run }) {
   };
 }
 
+function testBossOf(pokedex, setup) {
+  if (setup.bossId === null) return null;
+  return {
+    pokemon: pokedex.getPokemon(setup.bossId),
+    data: pokedex.getBoss(setup.bossId),
+    floor: setup.bossFloor,
+    startInSecondPhase: setup.secondPhase,
+  };
+}
+
 export function testVisit({ pokedex, layout }, setup, roll) {
   const enemy = pokedex.getPokemon(setup.enemyId);
+  const boss = testBossOf(pokedex, setup);
+  const [bossRoom] = pokedex.roomsOfClass(ROOM_CLASSES.boss);
+  const placeSetup = boss ? { ...setup, enemyId: boss.pokemon.id, roomId: bossRoom.id } : setup;
   return {
-    ...choosePlace({ pokedex, layout, setup }, roll),
+    ...choosePlace({ pokedex, layout, setup: placeSetup }, roll),
     planned: null,
+    boss,
     player: pokedex.getPokemon(setup.playerId),
-    enemies: Array.from({ length: setup.enemyCount }, () => enemy),
+    enemies: boss ? [] : Array.from({ length: setup.enemyCount }, () => enemy),
   };
 }
 
 export function floorPokemon(pokedex, { plan, run }) {
   const teamIds = run.team.members.map((member) => member.pokemonId);
-  const ids = new Set([...teamIds, ...enemyIdsOf(plan), ...allyIdsOf(plan)]);
+  const ids = new Set([...teamIds, ...enemyIdsOf(plan), ...allyIdsOf(plan), bossIdOf(plan)]);
   return [...ids].map((id) => pokedex.getPokemon(id));
 }
 

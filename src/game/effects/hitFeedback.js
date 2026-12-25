@@ -27,7 +27,12 @@ export function createHitFeedback(scene, { config, flashes, hurtRadius }) {
   function showStrike(target, { damage, origin, color }) {
     const style = config.matchups[damage.matchup];
     target.actor.flash(style);
-    target.actor.knockBack(origin, scaledKnockback(target.knockback, style.knockbackScale), now());
+    if (target.knockback)
+      target.actor.knockBack(
+        origin,
+        scaledKnockback(target.knockback, style.knockbackScale),
+        now(),
+      );
     sparks(target.actor, { count: style.sparks, length: config.sparkLength, color });
     if (damage.critical) sparks(target.actor, criticalSparks);
     shakeIfPlayer(target);
@@ -35,7 +40,7 @@ export function createHitFeedback(scene, { config, flashes, hurtRadius }) {
 
   function showContact(target, source) {
     target.actor.flash(config.matchups.neutral);
-    target.actor.knockBack(source, target.knockback, now());
+    if (target.knockback) target.actor.knockBack(source, target.knockback, now());
     shakeIfPlayer(target);
   }
 

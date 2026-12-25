@@ -1,0 +1,46 @@
+{
+  "type": "bug",
+  "name": "Enjambre",
+  "formation": "volley",
+  "power": 9,
+  "effects": [
+    {
+      "id": "heal",
+      "ratio": 0.5
+    }
+  ],
+  "description": {
+    "first": "Abanicos de insectos con un solo hueco. El jefe se cura con cada golpe.",
+    "second": "Cuatro abanicos más anchos y seguidos."
+  },
+  "phases": {
+    "first": {
+      "waves": 2,
+      "intervalMs": 1100,
+      "warnMs": 750,
+      "count": 13,
+      "spreadDegrees": 150,
+      "gapDegrees": 36,
+      "passesObstacles": false,
+      "shot": {
+        "speed": 120,
+        "radius": 4,
+        "range": 300
+      }
+    },
+    "second": {
+      "waves": 4,
+      "intervalMs": 750,
+      "warnMs": 600,
+      "count": 15,
+      "spreadDegrees": 170,
+      "gapDegrees": 34,
+      "passesObstacles": false,
+      "shot": {
+        "speed": 125,
+        "radius": 4,
+        "range": 300
+      }
+    }
+  }
+}

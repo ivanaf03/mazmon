@@ -45,7 +45,9 @@ export class Hud extends Phaser.Scene {
     const eventName = Phaser.Data.Events.CHANGE_DATA_KEY + key;
     const handler = (parent, value) => draw(value);
     this.registry.events.on(eventName, handler);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.registry.events.off(eventName, handler));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      this.registry.events.off(eventName, handler),
+    );
   }
 
   drawRoom(room) {

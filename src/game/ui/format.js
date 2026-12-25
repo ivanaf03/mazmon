@@ -6,7 +6,9 @@ export function fillTemplate(template, values) {
 }
 
 export function formatNumber(value, text) {
-  return new Intl.NumberFormat(text.locale, { maximumFractionDigits: SIGNIFICANT_DIGITS }).format(value);
+  return new Intl.NumberFormat(text.locale, { maximumFractionDigits: SIGNIFICANT_DIGITS }).format(
+    value,
+  );
 }
 
 export function formatPercent(value, text) {

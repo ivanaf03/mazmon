@@ -16,6 +16,9 @@ const SLOT_KEYS = [
   ['ONE', 'NUMPAD_ONE'],
   ['TWO', 'NUMPAD_TWO'],
   ['THREE', 'NUMPAD_THREE'],
+  ['FOUR', 'NUMPAD_FOUR'],
+  ['FIVE', 'NUMPAD_FIVE'],
+  ['SIX', 'NUMPAD_SIX'],
 ];
 
 function setNormalized(target, x, y) {
@@ -35,7 +38,11 @@ export function createInput(input) {
   };
 
   function read(camera) {
-    setNormalized(intents.move, Number(D.isDown) - Number(A.isDown), Number(S.isDown) - Number(W.isDown));
+    setNormalized(
+      intents.move,
+      Number(D.isDown) - Number(A.isDown),
+      Number(S.isDown) - Number(W.isDown),
+    );
     pointer.positionToCamera(camera, intents.aim);
     intents.primary = pointer.leftButtonDown();
     intents.secondary = pointer.rightButtonDown();

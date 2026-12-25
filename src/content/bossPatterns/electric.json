@@ -1,0 +1,31 @@
+{
+  "type": "electric",
+  "name": "Trueno",
+  "formation": "bands",
+  "power": 13,
+  "effects": [],
+  "description": {
+    "first": "Columnas de rayos verticales con huecos entre ellas.",
+    "second": "Las columnas se desplazan de lado cinco veces seguidas."
+  },
+  "phases": {
+    "first": {
+      "waves": 2,
+      "intervalMs": 1200,
+      "warnMs": 850,
+      "orientation": "vertical",
+      "width": 26,
+      "period": 76,
+      "shift": 0
+    },
+    "second": {
+      "waves": 5,
+      "intervalMs": 650,
+      "warnMs": 600,
+      "orientation": "vertical",
+      "width": 26,
+      "period": 76,
+      "shift": 24
+    }
+  }
+}

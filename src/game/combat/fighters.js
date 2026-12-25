@@ -17,7 +17,10 @@ export function createFighters() {
   function remove(fighter) {
     fighter.alive = false;
     fighter.warning = null;
-    byTeam.set(fighter.team, byTeam.get(fighter.team).filter((member) => member !== fighter));
+    byTeam.set(
+      fighter.team,
+      byTeam.get(fighter.team).filter((member) => member !== fighter),
+    );
   }
 
   return {

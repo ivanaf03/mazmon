@@ -1,0 +1,40 @@
+{
+  "type": "ice",
+  "name": "Granizo",
+  "formation": "scatter",
+  "power": 13,
+  "effects": [
+    {
+      "id": "slow",
+      "durationMs": 1200,
+      "speedMultiplier": 0.75
+    }
+  ],
+  "description": {
+    "first": "Caen bloques de hielo en círculos por toda la sala. Ralentizan.",
+    "second": "Más granizo y más rápido. Cada impacto deja el suelo helado y dañino un momento."
+  },
+  "phases": {
+    "first": {
+      "waves": 3,
+      "intervalMs": 900,
+      "warnMs": 850,
+      "layout": "random",
+      "count": 5,
+      "radius": 22
+    },
+    "second": {
+      "waves": 4,
+      "intervalMs": 750,
+      "warnMs": 700,
+      "layout": "random",
+      "count": 6,
+      "radius": 24,
+      "linger": {
+        "durationMs": 1800,
+        "tickMs": 450,
+        "power": 3
+      }
+    }
+  }
+}

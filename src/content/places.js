@@ -22,7 +22,8 @@ function roomIdOf(location) {
 
 function checkFloor({ value, location }, index, { environmentsById, errors }) {
   const expectedId = index + 1;
-  if (value.id !== expectedId) errors.push(`${location}${SEPARATOR}id: Expected floor ${expectedId}`);
+  if (value.id !== expectedId)
+    errors.push(`${location}${SEPARATOR}id: Expected floor ${expectedId}`);
   if (!environmentsById.has(value.environment)) {
     errors.push(`${location}${SEPARATOR}environment: Unknown environment ${value.environment}`);
   }

@@ -22,7 +22,10 @@ export function createBeamShape(kit) {
         { contains: (point) => distanceToSegment(point, start, end) <= reach },
       );
       if (brokenTile) kit.terrain.breakAt(brokenTile);
-      const style = { ...styleFor(kit, attack, kit.visuals.flashAlpha), width: attack.settings.width };
+      const style = {
+        ...styleFor(kit, attack, kit.visuals.flashAlpha),
+        width: attack.settings.width,
+      };
       kit.flashes.show((graphics) => drawBeam(graphics, start, end, style), kit.visuals.flashMs);
     },
     outline(graphics, fighter, attack, aim, style) {

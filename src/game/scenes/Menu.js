@@ -46,7 +46,9 @@ export class Menu extends Phaser.Scene {
 
   focus(index) {
     this.focused = Phaser.Math.Wrap(index, 0, this.buttons.length);
-    this.buttons.forEach((button, buttonIndex) => button.setHighlighted(buttonIndex === this.focused));
+    this.buttons.forEach((button, buttonIndex) =>
+      button.setHighlighted(buttonIndex === this.focused),
+    );
   }
 
   choose(index) {

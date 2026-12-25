@@ -11,7 +11,11 @@ export function createTerrain(room, onBreak = IGNORE_BREAK) {
   const localTile = (point) => tileOf(room.model, room.toLocal(point));
 
   function breaksAt(tile, rule) {
-    return rule === BREAK_RULE && !isOuterSolid(room.model, tile.x, tile.y) && isBreakable(room.model, tile.x, tile.y);
+    return (
+      rule === BREAK_RULE &&
+      !isOuterSolid(room.model, tile.x, tile.y) &&
+      isBreakable(room.model, tile.x, tile.y)
+    );
   }
 
   function breakAt(tile) {
@@ -38,7 +42,8 @@ export function createTerrain(room, onBreak = IGNORE_BREAK) {
     attackStopAt,
     breakAt,
     clipLine,
-    hasClearShot: (from, to, rule) => hasLineOfSight(room.model, room.toLocal(from), room.toLocal(to), rule),
+    hasClearShot: (from, to, rule) =>
+      hasLineOfSight(room.model, room.toLocal(from), room.toLocal(to), rule),
     hasWalkingLine: (from, to) => hasWalkingLine(room.model, room.toLocal(from), room.toLocal(to)),
   };
 }

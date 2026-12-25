@@ -1,0 +1,39 @@
+{
+  "type": "poison",
+  "name": "Lodo tóxico",
+  "formation": "scatter",
+  "power": 10,
+  "effects": [],
+  "description": {
+    "first": "Charcos de lodo que estallan y siguen haciendo daño unos segundos.",
+    "second": "Más charcos y duran más: el suelo libre se va reduciendo."
+  },
+  "phases": {
+    "first": {
+      "waves": 2,
+      "intervalMs": 1100,
+      "warnMs": 850,
+      "layout": "random",
+      "count": 4,
+      "radius": 26,
+      "linger": {
+        "durationMs": 2500,
+        "tickMs": 500,
+        "power": 4
+      }
+    },
+    "second": {
+      "waves": 3,
+      "intervalMs": 900,
+      "warnMs": 750,
+      "layout": "random",
+      "count": 4,
+      "radius": 28,
+      "linger": {
+        "durationMs": 3000,
+        "tickMs": 500,
+        "power": 4
+      }
+    }
+  }
+}

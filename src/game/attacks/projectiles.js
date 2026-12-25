@@ -125,5 +125,11 @@ export function createProjectiles(kit, size) {
     }
   }
 
-  return { launch, update };
+  function releaseFrom(fighter) {
+    for (const shot of pool.getChildren()) {
+      if (shot.active && shot.flight.fighter === fighter) releaseShot(shot);
+    }
+  }
+
+  return { launch, update, releaseFrom };
 }

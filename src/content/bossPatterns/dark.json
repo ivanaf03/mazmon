@@ -1,0 +1,31 @@
+{
+  "type": "dark",
+  "name": "Golpe bajo",
+  "formation": "ambush",
+  "power": 15,
+  "effects": [],
+  "description": {
+    "first": "Marca dónde va a aparecer, cerca de ti pero nunca encima, y lanza un tajo.",
+    "second": "Lo hace dos veces seguidas."
+  },
+  "phases": {
+    "first": {
+      "waves": 1,
+      "intervalMs": 1000,
+      "warnMs": 750,
+      "landingRadius": 20,
+      "distance": 56,
+      "slashRange": 70,
+      "slashDegrees": 120
+    },
+    "second": {
+      "waves": 2,
+      "intervalMs": 1500,
+      "warnMs": 700,
+      "landingRadius": 20,
+      "distance": 56,
+      "slashRange": 64,
+      "slashDegrees": 130
+    }
+  }
+}

@@ -27,7 +27,12 @@ export function createMovePanel(scene, config) {
   );
   const effectsY = y + LAYOUT.statsY + stats.length * LAYOUT.lineHeight + LAYOUT.effectsGap;
   scene.add.text(x, effectsY, movesText.effects, TEXT_STYLES.muted);
-  const effects = scene.add.text(x, effectsY + LAYOUT.lineHeight, '', wrapped(TEXT_STYLES.body, width));
+  const effects = scene.add.text(
+    x,
+    effectsY + LAYOUT.lineHeight,
+    '',
+    wrapped(TEXT_STYLES.body, width),
+  );
   const note = describeSingleTypeBonus(singleTypeCooldownMultiplier, text);
   scene.add.text(x, bottom, note, wrapped(TEXT_STYLES.muted, width)).setOrigin(...BOTTOM_LEFT);
 

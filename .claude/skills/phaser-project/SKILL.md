@@ -22,6 +22,10 @@ Load the matching skill with the Skill tool before writing Phaser code. If the t
 | Tiled rooms, tile collision, object layers | `tilemaps` |
 | Keyboard, mouse, aiming, pointer events | `input-keyboard-mouse-touch` |
 | Game size, FIT, snap, fullscreen, pixel-art scaling | `scale-and-responsive` |
+| Tweens, easing, pulses, fades | `tweens` |
+| Camera shake, flash, fades | `cameras` |
+| Timers, delayed calls, slow motion | `time-and-timers` |
+| Graphics, shapes, floor marks, bars | `graphics-and-shapes` |
 
 The skills copied from `node_modules/phaser/skills` are not edited by hand: when Phaser is updated, copy them again.
 

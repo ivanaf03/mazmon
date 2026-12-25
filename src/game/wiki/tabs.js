@@ -8,6 +8,7 @@ const WIKI_TABS = [
   { key: 'types', scene: 'WikiTypes' },
   { key: 'moves', scene: 'WikiMoves' },
   { key: 'biomes', scene: 'WikiBiomes' },
+  { key: 'bosses', scene: 'WikiBosses' },
 ];
 const TOP_LEFT = [0, 0];
 const TAB_GAP = 12;
@@ -37,6 +38,8 @@ export function addWikiTabs(scene, { x, y, width, text, current }) {
   });
   scene.add.rectangle(x, y + DIVIDER_OFFSET_Y, width, DIVIDER_HEIGHT, FILLS.divider).setOrigin(0);
   scene.input.keyboard.addCapture(TAB_KEY);
-  const stopNavigation = listenNavigation(scene.input.keyboard, { nextTab: () => open(currentIndex + 1) });
+  const stopNavigation = listenNavigation(scene.input.keyboard, {
+    nextTab: () => open(currentIndex + 1),
+  });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
 }

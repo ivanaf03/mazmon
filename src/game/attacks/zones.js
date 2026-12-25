@@ -9,7 +9,8 @@ function tickZone(kit, zone) {
   const due = Math.floor(Math.min(zone.elapsedMs, durationMs) / tickMs);
   for (; zone.ticksDealt < due; zone.ticksDealt += 1) {
     for (const foe of kit.foesOf(zone.fighter)) {
-      if (!isInCircle(zone.center, zone.attack.settings.radius, foe.actor, kit.hurtRadius)) continue;
+      if (!isInCircle(zone.center, zone.attack.settings.radius, foe.actor, kit.hurtRadius))
+        continue;
       if (canReach(kit, zone.center, foe, zone.attack)) kit.hurt(zone.fighter, foe, power);
     }
   }
@@ -41,5 +42,13 @@ export function createZones(kit, size) {
     }
   }
 
-  return { spawn, update };
+  function clearFrom(fighter) {
+    for (const zone of zones) {
+      if (!zone.active || zone.fighter !== fighter) continue;
+      zone.active = false;
+      zone.graphics.setVisible(false);
+    }
+  }
+
+  return { spawn, update, clearFrom };
 }

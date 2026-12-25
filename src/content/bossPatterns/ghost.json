@@ -1,0 +1,25 @@
+{
+  "type": "ghost",
+  "name": "Pesadilla",
+  "formation": "trail",
+  "power": 12,
+  "effects": [],
+  "description": {
+    "first": "Círculos de sombra caen donde estás una y otra vez: no te pares.",
+    "second": "Más sombras y más seguidas."
+  },
+  "phases": {
+    "first": {
+      "waves": 5,
+      "intervalMs": 550,
+      "warnMs": 800,
+      "radius": 22
+    },
+    "second": {
+      "waves": 8,
+      "intervalMs": 420,
+      "warnMs": 650,
+      "radius": 24
+    }
+  }
+}

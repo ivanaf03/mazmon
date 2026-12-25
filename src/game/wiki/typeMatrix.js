@@ -42,9 +42,16 @@ function addSquare(scene, position, fill, onHover) {
 function addRowLabel(scene, config) {
   const { x, y, typeChart, typeId, onHover } = config;
   const { labelWidth, cellSize, cellInset } = LAYOUT;
-  const chip = createTypeChip(scene, { x, y: y + cellInset, width: labelWidth, height: cellSize - cellInset * 2 });
+  const chip = createTypeChip(scene, {
+    x,
+    y: y + cellInset,
+    width: labelWidth,
+    height: cellSize - cellInset * 2,
+  });
   chip.show(typeChart, typeId);
-  chip.box.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onHover);
+  chip.box
+    .setInteractive({ useHandCursor: true })
+    .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onHover);
 }
 
 function addLegend(scene, { x, y, legendText }) {
@@ -53,7 +60,12 @@ function addLegend(scene, { x, y, legendText }) {
   for (const matchup of LEGEND_ORDER) {
     scene.add.rectangle(itemX, y, legendSwatch, legendSwatch, FILLS.matchups[matchup]).setOrigin(0);
     const labelX = itemX + legendSwatch + legendLabelGap;
-    const label = scene.add.text(labelX, y + legendSwatch / 2, legendText[matchup], TEXT_STYLES.muted);
+    const label = scene.add.text(
+      labelX,
+      y + legendSwatch / 2,
+      legendText[matchup],
+      TEXT_STYLES.muted,
+    );
     label.setOrigin(0, 0.5);
     itemX = labelX + label.width + legendSpacing;
   }
@@ -76,7 +88,13 @@ function addCells(scene, layout, hover) {
   });
   typeIds.forEach((attacker, row) => {
     const rowY = geometry.cellY(row);
-    addRowLabel(scene, { x, y: rowY, typeChart, typeId: attacker, onHover: () => hover(row, null) });
+    addRowLabel(scene, {
+      x,
+      y: rowY,
+      typeChart,
+      typeId: attacker,
+      onHover: () => hover(row, null),
+    });
     typeIds.forEach((defender, column) => {
       const fill = FILLS.matchups[matchups[row][column]];
       addSquare(scene, { x: geometry.cellX(column), y: rowY }, fill, () => hover(row, column));
@@ -110,5 +128,8 @@ export function createTypeMatrix(scene, config) {
   }
 
   select(selection.row, selection.column);
-  return { move: (rowDelta, columnDelta) => select(selection.row + rowDelta, selection.column + columnDelta) };
+  return {
+    move: (rowDelta, columnDelta) =>
+      select(selection.row + rowDelta, selection.column + columnDelta),
+  };
 }

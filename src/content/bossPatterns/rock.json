@@ -1,0 +1,31 @@
+{
+  "type": "rock",
+  "name": "Avalancha",
+  "formation": "scatter",
+  "power": 15,
+  "effects": [],
+  "description": {
+    "first": "Una roca cae justo donde estás y otras a tu alrededor. Sal por un hueco.",
+    "second": "Más rocas, más grandes y más seguidas."
+  },
+  "phases": {
+    "first": {
+      "waves": 3,
+      "intervalMs": 1000,
+      "warnMs": 900,
+      "layout": "player",
+      "count": 4,
+      "radius": 24,
+      "distance": 56
+    },
+    "second": {
+      "waves": 4,
+      "intervalMs": 800,
+      "warnMs": 750,
+      "layout": "player",
+      "count": 5,
+      "radius": 26,
+      "distance": 58
+    }
+  }
+}

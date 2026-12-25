@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { balance } from '../../src/content/balance.js';
+import { bossSchema } from '../../src/content/bossSchema.js';
 import { roomLayout } from '../../src/content/roomLayout.js';
 import { roomPropertiesOf } from '../../src/content/roomSchema.js';
 import { floorSchema, pokemonSchema } from '../../src/content/schemas.js';
@@ -26,9 +27,11 @@ export function loadDungeonContent() {
   const levels = readFolder('floors/')
     .map(({ data }) => floorSchema.parse(data))
     .sort((first, second) => first.id - second.id);
+  const bosses = readFolder('bosses/').map(({ data }) => bossSchema.parse(data));
   return {
     pool,
     levels,
+    bosses,
     rules: balance.dungeon,
     allies: balance.recruit,
     templates: combatTemplates(readRooms(), roomLayout),

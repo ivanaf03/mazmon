@@ -111,7 +111,13 @@ export function createWikiGrid(scene, config) {
   function setEntries(list) {
     const selectedId = entries[selected]?.id;
     entries = list;
-    selected = list.length === 0 ? -1 : Math.max(0, list.findIndex((pokemon) => pokemon.id === selectedId));
+    selected =
+      list.length === 0
+        ? -1
+        : Math.max(
+            0,
+            list.findIndex((pokemon) => pokemon.id === selectedId),
+          );
     firstRow = clampRow(Math.floor(Math.max(selected, 0) / columns));
     render();
     onSelect(entries[selected] ?? null);
@@ -120,6 +126,7 @@ export function createWikiGrid(scene, config) {
   return {
     setEntries,
     scrollBy: (rowDelta) => scrollTo(firstRow + rowDelta),
-    moveSelection: (delta) => selectIndex(Phaser.Math.Clamp(selected + delta, 0, entries.length - 1)),
+    moveSelection: (delta) =>
+      selectIndex(Phaser.Math.Clamp(selected + delta, 0, entries.length - 1)),
   };
 }

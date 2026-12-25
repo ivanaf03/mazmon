@@ -58,8 +58,9 @@ export function createRunFlow(scene, context) {
   let reported = { version: null, health: null };
 
   const brokenKeys = brokenTilesOf(run, cell);
-  if (brokenKeys.length > 0) room.change(room.model.rules.breakableLayer, removalFromKeys(room.model, brokenKeys));
-  const exitTile = roomClass === ROOM_CLASSES.boss ? placeExit(scene, room, layout) : null;
+  if (brokenKeys.length > 0)
+    room.change(room.model.rules.breakableLayer, removalFromKeys(room.model, brokenKeys));
+  const exit = roomClass === ROOM_CLASSES.boss ? placeExit(scene, room, layout) : null;
   if (!scene.scene.isActive(HUD_SCENE)) scene.scene.launch(HUD_SCENE);
   if (roomClass === ROOM_CLASSES.rest) rest();
 
@@ -67,7 +68,10 @@ export function createRunFlow(scene, context) {
     if (run.restUsed) return;
     const ratio = balance.dungeon.restHealRatio;
     run = useRest(run, ratio);
-    showNotice(scene, fillTemplate(text.run.rested, { percent: formatPercent(ratio * FULL_PERCENT, text) }));
+    showNotice(
+      scene,
+      fillTemplate(text.run.rested, { percent: formatPercent(ratio * FULL_PERCENT, text) }),
+    );
   }
 
   function publishRoom() {
@@ -87,7 +91,8 @@ export function createRunFlow(scene, context) {
   }
 
   function enter(squad) {
-    if (visit.enemies.length === 0) run = clearRoom(run, cell);
+    if (visit.enemies.length === 0 && !visit.boss) run = clearRoom(run, cell);
+    if (isCleared(run, cell)) exit?.show();
     publishRoom();
     reportTeam(squad);
   }
@@ -98,7 +103,9 @@ export function createRunFlow(scene, context) {
   }
 
   function moveOn(squad, nextSession) {
-    lockAndFadeOut(scene, fadeMs, () => scene.scene.restart(nextSession(setTeam(run, squad.team()))));
+    lockAndFadeOut(scene, fadeMs, () =>
+      scene.scene.restart(nextSession(setTeam(run, squad.team()))),
+    );
   }
 
   function leave(squad, side) {
@@ -119,7 +126,7 @@ export function createRunFlow(scene, context) {
     reportTeam(squad);
     if (!isCleared(run, cell)) return;
     const tile = scene.terrain.tileAt(feetOf(squad.fighter.actor));
-    if (isSameTile(tile, exitTile)) return descend(squad);
+    if (exit && isSameTile(tile, exit.tile)) return descend(squad);
     const side = doorSideAt(layout.doors, visit.sides, tile);
     if (side) leave(squad, side);
   }
@@ -129,7 +136,8 @@ export function createRunFlow(scene, context) {
     enter,
     update,
     isCleared: () => isCleared(run, cell),
-    pendingAlly: () => (visit.planned.ally === null || isAllyDecided(run, cell) ? null : visit.planned.ally),
+    pendingAlly: () =>
+      visit.planned.ally === null || isAllyDecided(run, cell) ? null : visit.planned.ally,
     decideAlly: () => {
       run = decideAlly(run, cell);
     },
@@ -138,6 +146,7 @@ export function createRunFlow(scene, context) {
     },
     onCleared: () => {
       run = clearRoom(run, cell);
+      exit?.show();
       publishRoom();
     },
     onDefeat: () => finish(RUN_OUTCOMES.defeat),

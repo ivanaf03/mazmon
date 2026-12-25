@@ -1,0 +1,46 @@
+{
+  "type": "fire",
+  "name": "Onda ígnea",
+  "formation": "ring",
+  "power": 13,
+  "effects": [
+    {
+      "id": "burn",
+      "durationMs": 3000,
+      "tickMs": 500,
+      "power": 2
+    }
+  ],
+  "description": {
+    "first": "Un anillo de fuego crece desde el jefe con una sola abertura. Quema.",
+    "second": "Dos anillos seguidos con la abertura en sitios distintos."
+  },
+  "phases": {
+    "first": {
+      "waves": 2,
+      "intervalMs": 1500,
+      "warnMs": 800,
+      "count": 1,
+      "spacingMs": 0,
+      "speed": 110,
+      "thickness": 18,
+      "innerRadius": 16,
+      "maxRadius": 220,
+      "gapDegrees": 50,
+      "gapShiftDegrees": 0
+    },
+    "second": {
+      "waves": 2,
+      "intervalMs": 1500,
+      "warnMs": 700,
+      "count": 2,
+      "spacingMs": 550,
+      "speed": 120,
+      "thickness": 18,
+      "innerRadius": 16,
+      "maxRadius": 220,
+      "gapDegrees": 50,
+      "gapShiftDegrees": 35
+    }
+  }
+}

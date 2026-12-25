@@ -1,0 +1,37 @@
+{
+  "type": "flying",
+  "name": "Vendaval",
+  "formation": "bands",
+  "power": 11,
+  "effects": [
+    {
+      "id": "push",
+      "speed": 160,
+      "durationMs": 150
+    }
+  ],
+  "description": {
+    "first": "Ráfagas en filas horizontales que empujan.",
+    "second": "Las ráfagas alternan filas y columnas."
+  },
+  "phases": {
+    "first": {
+      "waves": 2,
+      "intervalMs": 1100,
+      "warnMs": 850,
+      "orientation": "horizontal",
+      "width": 24,
+      "period": 72,
+      "shift": 0
+    },
+    "second": {
+      "waves": 4,
+      "intervalMs": 750,
+      "warnMs": 650,
+      "orientation": "alternate",
+      "width": 24,
+      "period": 72,
+      "shift": 0
+    }
+  }
+}

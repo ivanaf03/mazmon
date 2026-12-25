@@ -3,6 +3,8 @@ import { balance } from '../content/balance.js';
 import { pokedex } from '../content/registry.js';
 import { roomLayout } from '../content/roomLayout.js';
 import { text } from '../content/text.js';
+import { slowestSpeedOf } from '../core/combat/boss/bossStats.js';
+import { findUnfairPatterns } from '../core/combat/boss/formations/index.js';
 import { findUnhandledEffects } from '../core/combat/effects/handlers.js';
 import { parseSeed } from '../core/random/seed.js';
 import { createCollection } from '../core/run/collection.js';
@@ -18,6 +20,7 @@ import { TeamSelect } from '../game/scenes/TeamSelect.js';
 import { TestSetup } from '../game/scenes/TestSetup.js';
 import { Wiki } from '../game/scenes/Wiki.js';
 import { WikiBiomes } from '../game/scenes/WikiBiomes.js';
+import { WikiBosses } from '../game/scenes/WikiBosses.js';
 import { WikiMoves } from '../game/scenes/WikiMoves.js';
 import { WikiTypes } from '../game/scenes/WikiTypes.js';
 
@@ -26,25 +29,48 @@ const GAME_HEIGHT = 270;
 const CONTAINER_ID = 'game';
 const DEV_TOOLS = import.meta.env.DEV;
 const SEED_PARAMETER = 'seed';
+const MS_PER_SECOND = 1000;
+const LIST_SEPARATOR = '; ';
 
 function seedFromAddress() {
   return parseSeed(new URLSearchParams(window.location.search).get(SEED_PARAMETER));
 }
 
+function bossPatternEffects() {
+  return pokedex
+    .allBossPatterns()
+    .map((pattern) => ({ id: `boss ${pattern.type}`, effects: pattern.effects }));
+}
+
 function assertEffectsHandled() {
-  const unhandled = findUnhandledEffects(pokedex.allAttacks());
+  const unhandled = findUnhandledEffects([...pokedex.allAttacks(), ...bossPatternEffects()]);
   if (unhandled.length > 0) throw new Error(`Effects without handler: ${unhandled.join(', ')}`);
 }
 
 function assertTraitsDescribed() {
-  const traitIds = pokedex.allAttacks().flatMap((attack) => attackTraits(attack).map((trait) => trait.id));
+  const traitIds = pokedex
+    .allAttacks()
+    .flatMap((attack) => attackTraits(attack).map((trait) => trait.id));
   const undescribed = [...new Set(traitIds)].filter((id) => !text.wiki.moves.traits[id]);
-  if (undescribed.length > 0) throw new Error(`text.js wiki.moves.traits: missing ${undescribed.join(', ')}`);
+  if (undescribed.length > 0)
+    throw new Error(`text.js wiki.moves.traits: missing ${undescribed.join(', ')}`);
+}
+
+function assertBossPatternsFair() {
+  const slowestSpeed = slowestSpeedOf(balance.formulas, balance.boss.slowestSpeedRating);
+  const limits = {
+    hurtRadius: balance.actor.hurtRadius,
+    slowestSpeed,
+    reach: (ms) => (slowestSpeed * ms) / MS_PER_SECOND,
+  };
+  const unfair = findUnfairPatterns(pokedex.allBossPatterns(), limits);
+  if (unfair.length > 0) throw new Error(`Unfair boss patterns: ${unfair.join(LIST_SEPARATOR)}`);
 }
 
 export function createGameConfig() {
   assertEffectsHandled();
   assertTraitsDescribed();
+  assertBossPatternsFair();
   return {
     type: Phaser.AUTO,
     parent: CONTAINER_ID,
@@ -70,6 +96,7 @@ export function createGameConfig() {
       WikiTypes,
       WikiMoves,
       WikiBiomes,
+      WikiBosses,
       TeamSelect,
       Dungeon,
       Hud,
@@ -85,7 +112,10 @@ export function createGameConfig() {
         game.registry.set('text', text);
         game.registry.set('devTools', DEV_TOOLS);
         game.registry.set('collection', createCollection(balance.collection.starterIds));
-        game.registry.set('floorPlanner', createFloorPlanner({ pokedex, balance, layout: roomLayout }));
+        game.registry.set(
+          'floorPlanner',
+          createFloorPlanner({ pokedex, balance, layout: roomLayout }),
+        );
         game.registry.set('seedOverride', seedFromAddress());
       },
     },

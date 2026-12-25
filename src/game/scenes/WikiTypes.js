@@ -22,8 +22,17 @@ export class WikiTypes extends Phaser.Scene {
     const { typeChart } = this.registry.get('pokedex');
     const { typeMultipliers } = this.registry.get('balance');
     addWikiTabs(this, { ...LAYOUT.tabs, text, current: 'types' });
-    addBackControl(this, { ...LAYOUT.back, label: text.back, onBack: () => this.scene.start('Menu') });
-    const panel = createTypePanel(this, { ...LAYOUT.panel, text, typeChart, multipliers: typeMultipliers });
+    addBackControl(this, {
+      ...LAYOUT.back,
+      label: text.back,
+      onBack: () => this.scene.start('Menu'),
+    });
+    const panel = createTypePanel(this, {
+      ...LAYOUT.panel,
+      text,
+      typeChart,
+      multipliers: typeMultipliers,
+    });
     const matrix = createTypeMatrix(this, {
       ...LAYOUT.matrix,
       typeChart,

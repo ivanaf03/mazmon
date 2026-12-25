@@ -1,0 +1,47 @@
+{
+  "type": "psychic",
+  "name": "Psicoespiral",
+  "formation": "spiral",
+  "power": 11,
+  "effects": [],
+  "description": {
+    "first": "Se teletransporta a la marca y dispara en espiral mientras gira.",
+    "second": "Dos espirales con más brazos, y estallan zonas por la sala."
+  },
+  "phases": {
+    "first": {
+      "waves": 1,
+      "intervalMs": 1000,
+      "warnMs": 800,
+      "landingRadius": 22,
+      "arms": 4,
+      "volleys": 10,
+      "volleyGapMs": 160,
+      "turnDegrees": 14,
+      "shot": {
+        "speed": 95,
+        "radius": 4,
+        "range": 260
+      }
+    },
+    "second": {
+      "waves": 2,
+      "intervalMs": 2600,
+      "warnMs": 650,
+      "landingRadius": 24,
+      "arms": 5,
+      "volleys": 12,
+      "volleyGapMs": 140,
+      "turnDegrees": 12,
+      "shot": {
+        "speed": 100,
+        "radius": 4,
+        "range": 260
+      },
+      "burst": {
+        "count": 4,
+        "radius": 22
+      }
+    }
+  }
+}

@@ -23,7 +23,10 @@ export function createAreaShape(kit) {
         { contains: (point) => isInCircle(center, radius, point, kit.hurtRadius), from: center },
       );
       const style = styleFor(kit, attack, kit.visuals.flashAlpha);
-      kit.flashes.show((graphics) => drawCircle(graphics, center, radius, style), kit.visuals.flashMs);
+      kit.flashes.show(
+        (graphics) => drawCircle(graphics, center, radius, style),
+        kit.visuals.flashMs,
+      );
       if (zone) kit.zones.spawn(fighter, attack, center);
     },
     outline(graphics, fighter, attack, aim, style) {

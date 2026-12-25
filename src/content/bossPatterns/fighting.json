@@ -1,0 +1,31 @@
+{
+  "type": "fighting",
+  "name": "Embestida",
+  "formation": "dash",
+  "power": 16,
+  "effects": [],
+  "description": {
+    "first": "Marca un carril hacia ti, carga por él y golpea al final.",
+    "second": "Tres cargas seguidas, cada una apuntando a donde estés."
+  },
+  "phases": {
+    "first": {
+      "waves": 1,
+      "intervalMs": 1000,
+      "warnMs": 850,
+      "width": 28,
+      "impactRadius": 34,
+      "maxLength": 260,
+      "dashMs": 220
+    },
+    "second": {
+      "waves": 3,
+      "intervalMs": 900,
+      "warnMs": 650,
+      "width": 28,
+      "impactRadius": 36,
+      "maxLength": 260,
+      "dashMs": 200
+    }
+  }
+}

@@ -30,7 +30,9 @@ export function biomeEntries(pokedex) {
 
 function drawPreview(scene, { x, y }, { environment, pieces }) {
   pieces.forEach((piece, index) => {
-    scene.add.image(x + index * TILE_SIZE, y, biomeTextureKey(environment), piece).setOrigin(0, 0.5);
+    scene.add
+      .image(x + index * TILE_SIZE, y, biomeTextureKey(environment), piece)
+      .setOrigin(0, 0.5);
   });
 }
 
@@ -39,7 +41,9 @@ function drawEntry(scene, position, context) {
   drawPreview(scene, position, { environment: entry.environment, pieces: layout.previewPieces });
   const { x, y } = position;
   const textX = x + TEXT_OFFSET_X;
-  scene.add.text(textX, y - LINE_OFFSET, entry.environment.name, TEXT_STYLES.body).setOrigin(...LEFT_MIDDLE);
+  scene.add
+    .text(textX, y - LINE_OFFSET, entry.environment.name, TEXT_STYLES.body)
+    .setOrigin(...LEFT_MIDDLE);
   const count = fillTemplate(text.wiki.biomes.count, { count: entry.count });
   scene.add.text(textX, y + LINE_OFFSET, count, TEXT_STYLES.muted).setOrigin(...LEFT_MIDDLE);
   entry.types.forEach((type, index) => {
@@ -49,7 +53,10 @@ function drawEntry(scene, position, context) {
   });
 }
 
-export function createBiomeList(scene, { x, y, columnWidth, rowHeight, pokedex, text, previewPieces }) {
+export function createBiomeList(
+  scene,
+  { x, y, columnWidth, rowHeight, pokedex, text, previewPieces },
+) {
   const layout = { columnWidth, previewPieces };
   biomeEntries(pokedex).forEach((entry, index) => {
     const column = Math.floor(index / ROWS_PER_COLUMN);

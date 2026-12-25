@@ -22,7 +22,11 @@ export class WikiMoves extends Phaser.Scene {
     const { typeChart, attackForType } = this.registry.get('pokedex');
     const { combat } = this.registry.get('balance');
     addWikiTabs(this, { ...LAYOUT.tabs, text, current: 'moves' });
-    addBackControl(this, { ...LAYOUT.back, label: text.back, onBack: () => this.scene.start('Menu') });
+    addBackControl(this, {
+      ...LAYOUT.back,
+      label: text.back,
+      onBack: () => this.scene.start('Menu'),
+    });
     const panel = createMovePanel(this, {
       ...LAYOUT.panel,
       text,

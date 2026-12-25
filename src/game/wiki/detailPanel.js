@@ -93,9 +93,18 @@ export function createDetailPanel(scene, config) {
   const chips = [createChip(scene, y + LAYOUT.typesY), createChip(scene, y + LAYOUT.typesY)];
   const statNames = Object.keys(wikiText.stats);
   const stats = statNames.map((stat, index) =>
-    createStatRow(scene, left, y + LAYOUT.firstStatY + index * LAYOUT.statSpacing, wikiText.stats[stat]),
+    createStatRow(
+      scene,
+      left,
+      y + LAYOUT.firstStatY + index * LAYOUT.statSpacing,
+      wikiText.stats[stat],
+    ),
   );
-  const parts = [...Object.values(lines), ...chips.flatMap(Object.values), ...stats.flatMap(Object.values)];
+  const parts = [
+    ...Object.values(lines),
+    ...chips.flatMap(Object.values),
+    ...stats.flatMap(Object.values),
+  ];
 
   function writeLines(pokemon, known) {
     const chance = formatPercent(chanceOf(chances, pokemon), text);
@@ -111,7 +120,9 @@ export function createDetailPanel(scene, config) {
     parts.forEach((part) => part.setVisible(true));
     writeLines(pokemon, known);
     placeChips(chips, typeLabels(pokemon, known, typeChart, wikiText.unknown), centerX);
-    stats.forEach((row, index) => setStat(row, known ? pokemon.stats[statNames[index]] : null, wikiText.unknown));
+    stats.forEach((row, index) =>
+      setStat(row, known ? pokemon.stats[statNames[index]] : null, wikiText.unknown),
+    );
     sprite.show(pokemon, !known);
   }
 

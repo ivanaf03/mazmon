@@ -4,6 +4,8 @@ import { angleToFacing } from '../../core/movement/direction.js';
 import { spriteDataFor } from '../assets/pokemonSprites.js';
 import { animationKey, resolveAction, totalDuration } from './animations.js';
 
+const MS_PER_SECOND = 1000;
+
 export class Actor extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, { x, y, textureKey, behavior, feet }) {
     super(scene, x, y, textureKey);
@@ -12,6 +14,7 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
     this.behavior = behavior;
     this.feet = feet;
     this.stunnedUntil = 0;
+    this.baseTint = null;
     this.body.setSize(feet.width, feet.height, false);
     this.become(textureKey);
   }
@@ -76,9 +79,33 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
     this.performOnce('hurt', now);
   }
 
+  lunge(destination, durationMs, now) {
+    const seconds = durationMs / MS_PER_SECOND;
+    this.setVelocity((destination.x - this.x) / seconds, (destination.y - this.y) / seconds);
+    this.stunnedUntil = now + durationMs;
+    this.performOnce('attack', now);
+  }
+
+  teleport(destination) {
+    this.body.reset(destination.x, destination.y);
+  }
+
   flash(feedback) {
     this.setTint(feedback.flashColor).setTintMode(Phaser.TintModes.FILL);
-    this.scene.time.delayedCall(feedback.flashMs, () => this.clearTint());
+    this.scene.time.delayedCall(feedback.flashMs, () => this.restoreTint());
+  }
+
+  setBaseTint(color) {
+    this.baseTint = color;
+    this.restoreTint();
+  }
+
+  restoreTint() {
+    if (this.baseTint === null) {
+      this.clearTint();
+      return;
+    }
+    this.setTint(this.baseTint).setTintMode(Phaser.TintModes.MULTIPLY);
   }
 
   defeat() {

@@ -31,6 +31,7 @@ export function createAttackSystem(scene, options) {
   kit.zones = createZones(kit, pools.zones);
   const shapes = createShapes(kit);
   const updatingShapes = Object.values(shapes).filter((shape) => shape.update);
+  const clearingShapes = Object.values(shapes).filter((shape) => shape.clearFrom);
 
   function warn(fighter, attack, aim, durationMs) {
     const style = styleFor(kit, attack, kit.visuals.warningAlpha);
@@ -44,11 +45,18 @@ export function createAttackSystem(scene, options) {
     updatingShapes.forEach((shape) => shape.update(delta));
   }
 
+  function clearFrom(fighter) {
+    clearingShapes.forEach((shape) => shape.clearFrom(fighter));
+    kit.zones.clearFrom(fighter);
+  }
+
   return {
     flashes: kit.flashes,
     animationFor: (attack) => shapes[attack.shape].animation,
     perform: (fighter, attack, aim) => shapes[attack.shape].perform(fighter, attack, aim),
+    shoot: (fighter, attack, angles) => shapes.projectile.shoot(fighter, attack, angles),
     warn,
     update,
+    clearFrom,
   };
 }

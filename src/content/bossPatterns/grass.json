@@ -1,0 +1,32 @@
+{
+  "type": "grass",
+  "name": "Bosque",
+  "formation": "scatter",
+  "power": 12,
+  "effects": [
+    {
+      "id": "heal",
+      "ratio": 0.5
+    }
+  ],
+  "description": {
+    "first": "Brotan raíces en casillas alternas, como un tablero. El jefe se cura con cada golpe.",
+    "second": "El tablero cambia cuatro veces seguidas: muévete a la casilla libre cada vez."
+  },
+  "phases": {
+    "first": {
+      "waves": 2,
+      "intervalMs": 1100,
+      "warnMs": 900,
+      "layout": "grid",
+      "radius": 24
+    },
+    "second": {
+      "waves": 4,
+      "intervalMs": 800,
+      "warnMs": 700,
+      "layout": "grid",
+      "radius": 24
+    }
+  }
+}

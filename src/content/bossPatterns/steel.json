@@ -1,0 +1,29 @@
+{
+  "type": "steel",
+  "name": "Cruz férrea",
+  "formation": "spokes",
+  "power": 14,
+  "effects": [],
+  "description": {
+    "first": "Cuatro rayos en cruz salen del jefe hasta las paredes.",
+    "second": "La cruz gira 45° en cada golpe: alterna entre + y ×."
+  },
+  "phases": {
+    "first": {
+      "waves": 2,
+      "intervalMs": 1200,
+      "warnMs": 850,
+      "count": 4,
+      "width": 16,
+      "turnDegrees": 0
+    },
+    "second": {
+      "waves": 4,
+      "intervalMs": 750,
+      "warnMs": 650,
+      "count": 4,
+      "width": 16,
+      "turnDegrees": 45
+    }
+  }
+}

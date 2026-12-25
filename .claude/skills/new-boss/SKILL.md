@@ -1,7 +1,7 @@
 ---
 name: new-boss
 description: Create, change or tune a boss fight: its pattern, warnings, phases, health and entrance. Use when talking about bosses, legendaries at the end of a floor, boss attacks or boss balance.
-argument-hint: [boss name or pattern]
+argument-hint: [boss or type]
 ---
 
 Boss requested: $ARGUMENTS
@@ -10,23 +10,33 @@ Design reference: `docs/guide.md`, "Bosses" and "Difficulty: cap and budget".
 
 ## Model
 
-- There are five patterns, not one fight per legendary: Circles, Columns, Rings, Copy and Spiral. Each is combined with the boss's type: the pattern decides where and when, the type decides color and effect.
-- A boss is one file in `src/content/bosses`. The Pokémon's own record never holds boss attacks, so a recruited legendary can never use them.
-- Which Pokémon can be a boss on each floor depends on its original stat sum (floors 1 to 3: 534 to 589, floor 4: 590 to 659, floor 5: 660 or more). The boss for a floor is picked from the allowed pool with the seeded `boss` random channel. Legendaries under 534 are never bosses.
-- Boss health is a normal enemy's x 15, plus 25 % per floor. The multipliers (health, damage, floor) are separate values in `balance.js`.
+- Each **type** has one boss pattern: `src/content/bossPatterns/{type}.json`, validated by `src/content/bossSchema.js`. It names a formation, its power, effects, Spanish name, wiki description and settings for both phases.
+- Ten **formations** in `src/core/combat/boss/formations` turn settings into timed steps: scatter, bands, spokes, dash, ring, cone, ambush, spiral, trail and volley, plus copy (Normal), which reuses the leader's move or another type's pattern.
+- Every type also gives the boss a scaled, telegraphed version of the type's move (`balance.boss.move`). A boss's attacks are its types' patterns plus its types' moves.
+- A boss is one file in `src/content/bosses`: `pokemonId`, `floors` and optional per-phase `waitMs` and `moveSpeedRatio`. `npm run make-bosses` writes missing files from the stat-sum tiers in `balance.boss.floorTiers`. The Pokémon's own record never holds boss attacks.
+- The floor's boss is picked with the seeded `boss/{floor}` channel. The fight uses the scene's `boss` channel.
+- Health: normal enemy × 15 × (1 + 0.25 × (floor − 1)). Damage: its own multiplier, no floor bonus. All in `balance.boss`.
+
+## What to touch
+
+- New boss with existing types: only a file in `content/bosses`.
+- Retune a type: only its file in `content/bossPatterns`.
+- New formation: a file in `core/combat/boss/formations` with `plan` and `isEscapable`, its settings in `bossSchema.js`, registered in `formations/index.js`. Ask before adding one.
 
 ## Requirements
 
-- Every boss attack shows a floor mark for at least 500 ms before it hits.
-- Two phases by health: below half, the pattern changes as the guide says (Circles leave harmful floor, Columns move, Rings come in pairs, Copy changes type every 5 s, Spiral adds bursting zones).
-- Timed effects update with `delta` and die with the boss.
-- Big health bar, name and a short entrance that can be skipped.
-- Reuse the shared warning system and the six attack shapes. A new pattern is the exception: ask before adding one.
-- On defeat: heal part of the team and open the exit. The boss gives no guaranteed ally.
+- Every step warns at least `balance.boss.minimumWarningMs` (500 ms). The marked area is exactly the damaged area: marks and hits share `core/combat/boss/areas.js`.
+- `isEscapable` must hold for both phases: startup fails otherwise, naming the pattern and the phase.
+- Two phases: below half health, 1 s pause, attacks cleared, boss invulnerable, visible change.
+- Never the same attack three times in a row.
+- Timed effects update with `delta` and are cleaned up when the boss or the team falls.
+- Slow at half strength on bosses, no stun, no push.
+- On defeat: slow motion, heal the team 30 %, one guaranteed ally with the usual rarity roll, exit opens.
 
 ## Check
 
-1. The fight can be lost and the cause is always readable (you can say exactly why you died).
+1. The fight can be lost and the cause is always readable.
 2. No boss attack appears in a recruited legendary's move list.
-3. Health and damage at floors 1 to 5 follow the multipliers in `balance.js`.
-4. Run `npm run lint`.
+3. Health and damage at floors 1 to 5 follow `balance.boss`.
+4. Try it in the test room: any boss, any floor, phase 2, immortal player.
+5. Run `npm run lint`.

@@ -18,7 +18,9 @@ function playIdle(scene, sprite, textureKey) {
 }
 
 function burst(scene, position, entrance) {
-  const glow = scene.add.circle(position.x, position.y, GLOW.radius, entrance.color).setDepth(position.y - 1);
+  const glow = scene.add
+    .circle(position.x, position.y, GLOW.radius, entrance.color)
+    .setDepth(position.y - 1);
   scene.tweens.add({
     targets: glow,
     scale: GLOW.scale,
@@ -45,10 +47,20 @@ export function createAllyEncounter(scene, config) {
   const position = centerPosition(room, feet);
   const textureKey = textureKeyFor(pokemon.id);
   const aura = scene.add
-    .ellipse(position.x, position.y + feet.belowCenter, AURA.width, AURA.height, entrance.color, AURA.alpha)
+    .ellipse(
+      position.x,
+      position.y + feet.belowCenter,
+      AURA.width,
+      AURA.height,
+      entrance.color,
+      AURA.alpha,
+    )
     .setDepth(position.y - 1)
     .setVisible(false);
-  const sprite = scene.add.sprite(position.x, position.y, textureKey).setDepth(position.y).setVisible(false);
+  const sprite = scene.add
+    .sprite(position.x, position.y, textureKey)
+    .setDepth(position.y)
+    .setVisible(false);
   const prompt = scene.add
     .text(position.x, position.y - PROMPT.offsetY, promptText, TEXT_STYLES.chip)
     .setOrigin(0.5, 1)

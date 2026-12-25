@@ -40,7 +40,11 @@ function fillRoom(candidates, limits, roll) {
   while (enemies.length < limits.spawnCount) {
     const fitting = candidates.filter((pokemon) => spent + averageRating(pokemon) <= limits.budget);
     if (fitting.length === 0) break;
-    const chosen = pickWeighted(fitting, (pokemon) => averageRating(pokemon) ** limits.weightPower, roll);
+    const chosen = pickWeighted(
+      fitting,
+      (pokemon) => averageRating(pokemon) ** limits.weightPower,
+      roll,
+    );
     enemies.push(chosen.id);
     spent += averageRating(chosen);
   }
@@ -55,8 +59,14 @@ export function generateEncounters({ cells, pool, templates, rules }, roll) {
   return cells.map((cell) => {
     const type = types.length > 0 ? nextType() : null;
     const template = nextTemplate();
-    const roomCandidates = type ? candidates.filter((pokemon) => pokemon.types.includes(type)) : candidates;
-    const limits = { budget: rules.budget, spawnCount: template.spawnCount, weightPower: rules.weightPower };
+    const roomCandidates = type
+      ? candidates.filter((pokemon) => pokemon.types.includes(type))
+      : candidates;
+    const limits = {
+      budget: rules.budget,
+      spawnCount: template.spawnCount,
+      weightPower: rules.weightPower,
+    };
     return { cell, template: template.id, type, enemies: fillRoom(roomCandidates, limits, roll) };
   });
 }

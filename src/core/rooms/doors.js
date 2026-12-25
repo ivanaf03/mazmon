@@ -22,12 +22,17 @@ export function sidesFromNeighbors(sideNames, neighbors) {
 
 export function doorSideAt(doors, sides, tile) {
   const isOnDoor = (side) => doors[side].tiles.some(({ x, y }) => x === tile.x && y === tile.y);
-  return Object.keys(doors).find((side) => sides[side] !== DOOR_STATES.wall && isOnDoor(side)) ?? null;
+  return (
+    Object.keys(doors).find((side) => sides[side] !== DOOR_STATES.wall && isOnDoor(side)) ?? null
+  );
 }
 
 export function sidesFromMask(sideNames, mask) {
   return Object.fromEntries(
-    sideNames.map((side, index) => [side, mask & (1 << index) ? DOOR_STATES.open : DOOR_STATES.wall]),
+    sideNames.map((side, index) => [
+      side,
+      mask & (1 << index) ? DOOR_STATES.open : DOOR_STATES.wall,
+    ]),
   );
 }
 
@@ -47,6 +52,10 @@ function pieceFor(door, tile, state) {
 
 export function doorChanges(doors, states) {
   return Object.entries(states).flatMap(([side, state]) =>
-    doors[side].tiles.map((tile) => ({ x: tile.x, y: tile.y, piece: pieceFor(doors[side], tile, state) })),
+    doors[side].tiles.map((tile) => ({
+      x: tile.x,
+      y: tile.y,
+      piece: pieceFor(doors[side], tile, state),
+    })),
   );
 }

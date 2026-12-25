@@ -1,1 +1,8 @@
-{"id":538,"image":"assets/pokemon/0538/token.png","directions":1,"animations":{"idle":{"x":0,"y":0,"frameWidth":26,"frameHeight":26,"durations":[1000]}}}
+{
+  "id": 538,
+  "image": "assets/pokemon/0538/token.png",
+  "directions": 1,
+  "animations": {
+    "idle": { "x": 0, "y": 0, "frameWidth": 26, "frameHeight": 26, "durations": [1000] }
+  }
+}

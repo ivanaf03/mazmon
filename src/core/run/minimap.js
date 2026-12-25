@@ -1,6 +1,10 @@
 import { roomOf } from '../dungeon/floorPlan.js';
 
-export const MINIMAP_STATES = Object.freeze({ current: 'current', visited: 'visited', seen: 'seen' });
+export const MINIMAP_STATES = Object.freeze({
+  current: 'current',
+  visited: 'visited',
+  seen: 'seen',
+});
 
 function stateOf(run, cell) {
   if (cell === run.currentRoom) return MINIMAP_STATES.current;

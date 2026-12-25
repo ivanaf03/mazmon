@@ -1,0 +1,37 @@
+{
+  "type": "water",
+  "name": "Surf",
+  "formation": "bands",
+  "power": 12,
+  "effects": [
+    {
+      "id": "push",
+      "speed": 120,
+      "durationMs": 120
+    }
+  ],
+  "description": {
+    "first": "Olas anchas que avanzan por la sala. Empujan.",
+    "second": "Más olas, más anchas y más rápidas."
+  },
+  "phases": {
+    "first": {
+      "waves": 3,
+      "intervalMs": 900,
+      "warnMs": 850,
+      "orientation": "vertical",
+      "width": 56,
+      "period": 112,
+      "shift": 28
+    },
+    "second": {
+      "waves": 5,
+      "intervalMs": 700,
+      "warnMs": 650,
+      "orientation": "vertical",
+      "width": 60,
+      "period": 110,
+      "shift": 36
+    }
+  }
+}

@@ -31,6 +31,8 @@ function drawCell(graphics, origin, cell) {
 export function drawMinimap(graphics, { grid, cells }, origin) {
   const size = minimapSize(grid);
   graphics.clear();
-  graphics.fillStyle(FILLS.panel, PANEL_ALPHA).fillRect(origin.x, origin.y, size.width, size.height);
+  graphics
+    .fillStyle(FILLS.panel, PANEL_ALPHA)
+    .fillRect(origin.x, origin.y, size.width, size.height);
   cells.forEach((cell) => drawCell(graphics, origin, cell));
 }

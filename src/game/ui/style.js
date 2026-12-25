@@ -27,6 +27,14 @@ export const FILLS = {
   silhouette: 0x0d0d14,
   divider: 0x3a3a52,
   exit: 0x0d0d14,
+  bossBar: {
+    track: 0x15151f,
+    frame: 0x8a8aa0,
+    phases: { first: 0xd04040, second: 0xf08a30 },
+    shielded: 0xe8e8f0,
+    mark: 0xffffff,
+  },
+  bossIntro: { band: 0x0d0d14, accent: 0xd04040 },
   minimap: {
     current: 0xffffff,
     visited: 0x9a9ab0,

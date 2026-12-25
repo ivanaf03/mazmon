@@ -1,11 +1,19 @@
 import { playerMaxHealth } from '../../core/combat/derivedStats.js';
-import { createMember, isDefeated, leaderOf, replace, sendNextIn, switchTo } from '../../core/run/team.js';
+import {
+  createMember,
+  isDefeated,
+  leaderOf,
+  replace,
+  sendNextIn,
+  switchTo,
+} from '../../core/run/team.js';
 import { textureKeyFor } from '../assets/pokemonSprites.js';
 import { combatantFor, slotsFor } from '../combat/spawn.js';
 
 const PLAYER_TEAM = 'player';
 export const PLAYER_COOLDOWN_MULTIPLIER = 1;
 const READY_NOW = 0;
+const IMMORTAL_MINIMUM_HEALTH = 1;
 
 export function newMember(pokemon, formulas) {
   return createMember(pokemon.id, playerMaxHealth(pokemon.stats.health, formulas));
@@ -33,13 +41,17 @@ function bodyOf(fighter) {
 }
 
 export function createSquad(initialTeam, context) {
-  const { pokedex, balance, fighters } = context;
+  const { pokedex, balance, fighters, immortal = false } = context;
   let team = initialTeam;
   let fighter = null;
   let version = 0;
 
   function sync() {
     team = replace(team, team.leader, memberOf(fighter));
+  }
+
+  function healthOf(member) {
+    return immortal ? { ...member.health, minimum: IMMORTAL_MINIMUM_HEALTH } : member.health;
   }
 
   function slotsOf(pokemon, member) {
@@ -60,7 +72,7 @@ export function createSquad(initialTeam, context) {
     fighter = fighters.add({
       ...traits,
       ...body,
-      combatant: { ...fresh, health: member.health, statuses: member.statuses },
+      combatant: { ...fresh, health: healthOf(member), statuses: member.statuses },
       slots: slotsOf(pokemon, member),
     });
     version += 1;
@@ -96,12 +108,20 @@ export function createSquad(initialTeam, context) {
     switchTo(index, now) {
       sync();
       const { switchCooldownMs, switchInvulnerabilityMs } = balance.team;
-      return commit(switchTo(team, index, { now, cooldownMs: switchCooldownMs, invulnerabilityMs: switchInvulnerabilityMs }));
+      return commit(
+        switchTo(team, index, {
+          now,
+          cooldownMs: switchCooldownMs,
+          invulnerabilityMs: switchInvulnerabilityMs,
+        }),
+      );
     },
     sendNextIn(now) {
       sync();
       if (isDefeated(team)) return false;
-      return commit(sendNextIn(team, { now, invulnerabilityMs: balance.team.replacementInvulnerabilityMs }));
+      return commit(
+        sendNextIn(team, { now, invulnerabilityMs: balance.team.replacementInvulnerabilityMs }),
+      );
     },
   };
 }
