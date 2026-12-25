@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { FILLS, SIDE_PANEL_WIDTH, TEXT_STYLES } from '../ui/theme.js';
-import { VIEW } from '../ui/viewport.js';
+import { FILLS, TEXT_STYLES } from '../ui/theme.js';
+import { centerOfArea, playAreaOf } from '../ui/viewport.js';
 
 const LAYOUT = { bandHeight: 64, accentHeight: 2, titleOffsetY: -8, hintOffsetY: 18, depth: 1300 };
 const OPEN_MS = 180;
@@ -9,9 +9,9 @@ const BAND_ALPHA = 0.85;
 const OPEN_EASE = 'Back.easeOut';
 
 function introParts(scene, { title, hint }) {
-  const centerX = SIDE_PANEL_WIDTH + (VIEW.width - SIDE_PANEL_WIDTH) / 2;
-  const centerY = VIEW.height / 2;
-  const width = VIEW.width - SIDE_PANEL_WIDTH;
+  const area = playAreaOf(scene);
+  const { x: centerX, y: centerY } = centerOfArea(area);
+  const { width } = area;
   const { bandHeight, accentHeight, titleOffsetY, hintOffsetY, depth } = LAYOUT;
   const accentY = bandHeight / 2;
   return [
@@ -20,7 +20,7 @@ function introParts(scene, { title, hint }) {
     scene.add.rectangle(centerX, centerY + accentY, width, accentHeight, FILLS.bossIntro.accent),
     scene.add.text(centerX, centerY + titleOffsetY, title, TEXT_STYLES.title).setOrigin(0.5),
     scene.add.text(centerX, centerY + hintOffsetY, hint, TEXT_STYLES.muted).setOrigin(0.5),
-  ].map((part) => part.setDepth(depth).setScrollFactor(0));
+  ].map((part) => part.setDepth(depth));
 }
 
 export function playBossIntro(scene, { title, hint, durationMs, onDone }) {

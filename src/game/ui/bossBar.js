@@ -1,9 +1,10 @@
 import { FILLS, SIDE_PANEL_WIDTH, TEXT_STYLES } from './theme.js';
+import { SCREEN } from './viewport.js';
 
 const LAYOUT = {
   left: SIDE_PANEL_WIDTH + 6,
-  right: 474,
-  centerY: 262,
+  right: SCREEN.width - 6,
+  centerY: SCREEN.height - 6,
   barHeight: 5,
   markHeight: 9,
   markWidth: 1,

@@ -1,4 +1,4 @@
-import { distanceBetween, rotateToward } from '../../core/combat/geometry.js';
+import { distanceBetween, pointAt, rotateToward } from '../../core/combat/geometry.js';
 import { angleBetween } from '../../core/movement/direction.js';
 import { FILLS } from '../ui/theme.js';
 import { outlineShape } from './outline.js';
@@ -26,6 +26,7 @@ function createShot(scene, pool) {
     angle: 0,
     traveled: 0,
     launchTile: null,
+    sinceTrail: 0,
     hitIds: new Set(),
   };
   releaseShot(shot);
@@ -61,6 +62,23 @@ function steer(kit, shot, delta) {
   setVelocity(shot);
 }
 
+function colorOf(kit, shot) {
+  return kit.colorOf(shot.flight.attack.type);
+}
+
+function impact(kit, shot, count) {
+  kit.effects.burst({ x: shot.x, y: shot.y }, { color: colorOf(kit, shot), count });
+  releaseShot(shot);
+}
+
+function leaveTrail(kit, shot, delta) {
+  const { flight } = shot;
+  flight.sinceTrail += delta;
+  if (flight.sinceTrail < kit.effectRules.trail.everyMs) return;
+  flight.sinceTrail = 0;
+  kit.effects.trail({ x: shot.x, y: shot.y }, colorOf(kit, shot));
+}
+
 function checkHits(kit, shot) {
   const { flight } = shot;
   const reach = kit.hurtRadius + flight.settings.radius;
@@ -70,7 +88,7 @@ function checkHits(kit, shot) {
     flight.hitIds.add(foe.id);
     kit.strike(flight.fighter, foe, flight.attack, { x: shot.x, y: shot.y });
     if (flight.hitIds.size > flight.settings.pierce) {
-      releaseShot(shot);
+      impact(kit, shot, kit.effectRules.burst.count);
       return;
     }
   }
@@ -94,10 +112,15 @@ function hitsTerrain(kit, shot) {
 function advance(kit, shot, delta) {
   const { flight } = shot;
   flight.traveled += (flight.settings.speed * delta) / MS_PER_SECOND;
-  if (flight.traveled >= flight.attack.range || hitsTerrain(kit, shot)) {
-    releaseShot(shot);
+  if (flight.traveled >= flight.attack.range) {
+    impact(kit, shot, kit.effectRules.burst.fizzle);
     return;
   }
+  if (hitsTerrain(kit, shot)) {
+    impact(kit, shot, kit.effectRules.burst.count);
+    return;
+  }
+  leaveTrail(kit, shot, delta);
   steer(kit, shot, delta);
   checkHits(kit, shot);
 }
@@ -111,7 +134,15 @@ export function createProjectiles(kit, size) {
     const shot = pool.getFirstDead(false);
     if (!shot) return;
     const launchTile = kit.terrain.tileAt(fighter.actor);
-    Object.assign(shot.flight, { fighter, attack, angle, settings, traveled: 0, launchTile });
+    Object.assign(shot.flight, {
+      fighter,
+      attack,
+      angle,
+      settings,
+      traveled: 0,
+      launchTile,
+      sinceTrail: 0,
+    });
     shot.flight.hitIds.clear();
     outlineShape(shot.setRadius(settings.radius).setFillStyle(kit.colorOf(attack.type)));
     shot.body.enable = true;
@@ -119,6 +150,10 @@ export function createProjectiles(kit, size) {
     shot.body.reset(fighter.actor.x, fighter.actor.y);
     shot.setActive(true).setVisible(true);
     setVelocity(shot);
+    kit.effects.flash(pointAt(fighter.actor, angle, kit.hurtRadius), {
+      color: kit.colorOf(attack.type),
+      radius: kit.effectRules.flash.radius,
+    });
   }
 
   function update(delta) {

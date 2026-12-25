@@ -2,13 +2,13 @@ import { fillTemplate } from './format.js';
 import { COLORS, FILLS, TEXT_STYLES } from './theme.js';
 import { typeFillOf } from './typeChip.js';
 
-const SLOT = { width: 76, height: 32, gap: 1 };
-const PORTRAIT = { size: 24, scale: 0.6, inset: 2, top: 4 };
-const INFO_X = 30;
-const ROWS = { key: 14, health: -2, bar: 12, name: 13, stripes: 28 };
-const BAR = { width: 44, height: 3 };
-const STRIPE = { width: 22, height: 3 };
-const NAME_WIDTH = 45;
+const SLOT = { width: 52, height: 55, gap: 1 };
+const PORTRAIT = { size: 24, scale: 0.6, inset: 2, top: 2 };
+const INFO_X = 28;
+const ROWS = { key: 12, name: 25, health: 36, bar: 50, stripes: 4 };
+const BAR = { width: 48, height: 3 };
+const STRIPE = { width: 11, height: 3 };
+const NAME_WIDTH = 48;
 const MAX_TYPES = 2;
 const FRAME = { alpha: 0.75, lineWidth: 1 };
 const DEFEATED = FILLS.team.defeated;
@@ -17,7 +17,9 @@ const EMPTY_TEXTURE = '__DEFAULT';
 const FULL = 1;
 
 function createStripe(scene, left, y) {
-  return scene.add.rectangle(left, y, STRIPE.width, STRIPE.height, FILLS.unknownType).setOrigin(0);
+  return scene.add
+    .rectangle(left, y, STRIPE.width * MAX_TYPES, STRIPE.height, FILLS.unknownType)
+    .setOrigin(0);
 }
 
 function createSlot(scene, x, y) {
@@ -25,7 +27,7 @@ function createSlot(scene, x, y) {
   const infoX = x + INFO_X;
   const portraitY = y + PORTRAIT.top;
   const stripes = Array.from({ length: MAX_TYPES }, (unused, index) =>
-    createStripe(scene, infoX + index * STRIPE.width, y + ROWS.stripes),
+    createStripe(scene, infoX, y + ROWS.stripes + index * (STRIPE.height + 1)),
   );
   const parts = {
     frame: scene.add
@@ -35,14 +37,12 @@ function createSlot(scene, x, y) {
     cooldown: scene.add
       .rectangle(left, portraitY, PORTRAIT.size, PORTRAIT.size, COOLDOWN.color, COOLDOWN.alpha)
       .setOrigin(0),
-    health: scene.add.text(infoX, y + ROWS.health, '', TEXT_STYLES.body),
+    health: scene.add.text(left, y + ROWS.health, '', TEXT_STYLES.body),
     track: scene.add
-      .rectangle(infoX, y + ROWS.bar, BAR.width, BAR.height, FILLS.barTrack)
+      .rectangle(left, y + ROWS.bar, BAR.width, BAR.height, FILLS.barTrack)
       .setOrigin(0),
-    bar: scene.add
-      .rectangle(infoX, y + ROWS.bar, BAR.width, BAR.height, FILLS.barFill)
-      .setOrigin(0),
-    name: scene.add.text(infoX, y + ROWS.name, '', TEXT_STYLES.body),
+    bar: scene.add.rectangle(left, y + ROWS.bar, BAR.width, BAR.height, FILLS.barFill).setOrigin(0),
+    name: scene.add.text(left, y + ROWS.name, '', TEXT_STYLES.body),
     key: scene.add.text(left, y + ROWS.key, '', TEXT_STYLES.chip),
   };
   return { parts, stripes, pokemonId: null };
@@ -54,13 +54,10 @@ function setSlotVisible(slot, visible) {
 }
 
 function paintStripes(slot, pokemon, typeChart) {
-  const width = (STRIPE.width * MAX_TYPES) / pokemon.types.length;
   slot.stripes.forEach((stripe, index) => {
     const type = pokemon.types[index];
     stripe.setVisible(Boolean(type));
-    if (!type) return;
-    stripe.setFillStyle(typeFillOf(typeChart, type)).setSize(width, STRIPE.height);
-    stripe.setX(slot.parts.track.x + index * width);
+    if (type) stripe.setFillStyle(typeFillOf(typeChart, type));
   });
 }
 

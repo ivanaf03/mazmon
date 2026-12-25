@@ -5,7 +5,7 @@ import { seedFromTime } from '../../core/random/seed.js';
 import { createBar } from './kit/bar.js';
 import { createLantern } from './lantern.js';
 import { DURATIONS, FONT, LOGO, SPACING, TEXT_STYLES } from './theme.js';
-import { VIEW } from './viewport.js';
+import { centerOfArea, layoutOf } from './viewport.js';
 
 const LAYOUT = { titleY: 92, lanternGap: 96, captionY: 150, barY: 166, tipY: 210 };
 const BAR = { width: 200, height: 6 };
@@ -18,7 +18,7 @@ function createTips(scene, tips) {
   const roll = createRandom(seedFromTime(Date.now())).channel(TIPS_CHANNEL);
   let index = tips.indexOf(pickOne(tips, roll));
   const label = scene.add
-    .text(VIEW.width / 2, LAYOUT.tipY, tips[index], {
+    .text(centerOfArea(layoutOf(scene)).x, LAYOUT.tipY, tips[index], {
       ...TEXT_STYLES.muted,
       align: 'center',
       wordWrap: { width: TIP_WIDTH },
@@ -37,13 +37,13 @@ function createTips(scene, tips) {
 }
 
 function addHeading(scene, { title, logo }) {
-  const centerX = VIEW.width / 2;
+  const centerX = centerOfArea(layoutOf(scene)).x;
   if (logo) return scene.add.image(centerX, LAYOUT.titleY, LOGO.key).setScale(LOGO.scale);
   return scene.add.text(centerX, LAYOUT.titleY, title, TEXT_STYLES.display).setOrigin(0.5);
 }
 
 function buildView(scene, { title, logo, caption, tips }) {
-  const centerX = VIEW.width / 2;
+  const centerX = centerOfArea(layoutOf(scene)).x;
   const heading = addHeading(scene, { title, logo });
   const texts = [
     scene.add.text(centerX, LAYOUT.captionY, caption, TEXT_STYLES.body).setOrigin(0.5),

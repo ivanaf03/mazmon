@@ -29,7 +29,7 @@ import { showNotice } from '../ui/notice.js';
 import { recordRunEnd } from './runRecord.js';
 
 export const HUD_SCENE = 'Hud';
-export const HUD_KEYS = Object.freeze({ room: 'hudRoom', team: 'hudTeam' });
+export const HUD_KEYS = Object.freeze({ room: 'hudRoom', team: 'hudTeam', covered: 'hudCovered' });
 export const RUN_OUTCOMES = Object.freeze({
   victory: RUN_RESULTS.victory,
   defeat: RUN_RESULTS.defeat,

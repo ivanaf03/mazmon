@@ -17,6 +17,8 @@ export const balance = {
     meleeRange: 48,
     preferredRangeRatio: 0.7,
     distanceTolerance: 16,
+    wakeMs: 1200,
+    placement: { minimumPlayerDistance: 7, coverRadius: 2, coverWeight: 0.6, jitter: 0.15 },
   },
   actor: {
     feet: { width: 12, height: 6, belowCenter: 5 },
@@ -40,13 +42,29 @@ export const balance = {
     damage: { base: 0.6, perAttack: 0.8, ratingScale: 100 },
     playerHealth: { base: 80, perPoint: 1.2 },
     enemyHealth: { base: 20, perPoint: 0.6 },
-    playerSpeed: { base: 110, perPoint: 0.9 },
+    playerSpeed: { base: 126, perPoint: 1 },
     enemySpeedRatio: 0.6,
   },
   typeMultipliers: {
     effective: 1.5,
     neutral: 1,
     resisted: 0.67,
+  },
+  effects: {
+    pixelSize: 1,
+    pools: { dots: 160, rings: 24 },
+    puff: { size: 2, rise: 4, drift: 4, grow: 1.5, durationMs: 320 },
+    trail: { size: 2, durationMs: 160, everyMs: 35 },
+    flash: { alpha: 0.8, grow: 1.8, durationMs: 120, radius: 4 },
+    burst: { distance: 10, spread: 0.4, durationMs: 250, count: 6, fizzle: 3 },
+  },
+  motion: {
+    accelerationMs: 90,
+    brakingMs: 70,
+    tilt: { radians: 0.14, durationMs: 160, minimumTurn: 0.9 },
+    squash: { amount: 0.14, durationMs: 120 },
+    dust: { everyMs: 200 },
+    shadow: { width: 14, height: 5, alpha: 0.35 },
   },
   feedback: {
     shakeMs: 100,
@@ -89,6 +107,7 @@ export const balance = {
     shortRange: 48,
   },
   testRoom: {
+    roomProgress: 0.5,
     maxEnemies: 6,
     dpsWindowMs: 3000,
     largeStep: 10,
@@ -135,9 +154,33 @@ export const balance = {
   },
   simulation: {
     runs: 200,
-    walkSecondsPerRoom: 4,
+    walkSecondsPerRoom: 5,
     aimEfficiency: 0.6,
     exposure: 0.12,
+  },
+  rooms: {
+    coverage: { min: 0.12, max: 0.22, early: 0.14, late: 0.2, jitter: 0.02 },
+    tagWeights: {
+      early: { cover: 5, block: 2, hazard: 1, breakable: 3 },
+      late: { cover: 2, block: 3, hazard: 5, breakable: 2 },
+    },
+    fillerTag: 'decoration',
+    fillerChance: 0.5,
+    classTags: {
+      combat: ['cover', 'block', 'hazard', 'breakable', 'decoration'],
+      guardian: ['cover', 'block', 'hazard', 'breakable', 'decoration'],
+      start: ['cover', 'breakable', 'decoration'],
+      rest: ['cover', 'decoration'],
+      boss: ['cover', 'decoration'],
+    },
+    attemptsPerSlot: 8,
+    assemblyAttempts: 6,
+  },
+  roomArt: {
+    cornerRadius: 5,
+    wallShadow: { depth: 5, side: 2, strength: 0.45 },
+    obstacleShadow: { width: 14, height: 5, offsetX: 1, offsetY: 6 },
+    pathEdgeBlend: 0.5,
   },
   dungeon: {
     layout: {
@@ -184,8 +227,8 @@ export const balance = {
       repeatGapMs: 500,
     },
     copy: { cycleMs: 5000 },
-    roam: { playerDistance: 80, arrivalDistance: 6, attempts: 12 },
-    teleport: { playerDistance: 72, attempts: 24 },
+    roam: { playerDistance: 100, arrivalDistance: 6, attempts: 12 },
+    teleport: { playerDistance: 90, attempts: 24 },
     arenaMargin: 8,
     victory: { slowMotionScale: 0.25, slowMotionMs: 900, healRatio: 0.3 },
     visuals: {

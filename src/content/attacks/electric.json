@@ -5,8 +5,8 @@
   "shape": "projectile",
   "power": 10,
   "cooldownMs": 340,
-  "range": 180,
+  "range": 225,
   "obstacles": "block",
   "effects": [{ "id": "chain", "targets": 1, "radius": 70, "damageRatio": 0.6 }],
-  "settings": { "speed": 250, "radius": 3 }
+  "settings": { "speed": 290, "radius": 3 }
 }

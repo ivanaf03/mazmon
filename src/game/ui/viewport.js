@@ -1,17 +1,50 @@
 import Phaser from 'phaser';
+import { SIDE_PANEL_WIDTH } from './theme.js';
 
+export const SCREEN = Object.freeze({ width: 640, height: 360 });
 export const VIEW = Object.freeze({ width: 480, height: 270 });
 
+const FRAME_OFFSET = Object.freeze({
+  x: (SCREEN.width - VIEW.width) / 2,
+  y: (SCREEN.height - VIEW.height) / 2,
+});
 const MINIMUM_ZOOM = 1;
 const TOP_LEFT = 0;
 
 export function zoomFor(width, height) {
-  const fit = Math.floor(Math.min(width / VIEW.width, height / VIEW.height));
+  const fit = Math.floor(Math.min(width / SCREEN.width, height / SCREEN.height));
   return Math.max(MINIMUM_ZOOM, fit);
 }
 
 export function canvasSizeFor(zoom) {
-  return { width: VIEW.width * zoom, height: VIEW.height * zoom };
+  return { width: SCREEN.width * zoom, height: SCREEN.height * zoom };
+}
+
+export function usesFullScreen(scene) {
+  return scene.fullScreen === true;
+}
+
+export function layoutOf(scene) {
+  return { x: 0, y: 0, ...(usesFullScreen(scene) ? SCREEN : VIEW) };
+}
+
+export function playAreaOf(scene) {
+  if (!usesFullScreen(scene)) return layoutOf(scene);
+  return {
+    x: SIDE_PANEL_WIDTH,
+    y: 0,
+    width: SCREEN.width - SIDE_PANEL_WIDTH,
+    height: SCREEN.height,
+  };
+}
+
+export function centerOfArea(area) {
+  return { x: area.x + area.width / 2, y: area.y + area.height / 2 };
+}
+
+export function coverOf(scene) {
+  if (usesFullScreen(scene)) return { x: 0, y: 0, ...SCREEN };
+  return { x: -FRAME_OFFSET.x, y: -FRAME_OFFSET.y, ...SCREEN };
 }
 
 function sharpenTexts(gameObjects, zoom) {
@@ -22,7 +55,10 @@ function sharpenTexts(gameObjects, zoom) {
 }
 
 function zoomCameras(scene, zoom) {
-  scene.cameras.cameras.forEach((camera) => camera.setOrigin(TOP_LEFT).setZoom(zoom));
+  const cover = coverOf(scene);
+  scene.cameras.cameras.forEach((camera) =>
+    camera.setOrigin(TOP_LEFT).setZoom(zoom).setScroll(cover.x, cover.y),
+  );
 }
 
 function applyZoom(scene, zoom) {
@@ -44,7 +80,7 @@ function watchScene(scene, currentZoom) {
 }
 
 export function installViewport(game) {
-  let zoom = game.scale.width / VIEW.width;
+  let zoom = game.scale.width / SCREEN.width;
   const currentZoom = () => zoom;
   game.scene.scenes.forEach((scene) => {
     watchScene(scene, currentZoom);

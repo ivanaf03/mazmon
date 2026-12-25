@@ -5,7 +5,7 @@
   "shape": "beam",
   "power": 16,
   "cooldownMs": 550,
-  "range": 180,
+  "range": 225,
   "obstacles": "block",
   "settings": { "width": 6 }
 }

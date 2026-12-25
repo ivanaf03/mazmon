@@ -15,7 +15,9 @@ export const FONT_SIZES = {
   display: '48px',
 };
 
-export const SIDE_PANEL_WIDTH = 80;
+export const SIDE_PANEL_WIDTH = 56;
+
+export const HUD_BADGE = { inset: 4, minimumWidth: 60, coveredAlpha: 0.25 };
 
 export const SPACING = {
   hairline: 1,
@@ -39,6 +41,7 @@ export const DURATIONS = {
   titleFloat: 2400,
   barFill: 400,
   cardOpen: 280,
+  badgeFade: 250,
 };
 
 export const COLORS = {
@@ -118,5 +121,11 @@ export const TEXT_STYLES = {
   ink: { ...baseText, color: COLORS.ink },
   chip: { ...baseText, stroke: COLORS.outline, strokeThickness: 2 },
 };
+
+export const ENVIRONMENT_SHADES = { outline: 0.3, shadow: 0.25, dust: 1.1 };
+
+export const EFFECT_LIGHT = { highlight: 0xfff1d6, offset: { x: 1, y: 1 } };
+
+export const ROOM_SHADOW = { color: 0x0b0908, alpha: 0.3 };
 
 export const ATTACK_OUTLINE = { color: 0x0b0908, width: 1, alphaScale: 2 };

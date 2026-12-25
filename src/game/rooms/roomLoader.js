@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
+import { assembleRoom } from '../../core/rooms/assembly.js';
 import { readTemplate } from '../../core/rooms/template.js';
 import { withPieces } from '../../core/rooms/tiles.js';
-import { SIDE_PANEL_WIDTH } from '../ui/theme.js';
+import { dressRoom } from './roomArt.js';
+import { roomFrameOf } from './roomFrame.js';
 import { applyPieces } from './tileChanges.js';
-import { VIEW } from '../ui/viewport.js';
 
 const ASSETS_ROOT = 'assets/';
 const COLLIDING = { collides: true };
@@ -22,13 +23,6 @@ export function loadRoom(scene, { room, environment }) {
   }
 }
 
-function centeredOrigin(scene, map) {
-  return {
-    x: SIDE_PANEL_WIDTH + (VIEW.width - SIDE_PANEL_WIDTH - map.widthInPixels) / 2,
-    y: (VIEW.height - map.heightInPixels) / 2,
-  };
-}
-
 function createLayers(map, tileset, { layout, origin }) {
   return Object.fromEntries(
     layout.tileLayers.map((name) => {
@@ -44,18 +38,33 @@ function releaseAssets(scene, keys) {
   scene.textures.remove(keys.tileset);
 }
 
-export function createRoom(scene, { room, environment, layout }) {
+function applyAssembly(layers, tileset, changes) {
+  Object.entries(layers).forEach(([name, layer]) =>
+    applyPieces(
+      layer,
+      tileset,
+      changes.filter((change) => change.layer === name),
+    ),
+  );
+}
+
+export function createRoom(scene, { room, environment, layout, build, art }) {
   const keys = keysFor(room, environment);
   const map = scene.make.tilemap({ key: keys.map });
   const tileset = map.addTilesetImage(layout.tilesetName, keys.tileset);
-  const origin = centeredOrigin(scene, map);
+  const frame = roomFrameOf(layout);
+  const origin = { x: frame.x, y: frame.y };
   const layers = createLayers(map, tileset, { layout, origin });
   const colliders = [];
   const listeners = new Set();
-  let model = readTemplate(room.map, layout);
+  const { pieces, rules, progress, roll } = build;
+  const assembly = assembleRoom(readTemplate(room.map, layout), { pieces, rules, progress }, roll);
+  applyAssembly(layers, tileset, assembly.changes);
+  let model = assembly.room;
   scene.physics.world.setBounds(origin.x, origin.y, map.widthInPixels, map.heightInPixels);
 
   const handle = {
+    tones: null,
     get model() {
       return model;
     },
@@ -64,7 +73,7 @@ export function createRoom(scene, { room, environment, layout }) {
     change(layerName, changes) {
       model = withPieces(model, layerName, changes);
       applyPieces(layers[layerName], tileset, changes);
-      listeners.forEach((listener) => listener(model));
+      listeners.forEach((listener) => listener(model, layerName, changes));
     },
     onChange(listener) {
       listeners.add(listener);
@@ -82,5 +91,6 @@ export function createRoom(scene, { room, environment, layout }) {
     },
   };
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, handle.destroy);
+  handle.tones = dressRoom(scene, { room: handle, layers, layout, textureKey: keys.tileset, art });
   return handle;
 }

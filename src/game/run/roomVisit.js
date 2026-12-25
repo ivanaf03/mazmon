@@ -4,6 +4,9 @@ import { sidesFromNeighbors } from '../../core/rooms/doors.js';
 import { isCleared } from '../../core/run/runState.js';
 import { leaderOf } from '../../core/run/team.js';
 import { choosePlace, sideNames } from '../rooms/place.js';
+import { runRoomBuild, testRoomBuild } from '../rooms/roomBuild.js';
+
+const SEED_RANGE = 2 ** 32;
 
 function templateOf(pokedex, planned) {
   if (planned.encounter) return pokedex.getRoom(planned.encounter.template);
@@ -26,7 +29,8 @@ function bossOf(pokedex, { plan, run, planned }) {
   };
 }
 
-export function runVisit({ pokedex, layout }, { plan, run }) {
+export function runVisit(context, { plan, run }) {
+  const { pokedex, layout } = context;
   const planned = roomOf(plan, run.currentRoom);
   const { encounter } = planned;
   const enemyIds = encounter && !isCleared(run, planned.cell) ? encounter.enemies : [];
@@ -38,6 +42,7 @@ export function runVisit({ pokedex, layout }, { plan, run }) {
     sides: sidesFromNeighbors(sideNames(layout), planned.doors),
     player: pokedex.getPokemon(leaderOf(run.team).pokemonId),
     enemies: enemyIds.map((id) => pokedex.getPokemon(id)),
+    build: runRoomBuild(context, { seed: run.seed, floor: run.floor, cell: planned.cell }),
   };
 }
 
@@ -51,7 +56,8 @@ function testBossOf(pokedex, setup) {
   };
 }
 
-export function testVisit({ pokedex, layout }, setup, roll) {
+export function testVisit(context, setup, roll) {
+  const { pokedex, layout } = context;
   const enemy = pokedex.getPokemon(setup.enemyId);
   const boss = testBossOf(pokedex, setup);
   const [bossRoom] = pokedex.roomsOfClass(ROOM_CLASSES.boss);
@@ -62,6 +68,7 @@ export function testVisit({ pokedex, layout }, setup, roll) {
     boss,
     player: pokedex.getPokemon(setup.playerId),
     enemies: boss ? [] : Array.from({ length: setup.enemyCount }, () => enemy),
+    build: testRoomBuild(context, Math.floor(roll() * SEED_RANGE)),
   };
 }
 

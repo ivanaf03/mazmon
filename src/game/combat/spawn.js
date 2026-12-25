@@ -21,13 +21,15 @@ export function combatantFor(pokemon, traits, formulas) {
 
 export function spawnFighter(scene, spec, context) {
   const { pokemon, position, behaviorFor, cooldownMultiplier, ...traits } = spec;
-  const { balance, fighters } = context;
+  const { balance, fighters, looks } = context;
   const slots = slotsFor(pokemon, cooldownMultiplier, context);
   const actor = new Actor(scene, {
     ...position,
     textureKey: textureKeyFor(pokemon.id),
     behavior: behaviorFor(slots),
     feet: balance.actor.feet,
+    motion: balance.motion,
+    looks,
   });
   return fighters.add({
     ...traits,

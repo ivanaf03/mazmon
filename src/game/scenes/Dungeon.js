@@ -6,6 +6,7 @@ import { seedFromTime } from '../../core/random/seed.js';
 import { createTeam } from '../../core/run/team.js';
 import { createInput, listenNavigation, listenSlotKeys } from '../../platform/input.js';
 import { loadPokemonSprites, releaseUnusedSprites } from '../assets/pokemonSprites.js';
+import { createActorLooks } from '../actors/actorLooks.js';
 import { createAttackSystem } from '../attacks/attackSystem.js';
 import { connectSoundCues } from '../audio/soundCues.js';
 import { MUSIC_TRACKS, SOUND_EVENTS } from '../audio/soundEvents.js';
@@ -16,6 +17,7 @@ import { createCombatSystem } from '../combat/combatSystem.js';
 import { createFighters } from '../combat/fighters.js';
 import { spawnRoomFighters } from '../combat/roomSpawns.js';
 import { createDamageNumbers } from '../effects/damageNumbers.js';
+import { createEffectKit } from '../effects/effectKit.js';
 import { createHitFeedback } from '../effects/hitFeedback.js';
 import { createStatusTextures } from '../effects/statusIcons.js';
 import { createDoors } from '../rooms/doors.js';
@@ -23,6 +25,7 @@ import { createNavigator, feetOf } from '../rooms/navigator.js';
 import { createRoom, loadRoom } from '../rooms/roomLoader.js';
 import { createTerrain } from '../rooms/terrain.js';
 import { fadeInThenUnlock, lockAndFadeOut } from '../rooms/transition.js';
+import { createBadgeWatch } from '../run/badgeWatch.js';
 import { createFirstRunHints } from '../run/firstRunHints.js';
 import { openPause, pauseOnBlur } from '../run/pauseControl.js';
 import { createRecruiting } from '../run/recruiting.js';
@@ -39,25 +42,31 @@ import { RUN_OUTCOMES, closeRun, createRunFlow } from '../run/runFlow.js';
 import { createSquad, newMember } from '../run/squad.js';
 import { addBackControl } from '../ui/backControl.js';
 import { createDpsReadout } from '../ui/dpsReadout.js';
+import { floorBadgeArea } from '../ui/floorBadge.js';
 import { fillTemplate } from '../ui/format.js';
 import { HINT_IDS } from '../ui/hints.js';
 import { showLoadingScreen } from '../ui/loadingScreen.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { TEXT_STYLES } from '../ui/theme.js';
+import { SCREEN } from '../ui/viewport.js';
 
 const BACK_POSITION = { x: 4, y: 0, origin: [0, 0] };
-const DPS_POSITION = { x: 476, y: 0 };
-const HELP_POSITION = { x: 476, y: 270, origin: [1, 1] };
+const EDGE_MARGIN = 4;
+const DPS_POSITION = { x: SCREEN.width - EDGE_MARGIN, y: 0 };
+const HELP_POSITION = { x: SCREEN.width - EDGE_MARGIN, y: SCREEN.height, origin: [1, 1] };
 const COMBAT_CHANNEL = 'combat';
 const ROOM_CHANNEL = 'room';
 const SPAWN_CHANNEL = 'spawns';
 const BOSS_CHANNEL = 'boss';
+const EFFECTS_CHANNEL = 'effects';
 const GAME_OVER_SCENE = 'GameOver';
 const NORMAL_SPEED = 1;
+const ENEMY_TEAM = 'enemy';
 
 export class Dungeon extends Phaser.Scene {
   constructor() {
     super('Dungeon');
+    this.fullScreen = true;
   }
 
   init(data) {
@@ -83,6 +92,8 @@ export class Dungeon extends Phaser.Scene {
       : createRandom(seedFromTime(Date.now()));
     this.clock = createRunClock(this.session?.run.elapsedMs ?? 0);
     this.hints = null;
+    this.badgeWatch = null;
+    this.awakeAt = null;
     this.visit = this.session
       ? runVisit(context, this.session)
       : testVisit(context, this.testRoom, this.random.channel(ROOM_CHANNEL));
@@ -129,11 +140,25 @@ export class Dungeon extends Phaser.Scene {
   }
 
   create() {
-    this.room = createRoom(this, { ...this.visit, layout: this.roomLayout });
+    this.room = createRoom(this, {
+      ...this.visit,
+      layout: this.roomLayout,
+      art: this.balance.roomArt,
+    });
     if (this.session) this.flow = this.createFlow();
     this.terrain = createTerrain(this.room, this.flow?.onBreak);
     this.navigator = createNavigator(this.room, this.terrain, this.balance.navigation);
     this.controls = createInput(this.input);
+    this.effects = createEffectKit(this, {
+      config: this.balance.effects,
+      roll: this.random.channel(EFFECTS_CHANNEL),
+    });
+    this.looks = createActorLooks(this, {
+      outlineColor: this.room.tones.outlineColor,
+      dustColor: this.room.tones.dustColor,
+      motion: this.balance.motion,
+      effects: this.effects,
+    });
     this.createCombat();
     this.spawnFighters();
     this.startBossEncounter();
@@ -181,22 +206,28 @@ export class Dungeon extends Phaser.Scene {
   startRunExtras() {
     pauseOnBlur(this);
     this.hints = createFirstRunHints(this, { text: this.text.hints, saves: this.saves });
+    this.badgeWatch = createBadgeWatch(this, {
+      area: floorBadgeArea(this.roomLayout, this.session.plan.grid),
+      fighters: this.fighters,
+    });
   }
 
   update(time, rawDelta) {
     this.clock.advance(rawDelta);
     if (this.locked || this.intro) return;
     const now = this.clock.now();
+    this.awakeAt ??= now + this.balance.enemy.wakeMs;
     const delta = rawDelta * this.speedScale;
     this.navigator.update(delta, feetOf(this.player.actor));
     this.attacks.update(delta);
     this.combat.update(delta);
     this.bossEncounter?.update(delta);
     for (const fighter of this.fighters.living()) {
-      if (fighter.alive) this.driveFighter(fighter, now);
+      if (fighter.alive) this.driveFighter(fighter, { now, delta });
     }
     this.dpsReadout?.update(time);
     this.recruiting?.update(this.player.actor);
+    this.badgeWatch?.update();
     this.hints?.observe(this.controls.read(this.cameras.main), this.squad.memberCount());
     if (this.player.alive) this.flow?.update(this.squad);
   }
@@ -208,6 +239,8 @@ export class Dungeon extends Phaser.Scene {
     this.fighters = createFighters();
     this.attacks = createAttackSystem(this, {
       visuals: balance.attackVisuals,
+      effects: this.effects,
+      effectRules: balance.effects,
       hurtRadius,
       terrain: this.terrain,
       colorOf,
@@ -248,6 +281,7 @@ export class Dungeon extends Phaser.Scene {
       balance,
       pokedex,
       fighters,
+      looks: this.looks,
       visit: this.visit,
       entrySide: this.session?.entrySide ?? null,
       room: this.room,
@@ -257,7 +291,9 @@ export class Dungeon extends Phaser.Scene {
       navigator: this.navigator,
       immortal: this.testRoom?.immortal ?? false,
       roll: this.random.channel(SPAWN_CHANNEL),
-      onContact: (enemy, target) => this.combat.touch(enemy, target, balance.enemy.contactPower),
+      onContact: (enemy, target) => {
+        if (this.isAwake()) this.combat.touch(enemy, target, balance.enemy.contactPower);
+      },
     });
     const team = this.flow?.team ?? createTeam(newMember(this.visit.player, balance.formulas));
     this.squad = createSquad(team, {
@@ -277,6 +313,7 @@ export class Dungeon extends Phaser.Scene {
       pokedex: this.pokedex,
       text: this.text,
       fighters: this.fighters,
+      looks: this.looks,
       combat: this.combat,
       attacks: this.attacks,
       squad: this.squad,
@@ -344,17 +381,22 @@ export class Dungeon extends Phaser.Scene {
     });
   }
 
+  isAwake() {
+    return this.awakeAt !== null && this.clock.now() >= this.awakeAt;
+  }
+
   speedOf(fighter) {
     const { speed, statuses } = fighter.combatant;
     if (fighter.warning || isStunned(statuses)) return 0;
     return speed * speedMultiplierOf(statuses);
   }
 
-  driveFighter(fighter, now) {
-    const intent = fighter.actor.act(now, this.speedOf(fighter));
+  driveFighter(fighter, { now, delta }) {
+    const intent = fighter.actor.act(now, this.speedOf(fighter), delta);
     if (fighter.aimsLive) fighter.aim = intent.aim;
+    const resting = fighter.team === ENEMY_TEAM && !this.isAwake();
     intent.attacks.forEach((wanted, slotIndex) => {
-      if (wanted) this.controller.request(fighter, slotIndex, intent.aim, now);
+      if (wanted && !resting) this.controller.request(fighter, slotIndex, intent.aim, now);
     });
     this.controller.update(fighter, now);
     if (!fighter.alive) return;

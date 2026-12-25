@@ -14,6 +14,7 @@ export function createBossEncounter(scene, context) {
     balance,
     pokedex,
     fighters,
+    looks: context.looks,
     room: context.room,
     layout: context.layout,
     player: squad.fighter,

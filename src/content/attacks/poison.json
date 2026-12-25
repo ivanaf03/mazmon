@@ -5,7 +5,7 @@
   "shape": "area",
   "power": 10,
   "cooldownMs": 900,
-  "range": 150,
+  "range": 190,
   "obstacles": "block",
   "settings": {
     "origin": "target",

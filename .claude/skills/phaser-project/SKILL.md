@@ -32,7 +32,7 @@ The skills copied from `node_modules/phaser/skills` are not edited by hand: when
 
 ## Scenes
 
-- `Boot` shows the loading screen and loads the common assets and the sound effects. `Menu`, `Wiki`, `Stats`, `Settings`, `Credits` and `TestSetup` are independent; `PokemonPicker` opens from `TestSetup` to search a Pokémon. `TeamSelect` picks the leader from the collection before a run. `Dungeon` runs the game and `Hud` runs on top of it, with the team on the left. `RecruitCard` and `Pause` open over a paused `Dungeon`; `Settings` can open over a sleeping `Pause`. `Account` handles sign-in and `GameOver` the end screen.
+- `Boot` shows the loading screen and loads the common assets and the sound effects. `Menu`, `Wiki`, `Stats`, `Settings`, `Credits` and `TestSetup` are independent; `PokemonPicker` opens from `TestSetup` to search a Pokémon. `TeamSelect` picks the leader from the collection before a run. `Dungeon` runs the game and `Hud` runs on top of it, with the team in a 56 px column on the left and the floor badge (floor, room name and minimap) floating over the top right corner of the room; it fades when a creature is under it. `RecruitCard` and `Pause` open over a paused `Dungeon`; `Settings` can open over a sleeping `Pause`. `Account` handles sign-in and `GameOver` the end screen.
 - Inside a run, time comes from the run clock (`game/run/runClock.js`), never from `scene.time.now`: it stops while the scene is paused and is saved with the run.
 - Sounds play through `platform/audio.js` by event name. Camera shake and flash go through `game/effects/cameraEffects.js`, which respects the settings.
 - Scenes coordinate. Logic goes in `core` and behavior goes in `actors` and `attacks`.
@@ -46,17 +46,24 @@ The skills copied from `node_modules/phaser/skills` are not edited by hand: when
 - Text contrast is at least 4.5 to 1 against the surface behind it.
 - Move between menu scenes with `goTo` from `game/ui/sceneTransition.js`: a 250 ms fade with input locked. Dungeon rooms and floors keep their own fade.
 
+## Rooms
+
+- `game/rooms/roomLoader.js` builds the tilemap from the structure, applies the pieces from `core/rooms/assembly.js` and calls `roomArt.js`: the floor layer and the obstacles layer stay invisible for collision, the floor is baked by `floorArt.js` and obstacles become images from `obstacleArt.js` that follow tile changes.
+- Room tones (outline, shadow, dust) come from the tileset pixels with the factors in `theme.js`. Never add colors per environment.
+
 ## Actors
 
 - Player, enemy and boss use `Actor` with a different behavior.
-- They move with velocity, never by changing `x` and `y`.
+- They move with velocity, never by changing `x` and `y`. `Actor.steer` ramps velocity with `balance.motion` (short acceleration and braking); aim stays instant.
+- `game/actors/actorLooks.js` dresses every actor: four 1 px outline copies in the environment's dark tone, a shadow, squash on start and stop, a tilt on sharp turns and dust. Before drawing (`PRE_RENDER`) it snaps actors to whole world pixels and applies squash and tilt; after drawing (`RENDER`) it restores them, so physics never sees them.
+- Draw order: baked floor, shadows, walls, then actors and obstacles sorted by the y of their base. Tree tops share the depth of their base, so creatures walk behind them.
 - Fixed, small collision body at the feet.
 - No sprite stores health or stats: they read them from the run state.
 - Time-based effects live in the actor and update with `delta`.
 
 ## Performance
 
-- Projectiles, enemies and effects come from groups with `maxSize`.
+- Projectiles, enemies and effects come from groups with `maxSize`. Small effects (dust, trails, launch flashes, impacts) come from the pooled `game/effects/effectKit.js`; do not make new ones elsewhere.
 - To return an object with a physics body, use `disableBody(true, true)`.
 - Never create objects in `update`.
 - Load only the sprites of the current floor, during the floor change, with `game/assets/pokemonSprites.js`. Each Pokémon is one `sheet.png`: its manifest is bundled from `src/content/sprites/`, so it costs no request.
@@ -68,8 +75,9 @@ The skills copied from `node_modules/phaser/skills` are not edited by hand: when
 - Sizes, offsets and durations come from the manifest in `src/content/sprites/{number}.json` (`sprite` field of the Pokémon). Each animation has its own frame size; frames share the same center, and the feet sit about 7 px below it.
 - A sheet has 1, 4 or 8 rows. With 4: down, right, up, left. With 1 the sprite faces right and flips horizontally.
 - Missing action: fall back to `attack`, then `idle`. An image that fails to load becomes a box in the color of the first type.
-- Pixel art: `pixelArt: true`, tiles of 16 px. Layout always uses the logical size `VIEW` (480 x 270) from `game/ui/viewport.js`, never `this.scale.width`.
-- The canvas is 480 x 270 times the largest whole number that fits the window (`NONE` scale mode). `viewport.js` zooms every camera by that factor and renders every Text at that resolution, so pixel art stays whole and text is sharp.
+- Pixel art: `pixelArt: true`, tiles of 16 px. Never use `this.scale.width` for layout.
+- The canvas is `SCREEN` (640 x 360) times the largest whole number that fits the window (`NONE` scale mode). `viewport.js` zooms every camera by that factor and renders every Text at that resolution, so pixel art stays whole and text is sharp.
+- Scenes that set `this.fullScreen = true` in the constructor (`Dungeon`, `Hud`) lay out on `SCREEN`. Menu scenes lay out on `VIEW` (480 x 270), centered by their camera scroll. Shared pieces use `layoutOf(scene)`, `playAreaOf(scene)` (the room side, without the team column) and `coverOf(scene)` (the whole canvas, for dims and backdrops).
 
 ## Phaser 4, not 3
 

@@ -1,5 +1,6 @@
 import { attackSchema } from './attackSchema.js';
 import { readBossPatterns, readBosses } from './bosses.js';
+import { readPieces } from './pieces.js';
 import { readEnvironments, readFloors, readRooms } from './places.js';
 import { SEPARATOR, addUnique, deepFreeze, readFolder, validate } from './readFiles.js';
 import { TYPE_IDS, pokemonSchema, spriteSchema, typeSchema } from './schemas.js';
@@ -86,8 +87,9 @@ function lookupOrThrow(map, key, label) {
   return map.get(key);
 }
 
-function placeLookups({ typeChart, environmentsById, rooms, floors }) {
+function placeLookups({ typeChart, environmentsById, rooms, floors, pieces }) {
   const environments = deepFreeze([...environmentsById.values()]);
+  const frozenPieces = deepFreeze(pieces);
   const frozenRooms = deepFreeze(rooms);
   const frozenFloors = deepFreeze(floors);
   const roomsById = new Map(frozenRooms.map((room) => [room.id, room]));
@@ -101,6 +103,7 @@ function placeLookups({ typeChart, environmentsById, rooms, floors }) {
     getRoom: (id) => lookupOrThrow(roomsById, id, 'room'),
     roomsOfClass: (roomClass) => roomsByClass.get(roomClass) ?? NO_ENTRIES,
     allFloors: () => frozenFloors,
+    allPieces: () => frozenPieces,
   };
 }
 
@@ -144,6 +147,7 @@ export function buildRegistry(files) {
   const attacksByType = readAttacks(files, errors);
   const environmentsById = readEnvironments(files, typesById, errors);
   const rooms = readRooms(files, errors);
+  const pieces = readPieces(files, errors);
   const floors = readFloors(files, environmentsById, errors);
   const patternsByType = readBossPatterns(files, errors);
   const bossesById = readBosses(files, { pokemonById, floorCount: floors.length }, errors);
@@ -158,6 +162,7 @@ export function buildRegistry(files) {
     environmentsById,
     rooms,
     floors,
+    pieces,
     patternsByType,
     bossesById,
   });
@@ -171,6 +176,7 @@ const contentFiles = import.meta.glob(
     './attacks/*.json',
     './environments/*.json',
     './rooms/*.json',
+    './pieces/*.json',
     './floors/*.json',
     './bosses/*.json',
     './bossPatterns/*.json',

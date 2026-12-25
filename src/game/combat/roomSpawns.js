@@ -1,12 +1,13 @@
 import { enemyBehavior } from '../actors/behaviors/enemyBehavior.js';
 import { playerControl } from '../actors/behaviors/playerControl.js';
+import { ENEMY_ROLES } from '../../core/rooms/enemyPlacement.js';
 import { enemyPositions, entryPosition } from '../rooms/placement.js';
 import { PLAYER_COOLDOWN_MULTIPLIER, playerTraits } from '../run/squad.js';
 import { spawnFighter } from './spawn.js';
 
 function fighterContext(context) {
-  const { balance, pokedex, fighters } = context;
-  return { balance, pokedex, fighters };
+  const { balance, pokedex, fighters, looks } = context;
+  return { balance, pokedex, fighters, looks };
 }
 
 function spawnPlayer(scene, context) {
@@ -46,9 +47,22 @@ function enemySpec(context, { position, pokemon }, target) {
   };
 }
 
+function roleOf(pokemon, { pokedex, balance }) {
+  const [firstType] = pokemon.types;
+  const range = pokedex.attackForType(firstType).range;
+  return range > balance.enemy.meleeRange ? ENEMY_ROLES.ranged : ENEMY_ROLES.melee;
+}
+
 function spawnEnemies(scene, context, player) {
-  const { balance, room, layout, visit, roll } = context;
-  const placement = { layout, count: visit.enemies.length, feet: balance.actor.feet };
+  const { balance, room, layout, visit, roll, entrySide } = context;
+  const placement = {
+    layout,
+    sides: visit.sides,
+    entrySide,
+    roles: visit.enemies.map((pokemon) => roleOf(pokemon, context)),
+    rules: balance.enemy.placement,
+    feet: balance.actor.feet,
+  };
   const enemies = enemyPositions(room, placement, roll).map((position, index) => {
     const spec = enemySpec(context, { position, pokemon: visit.enemies[index] }, player);
     return spawnFighter(scene, spec, fighterContext(context));
