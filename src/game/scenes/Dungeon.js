@@ -305,6 +305,7 @@ export class Dungeon extends Phaser.Scene {
         roll: this.random.channel(BOSS_CHANNEL),
         now: () => this.clock.now(),
         audio: this.audio,
+        spawnContext: this.spawnContext,
       }),
     );
   }
@@ -409,8 +410,16 @@ export class Dungeon extends Phaser.Scene {
   }
 
   onPlayerDefeat() {
-    this.bossEncounter?.end();
     this.guardianEncounter?.end();
+    if (this.bossEncounter?.isFighting()) {
+      this.bossEncounter.triumph(() => this.closeDefeat());
+      return;
+    }
+    this.bossEncounter?.end();
+    this.closeDefeat();
+  }
+
+  closeDefeat() {
     if (this.flow) {
       this.flow.onDefeat();
       return;

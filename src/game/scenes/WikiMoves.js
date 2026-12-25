@@ -40,6 +40,7 @@ export class WikiMoves extends Phaser.Scene {
       ...LAYOUT.panel,
       text,
       typeChart,
+      tileSize: this.registry.get('roomLayout').tileSize,
       singleTypeCooldownMultiplier: combat.singleTypeCooldownMultiplier,
     });
     const list = createMoveList(this, {

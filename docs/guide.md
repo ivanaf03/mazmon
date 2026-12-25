@@ -178,7 +178,7 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 | Electric | Impactrueno             | Projectile  | Jumps to a second enemy                 | Powerplant  |
 | Psychic  | Confusión               | Projectile  | Slow, chases the target                 | Ruins       |
 | Ice      | Viento Hielo            | Cone        | Slows                                   | Snow        |
-| Dragon   | Dragoaliento            | Cone        | Short range, high damage                | Lair        |
+| Dragon   | Dragoaliento            | Cone        | Short range, rends: target takes +20 %  | Lair        |
 | Dark     | Tajo Umbrío             | Melee       | Many critical hits                      | Dusk        |
 | Fairy    | Voz Cautivadora         | Area        | Enemies deal less damage                | Garden      |
 ### The rules
@@ -189,9 +189,9 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 - **Recruited legendaries:** only have the moves of their types. Boss attacks live in the boss definition, not in the Pokémon, so they can never leak.
 - **Advantages:** ×1.5 when effective and ×0.67 when not, with no immunities and no stacking with dual types. A ×2 or a ×0 in real time frustrates more than it entertains.
 
-- **Damage order:** `power × (0.6 + 0.8 × Attack / 100)`, then × type advantage, then × critical (5 % base, ×1.5, an attack may set its own chance), then the modifiers in list order (weaken, later items), and only then round, with a minimum of 1. The critical roll uses the seeded `combat` channel of `core/random`.
+- **Damage order:** `power × (0.6 + 0.8 × Attack / 100)`, then × type advantage, then × critical (5 % base, ×1.5, an attack may set its own chance), then the modifiers in list order (weaken, rend, later items), and only then round, with a minimum of 1. The critical roll uses the seeded `combat` channel of `core/random`.
 - **Attack data:** each attack is one file in `content/attacks/{type}.json` with power, cooldown, range, shape settings and effects. Status numbers (burn ticks, slow amount, durations) live in the effect entry of the attack. Global numbers (critical, multipliers, enemy warning) live in `balance.js`.
-- **Statuses:** burn, slow, stun and weaken live in the combatant state, advance with `delta`, refresh on reapply without stacking and are cleared on defeat.
+- **Statuses:** burn, slow, stun, weaken and rend live in the combatant state, advance with `delta`, refresh on reapply without stacking and are cleared on defeat.
 - **Balance check:** `npm run dps-table` prints the DPS of every attack. None may exceed the average by more than 25 %, except slow or short-range ones.
 
 Build **Ember, Water Gun and Razor Leaf** first (Ascuas, Pistola Agua and Hoja Afilada, the moves of your starters). They cover projectile, stream and fan, and the rest are variations.
@@ -336,12 +336,14 @@ Of the 90 usable legendaries, 57 can be bosses on floors 2, 4 and 6 (stat sum 53
 With 90 usable legendaries you will not program 90 fights. Each **type** has one boss pattern with two phases, and each boss also uses a big, telegraphed version of its type's move. A dual-type boss uses both patterns and both moves. The patterns are data (`src/content/bossPatterns/{type}.json`) built from ten **formations** in `core/combat/boss/formations`: the formation decides where and when, the data decides numbers, color and effect.
 
 - Boss health is a normal enemy's × 15 times the floor's multiplier, and its waits shrink with the floor's wait multiplier. Boss damage has its own multiplier, with no floor bonus: later legendaries already hit harder.
-- Every attack marks the floor at least 500 ms before it hits, and the marked area is exactly the damaged area. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
+- Every pattern attack marks the floor at least 500 ms before it hits with a soft fill and no outline, and the marked area is exactly the damaged area. Moves, from bosses and enemies alike, show only the charge animation. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
 - At half health: 1 s pause, attacks cleared, the boss can't be hurt, a red tint and an aura. Then phase 2.
 - The boss never repeats the same attack three times in a row.
 - Slow works at half strength on bosses (movement and wait between attacks). Stun and push don't work.
-- On victory: short slow motion, the team heals 30 %, one guaranteed ally with the usual rarity roll, and the exit opens. After the last floor, the win screen.
-- **Guardians** close odd floors: a strong creature of the floor with × 6 health, its own attacks, a warned area attack and two helpers, with a short intro and a health bar. Beating it heals 20 %.
+- Every 10 s the boss summons a wild Pokémon of the floor (one of its type if possible), up to three alive. They flee when the boss falls.
+- Entrance: letterbox bars, the boss in silhouette, then a banner in its type color with a shake. Doors that lead to a boss or guardian glow red until it falls.
+- On victory: slow motion with bursts, a victory banner, the team heals 30 %, one guaranteed ally with the usual rarity roll, and the exit hole opens with a pulsing glow. After the last floor, the win screen. If the team falls, slow motion and a defeat banner first.
+- **Guardians** close odd floors: a strong creature of the floor with × 6 health, its own attacks, an area attack and two helpers, with a short intro and a health bar. Beating it heals 20 %.
 
 | Type | Pattern | Formation | Phase 1 | Phase 2 |
 | -------- | ------------ | ------- | ----------------------------------------- | ------------------------------------------- |

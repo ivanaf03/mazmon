@@ -34,7 +34,6 @@ export const balance = {
   attackVisuals: {
     flashMs: 120,
     flashAlpha: 0.55,
-    warningAlpha: 0.3,
     zoneAlpha: 0.3,
     lineWidth: 2,
     pools: { projectiles: 140, droplets: 40, streams: 8, flashes: 48, zones: 8 },
@@ -295,7 +294,22 @@ export const balance = {
     roam: { playerDistance: 100, arrivalDistance: 6, attempts: 12 },
     teleport: { playerDistance: 90, attempts: 24 },
     arenaMargin: 8,
-    victory: { slowMotionScale: 0.25, slowMotionMs: 900, healRatio: 0.3 },
+    victory: {
+      slowMotionScale: 0.25,
+      slowMotionMs: 1200,
+      healRatio: 0.3,
+      bursts: 5,
+      burstSpread: 16,
+    },
+    triumph: { slowMotionScale: 0.3, slowMotionMs: 1500 },
+    summons: {
+      intervalMs: 10000,
+      maxAlive: 3,
+      poolSize: 6,
+      distance: 40,
+      playerDistance: 64,
+      attempts: 16,
+    },
     visuals: {
       telegraphPool: 72,
       warnAlpha: { from: 0.1, to: 0.38 },

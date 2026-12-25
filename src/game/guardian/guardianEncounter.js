@@ -1,6 +1,7 @@
 import { healLiving } from '../../core/run/team.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { playBossIntro } from '../boss/bossIntro.js';
+import { createTypeColors } from '../combat/combatRules.js';
 import { connectEnemies, enemySpec, spawnWave } from '../combat/roomSpawns.js';
 import { spawnFighter } from '../combat/spawn.js';
 import { entryTileOf, namedSpawnPosition } from '../rooms/placement.js';
@@ -75,7 +76,11 @@ export function createGuardianEncounter(scene, context) {
   function start(onIntroDone) {
     audio.play(SOUND_EVENTS.bossWarning);
     playBossIntro(scene, {
-      title: fillTemplate(text.guardian.introTitle, { name: pokemon.name }),
+      banner: {
+        title: fillTemplate(text.guardian.introTitle, { name: pokemon.name }),
+        subtitle: text.guardian.introSubtitle,
+        accent: createTypeColors(context.pokedex.typeChart)(pokemon.types[0]),
+      },
       hint: text.boss.introHint,
       durationMs: balance.guardian.introMs,
       onDone: onIntroDone,

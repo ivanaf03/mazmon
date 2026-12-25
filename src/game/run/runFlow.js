@@ -1,3 +1,4 @@
+import { roomOf } from '../../core/dungeon/floorPlan.js';
 import { ROOM_CLASSES, oppositeSide } from '../../core/dungeon/layout.js';
 import { doorSideAt } from '../../core/rooms/doors.js';
 import { removalFromKeys, removalKeys } from '../../core/rooms/obstacles.js';
@@ -25,6 +26,7 @@ import { isMemberDefeated } from '../../core/run/team.js';
 import { RUN_RESULTS } from '../../core/stats/playerStats.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { placeExit } from '../rooms/exitMarker.js';
+import { markFinaleDoors } from '../rooms/finaleDoors.js';
 import { feetOf } from '../rooms/navigator.js';
 import { lockAndFadeOut } from '../rooms/transition.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
@@ -47,6 +49,14 @@ const FLOOR_INTRO_SCENE = 'FloorIntro';
 const OUTCOME_SOUNDS = { victory: SOUND_EVENTS.victory, defeat: SOUND_EVENTS.defeat };
 
 const FULL_PERCENT = 100;
+const FINALE_CLASSES = [ROOM_CLASSES.boss, ROOM_CLASSES.guardian];
+
+function finaleSides(plan, run, planned) {
+  return Object.entries(planned.doors)
+    .filter(([, cell]) => FINALE_CLASSES.includes(roomOf(plan, cell).roomClass))
+    .filter(([, cell]) => !isCleared(run, cell))
+    .map(([side]) => side);
+}
 
 export function closeRun(scene, target, data) {
   scene.scene.stop(HUD_SCENE);
@@ -83,8 +93,8 @@ export function createRunFlow(scene, context) {
   const brokenKeys = brokenTilesOf(run, cell);
   if (brokenKeys.length > 0)
     room.change(room.model.rules.breakableLayer, removalFromKeys(room.model, brokenKeys));
-  const isFinale = roomClass === ROOM_CLASSES.boss || roomClass === ROOM_CLASSES.guardian;
-  const exit = isFinale ? placeExit(scene, room, layout) : null;
+  const exit = FINALE_CLASSES.includes(roomClass) ? placeExit(scene, room, layout) : null;
+  markFinaleDoors(scene, { room, layout, sides: finaleSides(plan, run, visit.planned) });
   if (!scene.scene.isActive(HUD_SCENE)) scene.scene.launch(HUD_SCENE);
   if (roomClass === ROOM_CLASSES.rest) rest();
 

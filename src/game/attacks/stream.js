@@ -1,6 +1,4 @@
 import { angleBetween } from '../../core/movement/direction.js';
-import { drawAimLine } from './drawing.js';
-import { positionOf } from './targeting.js';
 
 const STRAIGHT_FLIGHT = { pierce: 0, homingTurnRate: 0 };
 
@@ -40,15 +38,6 @@ export function createStreamShape(kit) {
         elapsedMs: 0,
       });
       emitDue(droplets, emission);
-    },
-    outline(graphics, fighter, attack, aim, style) {
-      const origin = positionOf(fighter);
-      drawAimLine(
-        graphics,
-        origin,
-        { angle: angleBetween(origin, aim), length: attack.range },
-        style,
-      );
     },
     update(delta) {
       for (const emission of emissions) {

@@ -20,7 +20,6 @@ export function createAttackController({ attacks, events, warningMs }) {
     const lockedAim = { x: aim.x, y: aim.y };
     const durationMs = fighter.warningMs ?? warningMs;
     fighter.warning = { slot, aim: lockedAim, firesAt: now + durationMs };
-    attacks.warn(fighter, slot.attack, lockedAim, durationMs);
     fighter.actor.performOnce(CHARGE_ANIMATION, now);
   }
 

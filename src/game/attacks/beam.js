@@ -28,9 +28,5 @@ export function createBeamShape(kit) {
       };
       kit.flashes.show((graphics) => drawBeam(graphics, start, end, style), kit.visuals.flashMs);
     },
-    outline(graphics, fighter, attack, aim, style) {
-      const { start, end } = beamOf(kit, fighter, attack, aim);
-      drawBeam(graphics, start, end, { ...style, width: attack.settings.width });
-    },
   };
 }

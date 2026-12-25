@@ -29,8 +29,5 @@ export function createAreaShape(kit) {
       );
       if (zone) kit.zones.spawn(fighter, attack, center);
     },
-    outline(graphics, fighter, attack, aim, style) {
-      drawCircle(graphics, centerOf(fighter, attack, aim), attack.settings.radius, style);
-    },
   };
 }

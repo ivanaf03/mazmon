@@ -19,8 +19,5 @@ export function createConeShape(kit) {
       const style = styleFor(kit, attack, kit.visuals.flashAlpha);
       kit.flashes.show((graphics) => drawSector(graphics, cone, style), kit.visuals.flashMs);
     },
-    outline(graphics, fighter, attack, aim, style) {
-      drawSector(graphics, coneOf(fighter, attack, aim), style);
-    },
   };
 }

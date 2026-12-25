@@ -19,7 +19,7 @@ The move table (type, move, shape, effect, environment) and the rules are in `do
 
 - Every attack declares `obstacles`: `block` (stops at the first obstacle), `pass` (goes through obstacles) or `break` (removes the obstacle it hits, all four tiles of a large one, and stops). `break` is only valid for projectile, stream and beam. Melee, cone and area with `block` only hit foes with a clear line from their origin. Outer walls stop every attack, and water, lava and pits stop none.
 - The same attack works for the player and for enemies.
-- Enemies warn before attacking.
+- Enemies wait `balance.enemy.warningMs` before attacking and only show the charge animation: no outline of the attack is drawn.
 - Power, cooldown and duration are data in `content`, with balance values in `balance.js`.
 - An effect's duration updates with `delta` and dies with the actor.
 - Damage goes through the damage function in `core/combat`, with the soft type advantage: x1.5 effective, x0.67 resisted, no immunities, no stacking.

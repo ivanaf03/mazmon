@@ -19,7 +19,7 @@ function phaseLines(pattern, text) {
 }
 
 export function createBossPanel(scene, config) {
-  const { x, y, width, text, typeChart, attackForType, bossesOfType } = config;
+  const { x, y, width, text, typeChart, tileSize, attackForType, bossesOfType } = config;
   const bossesText = text.wiki.bosses;
   const traits = { ...text.wiki.moves.traits, heal: bossesText.heal };
   const name = scene.add.text(x, y, '', { ...TEXT_STYLES.body, color: COLORS.highlight });
@@ -27,7 +27,7 @@ export function createBossPanel(scene, config) {
   const body = scene.add.text(x, y + LAYOUT.firstY, '', wrapped(TEXT_STYLES.body, width));
 
   function effectsLine(pattern) {
-    const effects = describeEffects(pattern.effects, { traits, text });
+    const effects = describeEffects(pattern.effects, { traits, units: { text, tileSize } });
     return `${bossesText.effects} ${effects.length > 0 ? effects.join(bossesText.listSeparator) : bossesText.noEffects}`;
   }
 

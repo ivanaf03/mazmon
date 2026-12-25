@@ -39,6 +39,12 @@ export function isStunned(statuses) {
   return Boolean(statuses.stun);
 }
 
+export function incomingDamageModifiers(statuses) {
+  return Object.values(statuses)
+    .filter((status) => status.damageTakenMultiplier !== undefined)
+    .map((status) => ({ multiply: status.damageTakenMultiplier }));
+}
+
 export function outgoingDamageModifiers(statuses) {
   return Object.values(statuses)
     .filter((status) => status.damageMultiplier !== undefined)

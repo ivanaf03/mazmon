@@ -1,4 +1,3 @@
-import { pointAt } from '../../core/combat/geometry.js';
 import { OUTLINE_WIDTH, outlineLineStyle, underlineStyle } from './outline.js';
 
 const SWIPE_WIDTH = 3;
@@ -23,11 +22,6 @@ function swipePath(graphics, { origin, angle, halfAngle, range }) {
   graphics.beginPath();
   graphics.arc(origin.x, origin.y, range, angle - halfAngle, angle + halfAngle);
   graphics.strokePath();
-}
-
-export function drawAimLine(graphics, origin, { angle, length }, style) {
-  const end = pointAt(origin, angle, length);
-  outlinedSegment(graphics, origin, end, { ...style, width: style.lineWidth });
 }
 
 export function drawSector(graphics, sector, style) {

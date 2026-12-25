@@ -58,6 +58,8 @@ export const AMBIENT_LOOPS = {
   smokeEvery: 1400,
   slotGlow: 1100,
   machineGlow: 1500,
+  exitPulse: 1000,
+  finaleDoorPulse: 1400,
 };
 
 export const DEPTHS = {
@@ -102,6 +104,9 @@ export const FILLS = {
   silhouette: 0x0b0908,
   divider: 0x3b2e25,
   exit: 0x0b0908,
+  exitRim: 0xa07a45,
+  exitGlow: 0xffb54d,
+  finaleDoor: 0xd85a45,
   placeholder: 0xffffff,
   eliteOutline: 0xffb54d,
   coin: 0xffd84a,
@@ -207,7 +212,7 @@ export const FEEDBACK_COLORS = {
   matchups: { effective: 0xffffff, neutral: 0xffffff, resisted: 0x707080 },
   critical: 0xffd84a,
   heal: 0x8cc66a,
-  statuses: { burn: 0xf08030, slow: 0x98d8f8, stun: 0xf8d030, weaken: 0xee99ac },
+  statuses: { burn: 0xf08030, slow: 0x98d8f8, stun: 0xf8d030, weaken: 0xee99ac, rend: 0x9a7cf0 },
   healthBar: { track: 0x15151f, player: 0x7ec850, enemy: 0xd04040 },
   numbers: {
     effective: '#ff9a3c',

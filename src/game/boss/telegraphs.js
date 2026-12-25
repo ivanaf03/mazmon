@@ -29,11 +29,6 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius }) {
     warning(graphics, entry) {
       const alpha = lerp(visuals.warnAlpha.from, visuals.warnAlpha.to, progressOf(entry));
       fillArea(graphics, entry.area, { color: entry.color, alpha });
-      strokeArea(graphics, entry.area, {
-        color: entry.color,
-        alpha: visuals.outlineAlpha,
-        lineWidth,
-      });
     },
     flash(graphics, entry) {
       const alpha = visuals.flashAlpha * (1 - progressOf(entry));
