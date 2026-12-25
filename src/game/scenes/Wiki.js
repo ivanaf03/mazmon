@@ -89,7 +89,8 @@ export class Wiki extends Phaser.Scene {
       right: whileBrowsing(1),
     });
     addBackControl(this, { ...LAYOUT.back, label: this.text.back, onBack: () => this.goBack() });
-    const onWheel = (pointer, currentlyOver, deltaX, deltaY) => this.grid.scrollBy(Math.sign(deltaY));
+    const onWheel = (pointer, currentlyOver, deltaX, deltaY) =>
+      this.grid.scrollBy(Math.sign(deltaY));
     this.input.on(Phaser.Input.Events.POINTER_WHEEL, onWheel);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       stopNavigation();

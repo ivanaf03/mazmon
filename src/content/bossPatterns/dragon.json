@@ -1,0 +1,29 @@
+{
+  "type": "dragon",
+  "name": "Furia dragón",
+  "formation": "cone",
+  "power": 15,
+  "effects": [],
+  "description": {
+    "first": "Tres conos de fuego de dragón; uno apunta hacia ti.",
+    "second": "Cuatro conos más largos, tres veces seguidas."
+  },
+  "phases": {
+    "first": {
+      "waves": 2,
+      "intervalMs": 1100,
+      "warnMs": 850,
+      "count": 3,
+      "angleDegrees": 40,
+      "range": 150
+    },
+    "second": {
+      "waves": 3,
+      "intervalMs": 800,
+      "warnMs": 700,
+      "count": 4,
+      "angleDegrees": 44,
+      "range": 160
+    }
+  }
+}

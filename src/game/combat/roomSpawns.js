@@ -14,7 +14,12 @@ function spawnPlayer(scene, context) {
   const spec = {
     ...playerTraits(balance),
     pokemon: visit.player,
-    position: entryPosition(room, { layout, sides: visit.sides, feet: balance.actor.feet, entrySide }),
+    position: entryPosition(room, {
+      layout,
+      sides: visit.sides,
+      feet: balance.actor.feet,
+      entrySide,
+    }),
     behaviorFor: () => playerControl(controls, camera),
     cooldownMultiplier: PLAYER_COOLDOWN_MULTIPLIER,
   };
@@ -53,7 +58,10 @@ function spawnEnemies(scene, context, player) {
   room.collideWith(enemyActors);
   scene.physics.add.collider(enemyActors);
   scene.physics.add.collider(player.actor, enemyActors, (playerActor, enemyActor) =>
-    context.onContact(context.fighters.get(enemyActor.fighterId), context.fighters.get(playerActor.fighterId)),
+    context.onContact(
+      context.fighters.get(enemyActor.fighterId),
+      context.fighters.get(playerActor.fighterId),
+    ),
   );
   return enemies;
 }

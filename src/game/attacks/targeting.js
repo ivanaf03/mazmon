@@ -19,10 +19,15 @@ export function canReach(kit, from, foe, attack) {
   return foe.alive && kit.terrain.hasClearShot(from, foe.actor, attack.obstacles);
 }
 
-export function strikeFoesWhere(kit, { fighter, attack }, { contains, from = positionOf(fighter) }) {
+export function strikeFoesWhere(
+  kit,
+  { fighter, attack },
+  { contains, from = positionOf(fighter) },
+) {
   const origin = positionOf(fighter);
   for (const foe of kit.foesOf(fighter)) {
-    if (contains(foe.actor) && canReach(kit, from, foe, attack)) kit.strike(fighter, foe, attack, origin);
+    if (contains(foe.actor) && canReach(kit, from, foe, attack))
+      kit.strike(fighter, foe, attack, origin);
   }
 }
 

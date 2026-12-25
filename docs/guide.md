@@ -62,14 +62,14 @@ Run loop (five floors, recruits are kept)
                                                 v
                                          End of the run ---> Collection (always saved)
 
-  If all three team members fall at any point, the run ends too.
+  If every team member falls at any point, the run ends too.
 ```
 
-- **Controls:** WASD to move, mouse to aim, left click for the first type's move and right click for the second. Keys 1, 2 and 3 switch Pokémon.
-- **Team:** up to three Pokémon. You control one and the others wait without taking damage. Each has its own health.
+- **Controls:** WASD to move, mouse to aim, left click for the first type's move and right click for the second. Keys 1 to 6 switch Pokémon.
+- **Team:** up to six Pokémon, switched with keys 1 to 6. You control one and the others wait without taking damage. Each has its own health.
 - **Menu:** two options, _Play_ and _Wiki_.
 - **Wiki:** three tabs. _Pokémon_: animated sprite, name, types, the three stats as bars, rarity and chance of appearing, with filters by type and rarity. _Tipos_: the 18 × 18 type chart, with what each type beats, fails against, fears and resists. _Movimientos_: the move of each type with its shape, numbers and effects, described from the data.
-- **Defeat:** the run ends when all three have fallen.
+- **Defeat:** the run ends when the whole team has fallen. The defeat screen returns to the menu by itself after a few seconds.
 - **Accounts:** optional. Without an account everything is saved in the browser.
 
 ## Stats and rarity
@@ -315,15 +315,37 @@ Of the 90 usable legendaries, 36 can be bosses on floors 1 to 3, 24 on floor 4 a
 
 ### Bosses
 
-With 90 usable legendaries you will not program 90 fights. Build five patterns and combine them with the boss's type: the pattern decides where and when, the type decides color and effect. Boss health is that of a normal enemy × 15, plus 25 % per floor. Every attack warns half a second ahead with a mark on the floor.
+With 90 usable legendaries you will not program 90 fights. Each **type** has one boss pattern with two phases, and each boss also uses a big, telegraphed version of its type's move. A dual-type boss uses both patterns and both moves. The patterns are data (`src/content/bossPatterns/{type}.json`) built from ten **formations** in `core/combat/boss/formations`: the formation decides where and when, the data decides numbers, color and effect.
 
-| Pattern  | Attack                             | Under half health          | Debut    |
-| -------- | ---------------------------------- | -------------------------- | -------- |
-| Circles  | Zones on the floor that burst      | They leave the floor harmful | Articuno |
-| Columns  | Vertical beams with gaps           | The columns move           | Zapdos   |
-| Rings    | Waves with one opening             | Two at once                | Moltres  |
-| Copy     | Uses your leader's move            | Changes type every 5 s     | Mew      |
-| Spiral   | Teleports and shoots while turning | Adds zones that burst      | Mewtwo   |
+- Boss health is a normal enemy's × 15, plus 25 % per floor. Boss damage has its own multiplier, with no floor bonus: later legendaries already hit harder.
+- Every attack marks the floor at least 500 ms before it hits, and the marked area is exactly the damaged area. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
+- At half health: 1 s pause, attacks cleared, the boss can't be hurt, a red tint and an aura. Then phase 2.
+- The boss never repeats the same attack three times in a row.
+- Slow works at half strength on bosses (movement and wait between attacks). Stun and push don't work.
+- On victory: short slow motion, the team heals 30 %, one guaranteed ally with the usual rarity roll, and the exit opens. After floor 5, the win screen.
+
+| Type | Pattern | Formation | Phase 1 | Phase 2 |
+| -------- | ------------ | ------- | ----------------------------------------- | ------------------------------------------- |
+| Ice | Granizo | scatter | Random circles, slow | More, and they leave harmful ice |
+| Rock | Avalancha | scatter | One rock on you, others around | More and bigger |
+| Grass | Bosque | scatter | Checkerboard, the boss heals | The board flips four times |
+| Poison | Lodo tóxico | scatter | Pools that keep hurting | More pools, they last longer |
+| Electric | Trueno | bands | Vertical columns with gaps | Columns slide five times |
+| Flying | Vendaval | bands | Rows that push | Rows and columns alternate |
+| Water | Surf | bands | Wide moving waves that push | More, wider, faster |
+| Steel | Cruz férrea | spokes | A cross of beams | The cross turns 45° each hit |
+| Ground | Fisura | spokes | Six cracks, slow | Eight cracks that turn |
+| Fighting | Embestida | dash | A marked charge and an impact | Three charges |
+| Fire | Onda ígnea | ring | A ring with one opening, burn | Two rings, openings apart |
+| Fairy | Fuerza lunar | scatter | Petals around the boss, one missing | More petals, turning |
+| Dragon | Furia dragón | cone | Three cones, one at you | Four longer cones, three times |
+| Dark | Golpe bajo | ambush | Marked teleport beside you, then a slash | Twice |
+| Psychic | Psicoespiral | spiral | Marked teleport, spiral of shots | Two spirals and bursting zones |
+| Ghost | Pesadilla | trail | Shadows fall where you stand | More and faster |
+| Bug | Enjambre | volley | Fans of shots with one gap, the boss heals | Four wider fans |
+| Normal | Copia | copy | Copies your leader's main move and follows your switches | Changes type every 5 s and uses that pattern |
+
+Which legendaries can be bosses on each floor comes from their stat sum (table above). Each boss is one file in `src/content/bosses`, generated by `npm run make-bosses`, with its floors and optional per-phase overrides of wait and speed.
 
 ## Sprites and tilesets
 
@@ -826,7 +848,7 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 3. Make it enter the scene with a color by rarity. A legendary deserves sound and a pause.
 4. Show a card with its stats and types: recruit or let go. If you already own it, say so: you can use it this run, nothing else changes.
 5. If the team is full, choose who it replaces.
-6. Program leader switching with 1, 2 and 3, with a one-second cooldown and a moment of invulnerability.
+6. Program leader switching with keys 1 to 6, with a one-second cooldown and a moment of invulnerability.
 7. If the leader falls, the next one comes in. If all fall, the run ends.
 8. Save each new Pokémon to the collection, which also removes its silhouette in the wiki.
 
@@ -838,16 +860,19 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 
 **Goal:** an end of floor that is remembered.
 
-1. Create the boss brain: a list of attacks, with waits between them and two phases by health.
-2. Create the warning system: a mark on the floor for half a second and then the hit.
-3. Start with the Circles pattern (Articuno). It is the simplest.
-4. Separate the health multiplier, the damage multiplier and the floor multiplier in `balance.js`.
-5. Add a big health bar, the name and a short entrance that can be skipped.
-6. Continue with Columns (Zapdos) and Rings (Moltres). Leave Copy (Mew) and Spiral (Mewtwo) for last.
-7. Pick the boss by the floor's stat-sum range. Combine pattern and type.
-8. On winning, heal part of the team and open the exit. No guaranteed ally.
+1. Boss data: one file per legendary in `content/bosses` and one pattern per type in `content/bossPatterns`, validated with zod.
+2. The boss brain in `core/combat/bossBrain.js`: intro, attack, wait, phase change and defeated. Never three times the same attack. Seeded `boss` channel.
+3. Health, damage and floor multipliers, separate, in `balance.js`.
+4. Pooled floor marks (circle, band, ring, sector, zone) at least 500 ms ahead. The marked area is the damaged area.
+5. Boss room: doors close, 2 s intro with the name that any key skips, big health bar with a mark at 50 %.
+6. The ten formations and the eighteen type patterns, two phases each.
+7. Phase change at 50 %: pause, cleanup, invulnerable, visible change.
+8. Victory: slow motion, heal 30 %, guaranteed ally, exit. After floor 5, the win screen.
+9. Statuses on bosses: half slow, no stun, no push.
+10. Test room: any boss on any floor, start in phase 2, immortal player.
+11. Wiki tab "Jefes" with the patterns.
 
-**Key check:** a recruited legendary only has the moves of its types.
+**Key check:** every pattern leaves a safe spot reachable at the slowest speed (checked at startup), and a recruited legendary only has the moves of its types.
 
 **Done when:** you lose to a boss and know exactly why.
 

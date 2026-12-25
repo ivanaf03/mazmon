@@ -13,7 +13,9 @@ function formatValue(key, value, text) {
 }
 
 function formatValues(values, text) {
-  return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, formatValue(key, value, text)]));
+  return Object.fromEntries(
+    Object.entries(values).map(([key, value]) => [key, formatValue(key, value, text)]),
+  );
 }
 
 export const STAT_KEYS = ['shape', 'power', 'cooldown', 'range'];
@@ -21,7 +23,10 @@ export const STAT_KEYS = ['shape', 'power', 'cooldown', 'range'];
 export function describeStats(attack, text) {
   const movesText = text.wiki.moves;
   const values = {
-    ...formatValues({ power: attack.power, cooldownMs: attack.cooldownMs, range: attack.range }, text),
+    ...formatValues(
+      { power: attack.power, cooldownMs: attack.cooldownMs, range: attack.range },
+      text,
+    ),
     shape: movesText.shapes[attack.shape],
   };
   return STAT_KEYS.map((key) => fillTemplate(movesText[key], values));
@@ -29,7 +34,13 @@ export function describeStats(attack, text) {
 
 export function describeTraits(attack, text) {
   const { traits } = text.wiki.moves;
-  return attackTraits(attack).map((trait) => fillTemplate(traits[trait.id], formatValues(trait.values, text)));
+  return attackTraits(attack).map((trait) =>
+    fillTemplate(traits[trait.id], formatValues(trait.values, text)),
+  );
+}
+
+export function describeEffects(effects, { traits, text }) {
+  return effects.map(({ id, ...values }) => fillTemplate(traits[id], formatValues(values, text)));
 }
 
 export function describeSingleTypeBonus(cooldownMultiplier, text) {

@@ -29,6 +29,10 @@ export function createProjectileShape(kit) {
         drawAimLine(graphics, origin, { angle: lineAngle, length: attack.range }, style),
       );
     },
+    shoot(fighter, attack, angles) {
+      angles.forEach((angle) => projectiles.launch(fighter, attack, angle, attack.settings));
+    },
     update: projectiles.update,
+    clearFrom: projectiles.releaseFrom,
   };
 }

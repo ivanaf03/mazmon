@@ -41,5 +41,9 @@ export function removalKeys(room, removal) {
 }
 
 export function removalFromKeys(room, keys) {
-  return keys.map((key) => ({ x: key % room.width, y: Math.floor(key / room.width), piece: EMPTY_PIECE }));
+  return keys.map((key) => ({
+    x: key % room.width,
+    y: Math.floor(key / room.width),
+    piece: EMPTY_PIECE,
+  }));
 }

@@ -13,8 +13,8 @@ const LAYOUT = {
   maxScale: 2,
   nameY: 50,
   chipsY: 66,
-  chip: { width: 54, height: 13, gap: 4 },
-  firstLineY: 82,
+  chip: { width: 60, height: 13, gap: 1 },
+  firstLineY: 96,
   lineSpacing: 13,
 };
 
@@ -37,31 +37,31 @@ function createSprite(scene, pokemon) {
 
 function createChips(scene, pokemon, typeChart) {
   const { width, height, gap } = LAYOUT.chip;
-  const count = pokemon.types.length;
-  const startX = -(count * width + (count - 1) * gap) / 2;
   return pokemon.types.flatMap((type, index) => {
-    const x = startX + index * (width + gap);
+    const y = LAYOUT.chipsY + index * (height + gap);
     return [
-      scene.add.rectangle(x, LAYOUT.chipsY, width, height, typeFillOf(typeChart, type)).setOrigin(0),
-      scene.add
-        .text(x + width / 2, LAYOUT.chipsY + height / 2, typeChart[type].name, TEXT_STYLES.chip)
-        .setOrigin(0.5),
+      scene.add.rectangle(0, y, width, height, typeFillOf(typeChart, type)).setOrigin(0.5, 0),
+      scene.add.text(0, y + height / 2, typeChart[type].name, TEXT_STYLES.chip).setOrigin(0.5),
     ];
   });
 }
 
-function lineTexts(pokemon, health, text) {
-  const healthLine = health.current === 0 ? text.recruit.defeated : fillTemplate(text.run.health, health);
+function lineTexts(pokemon, { health, text, compact }) {
+  const statNames = compact ? text.recruit.shortStats : text.wiki.stats;
+  const healthLine =
+    health.current === 0 ? text.recruit.defeated : fillTemplate(text.run.health, health);
   const stats = STAT_IDS.map((stat) =>
-    fillTemplate(text.recruit.stat, { name: text.wiki.stats[stat], value: pokemon.stats[stat] }),
+    fillTemplate(text.recruit.stat, { name: statNames[stat], value: pokemon.stats[stat] }),
   );
   return [healthLine, ...stats];
 }
 
-export function createPokemonColumn(scene, { pokemon, health, typeChart, text }) {
+export function createPokemonColumn(scene, { pokemon, health, typeChart, text, compact = false }) {
   const name = scene.add.text(0, LAYOUT.nameY, pokemon.name, TEXT_STYLES.body).setOrigin(0.5, 0);
-  const lines = lineTexts(pokemon, health, text).map((line, index) =>
-    scene.add.text(0, LAYOUT.firstLineY + index * LAYOUT.lineSpacing, line, TEXT_STYLES.body).setOrigin(0.5, 0),
+  const lines = lineTexts(pokemon, { health, text, compact }).map((line, index) =>
+    scene.add
+      .text(0, LAYOUT.firstLineY + index * LAYOUT.lineSpacing, line, TEXT_STYLES.body)
+      .setOrigin(0.5, 0),
   );
   return [createSprite(scene, pokemon), name, ...createChips(scene, pokemon, typeChart), ...lines];
 }

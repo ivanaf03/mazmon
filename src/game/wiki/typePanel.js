@@ -28,10 +28,13 @@ export function createTypePanel(scene, config) {
     scene.add.text(x, labelY, typesText.relations[key], TEXT_STYLES.muted);
     return scene.add.text(x, labelY + LAYOUT.listOffsetY, '', wrapped(TEXT_STYLES.body, width));
   });
-  scene.add.text(x, bottom, typesText.help, wrapped(TEXT_STYLES.muted, width)).setOrigin(...BOTTOM_LEFT);
+  scene.add
+    .text(x, bottom, typesText.help, wrapped(TEXT_STYLES.muted, width))
+    .setOrigin(...BOTTOM_LEFT);
 
   const nameOf = (typeId) => typeChart[typeId].name;
-  const listOf = (typeIds) => (typeIds.length > 0 ? typeIds.map(nameOf).join(LIST_SEPARATOR) : typesText.none);
+  const listOf = (typeIds) =>
+    typeIds.length > 0 ? typeIds.map(nameOf).join(LIST_SEPARATOR) : typesText.none;
 
   function describePair(attacker, defender, matchup) {
     const multiplier = formatNumber(multipliers[matchup], text);

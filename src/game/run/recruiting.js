@@ -23,8 +23,15 @@ export function createRecruiting(scene, context) {
 
   function join(member, replaceIndex) {
     const maxSize = balance.team.maxSize;
-    squad.apply((team) => (replaceIndex === null ? addMember(team, member, maxSize) : replace(team, replaceIndex, member)));
-    scene.registry.set(COLLECTION_KEY, addToCollection(scene.registry.get(COLLECTION_KEY), pokemon.id));
+    squad.apply((team) =>
+      replaceIndex === null
+        ? addMember(team, member, maxSize)
+        : replace(team, replaceIndex, member),
+    );
+    scene.registry.set(
+      COLLECTION_KEY,
+      addToCollection(scene.registry.get(COLLECTION_KEY), pokemon.id),
+    );
     showNotice(scene, fillTemplate(text.run.joined, { name: pokemon.name }));
   }
 

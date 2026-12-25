@@ -1,1 +1,43 @@
-{"id":778,"image":"assets/pokemon/0778/sheet.png","directions":8,"animations":{"idle":{"x":816,"y":0,"frameWidth":32,"frameHeight":48,"durations":[667,100,100,100]},"walk":{"x":944,"y":0,"frameWidth":32,"frameHeight":48,"durations":[133,167,133,167]},"attack":{"x":0,"y":0,"frameWidth":72,"frameHeight":72,"durations":[33,100,17,17,17,33,33,33,33,33]},"shoot":{"x":1072,"y":0,"frameWidth":40,"frameHeight":48,"durations":[33,100,33,33,33,33,33,33,33,33,33]},"charge":{"x":1512,"y":0,"frameWidth":32,"frameHeight":40,"durations":[33,33,33,33,33,33,33,33,33,33]},"hurt":{"x":720,"y":0,"frameWidth":48,"frameHeight":56,"durations":[33,133]}}}
+{
+  "id": 778,
+  "image": "assets/pokemon/0778/sheet.png",
+  "directions": 8,
+  "animations": {
+    "idle": {
+      "x": 816,
+      "y": 0,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "durations": [667, 100, 100, 100]
+    },
+    "walk": {
+      "x": 944,
+      "y": 0,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "durations": [133, 167, 133, 167]
+    },
+    "attack": {
+      "x": 0,
+      "y": 0,
+      "frameWidth": 72,
+      "frameHeight": 72,
+      "durations": [33, 100, 17, 17, 17, 33, 33, 33, 33, 33]
+    },
+    "shoot": {
+      "x": 1072,
+      "y": 0,
+      "frameWidth": 40,
+      "frameHeight": 48,
+      "durations": [33, 100, 33, 33, 33, 33, 33, 33, 33, 33, 33]
+    },
+    "charge": {
+      "x": 1512,
+      "y": 0,
+      "frameWidth": 32,
+      "frameHeight": 40,
+      "durations": [33, 33, 33, 33, 33, 33, 33, 33, 33, 33]
+    },
+    "hurt": { "x": 720, "y": 0, "frameWidth": 48, "frameHeight": 56, "durations": [33, 133] }
+  }
+}

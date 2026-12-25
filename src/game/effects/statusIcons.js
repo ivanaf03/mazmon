@@ -55,7 +55,10 @@ export function createStatusIcons(scene, { spacing, offsetY }) {
     const startX = actor.x - ((shown.length - 1) * spacing) / 2;
     hide();
     shown.forEach((statusId, index) => {
-      images.get(statusId).setPosition(startX + index * spacing, actor.y - offsetY).setVisible(true);
+      images
+        .get(statusId)
+        .setPosition(startX + index * spacing, actor.y - offsetY)
+        .setVisible(true);
     });
   }
 

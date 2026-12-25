@@ -1,6 +1,11 @@
 export const SORT_KEYS = ['number', 'name', 'attack', 'health', 'speed'];
 
-export const DEFAULT_FILTERS = Object.freeze({ type: null, rarity: null, search: '', sort: 'number' });
+export const DEFAULT_FILTERS = Object.freeze({
+  type: null,
+  rarity: null,
+  search: '',
+  sort: 'number',
+});
 
 const NAME_LOCALE = 'es';
 const COMBINING_MARKS = /\p{M}/gu;

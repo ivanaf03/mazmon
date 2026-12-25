@@ -36,8 +36,12 @@ export function createCombatSystem(scene, context) {
     onDefeat(target);
   }
 
+  function canBeHurt(target) {
+    return target.alive && !target.shielded;
+  }
+
   function strike(attacker, target, attack, origin) {
-    if (!target.alive) return;
+    if (!canBeHurt(target)) return;
     const damage = damageFor(attacker, target, attack, context);
     const result = hitCombatant(target.combatant, damage.amount, now());
     if (!result.landed) return;
@@ -48,7 +52,7 @@ export function createCombatSystem(scene, context) {
   }
 
   function touch(attacker, target, power) {
-    if (!attacker.alive || !target.alive) return;
+    if (!attacker.alive || !canBeHurt(target)) return;
     const amount = contactDamage(power, attacker.combatant.attack, context.rules.formulas);
     const result = hitCombatant(target.combatant, amount, now());
     if (!result.landed) return;
@@ -58,7 +62,7 @@ export function createCombatSystem(scene, context) {
   }
 
   function hurt(attacker, target, amount) {
-    if (!target.alive) return;
+    if (!canBeHurt(target)) return;
     target.combatant = hurtCombatant(target.combatant, amount);
     feedback.showTick(target);
     afterDamage(attacker, target, { amount });
@@ -66,6 +70,7 @@ export function createCombatSystem(scene, context) {
 
   function update(delta) {
     for (const fighter of fighters.living()) {
+      if (fighter.shielded) continue;
       const ticked = tickCombatant(fighter.combatant, delta);
       fighter.combatant = ticked.combatant;
       if (ticked.damage === 0) continue;

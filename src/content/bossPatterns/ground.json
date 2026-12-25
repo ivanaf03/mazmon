@@ -1,0 +1,35 @@
+{
+  "type": "ground",
+  "name": "Fisura",
+  "formation": "spokes",
+  "power": 13,
+  "effects": [
+    {
+      "id": "slow",
+      "durationMs": 1000,
+      "speedMultiplier": 0.8
+    }
+  ],
+  "description": {
+    "first": "Seis grietas se abren desde el jefe. Ralentizan.",
+    "second": "Ocho grietas que giran un poco en cada golpe."
+  },
+  "phases": {
+    "first": {
+      "waves": 2,
+      "intervalMs": 1100,
+      "warnMs": 850,
+      "count": 6,
+      "width": 12,
+      "turnDegrees": 0
+    },
+    "second": {
+      "waves": 3,
+      "intervalMs": 800,
+      "warnMs": 700,
+      "count": 8,
+      "width": 12,
+      "turnDegrees": 15
+    }
+  }
+}

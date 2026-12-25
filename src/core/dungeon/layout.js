@@ -14,7 +14,12 @@ const STEPS = Object.freeze({
   west: { x: -1, y: 0 },
 });
 
-const OPPOSITE_SIDES = Object.freeze({ north: 'south', east: 'west', south: 'north', west: 'east' });
+const OPPOSITE_SIDES = Object.freeze({
+  north: 'south',
+  east: 'west',
+  south: 'north',
+  west: 'east',
+});
 
 const MINIMUM_DEAD_ENDS = 2;
 
@@ -78,7 +83,10 @@ function farthestOf(cells, distances) {
 }
 
 function describeRoom(grid, { cell, distance, roomClass, distances }) {
-  const doors = occupiedNeighbors(grid, cell, distances).map((neighbor) => [neighbor.side, neighbor.cell]);
+  const doors = occupiedNeighbors(grid, cell, distances).map((neighbor) => [
+    neighbor.side,
+    neighbor.cell,
+  ]);
   return { cell, ...positionOf(grid, cell), distance, roomClass, doors: Object.fromEntries(doors) };
 }
 
@@ -90,7 +98,12 @@ function describeLayout(grid, plan) {
     [rest, ROOM_CLASSES.rest],
   ]);
   const rooms = [...distances].map(([cell, distance]) =>
-    describeRoom(grid, { cell, distance, roomClass: classes.get(cell) ?? ROOM_CLASSES.combat, distances }),
+    describeRoom(grid, {
+      cell,
+      distance,
+      roomClass: classes.get(cell) ?? ROOM_CLASSES.combat,
+      distances,
+    }),
   );
   return { grid, startCell: start, bossCell: boss, restCell: rest, rooms };
 }
@@ -114,5 +127,7 @@ export function generateLayout(rules, roll) {
     const layout = tryLayout(rules, roll);
     if (layout) return layout;
   }
-  throw new Error(`No valid layout of ${rules.roomCount} rooms after ${rules.maxAttempts} attempts`);
+  throw new Error(
+    `No valid layout of ${rules.roomCount} rooms after ${rules.maxAttempts} attempts`,
+  );
 }

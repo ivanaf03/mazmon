@@ -1,4 +1,5 @@
 import { attackSchema } from './attackSchema.js';
+import { readBossPatterns, readBosses } from './bosses.js';
 import { readEnvironments, readFloors, readRooms } from './places.js';
 import { SEPARATOR, addUnique, deepFreeze, readFolder, validate } from './readFiles.js';
 import { TYPE_IDS, pokemonSchema, spriteSchema, typeSchema } from './schemas.js';
@@ -103,6 +104,18 @@ function placeLookups({ typeChart, environmentsById, rooms, floors }) {
   };
 }
 
+function bossLookups({ bossesById, patternsByType }) {
+  const bosses = deepFreeze([...bossesById.values()]);
+  const patterns = deepFreeze([...patternsByType.values()]);
+  return {
+    allBosses: () => bosses,
+    getBoss: (pokemonId) => lookupOrThrow(bossesById, pokemonId, 'boss for Pokémon'),
+    bossesOnFloor: (floor) => bosses.filter((boss) => boss.floors.includes(floor)),
+    allBossPatterns: () => patterns,
+    bossPatternForType: (type) => lookupOrThrow(patternsByType, type, 'boss pattern for type'),
+  };
+}
+
 function createLookups(content) {
   const { pokemonById, typeChart, attacksByType } = content;
   const all = deepFreeze([...pokemonById.values()]);
@@ -119,6 +132,7 @@ function createLookups(content) {
     allAttacks: () => attacks,
     attackForType: (type) => lookupOrThrow(attacksByType, type, 'attack for type'),
     ...placeLookups(content),
+    ...bossLookups(content),
   });
 }
 
@@ -131,11 +145,22 @@ export function buildRegistry(files) {
   const environmentsById = readEnvironments(files, typesById, errors);
   const rooms = readRooms(files, errors);
   const floors = readFloors(files, environmentsById, errors);
+  const patternsByType = readBossPatterns(files, errors);
+  const bossesById = readBosses(files, { pokemonById, floorCount: floors.length }, errors);
   if (errors.length > 0) {
     throw new Error(`Invalid content (${errors.length} errors):\n${errors.join('\n')}`);
   }
   const typeChart = typeChartOf(typesById);
-  return createLookups({ pokemonById, typeChart, attacksByType, environmentsById, rooms, floors });
+  return createLookups({
+    pokemonById,
+    typeChart,
+    attacksByType,
+    environmentsById,
+    rooms,
+    floors,
+    patternsByType,
+    bossesById,
+  });
 }
 
 const contentFiles = import.meta.glob(
@@ -147,6 +172,8 @@ const contentFiles = import.meta.glob(
     './environments/*.json',
     './rooms/*.json',
     './floors/*.json',
+    './bosses/*.json',
+    './bossPatterns/*.json',
   ],
   { eager: true, import: 'default' },
 );

@@ -20,5 +20,10 @@ export function createButton(scene, config) {
   text.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onOver);
   text.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, onOut);
 
-  return { object: text, setHighlighted, setLabel: (newLabel) => text.setText(newLabel), width: () => text.width };
+  return {
+    object: text,
+    setHighlighted,
+    setLabel: (newLabel) => text.setText(newLabel),
+    width: () => text.width,
+  };
 }

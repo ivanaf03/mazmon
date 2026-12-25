@@ -31,13 +31,20 @@ export class TeamSelect extends Phaser.Scene {
     this.choices = recruitedIds(this.registry.get('collection'))
       .sort((first, second) => first - second)
       .map((id) => this.pokedex.getPokemon(id));
-    this.loadOptions = { typeChart: this.pokedex.typeChart, fallbackSize: balance.actor.fallbackSpriteSize };
+    this.loadOptions = {
+      typeChart: this.pokedex.typeChart,
+      fallbackSize: balance.actor.fallbackSpriteSize,
+    };
     this.selected = null;
   }
 
   create() {
     this.add.text(LAYOUT.title.x, LAYOUT.title.y, this.text.select.title, TEXT_STYLES.body);
-    addBackControl(this, { ...LAYOUT.back, label: this.text.back, onBack: () => this.scene.start('Menu') });
+    addBackControl(this, {
+      ...LAYOUT.back,
+      label: this.text.back,
+      onBack: () => this.scene.start('Menu'),
+    });
     this.portraits = createPortraitLoader(this, this.pokedex.typeChart);
     this.detail = createDetailPanel(this, {
       ...LAYOUT.detail,
@@ -54,7 +61,11 @@ export class TeamSelect extends Phaser.Scene {
       emptyMessage: '',
       onSelect: (pokemon) => this.select(pokemon),
     });
-    createButton(this, { ...LAYOUT.start, label: this.text.select.start, onPress: () => this.start() });
+    createButton(this, {
+      ...LAYOUT.start,
+      label: this.text.select.start,
+      onPress: () => this.start(),
+    });
     this.grid.setEntries(this.choices);
     this.listenInput();
   }

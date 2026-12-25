@@ -1,1 +1,8 @@
-{"id":945,"image":"assets/pokemon/0945/sheet.png","directions":8,"animations":{"idle":{"x":0,"y":0,"frameWidth":56,"frameHeight":48,"durations":[133]}}}
+{
+  "id": 945,
+  "image": "assets/pokemon/0945/sheet.png",
+  "directions": 8,
+  "animations": {
+    "idle": { "x": 0, "y": 0, "frameWidth": 56, "frameHeight": 48, "durations": [133] }
+  }
+}

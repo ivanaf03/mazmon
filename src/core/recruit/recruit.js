@@ -12,10 +12,14 @@ export function createAllyRoller(pool, { chance, rarityWeights }) {
     return pickWeighted(rarities, (rarity) => table.byRarity[rarity], roll);
   }
 
-  function rollAlly(roll) {
-    if (roll() >= chance) return null;
+  function rollGuaranteedAlly(roll) {
     return pickOne(poolByRarity.get(rollRarity(roll)), roll).id;
   }
 
-  return { rollRarity, rollAlly };
+  function rollAlly(roll) {
+    if (roll() >= chance) return null;
+    return rollGuaranteedAlly(roll);
+  }
+
+  return { rollRarity, rollAlly, rollGuaranteedAlly };
 }

@@ -31,12 +31,24 @@ export function createStreamShape(kit) {
       const emission = emissions.find((candidate) => !candidate.active);
       if (!emission) return;
       const settings = dropletSettings(attack);
-      Object.assign(emission, { active: true, fighter, attack, settings, emitted: 0, elapsedMs: 0 });
+      Object.assign(emission, {
+        active: true,
+        fighter,
+        attack,
+        settings,
+        emitted: 0,
+        elapsedMs: 0,
+      });
       emitDue(droplets, emission);
     },
     outline(graphics, fighter, attack, aim, style) {
       const origin = positionOf(fighter);
-      drawAimLine(graphics, origin, { angle: angleBetween(origin, aim), length: attack.range }, style);
+      drawAimLine(
+        graphics,
+        origin,
+        { angle: angleBetween(origin, aim), length: attack.range },
+        style,
+      );
     },
     update(delta) {
       for (const emission of emissions) {
@@ -45,6 +57,14 @@ export function createStreamShape(kit) {
         emitDue(droplets, emission);
       }
       droplets.update(delta);
+    },
+    clearFrom(fighter) {
+      emissions
+        .filter((emission) => emission.fighter === fighter)
+        .forEach((emission) => {
+          emission.active = false;
+        });
+      droplets.releaseFrom(fighter);
     },
   };
 }

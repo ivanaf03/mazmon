@@ -15,7 +15,7 @@ function statusEffect(id, fields) {
   return z.strictObject({ id: z.literal(id), durationMs: milliseconds, ...fields });
 }
 
-const effectSchema = z.discriminatedUnion('id', [
+export const effectSchema = z.discriminatedUnion('id', [
   statusEffect('burn', { tickMs: milliseconds, power: positive }),
   statusEffect('slow', { speedMultiplier: fraction }),
   statusEffect('stun', {}),

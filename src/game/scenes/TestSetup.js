@@ -8,15 +8,15 @@ import { fillTemplate } from '../ui/format.js';
 import { COLORS, TEXT_STYLES } from '../ui/style.js';
 
 const LAYOUT = {
-  titleY: 22,
-  firstRowY: 52,
-  rowSpacing: 21,
+  titleY: 18,
+  firstRowY: 42,
+  rowSpacing: 16,
   labelX: 24,
   previousX: 118,
   valueX: 132,
   nextX: 466,
-  startY: 212,
-  helpY: 248,
+  startY: 228,
+  helpY: 254,
 };
 const DOOR_COMBINATIONS = ALL_DOORS_MASK + 1;
 const DOOR_SEPARATOR = ' ';
@@ -25,6 +25,7 @@ const LEFT_MIDDLE = [0, 0.5];
 const SETUP_KEY = 'testRoomSetup';
 const SINGLE_STEP = 1;
 const MOVE_SEPARATOR = ' / ';
+const FLOOR_SEPARATOR = '-';
 
 export class TestSetup extends Phaser.Scene {
   constructor() {
@@ -38,7 +39,18 @@ export class TestSetup extends Phaser.Scene {
     this.roomLayout = this.registry.get('roomLayout');
     this.pokemonList = this.pokedex.allPokemon();
     this.roomIds = [null, ...this.pokedex.allRooms().map((room) => room.id)];
-    this.environmentIds = [null, ...this.pokedex.allEnvironments().map((environment) => environment.id)];
+    this.environmentIds = [
+      null,
+      ...this.pokedex.allEnvironments().map((environment) => environment.id),
+    ];
+    this.bossIds = [
+      null,
+      ...this.pokedex
+        .allBosses()
+        .map((boss) => boss.pokemonId)
+        .sort((first, second) => first - second),
+    ];
+    this.floorIds = this.pokedex.allFloors().map((floor) => floor.id);
     this.setup = { ...this.defaultSetup(), ...this.registry.get(SETUP_KEY) };
   }
 
@@ -52,6 +64,10 @@ export class TestSetup extends Phaser.Scene {
       roomId: null,
       environmentId: null,
       doorMask: ALL_DOORS_MASK,
+      bossId: null,
+      bossFloor: 1,
+      secondPhase: false,
+      immortalPlayer: true,
     };
   }
 
@@ -60,7 +76,12 @@ export class TestSetup extends Phaser.Scene {
     const centerX = this.scale.width / 2;
     this.add.text(centerX, LAYOUT.titleY, text.title, TEXT_STYLES.title).setOrigin(0.5);
     this.rows = this.rowDefinitions().map((definition, index) => this.createRow(definition, index));
-    createButton(this, { x: centerX, y: LAYOUT.startY, label: text.start, onPress: () => this.start() });
+    createButton(this, {
+      x: centerX,
+      y: LAYOUT.startY,
+      label: text.start,
+      onPress: () => this.start(),
+    });
     this.add.text(centerX, LAYOUT.helpY, text.help, TEXT_STYLES.muted).setOrigin(0.5);
     addBackControl(this, {
       ...BACK_POSITION,
@@ -89,7 +110,9 @@ export class TestSetup extends Phaser.Scene {
       {
         label: text.count,
         change: (step) =>
-          this.save({ enemyCount: Phaser.Math.Wrap(this.setup.enemyCount - 1 + step, 0, maxEnemies) + 1 }),
+          this.save({
+            enemyCount: Phaser.Math.Wrap(this.setup.enemyCount - 1 + step, 0, maxEnemies) + 1,
+          }),
         describe: () => String(this.setup.enemyCount),
       },
       {
@@ -110,10 +133,52 @@ export class TestSetup extends Phaser.Scene {
       {
         label: text.doors,
         change: (step) =>
-          this.save({ doorMask: Phaser.Math.Wrap(this.setup.doorMask + step, 0, DOOR_COMBINATIONS) }),
+          this.save({
+            doorMask: Phaser.Math.Wrap(this.setup.doorMask + step, 0, DOOR_COMBINATIONS),
+          }),
         describe: () => this.describeDoors(),
       },
+      ...this.bossRowDefinitions(),
     ];
+  }
+
+  bossRowDefinitions() {
+    const text = this.text.testRoom;
+    const describeFlag = (key) => (this.setup[key] ? text.yes : text.no);
+    return [
+      {
+        label: text.boss,
+        change: (step) => this.stepOption('bossId', this.bossIds, step),
+        describe: () => this.describeBoss(),
+      },
+      {
+        label: text.bossFloor,
+        change: (step) => this.stepOption('bossFloor', this.floorIds, step),
+        describe: () => String(this.setup.bossFloor),
+      },
+      {
+        label: text.secondPhase,
+        change: () => this.save({ secondPhase: !this.setup.secondPhase }),
+        describe: () => describeFlag('secondPhase'),
+      },
+      {
+        label: text.immortalPlayer,
+        change: () => this.save({ immortalPlayer: !this.setup.immortalPlayer }),
+        describe: () => describeFlag('immortalPlayer'),
+      },
+    ];
+  }
+
+  describeBoss() {
+    const text = this.text.testRoom;
+    if (this.setup.bossId === null) return text.noBoss;
+    const pokemon = this.pokedex.getPokemon(this.setup.bossId);
+    const { floors } = this.pokedex.getBoss(this.setup.bossId);
+    return fillTemplate(text.bossDescription, {
+      number: pokemon.id,
+      name: pokemon.name,
+      floors: floors.join(FLOOR_SEPARATOR),
+    });
   }
 
   stepOption(key, options, step) {

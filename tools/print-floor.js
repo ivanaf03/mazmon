@@ -31,9 +31,11 @@ if (seed === null || !content.levels[floor - 1]) {
   console.error('Usage: npm run print-floor -- <seed in base 36> <floor>');
   process.exit(1);
 }
-const plan = generateFloorPlan({ seed, floor, ...content });
+const { bosses, ...planContent } = content;
+const bossIds = bosses.filter((boss) => boss.floors.includes(floor)).map((boss) => boss.pokemonId);
+const plan = generateFloorPlan({ seed, floor, ...planContent, bossIds });
 const namesById = new Map(content.pool.map((pokemon) => [pokemon.id, pokemon.name]));
-console.log(`Seed ${formatSeed(seed)} · floor ${floor}\n`);
+console.log(`Seed ${formatSeed(seed)} · floor ${floor} · boss ${namesById.get(plan.boss)}\n`);
 console.log(drawGrid(plan));
 console.log('');
 plan.rooms.forEach((room) => console.log(describeRoom(room, namesById)));

@@ -33,7 +33,8 @@ export function createOutcomeHandlers(context) {
   return {
     applyStatus({ targetId, effect }) {
       const target = livingFighter(fighters, targetId);
-      if (target) target.combatant = addStatus(target.combatant, effect);
+      const adapted = target?.adaptStatus ? target.adaptStatus(effect) : effect;
+      if (target && adapted) target.combatant = addStatus(target.combatant, adapted);
     },
     heal({ targetId, amount }) {
       const target = livingFighter(fighters, targetId);
@@ -41,7 +42,7 @@ export function createOutcomeHandlers(context) {
     },
     push({ targetId, origin, speed, durationMs }) {
       const target = livingFighter(fighters, targetId);
-      if (target) target.actor.knockBack(origin, { speed, durationMs }, now());
+      if (target?.knockback) target.actor.knockBack(origin, { speed, durationMs }, now());
     },
     chain(outcome) {
       const attacker = fighters.get(outcome.attackerId);

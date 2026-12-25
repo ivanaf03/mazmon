@@ -6,14 +6,29 @@ export function createFloorPlanner({ pokedex, balance, layout }) {
   const levels = pokedex.allFloors();
   const templates = combatTemplates(pokedex.allRooms(), layout);
   const pool = pokedex.allPokemon();
+  const bossIdsFor = (floor) => pokedex.bossesOnFloor(floor).map((boss) => boss.pokemonId);
   const planFor = (seed, floor) =>
-    generateFloorPlan({ seed, floor, levels, rules: balance.dungeon, pool, templates, allies: balance.recruit });
+    generateFloorPlan({
+      seed,
+      floor,
+      levels,
+      rules: balance.dungeon,
+      pool,
+      templates,
+      allies: balance.recruit,
+      bossIds: bossIdsFor(floor),
+    });
 
   return {
     isLastFloor: (run) => run.floor >= levels.length,
     startRun(seed, team) {
       const plan = planFor(seed, 1);
-      return { run: createRun({ seed, startCell: plan.startCell, team }), plan, entrySide: null, newFloor: true };
+      return {
+        run: createRun({ seed, startCell: plan.startCell, team }),
+        plan,
+        entrySide: null,
+        newFloor: true,
+      };
     },
     advance(run) {
       const plan = planFor(run.seed, run.floor + 1);

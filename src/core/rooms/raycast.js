@@ -13,7 +13,10 @@ function createWalker(from, to, tileSize) {
     step,
     tile: { x: Math.floor(from.x / tileSize), y: Math.floor(from.y / tileSize) },
     end: { x: Math.floor(to.x / tileSize), y: Math.floor(to.y / tileSize) },
-    next: { x: firstBoundary(from.x, delta.x, step.x, tileSize), y: firstBoundary(from.y, delta.y, step.y, tileSize) },
+    next: {
+      x: firstBoundary(from.x, delta.x, step.x, tileSize),
+      y: firstBoundary(from.y, delta.y, step.y, tileSize),
+    },
     stride: {
       x: delta.x === 0 ? Infinity : tileSize / Math.abs(delta.x),
       y: delta.y === 0 ? Infinity : tileSize / Math.abs(delta.y),

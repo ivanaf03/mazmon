@@ -1,0 +1,37 @@
+{
+  "type": "fairy",
+  "name": "Fuerza lunar",
+  "formation": "scatter",
+  "power": 12,
+  "effects": [
+    {
+      "id": "weaken",
+      "durationMs": 3000,
+      "damageMultiplier": 0.75
+    }
+  ],
+  "description": {
+    "first": "Un círculo de pétalos alrededor del jefe, con uno que falta. Debilitan.",
+    "second": "Más pétalos, más lejos, y giran en cada golpe."
+  },
+  "phases": {
+    "first": {
+      "waves": 2,
+      "intervalMs": 1100,
+      "warnMs": 850,
+      "layout": "petals",
+      "count": 8,
+      "radius": 22,
+      "distance": 64
+    },
+    "second": {
+      "waves": 3,
+      "intervalMs": 800,
+      "warnMs": 700,
+      "layout": "petals",
+      "count": 10,
+      "radius": 26,
+      "distance": 72
+    }
+  }
+}

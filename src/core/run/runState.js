@@ -5,7 +5,14 @@ function withUnique(list, value) {
 }
 
 function freshFloor(startCell) {
-  return { currentRoom: startCell, visited: [startCell], cleared: [], broken: {}, alliesDecided: [], restUsed: false };
+  return {
+    currentRoom: startCell,
+    visited: [startCell],
+    cleared: [],
+    broken: {},
+    alliesDecided: [],
+    restUsed: false,
+  };
 }
 
 export function createRun({ seed, startCell, team }) {
