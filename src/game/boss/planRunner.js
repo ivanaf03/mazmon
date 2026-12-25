@@ -78,7 +78,6 @@ export function createPlanRunner(context) {
     const color = colorOf(attack.type);
     if (step.kind === STEP_KINDS.shots)
       telegraphs.shots(step.origin, step.angles, { color, durationMs: step.warnMs });
-    if (step.kind === STEP_KINDS.move) attacks.warn(boss, attack, step.aim, step.warnMs);
     step.areas?.forEach((area) => telegraphs.warn(area, color, step.warnMs));
   }
 

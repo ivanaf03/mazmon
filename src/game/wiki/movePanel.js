@@ -18,7 +18,8 @@ function wrapped(style, width) {
 }
 
 export function createMovePanel(scene, config) {
-  const { x, y, width, bottom, text, typeChart, singleTypeCooldownMultiplier } = config;
+  const { x, y, width, bottom, text, typeChart, tileSize, singleTypeCooldownMultiplier } = config;
+  const units = { text, tileSize };
   const movesText = text.wiki.moves;
   const name = scene.add.text(x, y, '', { ...TEXT_STYLES.body, color: COLORS.highlight });
   const chip = createTypeChip(scene, { x, y: y + LAYOUT.chipY, ...LAYOUT.chip });
@@ -39,8 +40,8 @@ export function createMovePanel(scene, config) {
   function show(attack) {
     name.setText(attack.name);
     chip.show(typeChart, attack.type);
-    describeStats(attack, text).forEach((line, index) => stats[index].setText(line));
-    const traits = describeTraits(attack, text);
+    describeStats(attack, units).forEach((line, index) => stats[index].setText(line));
+    const traits = describeTraits(attack, units);
     const lines = traits.length > 0 ? traits.map((trait) => BULLET + trait) : [movesText.noEffects];
     effects.setText(lines.join(LINE_BREAK));
   }

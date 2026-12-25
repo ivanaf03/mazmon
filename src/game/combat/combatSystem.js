@@ -7,7 +7,10 @@ import {
 import { calculateDamage, contactDamage } from '../../core/combat/damage.js';
 import { connectEffects } from '../../core/combat/effects/connectEffects.js';
 import { EFFECT_HANDLERS } from '../../core/combat/effects/handlers.js';
-import { outgoingDamageModifiers } from '../../core/combat/effects/statuses.js';
+import {
+  incomingDamageModifiers,
+  outgoingDamageModifiers,
+} from '../../core/combat/effects/statuses.js';
 import { cappedHit } from '../../core/combat/health.js';
 import { COMBAT_EVENTS, createCombatEvents } from '../../core/combat/events.js';
 import { createOutcomeHandlers } from './outcomes.js';
@@ -19,7 +22,10 @@ function damageFor(attacker, target, attack, context) {
     attackType: attack.type,
     defenderTypes: target.combatant.types,
     critChance: attack.critChance,
-    modifiers: outgoingDamageModifiers(attacker.combatant.statuses),
+    modifiers: [
+      ...outgoingDamageModifiers(attacker.combatant.statuses),
+      ...incomingDamageModifiers(target.combatant.statuses),
+    ],
   };
   return calculateDamage(hit, context.rules, context.roll);
 }

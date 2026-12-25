@@ -3,9 +3,9 @@
   "name": "Confusión",
   "type": "psychic",
   "shape": "projectile",
-  "power": 14,
+  "power": 12,
   "cooldownMs": 450,
-  "range": 275,
+  "range": 240,
   "obstacles": "block",
-  "settings": { "speed": 140, "radius": 4, "homingTurnRate": 4 }
+  "settings": { "speed": 140, "radius": 4, "homingTurnRate": 2.5 }
 }

@@ -20,6 +20,7 @@ export const effectSchema = z.discriminatedUnion('id', [
   statusEffect('slow', { speedMultiplier: fraction }),
   statusEffect('stun', {}),
   statusEffect('weaken', { damageMultiplier: fraction }),
+  statusEffect('rend', { damageTakenMultiplier: z.number().gt(1).max(2) }),
   z.strictObject({ id: z.literal('push'), speed: positive, durationMs: milliseconds }),
   z.strictObject({ id: z.literal('heal'), ratio: fraction }),
   z.strictObject({

@@ -51,6 +51,7 @@ export class WikiBosses extends Phaser.Scene {
       ...LAYOUT.panel,
       text,
       typeChart,
+      tileSize: this.registry.get('roomLayout').tileSize,
       attackForType: pokedex.attackForType,
       bossesOfType: bossesByType(pokedex),
     });

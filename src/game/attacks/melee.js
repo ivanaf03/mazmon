@@ -1,5 +1,5 @@
 import { isInSector } from '../../core/combat/geometry.js';
-import { drawSector, drawSwipe } from './drawing.js';
+import { drawSwipe } from './drawing.js';
 import { sectorToward, strikeFoesWhere, styleFor } from './targeting.js';
 
 function swipeOf(fighter, attack, aim) {
@@ -18,9 +18,6 @@ export function createMeleeShape(kit) {
       );
       const style = styleFor(kit, attack, kit.visuals.flashAlpha);
       kit.flashes.show((graphics) => drawSwipe(graphics, swipe, style), kit.visuals.flashMs);
-    },
-    outline(graphics, fighter, attack, aim, style) {
-      drawSector(graphics, swipeOf(fighter, attack, aim), style);
     },
   };
 }

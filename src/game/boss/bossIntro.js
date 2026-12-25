@@ -1,30 +1,54 @@
 import Phaser from 'phaser';
 import { DURATIONS, FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { centerOfArea, playAreaOf } from '../ui/viewport.js';
+import { BANNER_DEPTH, openBanner } from './bossBanner.js';
 
-const LAYOUT = { bandHeight: 64, accentHeight: 2, titleOffsetY: -8, hintOffsetY: 18, depth: 1300 };
-const BAND_ALPHA = 0.85;
-const OPEN_EASE = 'Back.easeOut';
+const LETTERBOX_HEIGHT = 28;
+const SLIDE_EASE = 'Cubic.easeOut';
+const NO_REVEAL = () => {};
 
-function introParts(scene, { title, hint }) {
-  const area = playAreaOf(scene);
-  const { x: centerX, y: centerY } = centerOfArea(area);
-  const { width } = area;
-  const { bandHeight, accentHeight, titleOffsetY, hintOffsetY, depth } = LAYOUT;
-  const accentY = bandHeight / 2;
-  return [
-    scene.add.rectangle(centerX, centerY, width, bandHeight, FILLS.bossIntro.band, BAND_ALPHA),
-    scene.add.rectangle(centerX, centerY - accentY, width, accentHeight, FILLS.bossIntro.accent),
-    scene.add.rectangle(centerX, centerY + accentY, width, accentHeight, FILLS.bossIntro.accent),
-    scene.add.text(centerX, centerY + titleOffsetY, title, TEXT_STYLES.title).setOrigin(0.5),
-    scene.add.text(centerX, centerY + hintOffsetY, hint, TEXT_STYLES.muted).setOrigin(0.5),
-  ].map((part) => part.setDepth(depth));
+function slide(scene, { targets, offset, duration, onComplete }) {
+  scene.tweens.add({ targets, y: `+=${offset}`, duration, ease: SLIDE_EASE, onComplete });
 }
 
-export function playBossIntro(scene, { title, hint, durationMs, onDone }) {
-  const parts = introParts(scene, { title, hint });
+function openLetterbox(scene, hint) {
+  const area = playAreaOf(scene);
+  const { x: centerX } = centerOfArea(area);
+  const half = LETTERBOX_HEIGHT / 2;
+  const bar = (y) =>
+    scene.add.rectangle(centerX, y, area.width, LETTERBOX_HEIGHT, FILLS.bossIntro.band);
+  const top = bar(area.y - half);
+  const bottom = bar(area.y + area.height + half);
+  const label = scene.add.text(centerX, bottom.y, hint, TEXT_STYLES.muted).setOrigin(0.5);
+  const parts = [top, bottom, label].map((part) => part.setDepth(BANNER_DEPTH));
+  slide(scene, { targets: top, offset: LETTERBOX_HEIGHT, duration: DURATIONS.slow });
+  slide(scene, { targets: [bottom, label], offset: -LETTERBOX_HEIGHT, duration: DURATIONS.slow });
+  return {
+    close() {
+      scene.tweens.killTweensOf(parts);
+      slide(scene, { targets: top, offset: -LETTERBOX_HEIGHT, duration: DURATIONS.medium });
+      slide(scene, {
+        targets: [bottom, label],
+        offset: LETTERBOX_HEIGHT,
+        duration: DURATIONS.medium,
+        onComplete: () => parts.forEach((part) => part.destroy()),
+      });
+    },
+  };
+}
+
+export function playBossIntro(scene, config) {
+  const { banner: bannerConfig, hint, durationMs, onReveal = NO_REVEAL, onDone } = config;
+  const letterbox = openLetterbox(scene, hint);
   const keyboard = scene.input.keyboard;
+  let banner = null;
   let finished = false;
+
+  function reveal() {
+    if (banner) return;
+    banner = openBanner(scene, bannerConfig);
+    onReveal();
+  }
 
   function stopListening() {
     keyboard.off(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, finish);
@@ -36,21 +60,14 @@ export function playBossIntro(scene, { title, hint, durationMs, onDone }) {
     finished = true;
     stopListening();
     timer.remove();
-    scene.tweens.add({
-      targets: parts,
-      alpha: 0,
-      duration: DURATIONS.medium,
-      onComplete: () => parts.forEach((part) => part.destroy()),
-    });
+    revealTimer.remove();
+    reveal();
+    banner.close();
+    letterbox.close();
     onDone();
   }
 
-  scene.tweens.add({
-    targets: parts,
-    scaleY: { from: 0, to: 1 },
-    duration: DURATIONS.medium,
-    ease: OPEN_EASE,
-  });
+  const revealTimer = scene.time.delayedCall(DURATIONS.slow, reveal);
   const timer = scene.time.delayedCall(durationMs, finish);
   keyboard.on(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, finish);
   scene.input.on(Phaser.Input.Events.POINTER_DOWN, finish);

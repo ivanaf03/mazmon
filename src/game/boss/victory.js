@@ -1,12 +1,17 @@
 import { healLiving } from '../../core/run/team.js';
-import { flashCamera } from '../effects/cameraEffects.js';
+import { pointAt } from '../../core/combat/geometry.js';
+import { flashCamera, shakeCamera } from '../effects/cameraEffects.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
-import { showNotice } from '../ui/notice.js';
-import { DURATIONS } from '../ui/theme.js';
+import { AMBIENT_LOOPS, COLORS, DURATIONS, TEXT_STYLES } from '../ui/theme.js';
+import { openBanner } from './bossBanner.js';
 
 const NORMAL_SPEED = 1;
 const FULL_PERCENT = 100;
+const FULL_TURN = Math.PI * 2;
 const FLASH_MS = DURATIONS.slow;
+const BANNER_HOLD_MS = AMBIENT_LOOPS.noticeHold;
+const VICTORY_TITLE = { ...TEXT_STYLES.title, color: COLORS.highlight };
+const TRIUMPH_TITLE = { ...TEXT_STYLES.title, color: COLORS.danger };
 
 function setSlowMotion(scene, scale) {
   scene.speedScale = scale;
@@ -14,20 +19,52 @@ function setSlowMotion(scene, scale) {
   scene.physics.world.timeScale = NORMAL_SPEED / scale;
 }
 
-export function playBossVictory(scene, { squad, victory, message, effects, onDone }) {
+function burstAround(scene, { effects, center, color, victory }) {
+  for (let index = 0; index < victory.bursts; index += 1) {
+    const angle = (FULL_TURN * index) / victory.bursts;
+    const position = pointAt(center, angle, victory.burstSpread);
+    scene.time.delayedCall(DURATIONS.fast * (index + 1), () => effects.defeat(position, color));
+  }
+}
+
+function showBriefly(scene, banner) {
+  const shown = openBanner(scene, banner);
+  scene.time.delayedCall(BANNER_HOLD_MS, shown.close);
+}
+
+export function playBossVictory(scene, context) {
+  const { boss, squad, victory, banner, effects, visuals, color, onDone } = context;
+  const center = { x: boss.actor.x, y: boss.actor.y };
   setSlowMotion(scene, victory.slowMotionScale);
   flashCamera(scene, FLASH_MS);
+  shakeCamera(scene, DURATIONS.slow, visuals.shakeIntensity);
+  burstAround(scene, { effects, center, color, victory });
   scene.time.delayedCall(victory.slowMotionMs, () => {
     setSlowMotion(scene, NORMAL_SPEED);
     if (squad.fighter.alive) {
       squad.apply((team) => healLiving(team, victory.healRatio));
       effects.heal(squad.fighter.actor);
     }
-    showNotice(scene, message);
+    showBriefly(scene, { ...banner, titleStyle: VICTORY_TITLE });
     onDone();
   });
 }
 
-export function victoryMessage({ template, name, ratio, text }) {
-  return fillTemplate(template, { name, percent: formatPercent(ratio * FULL_PERCENT, text) });
+export function playBossTriumph(scene, { triumph, banner, visuals, onDone }) {
+  setSlowMotion(scene, triumph.slowMotionScale);
+  shakeCamera(scene, visuals.shakeMs, visuals.shakeIntensity);
+  openBanner(scene, { ...banner, titleStyle: TRIUMPH_TITLE });
+  scene.time.delayedCall(triumph.slowMotionMs, () => {
+    setSlowMotion(scene, NORMAL_SPEED);
+    onDone();
+  });
+}
+
+export function victoryBanner({ text, name, ratio, accent }) {
+  const percent = formatPercent(ratio * FULL_PERCENT, text);
+  return {
+    title: fillTemplate(text.boss.victory.title, { name }),
+    subtitle: fillTemplate(text.boss.victory.subtitle, { percent }),
+    accent,
+  };
 }

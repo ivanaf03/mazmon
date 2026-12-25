@@ -62,6 +62,7 @@ export function connectEnemies(scene, context, { enemies, player }) {
       context.fighters.get(playerActor.fighterId),
     ),
   );
+  return enemyActors;
 }
 
 export function spawnWave(scene, context, { wave, player, playerTile }) {

@@ -8,6 +8,7 @@ export const EFFECT_HANDLERS = Object.freeze({
   slow: statusEffect,
   stun: statusEffect,
   weaken: statusEffect,
+  rend: statusEffect,
   push,
   heal,
   chain,

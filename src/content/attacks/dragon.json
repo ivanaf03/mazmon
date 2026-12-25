@@ -3,9 +3,10 @@
   "name": "Dragoaliento",
   "type": "dragon",
   "shape": "cone",
-  "power": 20,
+  "power": 18,
   "cooldownMs": 500,
   "range": 40,
   "obstacles": "block",
-  "settings": { "angleDegrees": 80 }
+  "settings": { "angleDegrees": 80 },
+  "effects": [{ "id": "rend", "durationMs": 2500, "damageTakenMultiplier": 1.2 }]
 }

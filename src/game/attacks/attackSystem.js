@@ -6,7 +6,6 @@ import { createMeleeShape } from './melee.js';
 import { createProjectileShape } from './projectile.js';
 import { createProjectiles } from './projectiles.js';
 import { createStreamShape } from './stream.js';
-import { styleFor } from './targeting.js';
 import { createZones } from './zones.js';
 
 const SHAPE_FACTORIES = {
@@ -33,12 +32,6 @@ export function createAttackSystem(scene, options) {
   const updatingShapes = Object.values(shapes).filter((shape) => shape.update);
   const clearingShapes = Object.values(shapes).filter((shape) => shape.clearFrom);
 
-  function warn(fighter, attack, aim, durationMs) {
-    const style = styleFor(kit, attack, kit.visuals.warningAlpha);
-    const outline = shapes[attack.shape].outline;
-    kit.flashes.show((graphics) => outline(graphics, fighter, attack, aim, style), durationMs);
-  }
-
   function update(delta) {
     kit.flashes.update(delta);
     kit.zones.update(delta);
@@ -55,7 +48,6 @@ export function createAttackSystem(scene, options) {
     animationFor: (attack) => shapes[attack.shape].animation,
     perform: (fighter, attack, aim) => shapes[attack.shape].perform(fighter, attack, aim),
     shoot: (fighter, attack, angles) => shapes.projectile.shoot(fighter, attack, angles),
-    warn,
     update,
     clearFrom,
   };
