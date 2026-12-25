@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
+import { attackSchema } from '../../src/content/attackSchema.js';
 import { balance } from '../../src/content/balance.js';
 import { bossSchema } from '../../src/content/bossSchema.js';
 import { roomLayout } from '../../src/content/roomLayout.js';
@@ -16,6 +17,18 @@ function readFolder(folder) {
   return readdirSync(new URL(folder, CONTENT_FOLDER))
     .filter((file) => file.endsWith('.json'))
     .map((file) => ({ id: file.replace('.json', ''), data: readJson(`${folder}${file}`) }));
+}
+
+export function loadAttacks() {
+  return readFolder('attacks/').map(({ id, data }) => {
+    const result = attackSchema.safeParse(data);
+    if (!result.success) throw new Error(`attacks/${id}.json: ${result.error.message}`);
+    return result.data;
+  });
+}
+
+export function loadTypeChart() {
+  return Object.fromEntries(readFolder('types/').map(({ id, data }) => [id, data]));
 }
 
 function readRooms() {

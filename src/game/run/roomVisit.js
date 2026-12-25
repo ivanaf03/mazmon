@@ -71,6 +71,15 @@ export function floorPokemon(pokedex, { plan, run }) {
   return [...ids].map((id) => pokedex.getPokemon(id));
 }
 
+export function floorTracks(pokedex, plan, bossTrack) {
+  const tracks = plan.rooms.map((planned) => environmentOf(pokedex, plan, planned.encounter).music);
+  return [...new Set([...tracks, bossTrack])];
+}
+
+export function roomTrack(visit, bossTrack) {
+  return visit.boss ? bossTrack : visit.environment.music;
+}
+
 export function roomNameOf(planned, { typeChart, text }) {
   const { encounter, roomClass } = planned;
   if (!encounter) return text.roomClasses[roomClass];

@@ -1,5 +1,6 @@
 {
   "id": "lair",
   "name": "Guarida",
-  "tileset": "tilesets/lair.png"
+  "tileset": "tilesets/lair.png",
+  "music": "shadow"
 }

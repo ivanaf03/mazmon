@@ -7,15 +7,17 @@ import { slowestSpeedOf } from '../core/combat/boss/bossStats.js';
 import { findUnfairPatterns } from '../core/combat/boss/formations/index.js';
 import { findUnhandledEffects } from '../core/combat/effects/handlers.js';
 import { parseSeed } from '../core/random/seed.js';
-import { createCollection } from '../core/run/collection.js';
 import { attackTraits } from '../core/wiki/attackTraits.js';
 import { createFloorPlanner } from '../game/run/floorPlanner.js';
 import { Boot } from '../game/scenes/Boot.js';
+import { Credits } from '../game/scenes/Credits.js';
 import { Dungeon } from '../game/scenes/Dungeon.js';
 import { GameOver } from '../game/scenes/GameOver.js';
 import { Hud } from '../game/scenes/Hud.js';
 import { Menu } from '../game/scenes/Menu.js';
+import { Pause } from '../game/scenes/Pause.js';
 import { RecruitCard } from '../game/scenes/RecruitCard.js';
+import { Settings } from '../game/scenes/Settings.js';
 import { TeamSelect } from '../game/scenes/TeamSelect.js';
 import { TestSetup } from '../game/scenes/TestSetup.js';
 import { Wiki } from '../game/scenes/Wiki.js';
@@ -23,6 +25,7 @@ import { WikiBiomes } from '../game/scenes/WikiBiomes.js';
 import { WikiBosses } from '../game/scenes/WikiBosses.js';
 import { WikiMoves } from '../game/scenes/WikiMoves.js';
 import { WikiTypes } from '../game/scenes/WikiTypes.js';
+import { assertSoundsListed, registerServices } from './services.js';
 
 const GAME_WIDTH = 480;
 const GAME_HEIGHT = 270;
@@ -71,6 +74,7 @@ export function createGameConfig() {
   assertEffectsHandled();
   assertTraitsDescribed();
   assertBossPatternsFair();
+  assertSoundsListed();
   return {
     type: Phaser.AUTO,
     parent: CONTAINER_ID,
@@ -102,6 +106,9 @@ export function createGameConfig() {
       Hud,
       RecruitCard,
       GameOver,
+      Credits,
+      Pause,
+      Settings,
       ...(DEV_TOOLS ? [TestSetup] : []),
     ],
     callbacks: {
@@ -111,7 +118,7 @@ export function createGameConfig() {
         game.registry.set('roomLayout', roomLayout);
         game.registry.set('text', text);
         game.registry.set('devTools', DEV_TOOLS);
-        game.registry.set('collection', createCollection(balance.collection.starterIds));
+        registerServices(game);
         game.registry.set(
           'floorPlanner',
           createFloorPlanner({ pokedex, balance, layout: roomLayout }),

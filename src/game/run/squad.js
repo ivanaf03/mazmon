@@ -92,6 +92,7 @@ export function createSquad(initialTeam, context) {
     get version() {
       return version;
     },
+    memberCount: () => team.members.length,
     take(spawned) {
       fighter = spawned;
       mountLeader();

@@ -1,5 +1,6 @@
 {
   "id": "foundry",
   "name": "Fundición",
-  "tileset": "tilesets/foundry.png"
+  "tileset": "tilesets/foundry.png",
+  "music": "heat"
 }

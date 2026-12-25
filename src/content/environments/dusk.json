@@ -1,5 +1,6 @@
 {
   "id": "dusk",
   "name": "Ocaso",
-  "tileset": "tilesets/dusk.png"
+  "tileset": "tilesets/dusk.png",
+  "music": "shadow"
 }

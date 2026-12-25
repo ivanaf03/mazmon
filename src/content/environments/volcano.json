@@ -1,5 +1,6 @@
 {
   "id": "volcano",
   "name": "Volcán",
-  "tileset": "tilesets/volcano.png"
+  "tileset": "tilesets/volcano.png",
+  "music": "heat"
 }

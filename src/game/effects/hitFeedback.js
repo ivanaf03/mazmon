@@ -1,11 +1,11 @@
 import { drawSparks } from '../attacks/drawing.js';
+import { shakeCamera } from './cameraEffects.js';
 
 function scaledKnockback(knockback, scale) {
   return { speed: knockback.speed * scale, durationMs: knockback.durationMs };
 }
 
-export function createHitFeedback(scene, { config, flashes, hurtRadius }) {
-  const now = () => scene.time.now;
+export function createHitFeedback(scene, { config, flashes, hurtRadius, now }) {
   const { critical } = config;
   const criticalSparks = {
     count: critical.sparks,
@@ -21,7 +21,7 @@ export function createHitFeedback(scene, { config, flashes, hurtRadius }) {
   }
 
   function shakeIfPlayer(target) {
-    if (target.shakesCamera) scene.cameras.main.shake(config.shakeMs, config.shakeIntensity);
+    if (target.shakesCamera) shakeCamera(scene, config.shakeMs, config.shakeIntensity);
   }
 
   function showStrike(target, { damage, origin, color }) {

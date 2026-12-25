@@ -1,5 +1,6 @@
 {
   "id": "swamp",
   "name": "Ciénaga",
-  "tileset": "tilesets/swamp.png"
+  "tileset": "tilesets/swamp.png",
+  "music": "forest"
 }

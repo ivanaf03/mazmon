@@ -5,15 +5,19 @@ import { minimapCells } from '../../core/run/minimap.js';
 import {
   brokenTilesOf,
   clearRoom,
+  countDefeat,
+  countRecruit,
   decideAlly,
   enterRoom,
   isAllyDecided,
   isCleared,
   recordBroken,
-  setTeam,
+  recordProgress,
   useRest,
 } from '../../core/run/runState.js';
+import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { isMemberDefeated } from '../../core/run/team.js';
+import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { placeExit } from '../rooms/exitMarker.js';
 import { feetOf } from '../rooms/navigator.js';
 import { lockAndFadeOut } from '../rooms/transition.js';
@@ -23,6 +27,7 @@ import { showNotice } from '../ui/notice.js';
 export const HUD_SCENE = 'Hud';
 export const HUD_KEYS = Object.freeze({ room: 'hudRoom', team: 'hudTeam' });
 export const RUN_OUTCOMES = Object.freeze({ victory: 'victory', defeat: 'defeat' });
+const OUTCOME_SOUNDS = { victory: SOUND_EVENTS.victory, defeat: SOUND_EVENTS.defeat };
 
 const FULL_PERCENT = 100;
 
@@ -50,7 +55,7 @@ function teamView(team, cooldownMs) {
 }
 
 export function createRunFlow(scene, context) {
-  const { session, visit, room, planner, layout, balance, text } = context;
+  const { session, visit, room, planner, layout, balance, text, saves, audio } = context;
   const { plan } = session;
   const { cell, roomClass } = visit.planned;
   const fadeMs = balance.dungeon.transitionFadeMs;
@@ -90,26 +95,48 @@ export function createRunFlow(scene, context) {
     scene.registry.set(HUD_KEYS.team, teamView(squad.team(), balance.team.switchCooldownMs));
   }
 
+  function saveRun() {
+    saves.save(SAVE_KINDS.run, { run, entrySide: session.entrySide });
+  }
+
+  function captureProgress() {
+    run = recordProgress(run, context.progress());
+  }
+
   function enter(squad) {
     if (visit.enemies.length === 0 && !visit.boss) run = clearRoom(run, cell);
     if (isCleared(run, cell)) exit?.show();
+    saveRun();
     publishRoom();
     reportTeam(squad);
   }
 
+  function summaryOf(outcome) {
+    return {
+      outcome,
+      seed: run.seed,
+      floor: run.floor,
+      stats: run.stats,
+      elapsedMs: run.elapsedMs,
+      teamIds: run.team.members.map((member) => member.pokemonId),
+    };
+  }
+
   function finish(outcome) {
-    const summary = { outcome, seed: run.seed, floor: run.floor };
-    lockAndFadeOut(scene, fadeMs, () => closeRun(scene, 'GameOver', summary));
+    captureProgress();
+    saves.remove(SAVE_KINDS.run);
+    audio.stopMusic();
+    audio.play(OUTCOME_SOUNDS[outcome]);
+    lockAndFadeOut(scene, fadeMs, () => closeRun(scene, 'GameOver', summaryOf(outcome)));
   }
 
-  function moveOn(squad, nextSession) {
-    lockAndFadeOut(scene, fadeMs, () =>
-      scene.scene.restart(nextSession(setTeam(run, squad.team()))),
-    );
+  function moveOn(nextSession) {
+    captureProgress();
+    lockAndFadeOut(scene, fadeMs, () => scene.scene.restart(nextSession(run)));
   }
 
-  function leave(squad, side) {
-    moveOn(squad, (current) => ({
+  function leave(side) {
+    moveOn((current) => ({
       run: enterRoom(current, visit.planned.doors[side]),
       plan,
       entrySide: oppositeSide(side),
@@ -117,18 +144,18 @@ export function createRunFlow(scene, context) {
     }));
   }
 
-  function descend(squad) {
+  function descend() {
     if (planner.isLastFloor(run)) return finish(RUN_OUTCOMES.victory);
-    moveOn(squad, (current) => planner.advance(current));
+    moveOn((current) => planner.advance(current));
   }
 
   function update(squad) {
     reportTeam(squad);
     if (!isCleared(run, cell)) return;
     const tile = scene.terrain.tileAt(feetOf(squad.fighter.actor));
-    if (exit && isSameTile(tile, exit.tile)) return descend(squad);
+    if (exit && isSameTile(tile, exit.tile)) return descend();
     const side = doorSideAt(layout.doors, visit.sides, tile);
-    if (side) leave(squad, side);
+    if (side) leave(side);
   }
 
   return {
@@ -138,14 +165,22 @@ export function createRunFlow(scene, context) {
     isCleared: () => isCleared(run, cell),
     pendingAlly: () =>
       visit.planned.ally === null || isAllyDecided(run, cell) ? null : visit.planned.ally,
-    decideAlly: () => {
+    decideAlly: (recruited) => {
       run = decideAlly(run, cell);
+      if (recruited) run = countRecruit(run);
+      captureProgress();
+      saveRun();
+    },
+    countDefeat: () => {
+      run = countDefeat(run);
     },
     onBreak: (removal) => {
       run = recordBroken(run, cell, removalKeys(room.model, removal));
     },
     onCleared: () => {
       run = clearRoom(run, cell);
+      captureProgress();
+      saveRun();
       exit?.show();
       publishRoom();
     },

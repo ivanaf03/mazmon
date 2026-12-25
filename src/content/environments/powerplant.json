@@ -1,5 +1,6 @@
 {
   "id": "powerplant",
   "name": "Central",
-  "tileset": "tilesets/powerplant.png"
+  "tileset": "tilesets/powerplant.png",
+  "music": "heat"
 }

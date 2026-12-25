@@ -114,7 +114,7 @@ export function createBossFight(scene, context) {
     foes: () => fighters.foesOf(boss),
     hurtRadius,
     colorOf,
-    now: () => scene.time.now,
+    now: context.now,
     live,
   });
 
