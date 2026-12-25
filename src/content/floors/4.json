@@ -1,7 +1,14 @@
 {
   "id": 4,
-  "rooms": 10,
-  "enemyCap": 60,
-  "budget": 240,
-  "environment": "volcano"
+  "rooms": 9,
+  "enemyCap": 45,
+  "budget": 170,
+  "damageCap": 62,
+  "environment": "cave",
+  "finale": "boss",
+  "boss": {
+    "healthMultiplier": 1.25,
+    "waitMultiplier": 0.93
+  },
+  "news": ["hazards"]
 }

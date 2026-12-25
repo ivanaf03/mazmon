@@ -127,13 +127,29 @@ function hasNoOverlap(type) {
 const ENVIRONMENT_ID = /^[a-z]+$/;
 const TILESET_PATH = /^tilesets\/[a-z]+\.png$/;
 
-export const floorSchema = z.strictObject({
-  id: positiveInteger,
-  rooms: positiveInteger,
-  enemyCap: stat.nullable(),
-  budget: positiveInteger,
-  environment: z.string().regex(ENVIRONMENT_ID),
-});
+export const FLOOR_FINALES = Object.freeze({ guardian: 'guardian', boss: 'boss' });
+
+export const floorSchema = z
+  .strictObject({
+    id: positiveInteger,
+    rooms: positiveInteger,
+    enemyCap: stat.nullable(),
+    budget: positiveInteger,
+    damageCap: stat,
+    environment: z.string().regex(ENVIRONMENT_ID),
+    finale: z.enum(Object.values(FLOOR_FINALES)),
+    boss: z
+      .strictObject({
+        healthMultiplier: z.number().positive(),
+        waitMultiplier: z.number().positive(),
+      })
+      .optional(),
+    news: z.array(z.string().min(1)).default([]),
+  })
+  .refine((floor) => (floor.finale === FLOOR_FINALES.boss) === Boolean(floor.boss), {
+    message: 'A boss floor needs boss multipliers, and only a boss floor has them',
+    path: ['boss'],
+  });
 
 export const environmentSchema = z.strictObject({
   id: z.string().regex(ENVIRONMENT_ID),

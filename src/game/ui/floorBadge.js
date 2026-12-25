@@ -4,6 +4,7 @@ import { DURATIONS, HUD_BADGE, TEXT_STYLES } from './theme.js';
 
 const TOP_RIGHT = [1, 0];
 const LABEL_HEIGHT = 14;
+const COIN_OFFSET = 2;
 
 export function floorBadgeArea(layout, grid) {
   const frame = roomFrameOf(layout);
@@ -17,10 +18,16 @@ export function floorBadgeArea(layout, grid) {
   };
 }
 
+export function coinAnchor(layout, grid) {
+  const area = floorBadgeArea(layout, grid);
+  return { x: area.x + area.width, y: area.y + area.height + COIN_OFFSET + LABEL_HEIGHT / 2 };
+}
+
 export function createFloorBadge(scene, layout) {
   const label = scene.add.text(0, 0, '', TEXT_STYLES.chip).setOrigin(...TOP_RIGHT);
   const minimap = scene.add.graphics();
-  const parts = [label, minimap];
+  const coins = scene.add.text(0, 0, '', TEXT_STYLES.chip).setOrigin(...TOP_RIGHT);
+  const parts = [label, minimap, coins];
   let covered = false;
 
   function draw(room, title) {
@@ -29,6 +36,11 @@ export function createFloorBadge(scene, layout) {
     label.setPosition(right, area.y).setText(title);
     const size = minimapSize(room.grid);
     drawMinimap(minimap, room, { x: right - size.width, y: area.y + LABEL_HEIGHT });
+    coins.setPosition(right, area.y + area.height + COIN_OFFSET);
+  }
+
+  function showCoins(text) {
+    coins.setText(text);
   }
 
   function setCovered(next) {
@@ -42,5 +54,5 @@ export function createFloorBadge(scene, layout) {
     });
   }
 
-  return { draw, setCovered };
+  return { draw, setCovered, showCoins };
 }

@@ -32,8 +32,8 @@ function syncOutline(outline, actor, [dx, dy]) {
     .setVisible(actor.visible);
 }
 
-function dressActor(scene, actor, config) {
-  const outlines = createOutlines(scene, actor, config.outlineColor);
+function dressActor(scene, actor, { config, outlineColor }) {
+  const outlines = createOutlines(scene, actor, outlineColor ?? config.outlineColor);
   const { shadow: shape } = config.motion;
   const shadow = scene.add
     .ellipse(actor.x, actor.y, shape.width, shape.height, ROOM_SHADOW.color, shape.alpha)
@@ -45,7 +45,8 @@ function dressActor(scene, actor, config) {
     saved.x = actor.x;
     saved.y = actor.y;
     actor.setPosition(Math.round(actor.x), Math.round(actor.y));
-    actor.setScale(feel.pose.scaleX, feel.pose.scaleY).setRotation(feel.pose.tilt);
+    const breath = feel.breath(scene.time.now);
+    actor.setScale(feel.pose.scaleX / breath, feel.pose.scaleY * breath).setRotation(feel.pose.tilt);
     outlines.forEach((outline, index) => syncOutline(outline, actor, OUTLINE_OFFSETS[index]));
     shadow.setPosition(actor.x, actor.feetY()).setVisible(actor.visible);
   }
@@ -58,7 +59,14 @@ function dressActor(scene, actor, config) {
     outlines.forEach((outline) => outline.setDepth(depth - BEHIND));
   }
 
-  return { beforeRender, afterRender, placeAt, follow: feel.follow };
+  return {
+    beforeRender,
+    afterRender,
+    placeAt,
+    follow: feel.follow,
+    react: feel.react,
+    fall: feel.fall,
+  };
 }
 
 export function createActorLooks(scene, config) {
@@ -72,8 +80,8 @@ export function createActorLooks(scene, config) {
     scene.events.off(Phaser.Scenes.Events.RENDER, after);
   });
   return {
-    dress(actor) {
-      const look = dressActor(scene, actor, config);
+    dress(actor, outlineColor) {
+      const look = dressActor(scene, actor, { config, outlineColor });
       looks.push(look);
       return look;
     },

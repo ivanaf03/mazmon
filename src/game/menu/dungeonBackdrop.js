@@ -1,7 +1,7 @@
 import { pickOne } from '../../core/random/pick.js';
 import { biomeTextureKey } from '../assets/biomeTiles.js';
 import { createLantern } from '../ui/lantern.js';
-import { DURATIONS, FILLS } from '../ui/theme.js';
+import { AMBIENT_LOOPS, FILLS } from '../ui/theme.js';
 import { coverOf } from '../ui/viewport.js';
 
 const PERIOD_COLUMNS = 8;
@@ -51,7 +51,7 @@ function addLanterns(scene, { tileSize, columns, cover }) {
     createLantern(scene, {
       x: cover.x + (index * PERIOD_COLUMNS + LANTERN_COLUMN) * tileSize + tileSize / 2,
       y: cover.y + tileSize + tileSize / 2,
-      delay: (index * DURATIONS.lanternFlicker) / lanternCount,
+      delay: (index * AMBIENT_LOOPS.lanternFlicker) / lanternCount,
     }),
   ).flat();
 }
@@ -88,7 +88,7 @@ export function createDungeonBackdrop(scene, { environment, layout, roll }) {
   scene.tweens.add({
     targets: drifting,
     x: `-=${PERIOD_COLUMNS * tileSize}`,
-    duration: DURATIONS.backgroundDrift,
+    duration: AMBIENT_LOOPS.backgroundDrift,
     repeat: FOREVER,
   });
   addVignette(scene, cover);

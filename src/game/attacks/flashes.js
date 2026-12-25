@@ -1,4 +1,6 @@
-const FLASH_DEPTH = 1100;
+import { DEPTHS } from '../ui/theme.js';
+
+const FLASH_DEPTH = DEPTHS.warnings;
 
 export function createFlashes(scene, size) {
   const entries = Array.from({ length: size }, () => ({

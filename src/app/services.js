@@ -3,6 +3,8 @@ import { pokedex } from '../content/registry.js';
 import { sounds } from '../content/sounds.js';
 import { createRandom } from '../core/random/rng.js';
 import { seedFromTime } from '../core/random/seed.js';
+import { createCapsuleState } from '../core/meta/capsule.js';
+import { createWallet } from '../core/meta/wallet.js';
 import { createCollection, recruitedIds } from '../core/run/collection.js';
 import { SAVE_KINDS } from '../core/run/saveFormat.js';
 import { MUSIC_TRACKS, requiredSounds } from '../game/audio/soundEvents.js';
@@ -29,7 +31,8 @@ function loadCollection(saves) {
   const saved = saves.load(SAVE_KINDS.collection);
   const savedIds = saved ? recruitedIds(saved).filter((id) => knownIds.has(id)) : [];
   const ids = [...new Set([...balance.collection.starterIds, ...savedIds])];
-  return saved ? createCollection(ids, saved.stats) : createCollection(ids);
+  const fresh = { wallet: createWallet(), capsule: createCapsuleState(seedFromTime(Date.now())) };
+  return createCollection(ids, saved ?? fresh);
 }
 
 function createSaveServices(game) {

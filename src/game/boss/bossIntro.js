@@ -1,10 +1,8 @@
 import Phaser from 'phaser';
-import { FILLS, TEXT_STYLES } from '../ui/theme.js';
+import { DURATIONS, FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { centerOfArea, playAreaOf } from '../ui/viewport.js';
 
 const LAYOUT = { bandHeight: 64, accentHeight: 2, titleOffsetY: -8, hintOffsetY: 18, depth: 1300 };
-const OPEN_MS = 180;
-const CLOSE_MS = 160;
 const BAND_ALPHA = 0.85;
 const OPEN_EASE = 'Back.easeOut';
 
@@ -41,7 +39,7 @@ export function playBossIntro(scene, { title, hint, durationMs, onDone }) {
     scene.tweens.add({
       targets: parts,
       alpha: 0,
-      duration: CLOSE_MS,
+      duration: DURATIONS.medium,
       onComplete: () => parts.forEach((part) => part.destroy()),
     });
     onDone();
@@ -50,7 +48,7 @@ export function playBossIntro(scene, { title, hint, durationMs, onDone }) {
   scene.tweens.add({
     targets: parts,
     scaleY: { from: 0, to: 1 },
-    duration: OPEN_MS,
+    duration: DURATIONS.medium,
     ease: OPEN_EASE,
   });
   const timer = scene.time.delayedCall(durationMs, finish);

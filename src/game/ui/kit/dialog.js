@@ -48,12 +48,13 @@ export function openDialog(scene, config) {
     spacing: OPTION_SPACING,
     width: OPTION_WIDTH,
     depth: DIALOG.depth,
-    initialFocus: CANCEL_INDEX,
+    initialFocus: cancelLabel ? CANCEL_INDEX : 0,
     options: [
       { label: confirmLabel, onPress: () => close(onConfirm) },
-      { label: cancelLabel, onPress: () => close(onCancel) },
+      ...(cancelLabel ? [{ label: cancelLabel, onPress: () => close(onCancel) }] : []),
     ],
   });
-  const stopBack = listenNavigation(scene.input.keyboard, { back: () => close(onCancel) });
+  const onBack = cancelLabel ? onCancel : onConfirm;
+  const stopBack = listenNavigation(scene.input.keyboard, { back: () => close(onBack) });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stopBack);
 }

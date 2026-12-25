@@ -1,6 +1,7 @@
 import { addStatus, healCombatant } from '../../core/combat/combatant.js';
 import { distanceBetween } from '../../core/combat/geometry.js';
 import { drawBeam } from '../attacks/drawing.js';
+import { FEEDBACK_COLORS } from '../ui/theme.js';
 
 const ZAP_WIDTH = 1;
 
@@ -23,7 +24,7 @@ function chainTargets(fighters, outcome) {
 }
 
 export function createOutcomeHandlers(context) {
-  const { fighters, combat, flashes, colorOf, visuals, now } = context;
+  const { fighters, combat, flashes, colorOf, visuals, effects, now } = context;
 
   function zap(from, to, attack) {
     const style = { color: colorOf(attack.type), alpha: 1, width: ZAP_WIDTH };
@@ -34,11 +35,16 @@ export function createOutcomeHandlers(context) {
     applyStatus({ targetId, effect }) {
       const target = livingFighter(fighters, targetId);
       const adapted = target?.adaptStatus ? target.adaptStatus(effect) : effect;
-      if (target && adapted) target.combatant = addStatus(target.combatant, adapted);
+      if (!target || !adapted) return;
+      target.combatant = addStatus(target.combatant, adapted);
+      const color = FEEDBACK_COLORS.statuses[adapted.id];
+      if (color !== undefined) effects.status(target.actor, color);
     },
     heal({ targetId, amount }) {
       const target = livingFighter(fighters, targetId);
-      if (target) target.combatant = healCombatant(target.combatant, amount);
+      if (!target) return;
+      target.combatant = healCombatant(target.combatant, amount);
+      effects.heal(target.actor);
     },
     push({ targetId, origin, speed, durationMs }) {
       const target = livingFighter(fighters, targetId);

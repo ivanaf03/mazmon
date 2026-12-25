@@ -16,8 +16,8 @@ export function createAllyRoller(pool, { chance, rarityWeights }) {
     return pickOne(poolByRarity.get(rollRarity(roll)), roll).id;
   }
 
-  function rollAlly(roll) {
-    if (roll() >= chance) return null;
+  function rollAlly(roll, currentChance = chance) {
+    if (roll() >= currentChance) return null;
     return rollGuaranteedAlly(roll);
   }
 

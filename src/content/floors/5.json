@@ -1,7 +1,10 @@
 {
   "id": 5,
   "rooms": 10,
-  "enemyCap": null,
-  "budget": 300,
-  "environment": "ruins"
+  "enemyCap": 50,
+  "budget": 205,
+  "damageCap": 72,
+  "environment": "snow",
+  "finale": "guardian",
+  "news": ["tighterRooms"]
 }

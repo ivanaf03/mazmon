@@ -1,23 +1,13 @@
-import { drawSparks } from '../attacks/drawing.js';
+import { FEEDBACK_COLORS } from '../ui/theme.js';
 import { shakeCamera } from './cameraEffects.js';
 
 function scaledKnockback(knockback, scale) {
   return { speed: knockback.speed * scale, durationMs: knockback.durationMs };
 }
 
-export function createHitFeedback(scene, { config, flashes, hurtRadius, now }) {
-  const { critical } = config;
-  const criticalSparks = {
-    count: critical.sparks,
-    length: critical.sparkLength,
-    color: critical.color,
-  };
-
-  function sparks(actor, { count, length, color }) {
-    if (count === 0) return;
-    const center = { x: actor.x, y: actor.y };
-    const spark = { count, innerRadius: hurtRadius, length, color };
-    flashes.show((graphics) => drawSparks(graphics, center, spark), config.sparkMs);
+export function createHitFeedback(scene, { config, effects, now }) {
+  function sparks(actor, { count, color }) {
+    if (count > 0) effects.burst({ x: actor.x, y: actor.y }, { color, count });
   }
 
   function shakeIfPlayer(target) {
@@ -25,7 +15,10 @@ export function createHitFeedback(scene, { config, flashes, hurtRadius, now }) {
   }
 
   function showStrike(target, { damage, origin, color }) {
-    const style = config.matchups[damage.matchup];
+    const style = {
+      ...config.matchups[damage.matchup],
+      flashColor: FEEDBACK_COLORS.matchups[damage.matchup],
+    };
     target.actor.flash(style);
     if (target.knockback)
       target.actor.knockBack(
@@ -33,19 +26,26 @@ export function createHitFeedback(scene, { config, flashes, hurtRadius, now }) {
         scaledKnockback(target.knockback, style.knockbackScale),
         now(),
       );
-    sparks(target.actor, { count: style.sparks, length: config.sparkLength, color });
-    if (damage.critical) sparks(target.actor, criticalSparks);
+    sparks(target.actor, { count: style.sparks, color });
+    if (damage.critical)
+      sparks(target.actor, { count: config.critical.sparks, color: FEEDBACK_COLORS.critical });
     shakeIfPlayer(target);
   }
 
   function showContact(target, source) {
-    target.actor.flash(config.matchups.neutral);
+    target.actor.flash({
+      ...config.matchups.neutral,
+      flashColor: FEEDBACK_COLORS.matchups.neutral,
+    });
     if (target.knockback) target.actor.knockBack(source, target.knockback, now());
     shakeIfPlayer(target);
   }
 
   function showTick(target) {
-    target.actor.flash(config.matchups.resisted);
+    target.actor.flash({
+      ...config.matchups.resisted,
+      flashColor: FEEDBACK_COLORS.matchups.resisted,
+    });
   }
 
   return { showStrike, showContact, showTick };

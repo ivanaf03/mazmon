@@ -1,9 +1,9 @@
 import { distanceBetween, pointAt, rotateToward } from '../../core/combat/geometry.js';
 import { angleBetween } from '../../core/movement/direction.js';
-import { FILLS } from '../ui/theme.js';
+import { DEPTHS, FILLS } from '../ui/theme.js';
 import { outlineShape } from './outline.js';
 
-const ABOVE_ACTORS_DEPTH = 1000;
+const ABOVE_ACTORS_DEPTH = DEPTHS.projectiles;
 const MS_PER_SECOND = 1000;
 const PLACEHOLDER_RADIUS = 1;
 const PLACEHOLDER_COLOR = FILLS.placeholder;

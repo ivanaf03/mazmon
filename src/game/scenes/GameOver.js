@@ -61,7 +61,10 @@ export class GameOver extends Phaser.Scene {
     if (!data.stats) return [];
     const { text } = this;
     return [
-      fillTemplate(text.floor, { floor: data.floor }),
+      fillTemplate(text.floor, {
+        floor: data.floor,
+        total: this.registry.get('pokedex').allFloors().length,
+      }),
       fillTemplate(text.defeated, { count: data.stats.defeated }),
       fillTemplate(text.recruited, { count: data.stats.recruited }),
       fillTemplate(text.time, { time: formatDuration(data.elapsedMs) }),

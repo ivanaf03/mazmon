@@ -1,6 +1,6 @@
-import { TEXT_STYLES } from '../ui/theme.js';
+import { DEPTHS, FEEDBACK_COLORS, TEXT_STYLES } from '../ui/theme.js';
 
-const NUMBER_DEPTH = 1100;
+const NUMBER_DEPTH = DEPTHS.numbers;
 const PLAYER_TEAM = 'player';
 const RISE_EASE = 'Cubic.easeOut';
 
@@ -14,7 +14,8 @@ function createLabel(scene) {
 }
 
 export function createDamageNumbers(scene, config) {
-  const { poolSize, colors } = config;
+  const { poolSize } = config;
+  const colors = FEEDBACK_COLORS.numbers;
   const pool = scene.add.group({ maxSize: poolSize });
   for (let index = 0; index < poolSize; index += 1) pool.add(createLabel(scene));
 

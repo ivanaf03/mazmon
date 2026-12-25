@@ -1,0 +1,10 @@
+{
+  "id": 7,
+  "rooms": 11,
+  "enemyCap": 60,
+  "budget": 275,
+  "damageCap": 95,
+  "environment": "swamp",
+  "finale": "guardian",
+  "news": ["moreHazards"]
+}

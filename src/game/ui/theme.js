@@ -29,19 +29,39 @@ export const SPACING = {
   section: 24,
 };
 
+const FAST = 120;
+const MEDIUM = 250;
+const SLOW = 500;
+
 export const DURATIONS = {
-  press: 80,
-  hover: 120,
-  sceneFade: 250,
-  tooltipDelay: 350,
-  loadingGrace: 300,
+  fast: FAST,
+  medium: MEDIUM,
+  slow: SLOW,
+  press: FAST,
+  hover: FAST,
+  sceneFade: MEDIUM,
+  tooltipDelay: SLOW,
+  loadingGrace: MEDIUM,
+  barFill: SLOW,
+  cardOpen: MEDIUM,
+  badgeFade: MEDIUM,
+};
+
+export const AMBIENT_LOOPS = {
   tipRotation: 3500,
   lanternFlicker: 900,
   backgroundDrift: 16000,
   titleFloat: 2400,
-  barFill: 400,
-  cardOpen: 280,
-  badgeFade: 250,
+  noticeHold: 2000,
+};
+
+export const DEPTHS = {
+  lowEffects: -15,
+  effects: 900,
+  healthBars: 950,
+  projectiles: 1000,
+  numbers: 1050,
+  warnings: 1150,
 };
 
 export const COLORS = {
@@ -78,6 +98,8 @@ export const FILLS = {
   divider: 0x3b2e25,
   exit: 0x0b0908,
   placeholder: 0xffffff,
+  eliteOutline: 0xffb54d,
+  coin: 0xffd84a,
   statusBackdrop: 0x17120f,
   secondPhaseAura: 0xfff1d6,
   lantern: { core: 0xffd27a, glow: 0xff9a3c },
@@ -122,9 +144,51 @@ export const TEXT_STYLES = {
   chip: { ...baseText, stroke: COLORS.outline, strokeThickness: 2 },
 };
 
+export const CAPSULE_MACHINE = {
+  body: 0x3a2c20,
+  trim: 0xa07a45,
+  glass: 0x261d17,
+  glassShine: 0xfff1d6,
+  slot: 0x0b0908,
+  lever: 0xd85a45,
+  capsules: [0xd85a45, 0x8fc7ea, 0x8cc66a, 0xffb54d],
+  capsuleShell: 0xf3e6cc,
+};
+
 export const ENVIRONMENT_SHADES = { outline: 0.3, shadow: 0.25, dust: 1.1 };
 
 export const EFFECT_LIGHT = { highlight: 0xfff1d6, offset: { x: 1, y: 1 } };
+
+export const READABILITY = {
+  largeTextScale: 1.25,
+  contrastStroke: 3,
+  softColors: [COLORS.muted, COLORS.disabled],
+};
+
+export const RARITY_COLORS = {
+  common: 0xb0b0c0,
+  uncommon: 0x7ec850,
+  rare: 0x4a90e8,
+  veryRare: 0xa860e8,
+  epic: 0xf08a30,
+  legendary: 0xffd84a,
+};
+
+export const FEEDBACK_COLORS = {
+  matchups: { effective: 0xffffff, neutral: 0xffffff, resisted: 0x707080 },
+  critical: 0xffd84a,
+  heal: 0x8cc66a,
+  statuses: { burn: 0xf08030, slow: 0x98d8f8, stun: 0xf8d030, weaken: 0xee99ac },
+  healthBar: { track: 0x15151f, player: 0x7ec850, enemy: 0xd04040 },
+  numbers: {
+    effective: '#ff9a3c',
+    neutral: '#ffffff',
+    resisted: '#9a9ab0',
+    critical: '#ffd84a',
+    taken: '#ff5050',
+  },
+  phaseTint: 0xff9a9a,
+};
 
 export const ROOM_SHADOW = { color: 0x0b0908, alpha: 0.3 };
 

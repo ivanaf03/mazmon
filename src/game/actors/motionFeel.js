@@ -1,4 +1,8 @@
 const STILL_SPEED = 1;
+const FULL_TURN = Math.PI * 2;
+const ANTICIPATING = new Set(['charge', 'attack', 'shoot']);
+const HURT = 'hurt';
+const SETTINGS_KEY = 'settings';
 
 function angleOf(move) {
   return Math.atan2(move.y, move.x);
@@ -18,8 +22,7 @@ export function createMotionFeel(scene, actor, { motion, effects, dustColor }) {
     effects.puff({ x: actor.x, y: actor.feetY() }, { color: dustColor, low: true });
   }
 
-  function squash() {
-    const { amount, durationMs } = motion.squash;
+  function deform(amount, durationMs) {
     scene.tweens.killTweensOf(pose);
     pose.tilt = 0;
     scene.tweens.add({
@@ -31,7 +34,35 @@ export function createMotionFeel(scene, actor, { motion, effects, dustColor }) {
     });
   }
 
+  function squash() {
+    deform(motion.squash.amount, motion.squash.durationMs);
+  }
+
+  function react(action) {
+    if (ANTICIPATING.has(action)) deform(motion.anticipation.amount, motion.anticipation.durationMs);
+    if (action === HURT) deform(-motion.recoil.amount, motion.recoil.durationMs);
+  }
+
+  function breath(now) {
+    if (moving) return 1;
+    const phase = (now % motion.breathing.periodMs) / motion.breathing.periodMs;
+    return 1 + Math.sin(phase * FULL_TURN) * motion.breathing.amount;
+  }
+
+  function fall(onDone) {
+    scene.tweens.killTweensOf(pose);
+    scene.tweens.add({
+      targets: [pose],
+      scaleX: 0,
+      scaleY: 0,
+      duration: motion.defeat.durationMs,
+      ease: 'Back.easeIn',
+      onComplete: onDone,
+    });
+  }
+
   function tilt(direction) {
+    if (scene.registry.get(SETTINGS_KEY)?.reducedEffects) return;
     const { radians, durationMs } = motion.tilt;
     scene.tweens.add({
       targets: pose,
@@ -62,5 +93,5 @@ export function createMotionFeel(scene, actor, { motion, effects, dustColor }) {
     }
   }
 
-  return { pose, follow };
+  return { pose, follow, react, breath, fall };
 }

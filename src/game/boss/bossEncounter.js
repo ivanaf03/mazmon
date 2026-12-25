@@ -24,6 +24,7 @@ export function createBossEncounter(scene, context) {
     boss,
     pokemon,
     bossData: data,
+    waitMultiplier: visit.boss.tuning.waitMultiplier,
     squad,
     fighters,
     combat,
@@ -59,7 +60,13 @@ export function createBossEncounter(scene, context) {
       ratio: victory.healRatio,
       text,
     });
-    playBossVictory(scene, { squad, victory, message, onDone: onCleared });
+    playBossVictory(scene, {
+      squad,
+      victory,
+      message,
+      effects: context.effects,
+      onDone: onCleared,
+    });
   }
 
   return { boss, start, defeat, update: fight.update, end: fight.end };

@@ -45,6 +45,7 @@ const teamSchema = z
 const runSchema = z.object({
   seed: z.number().int().min(0).max(UINT32_MAX),
   floor: z.number().int().positive(),
+  allyMisses: count,
   currentRoom: count,
   visited: cellList,
   cleared: cellList,
@@ -54,13 +55,23 @@ const runSchema = z.object({
   team: teamSchema,
   roster: z.array(pokemonId).min(1),
   rolls: z.record(z.string(), z.number().int()),
+  coinCells: cellList,
   stats: z.object({
     defeated: count,
     recruited: count,
     bosses: count,
+    guardians: count,
     damageDealt: amount,
     damageTaken: amount,
   }),
+  elapsedMs: amount,
+});
+
+const legacyRunSchema = z.looseObject({
+  seed: z.number().int().min(0).max(UINT32_MAX),
+  floor: z.number().int().positive(),
+  roster: z.array(pokemonId).min(1),
+  stats: z.looseObject({}),
   elapsedMs: amount,
 });
 
@@ -85,6 +96,7 @@ const playerStatsSchema = z.object({
   defeated: count,
   recruited: count,
   bosses: count,
+  guardians: count,
   damageDealt: amount,
   damageTaken: amount,
   creatureUses: usesSchema,
@@ -108,29 +120,73 @@ function addRunCounters(saved) {
   };
 }
 
+function addGuardianStats(collection) {
+  return { ...collection, stats: { ...collection.stats, guardians: 0 } };
+}
+
+function seedFromCollection(collection) {
+  const ids = Object.keys(collection.recruited).map(Number);
+  const total = ids.reduce((sum, id) => sum + id, collection.stats.playTimeMs);
+  return Math.floor(total) >>> 0;
+}
+
+function addWalletAndCapsule(collection) {
+  return {
+    ...collection,
+    wallet: { earned: 0, spent: 0 },
+    capsule: { seed: seedFromCollection(collection), pulls: 0, obtained: [] },
+  };
+}
+
+function addReadabilitySettings(settings) {
+  return { ...settings, reducedEffects: false, largerText: false, highContrast: false };
+}
+
+function closeFiveFloorRun(saved) {
+  const { run } = saved;
+  return { legacyRun: { ...run, stats: { ...run.stats, guardians: 0 } } };
+}
+
+function addCoinCells(saved) {
+  if (saved.legacyRun) return saved;
+  return { ...saved, run: { ...saved.run, coinCells: [] } };
+}
+
 const FORMATS = {
   [SAVE_KINDS.collection]: {
-    version: 2,
+    version: 4,
     schema: z.object({
       recruited: z.record(z.string().regex(NUMERIC_KEY), z.literal(true)),
       stats: playerStatsSchema,
+      wallet: z.object({ earned: count, spent: count }),
+      capsule: z.object({
+        seed: z.number().int().min(0).max(UINT32_MAX),
+        pulls: count,
+        obtained: z.array(pokemonId),
+      }),
     }),
-    migrations: [addPlayerStats],
+    migrations: [addPlayerStats, addGuardianStats, addWalletAndCapsule],
   },
   [SAVE_KINDS.run]: {
-    version: 2,
-    schema: z.object({ run: runSchema, entrySide: z.string().nullable() }),
-    migrations: [addRunCounters],
+    version: 4,
+    schema: z.union([
+      z.object({ run: runSchema, entrySide: z.string().nullable() }),
+      z.object({ legacyRun: legacyRunSchema }),
+    ]),
+    migrations: [addRunCounters, closeFiveFloorRun, addCoinCells],
   },
   [SAVE_KINDS.settings]: {
-    version: 1,
+    version: 2,
     schema: z.object({
       musicVolume: ratio,
       effectsVolume: ratio,
       screenShake: z.boolean(),
       flashes: z.boolean(),
+      reducedEffects: z.boolean(),
+      largerText: z.boolean(),
+      highContrast: z.boolean(),
     }),
-    migrations: [],
+    migrations: [addReadabilitySettings],
   },
   [SAVE_KINDS.hints]: {
     version: 1,

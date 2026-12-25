@@ -1,7 +1,12 @@
 import { createPlayerStats, recordRun } from '../stats/playerStats.js';
 
-export function createCollection(starterIds, stats = createPlayerStats()) {
-  return { recruited: Object.fromEntries(starterIds.map((id) => [id, true])), stats };
+export function createCollection(starterIds, { stats, wallet, capsule }) {
+  return {
+    recruited: Object.fromEntries(starterIds.map((id) => [id, true])),
+    stats: stats ?? createPlayerStats(),
+    wallet,
+    capsule,
+  };
 }
 
 export function recordFinishedRun(collection, summary) {

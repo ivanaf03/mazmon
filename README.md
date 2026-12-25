@@ -1,6 +1,8 @@
 # Mazmon
 
-A room-based roguelite in the style of _The Binding of Isaac_, built with JavaScript, Phaser 4 and Vite. You enter a room, the doors close, you defeat everyone and choose where to go next. You start with one Pokémon, recruit more by rarity, and face a legendary at the end of each of the five floors. Everything you recruit stays in your collection forever.
+A room-based roguelite in the style of _The Binding of Isaac_, built with JavaScript, Phaser 4 and Vite. You enter a room, the doors close, you defeat everyone and choose where to go next. You start with one Pokémon, recruit more by rarity, and go down ten floors that end with a guardian or a legendary boss. Everything you recruit stays in your collection forever, and repeated allies drop coins for the capsule machine.
+
+**Version: Beta 1.0.**
 
 It is a personal fan project, shared only with friends. Pokémon belongs to Nintendo, Game Freak and The Pokémon Company.
 
@@ -8,7 +10,7 @@ It is a personal fan project, shared only with friends. Pokémon belongs to Nint
 
 | Path                | What it holds                                                                  |
 | ------------------- | ------------------------------------------------------------------------------ |
-| `docs/guide.md`     | The complete design guide: decisions, rules, data, architecture and 12 phases  |
+| `docs/guide.md`     | The complete design guide: decisions, rules, data, architecture and 14 phases  |
 | `.claude/skills/`   | Project skills for Claude Code (listed below)                                  |
 | `CLAUDE.md`         | Short rules Claude Code reads on every session                                 |
 | `src/`              | The game, split into `core`, `content`, `game`, `platform` and `app`           |
@@ -22,9 +24,9 @@ It is a personal fan project, shared only with friends. Pokémon belongs to Nint
 - **Decisions:** every design choice, already closed, and what each one implies.
 - **Stats and rarity:** how six stats become three ratings, how rarity and recruiting odds work.
 - **Types and moves:** 18 moves built from six attack shapes.
-- **Rooms, floors and bosses:** hand-drawn Tiled rooms, procedural floors, difficulty caps and five boss patterns.
+- **Rooms, floors and bosses:** Tiled structures filled with seeded obstacle pieces, ten procedural floors, guardians, bosses and difficulty rules.
 - **Sprites, accounts and deployment:** PMD SpriteCollab, optional Google sign-in with Supabase, and Vercel.
-- **Step by step:** 12 phases, each ending in something you can play or test.
+- **Step by step:** 14 phases, each ending in something you can play or test.
 
 Start there, and work one phase at a time.
 
@@ -38,8 +40,8 @@ The skills live in [`.claude/skills`](.claude/skills), one folder each with a `S
 | `clean-code`        | Automatic   | Code rules: clear names, short functions, no comments, no magic numbers, no `Math.random`, respect the layers, run the linter before finishing.      |
 | `phaser-project`    | Automatic in `src/game` | How Phaser 4 is used in this game: scenes, actors, recycled groups, sprite sheet conventions and the Phaser 3 to 4 differences.   |
 | `new-attack`        | `/new-attack Ember` | Adds or changes a move, attack shape or combat effect. First classifies it (data only, new effect, new shape) and checks balance against other moves. |
-| `new-boss`          | `/new-boss Zapdos` | Builds or tunes a boss: one of five patterns combined with the boss's type, floor warnings, two phases and health multipliers.                  |
-| `new-room`          | `/new-room combat-06` | Creates or fixes a Tiled room template (25 x 15 tiles of 16 px), proposes it as text first and validates it with `tools/check-rooms.js`.       |
+| `new-boss`          | `/new-boss Zapdos` | Builds or tunes a boss: one type pattern combined with the boss's moves, floor warnings, two phases and health multipliers.                  |
+| `new-room`          | `/new-room combat-06` | Creates or fixes a Tiled room structure (35 x 21 tiles of 16 px) or an obstacle piece, proposes it as text first and validates it with `tools/check-rooms.js`.       |
 | `new-tileset`       | `/new-tileset swamp` | Creates or reorders an environment into the fixed 40-piece sheet so every room works with every environment.                                  |
 | `supabase-accounts` | `/supabase-accounts sync` | Optional Google accounts: tables with row-level security, `cloud.js`, `sync.js`, merging collections, choosing a run, deleting an account and privacy. |
 | `explain`           | `/explain Dungeon.js` | Explains JS or Phaser code without touching it, aimed at someone who knows programming but not Phaser. Only you can call it.                     |

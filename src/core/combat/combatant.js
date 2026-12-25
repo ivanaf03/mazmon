@@ -25,6 +25,13 @@ export function createCombatant(options, formulas) {
   };
 }
 
+export function tuneCombatant(combatant, { damageCap = null, healthMultiplier = 1 }) {
+  const attack = damageCap === null ? combatant.attack : Math.min(combatant.attack, damageCap);
+  if (healthMultiplier === 1) return { ...combatant, attack };
+  const max = Math.round(combatant.health.max * healthMultiplier);
+  return { ...combatant, attack, health: { ...combatant.health, max, current: max } };
+}
+
 function withHealth(combatant, health) {
   const statuses = isDead(health) ? NO_STATUSES : combatant.statuses;
   return { ...combatant, health, statuses };

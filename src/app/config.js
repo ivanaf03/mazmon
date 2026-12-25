@@ -10,8 +10,10 @@ import { parseSeed } from '../core/random/seed.js';
 import { attackTraits } from '../core/wiki/attackTraits.js';
 import { createFloorPlanner } from '../game/run/floorPlanner.js';
 import { Boot } from '../game/scenes/Boot.js';
+import { CapsuleMachine } from '../game/scenes/CapsuleMachine.js';
 import { Credits } from '../game/scenes/Credits.js';
 import { Dungeon } from '../game/scenes/Dungeon.js';
+import { FloorIntro } from '../game/scenes/FloorIntro.js';
 import { GameOver } from '../game/scenes/GameOver.js';
 import { Hud } from '../game/scenes/Hud.js';
 import { Menu } from '../game/scenes/Menu.js';
@@ -61,6 +63,12 @@ function assertTraitsDescribed() {
     throw new Error(`text.js wiki.moves.traits: missing ${undescribed.join(', ')}`);
 }
 
+function assertFloorNewsDescribed() {
+  const keys = pokedex.allFloors().flatMap((floor) => floor.news);
+  const missing = [...new Set(keys)].filter((key) => !text.floorIntro.news[key]);
+  if (missing.length > 0) throw new Error(`text.js floorIntro.news: missing ${missing.join(', ')}`);
+}
+
 function assertBossPatternsFair() {
   const slowestSpeed = slowestSpeedOf(balance.formulas, balance.boss.slowestSpeedRating);
   const limits = {
@@ -76,6 +84,7 @@ export function createGameConfig() {
   assertEffectsHandled();
   assertTraitsDescribed();
   assertBossPatternsFair();
+  assertFloorNewsDescribed();
   assertSoundsListed();
   const canvasSize = canvasSizeFor(zoomFor(window.innerWidth, window.innerHeight));
   return {
@@ -99,11 +108,13 @@ export function createGameConfig() {
       Menu,
       Wiki,
       Stats,
+      CapsuleMachine,
       WikiTypes,
       WikiMoves,
       WikiBiomes,
       WikiBosses,
       TeamSelect,
+      FloorIntro,
       Dungeon,
       Hud,
       RecruitCard,

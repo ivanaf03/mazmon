@@ -8,6 +8,7 @@ import { calculateDamage, contactDamage } from '../../core/combat/damage.js';
 import { connectEffects } from '../../core/combat/effects/connectEffects.js';
 import { EFFECT_HANDLERS } from '../../core/combat/effects/handlers.js';
 import { outgoingDamageModifiers } from '../../core/combat/effects/statuses.js';
+import { cappedHit } from '../../core/combat/health.js';
 import { COMBAT_EVENTS, createCombatEvents } from '../../core/combat/events.js';
 import { createOutcomeHandlers } from './outcomes.js';
 
@@ -21,6 +22,13 @@ function damageFor(attacker, target, attack, context) {
     modifiers: outgoingDamageModifiers(attacker.combatant.statuses),
   };
   return calculateDamage(hit, context.rules, context.roll);
+}
+
+const PLAYER_TEAM = 'player';
+
+function fairAmount(target, amount, rules) {
+  if (target.team !== PLAYER_TEAM) return amount;
+  return cappedHit(amount, target.combatant.health, rules.maxHitRatio);
 }
 
 export function createCombatSystem(context) {
@@ -41,7 +49,8 @@ export function createCombatSystem(context) {
 
   function strike(attacker, target, attack, origin) {
     if (!canBeHurt(target)) return;
-    const damage = damageFor(attacker, target, attack, context);
+    const raw = damageFor(attacker, target, attack, context);
+    const damage = { ...raw, amount: fairAmount(target, raw.amount, context.rules) };
     const result = hitCombatant(target.combatant, damage.amount, now());
     if (!result.landed) return;
     target.combatant = result.combatant;
@@ -52,7 +61,8 @@ export function createCombatSystem(context) {
 
   function touch(attacker, target, power) {
     if (!attacker.alive || !canBeHurt(target)) return;
-    const amount = contactDamage(power, attacker.combatant.attack, context.rules.formulas);
+    const raw = contactDamage(power, attacker.combatant.attack, context.rules.formulas);
+    const amount = fairAmount(target, raw, context.rules);
     const result = hitCombatant(target.combatant, amount, now());
     if (!result.landed) return;
     target.combatant = result.combatant;
@@ -60,8 +70,9 @@ export function createCombatSystem(context) {
     afterDamage(attacker, target, { amount });
   }
 
-  function hurt(attacker, target, amount) {
+  function hurt(attacker, target, rawAmount) {
     if (!canBeHurt(target)) return;
+    const amount = fairAmount(target, rawAmount, context.rules);
     target.combatant = hurtCombatant(target.combatant, amount);
     feedback.showTick(target);
     afterDamage(attacker, target, { amount });

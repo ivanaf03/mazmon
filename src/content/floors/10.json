@@ -1,0 +1,14 @@
+{
+  "id": 10,
+  "rooms": 12,
+  "enemyCap": null,
+  "budget": 385,
+  "damageCap": 100,
+  "environment": "lair",
+  "finale": "boss",
+  "boss": {
+    "healthMultiplier": 2.0,
+    "waitMultiplier": 0.74
+  },
+  "news": ["finalBoss", "noCap"]
+}

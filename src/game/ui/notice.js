@@ -1,7 +1,7 @@
-import { TEXT_STYLES } from './theme.js';
+import { AMBIENT_LOOPS, TEXT_STYLES } from './theme.js';
 import { centerOfArea, playAreaOf } from './viewport.js';
 
-const NOTICE_MS = 2000;
+const NOTICE_MS = AMBIENT_LOOPS.noticeHold;
 const NOTICE_Y_RATIO = 0.3;
 
 export function showNotice(scene, message) {

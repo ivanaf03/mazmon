@@ -1,4 +1,4 @@
-import { DURATIONS, FILLS } from './theme.js';
+import { AMBIENT_LOOPS, FILLS } from './theme.js';
 
 const LANTERN = { glowRadius: 22, coreRadius: 3, bodyWidth: 6, bodyHeight: 9, glowAlpha: 0.45 };
 const FLICKER = { lowAlpha: 0.7, ease: 'Sine.easeInOut' };
@@ -20,7 +20,7 @@ export function createLantern(scene, { x, y, depth = 0, delay = 0 }) {
   scene.tweens.add({
     targets: [glow, core],
     alpha: FLICKER.lowAlpha,
-    duration: DURATIONS.lanternFlicker,
+    duration: AMBIENT_LOOPS.lanternFlicker,
     delay,
     ease: FLICKER.ease,
     yoyo: true,

@@ -150,7 +150,7 @@ export function buildRegistry(files) {
   const pieces = readPieces(files, errors);
   const floors = readFloors(files, environmentsById, errors);
   const patternsByType = readBossPatterns(files, errors);
-  const bossesById = readBosses(files, { pokemonById, floorCount: floors.length }, errors);
+  const bossesById = readBosses(files, { pokemonById, floors }, errors);
   if (errors.length > 0) {
     throw new Error(`Invalid content (${errors.length} errors):\n${errors.join('\n')}`);
   }

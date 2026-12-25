@@ -4,7 +4,9 @@ import { add as addMember, replace } from '../../core/run/team.js';
 import { allySound } from '../audio/soundEvents.js';
 import { fillTemplate } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
+import { RARITY_COLORS } from '../ui/theme.js';
 import { createAllyEncounter } from './allyEncounter.js';
+import { dropDuplicateCoin } from './coinDrop.js';
 import { newMember } from './squad.js';
 
 export const RECRUIT_CARD_SCENE = 'RecruitCard';
@@ -16,10 +18,11 @@ export function createRecruiting(scene, context) {
   const encounter = createAllyEncounter(scene, {
     room,
     pokemon,
-    entrance: balance.recruit.entrance[pokemon.rarity],
+    entrance: { ...balance.recruit.entrance[pokemon.rarity], color: RARITY_COLORS[pokemon.rarity] },
     feet: balance.actor.feet,
     interactDistance: balance.recruit.interactDistance,
     promptText: text.run.allyPrompt,
+    effects: context.effects,
   });
   if (flow.isCleared()) encounter.appear(false);
 
@@ -61,6 +64,13 @@ export function createRecruiting(scene, context) {
     onCleared: () => {
       encounter.appear(true);
       audio.play(allySound(pokemon.rarity));
+      dropDuplicateCoin(scene, {
+        ...context,
+        pokemon,
+        from: encounter.position,
+        onDropped: () =>
+          showNotice(scene, fillTemplate(text.run.duplicateCoin, { name: pokemon.name })),
+      });
     },
     update: (actor) => encounter.update(actor),
   };

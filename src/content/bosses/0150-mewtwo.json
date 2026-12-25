@@ -1,4 +1,6 @@
 {
   "pokemonId": 150,
-  "floors": [5]
+  "floors": [
+    10
+  ]
 }

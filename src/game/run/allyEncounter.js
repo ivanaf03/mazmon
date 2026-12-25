@@ -3,31 +3,17 @@ import { distanceBetween } from '../../core/combat/geometry.js';
 import { animationKey, resolveAction } from '../actors/animations.js';
 import { spriteDataFor, textureKeyFor } from '../assets/pokemonSprites.js';
 import { centerPosition } from '../rooms/placement.js';
-import { TEXT_STYLES } from '../ui/theme.js';
+import { DURATIONS, TEXT_STYLES } from '../ui/theme.js';
 
 const IDLE_ROW = 0;
 const AURA = { width: 22, height: 8, alpha: 0.45 };
-const GLOW = { radius: 12, scale: 3 };
 const PROMPT = { offsetY: 22, depth: 1100 };
 const ENTRANCE_EASE = 'Back.easeOut';
-const LEAVE_MS = 250;
+const LEAVE_MS = DURATIONS.medium;
 
 function playIdle(scene, sprite, textureKey) {
   const action = resolveAction(spriteDataFor(scene, textureKey), 'idle');
   sprite.play(animationKey(textureKey, action, IDLE_ROW));
-}
-
-function burst(scene, position, entrance) {
-  const glow = scene.add
-    .circle(position.x, position.y, GLOW.radius, entrance.color)
-    .setDepth(position.y - 1);
-  scene.tweens.add({
-    targets: glow,
-    scale: GLOW.scale,
-    alpha: 0,
-    duration: entrance.durationMs,
-    onComplete: () => glow.destroy(),
-  });
 }
 
 function revealSprite(scene, sprite, entrance) {
@@ -74,7 +60,7 @@ export function createAllyEncounter(scene, config) {
     sprite.setVisible(true);
     aura.setVisible(true);
     if (!animated) return;
-    burst(scene, position, entrance);
+    config.effects.reward(position, entrance.color);
     revealSprite(scene, sprite, entrance);
   }
 
@@ -97,6 +83,7 @@ export function createAllyEncounter(scene, config) {
   }
 
   return {
+    position,
     appear,
     isNear,
     leave,

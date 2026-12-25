@@ -34,9 +34,16 @@ export function createBossBar(scene, { name, markRatio }) {
     .setOrigin(...LEFT_MIDDLE)
     .setDepth(depth);
   const mark = scene.add
-    .rectangle(barLeft + width * markRatio, centerY, markWidth, markHeight, FILLS.bossBar.mark)
+    .rectangle(
+      barLeft + width * (markRatio ?? 0),
+      centerY,
+      markWidth,
+      markHeight,
+      FILLS.bossBar.mark,
+    )
     .setOrigin(...MIDDLE)
-    .setDepth(depth);
+    .setDepth(depth)
+    .setVisible(markRatio !== null);
 
   function update({ health, phase, shielded, typeColor }) {
     const ratio = health.max > 0 ? health.current / health.max : 0;

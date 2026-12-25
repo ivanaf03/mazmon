@@ -6,6 +6,9 @@ import {
   brokenTilesOf,
   clearRoom,
   countBoss,
+  countGuardian,
+  claimCoin,
+  hasCoinFrom,
   countDamage,
   countDefeat,
   countRecruit,
@@ -29,12 +32,18 @@ import { showNotice } from '../ui/notice.js';
 import { recordRunEnd } from './runRecord.js';
 
 export const HUD_SCENE = 'Hud';
-export const HUD_KEYS = Object.freeze({ room: 'hudRoom', team: 'hudTeam', covered: 'hudCovered' });
+export const HUD_KEYS = Object.freeze({
+  room: 'hudRoom',
+  team: 'hudTeam',
+  covered: 'hudCovered',
+  coins: 'hudCoins',
+});
 export const RUN_OUTCOMES = Object.freeze({
   victory: RUN_RESULTS.victory,
   defeat: RUN_RESULTS.defeat,
 });
 const ENEMY_TEAM = 'enemy';
+const FLOOR_INTRO_SCENE = 'FloorIntro';
 const OUTCOME_SOUNDS = { victory: SOUND_EVENTS.victory, defeat: SOUND_EVENTS.defeat };
 
 const FULL_PERCENT = 100;
@@ -69,11 +78,13 @@ export function createRunFlow(scene, context) {
   const fadeMs = balance.dungeon.transitionFadeMs;
   let run = session.run;
   let reported = { version: null, health: null };
+  let restedNow = false;
 
   const brokenKeys = brokenTilesOf(run, cell);
   if (brokenKeys.length > 0)
     room.change(room.model.rules.breakableLayer, removalFromKeys(room.model, brokenKeys));
-  const exit = roomClass === ROOM_CLASSES.boss ? placeExit(scene, room, layout) : null;
+  const isFinale = roomClass === ROOM_CLASSES.boss || roomClass === ROOM_CLASSES.guardian;
+  const exit = isFinale ? placeExit(scene, room, layout) : null;
   if (!scene.scene.isActive(HUD_SCENE)) scene.scene.launch(HUD_SCENE);
   if (roomClass === ROOM_CLASSES.rest) rest();
 
@@ -81,6 +92,7 @@ export function createRunFlow(scene, context) {
     if (run.restUsed) return;
     const ratio = balance.dungeon.restHealRatio;
     run = useRest(run, ratio);
+    restedNow = true;
     showNotice(
       scene,
       fillTemplate(text.run.rested, { percent: formatPercent(ratio * FULL_PERCENT, text) }),
@@ -159,7 +171,10 @@ export function createRunFlow(scene, context) {
 
   function descend() {
     if (planner.isLastFloor(run)) return finish(RUN_OUTCOMES.victory);
-    moveOn((current) => planner.advance(current));
+    captureProgress();
+    const next = planner.advance(run);
+    saves.save(SAVE_KINDS.run, { run: next.run, entrySide: next.entrySide });
+    lockAndFadeOut(scene, fadeMs, () => closeRun(scene, FLOOR_INTRO_SCENE, next));
   }
 
   function update(squad) {
@@ -173,6 +188,7 @@ export function createRunFlow(scene, context) {
 
   return {
     team: run.team,
+    restedNow: () => restedNow,
     enter,
     update,
     isCleared: () => isCleared(run, cell),
@@ -189,6 +205,16 @@ export function createRunFlow(scene, context) {
     },
     countBoss: () => {
       run = countBoss(run);
+    },
+    countGuardian: () => {
+      run = countGuardian(run);
+    },
+    claimCoin: () => {
+      if (hasCoinFrom(run, cell)) return false;
+      run = claimCoin(run, cell);
+      captureProgress();
+      saveRun();
+      return true;
     },
     countDamage: (targetTeam, amount) => {
       run = countDamage(run, targetTeam === ENEMY_TEAM ? { dealt: amount } : { taken: amount });

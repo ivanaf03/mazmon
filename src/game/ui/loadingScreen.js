@@ -4,7 +4,7 @@ import { createRandom } from '../../core/random/rng.js';
 import { seedFromTime } from '../../core/random/seed.js';
 import { createBar } from './kit/bar.js';
 import { createLantern } from './lantern.js';
-import { DURATIONS, FONT, LOGO, SPACING, TEXT_STYLES } from './theme.js';
+import { AMBIENT_LOOPS, DURATIONS, FONT, LOGO, SPACING, TEXT_STYLES } from './theme.js';
 import { centerOfArea, layoutOf } from './viewport.js';
 
 const LAYOUT = { titleY: 92, lanternGap: 96, captionY: 150, barY: 166, tipY: 210 };
@@ -26,7 +26,7 @@ function createTips(scene, tips) {
     })
     .setOrigin(0.5, 0);
   const rotation = scene.time.addEvent({
-    delay: DURATIONS.tipRotation,
+    delay: AMBIENT_LOOPS.tipRotation,
     loop: true,
     callback: () => {
       index = (index + NEXT) % tips.length;
@@ -53,7 +53,7 @@ function buildView(scene, { title, logo, caption, tips }) {
     ...createLantern(scene, {
       x: centerX + LAYOUT.lanternGap,
       y: LAYOUT.titleY,
-      delay: DURATIONS.lanternFlicker / 2,
+      delay: AMBIENT_LOOPS.lanternFlicker / 2,
     }),
   ];
   const bar = createBar(scene, {

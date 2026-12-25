@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { createPortraitLoader } from '../assets/portraits.js';
 import { RUN_CLOCK_KEY } from '../run/runClock.js';
 import { HUD_KEYS, HUD_SCENE } from '../run/runFlow.js';
+import { availableCoins } from '../../core/meta/wallet.js';
 import { createFloorBadge } from '../ui/floorBadge.js';
 import { fillTemplate } from '../ui/format.js';
 import { watchStorageWarning } from '../ui/storageWarning.js';
@@ -36,6 +37,9 @@ export class Hud extends Phaser.Scene {
     this.listen(HUD_KEYS.room, (value) => this.drawRoom(value));
     this.listen(HUD_KEYS.team, (value) => this.teamPanel.draw(value));
     this.listen(HUD_KEYS.covered, (value) => this.badge.setCovered(value));
+    const showCoins = (coins) => this.badge.showCoins(fillTemplate(this.text.coins, { coins }));
+    showCoins(availableCoins(this.registry.get('collection').wallet));
+    this.listen(HUD_KEYS.coins, showCoins);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.portraits.stop());
     watchStorageWarning(this, text.storageUnavailable);
   }

@@ -7,7 +7,7 @@ import { animationKey, resolveAction, totalDuration } from './animations.js';
 const MS_PER_SECOND = 1000;
 
 export class Actor extends Phaser.Physics.Arcade.Sprite {
-  constructor(scene, { x, y, textureKey, behavior, feet, motion, looks }) {
+  constructor(scene, { x, y, textureKey, behavior, feet, motion, looks, outlineColor = null }) {
     super(scene, x, y, textureKey);
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -19,7 +19,7 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
     this.baseTint = null;
     this.body.setSize(feet.width, feet.height, false);
     this.become(textureKey);
-    this.look = looks.dress(this);
+    this.look = looks.dress(this, outlineColor);
   }
 
   feetY() {
@@ -88,6 +88,7 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
       until: now + totalDuration(this.spriteData.animations[resolved]),
     };
     this.play(this.animationFor(resolved));
+    this.look.react(action);
   }
 
   animationFor(action) {
@@ -131,6 +132,7 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
   }
 
   defeat() {
-    this.disableBody(true, true);
+    this.disableBody(true, false);
+    this.look.fall(() => this.setVisible(false));
   }
 }

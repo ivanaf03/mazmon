@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SIDE_PANEL_WIDTH } from './theme.js';
+import { COLORS, READABILITY, SIDE_PANEL_WIDTH } from './theme.js';
 
 export const SCREEN = Object.freeze({ width: 640, height: 360 });
 export const VIEW = Object.freeze({ width: 480, height: 270 });
@@ -71,11 +71,26 @@ function isStarted(scene) {
   return status >= Phaser.Scenes.START && status <= Phaser.Scenes.SLEEPING;
 }
 
+const SETTINGS_KEY = 'settings';
+
+function makeReadable(text, settings) {
+  if (!settings) return;
+  if (settings.largerText) {
+    const size = Number.parseFloat(text.style.fontSize);
+    text.setFontSize(`${Math.round(size * READABILITY.largeTextScale)}px`);
+  }
+  if (!settings.highContrast) return;
+  if (READABILITY.softColors.includes(text.style.color)) text.setColor(COLORS.text);
+  text.setStroke(COLORS.outline, READABILITY.contrastStroke);
+}
+
 function watchScene(scene, currentZoom) {
   const events = scene.sys.events;
   events.on(Phaser.Scenes.Events.READY, () => zoomCameras(scene, currentZoom()));
   events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, (gameObject) => {
-    if (gameObject instanceof Phaser.GameObjects.Text) gameObject.setResolution(currentZoom());
+    if (!(gameObject instanceof Phaser.GameObjects.Text)) return;
+    gameObject.setResolution(currentZoom());
+    makeReadable(gameObject, scene.registry.get(SETTINGS_KEY));
   });
 }
 

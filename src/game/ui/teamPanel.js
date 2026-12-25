@@ -48,6 +48,15 @@ function createSlot(scene, x, y) {
   return { parts, stripes, pokemonId: null };
 }
 
+const ELLIPSIS = '.';
+
+function fitText(label, value, maxWidth) {
+  label.setText(value);
+  for (let length = value.length - 1; label.width > maxWidth && length > 0; length -= 1) {
+    label.setText(`${value.slice(0, length)}${ELLIPSIS}`);
+  }
+}
+
 function setSlotVisible(slot, visible) {
   Object.values(slot.parts).forEach((part) => part.setVisible(visible));
   slot.stripes.forEach((stripe) => stripe.setVisible(visible));
@@ -100,7 +109,7 @@ export function createTeamPanel(scene, config) {
       .setColor(isLeader ? COLORS.highlight : COLORS.text);
     health.setText(fillTemplate(text.slotHealth, member));
     bar.setScale(member.max > 0 ? member.current / member.max : 0, 1);
-    name.setText(pokemon.name).setCrop(0, 0, NAME_WIDTH, name.height);
+    fitText(name, pokemon.name, NAME_WIDTH);
     paintStripes(slot, pokemon, pokedex.typeChart);
     paintDefeated(slot, member.defeated);
   }

@@ -1,7 +1,6 @@
-import { isWalkable } from './tiles.js';
+import { isRangedRole } from '../combat/roles.js';
 import { centerTile } from './reach.js';
-
-export const ENEMY_ROLES = Object.freeze({ ranged: 'ranged', melee: 'melee' });
+import { isWalkable } from './tiles.js';
 
 function distance(first, second) {
   return Math.hypot(first.x - second.x, first.y - second.y);
@@ -31,7 +30,7 @@ function describeSpawns(room, spawns, { entry, rules }) {
 }
 
 function scoreFor(role, spawn, rules) {
-  if (role === ENEMY_ROLES.ranged) {
+  if (isRangedRole(role)) {
     return spawn.distanceScore + spawn.coverScore * rules.coverWeight;
   }
   return spawn.centerScore;
@@ -45,8 +44,8 @@ function safeSpawns(described, count, minimum) {
 
 function rolesInOrder(roles) {
   const indexes = roles.map((role, index) => ({ role, index }));
-  const ranged = indexes.filter((entry) => entry.role === ENEMY_ROLES.ranged);
-  const melee = indexes.filter((entry) => entry.role !== ENEMY_ROLES.ranged);
+  const ranged = indexes.filter((entry) => isRangedRole(entry.role));
+  const melee = indexes.filter((entry) => !isRangedRole(entry.role));
   return [...ranged, ...melee];
 }
 

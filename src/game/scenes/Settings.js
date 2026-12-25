@@ -10,11 +10,11 @@ import { goTo } from '../ui/sceneTransition.js';
 import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
-const PANEL = { width: 300, height: 180 };
-const LAYOUT = { titleOffset: 22, firstRowOffset: 60, rowSpacing: 24, rowWidth: 220 };
+const PANEL = { width: 300, height: 240 };
+const LAYOUT = { titleOffset: 18, firstRowOffset: 48, rowSpacing: 24, rowWidth: 220 };
 const VOLUME_BAR = { width: 48, height: 4, offsetX: 52 };
 const VOLUME_KEYS = ['musicVolume', 'effectsVolume'];
-const SWITCH_KEYS = ['screenShake', 'flashes'];
+const SWITCH_KEYS = ['screenShake', 'flashes', 'reducedEffects', 'largerText', 'highContrast'];
 const FULL_PERCENT = 100;
 const PERCENT_PRECISION = 100;
 

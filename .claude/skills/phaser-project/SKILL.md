@@ -32,7 +32,8 @@ The skills copied from `node_modules/phaser/skills` are not edited by hand: when
 
 ## Scenes
 
-- `Boot` shows the loading screen and loads the common assets and the sound effects. `Menu`, `Wiki`, `Stats`, `Settings`, `Credits` and `TestSetup` are independent; `PokemonPicker` opens from `TestSetup` to search a Pokémon. `TeamSelect` picks the leader from the collection before a run. `Dungeon` runs the game and `Hud` runs on top of it, with the team in a 56 px column on the left and the floor badge (floor, room name and minimap) floating over the top right corner of the room; it fades when a creature is under it. `RecruitCard` and `Pause` open over a paused `Dungeon`; `Settings` can open over a sleeping `Pause`. `Account` handles sign-in and `GameOver` the end screen.
+- `Boot` shows the loading screen and loads the common assets and the sound effects. `Menu`, `Wiki`, `Stats`, `Settings`, `Credits` and `TestSetup` are independent; `PokemonPicker` opens from `TestSetup` to search a Pokémon. `CapsuleMachine` spends coins on capsules. `TeamSelect` picks the leader from the collection before a run. `Dungeon` runs the game and `Hud` runs on top of it, with the team in a 56 px column on the left and the floor badge (floor, room name and minimap) floating over the top right corner of the room; it fades when a creature is under it. `RecruitCard` and `Pause` open over a paused `Dungeon`; `Settings` can open over a sleeping `Pause`. `FloorIntro` sits between floors (floor, environment, team, what the floor brings) and starts `Dungeon`. `Account` handles sign-in and `GameOver` the end screen.
+- Inside `Dungeon`, `game/combat/waveDirector.js` spawns later waves, `game/guardian/guardianEncounter.js` runs guardians and `game/boss/` runs bosses.
 - Inside a run, time comes from the run clock (`game/run/runClock.js`), never from `scene.time.now`: it stops while the scene is paused and is saved with the run.
 - Sounds play through `platform/audio.js` by event name. Camera shake and flash go through `game/effects/cameraEffects.js`, which respects the settings.
 - Scenes coordinate. Logic goes in `core` and behavior goes in `actors` and `attacks`.
@@ -41,7 +42,8 @@ The skills copied from `node_modules/phaser/skills` are not edited by hand: when
 
 ## Interface
 
-- Colors, fonts, sizes, spacing and durations live only in `game/ui/theme.js`. ESLint rejects hex colors and `fontSize` anywhere else.
+- Colors, fonts, sizes, spacing, depths and durations live only in `game/ui/theme.js`. Transitions and animations use only `DURATIONS.fast` (120), `medium` (250) and `slow` (500); `AMBIENT_LOOPS` holds the slow idle loops.
+- Settings `reducedEffects`, `largerText` and `highContrast` are honored by the effect kit, camera effects, motion feel and every Text (`viewport.js`). ESLint rejects hex colors and `fontSize` anywhere else.
 - Build screens from the kit in `game/ui/kit/`: button, list, panel, bar, tabs, chip, tooltip, dialog and overlay. Every control works with mouse and keyboard and has normal, hover, focus, pressed and disabled states. Focus and selection never rely on color alone.
 - Text contrast is at least 4.5 to 1 against the surface behind it.
 - Move between menu scenes with `goTo` from `game/ui/sceneTransition.js`: a 250 ms fade with input locked. Dungeon rooms and floors keep their own fade.

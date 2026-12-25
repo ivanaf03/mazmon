@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { pickOne } from '../../core/random/pick.js';
 import { createRandom } from '../../core/random/rng.js';
 import { seedFromTime } from '../../core/random/seed.js';
+import { availableCoins } from '../../core/meta/wallet.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { RUN_RESULTS } from '../../core/stats/playerStats.js';
 import { queueBiomeTiles } from '../assets/biomeTiles.js';
@@ -14,7 +15,7 @@ import { createList } from '../ui/kit/list.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { watchStorageWarning } from '../ui/storageWarning.js';
-import { DURATIONS, LOGO, SPACING } from '../ui/theme.js';
+import { AMBIENT_LOOPS, LOGO, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
 const LAYOUT = { titleY: 44, panelTop: 84, optionWidth: 150, optionSpacing: 20 };
@@ -32,7 +33,7 @@ export class Menu extends Phaser.Scene {
     this.text = this.registry.get('text');
     this.audio = this.registry.get('audio');
     this.pokedex = this.registry.get('pokedex');
-    const saved = this.registry.get('saves').load(SAVE_KINDS.run);
+    const saved = this.closeLegacyRun(this.registry.get('saves').load(SAVE_KINDS.run));
     this.savedSession = saved ? this.registry.get('floorPlanner').resume(saved) : null;
     this.random = createRandom(seedFromTime(Date.now()));
     this.environment = pickOne(
@@ -54,8 +55,35 @@ export class Menu extends Phaser.Scene {
     });
     this.addTitle();
     this.addOptions();
+    this.add
+      .text(
+        VIEW.width - SPACING.small,
+        VIEW.height - SPACING.tiny,
+        this.text.menu.version,
+        TEXT_STYLES.muted,
+      )
+      .setOrigin(1, 1);
     this.audio.playMusic(MUSIC_TRACKS.menu);
     watchStorageWarning(this, this.text.storageUnavailable);
+    if (this.legacyClosed) this.explainLegacyRun();
+  }
+
+  closeLegacyRun(saved) {
+    this.legacyClosed = Boolean(saved?.legacyRun);
+    if (!this.legacyClosed) return saved;
+    this.registry.get('saves').remove(SAVE_KINDS.run);
+    recordRunEnd(this.registry, saved.legacyRun, RUN_RESULTS.abandoned);
+    return null;
+  }
+
+  explainLegacyRun() {
+    const text = this.text.menu;
+    this.list.setEnabled(false);
+    openDialog(this, {
+      message: text.legacyRunClosed,
+      confirmLabel: text.understood,
+      onConfirm: () => this.list.setEnabled(true),
+    });
   }
 
   addTitle() {
@@ -64,7 +92,7 @@ export class Menu extends Phaser.Scene {
     this.tweens.add({
       targets: title,
       y: LAYOUT.titleY - TITLE_FLOAT.distance,
-      duration: DURATIONS.titleFloat,
+      duration: AMBIENT_LOOPS.titleFloat,
       ease: TITLE_FLOAT.ease,
       yoyo: true,
       repeat: FOREVER,
@@ -103,6 +131,12 @@ export class Menu extends Phaser.Scene {
           ]
         : []),
       option('newRun', () => this.newRun()),
+      {
+        ...option('capsule', () => goTo(this, 'CapsuleMachine')),
+        label: fillTemplate(menu.capsule, {
+          coins: availableCoins(this.registry.get('collection').wallet),
+        }),
+      },
       option('wiki', () => goTo(this, 'Wiki')),
       option('stats', () => goTo(this, 'Stats')),
       option('settings', () => goTo(this, 'Settings', { returnTo: 'Menu' })),

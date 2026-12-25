@@ -18,14 +18,17 @@ export function centerPosition(room, feet) {
   return actorPositionAt(room, centerOf(room.model, tile), feet);
 }
 
+export function entryTileOf({ layout, sides, entrySide }) {
+  return entryTile(layout, sides, entrySide);
+}
+
 export function enemyPositions(room, placement, roll) {
-  const { layout, sides, entrySide, roles, rules, feet } = placement;
+  const { layout, playerTile, roles, rules, feet } = placement;
   const spawns = spawnsNamed(room.model.spawns, layout.spawnNames.enemy).map((spawn) => ({
     x: spawn.tileX,
     y: spawn.tileY,
   }));
-  const entry = entryTile(layout, sides, entrySide);
-  const tiles = placeEnemies(room.model, { spawns, entry, roles, rules }, roll);
+  const tiles = placeEnemies(room.model, { spawns, entry: playerTile, roles, rules }, roll);
   return tiles.map((tile) => actorPositionAt(room, centerOf(room.model, tile), feet));
 }
 

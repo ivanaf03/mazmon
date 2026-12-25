@@ -26,7 +26,7 @@ Nothing is pending. Each row says what was chosen and what it implies. Changing 
 | Where the boss is           | One at the end of each floor                                                                                                 | A dungeon is 5 floors. Bosses get stronger on every floor                                                                                 | 7 and 9 | Decided |
 | The three starters          | You own all three but pick one to start a run                                                                                | You enter the dungeon with a single Pokémon, so recruiting feels exciting                                                                 | 8      | Decided |
 | Where recruits come from    | The whole game, by rarity only                                                                                               | If they depended on room type, the chance shown in the wiki would stop being true                                                         | 8      | Decided |
-| Ally from the boss          | None. Only the 15 % after each combat room                                                                                   | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
+| Ally from the boss          | One guaranteed per boss, plus 12 % per combat room with luck protection                                                                                   | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
 | Duplicate ally              | Usable for that run, no reward                                                                                               | The card says you already own it. The collection does not change                                                                          | 8      | Decided |
 | On death                    | Recruits stay in your collection forever                                                                                     | A reason to play again. The alternative, losing them, is harsher                                                                          | 8 and 10 | Decided |
 | Evolutions                  | Not for now                                                                                                                  | Each stage is already a different Pokémon in the wiki. Can be added later as an item (stones)                                             | Future | Decided |
@@ -51,7 +51,7 @@ Run loop (five floors, recruits are kept)
         |
   Pick your leader (one of your collection)
         |
-  +-> Room of a type ---> defeat everyone ---> maybe an ally (15 %)
+  +-> Room of a type ---> defeat everyone ---> maybe an ally (12 %+)
   |        |                                          |
   |        +-- rooms left on this floor <-------------+
   |                                                   |
@@ -291,21 +291,33 @@ A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.c
 5. The farthest dead end is the boss. Another dead end is the rest room, which heals the team.
 6. If rooms are missing or the boss touches the start, discard the map and repeat. It takes milliseconds.
 
-Then every combat room gets a template and a type. Types are drawn from a bag: all available types appear once before any repeats. The room is filled with enemies of that type, weighted toward the cap, until the budget or the spots run out. The 15 % ally roll is made per combat room, at generation time, so the same seed always gives the same allies.
+Then every combat room gets a template and a type. Types are drawn from a bag: all available types appear once before any repeats. The room is filled with enemies of that type, weighted toward the cap, until the budget or the spots run out. The ally roll (12 % plus luck protection) is made per combat room, at generation time, so the same seed always gives the same allies.
 
 ### Difficulty: cap and budget
 
-Your idea of a stat ceiling works very well. The **cap** limits each enemy's average and the **budget** limits the sum of averages in a room. The game adds enemies, preferring those close to the cap, until the budget is spent.
+The **cap** limits each enemy's average and the **budget** limits the sum of averages in a room. The game adds enemies, preferring those close to the cap, until the budget is spent. Every floor is one file in `src/content/floors/`; no code assumes how many there are.
 
-| Floor | Rooms | Average cap | Budget | Enemies per room | Boss, by stat sum (and in Kanto) |
-| ----- | ----- | ----------- | ------ | ---------------- | -------------------------------- |
-| 1     | 8     | 30          | 80     | 3 on average     | 534 to 589 (a legendary bird)    |
-| 2     | 8     | 40          | 130    | 4                | 534 to 589                       |
-| 3     | 9     | 50          | 180    | 5                | 534 to 589                       |
-| 4     | 10    | 60          | 240    | 5                | 590 to 659 (Mew)                 |
-| 5     | 10    | No cap      | 300    | 6                | 660 or more (Mewtwo)             |
+| Floor | Rooms | Average cap | Budget | Attack cap | Environment | Finale | Boss health × | Boss wait × |
+| ----- | ----- | ----------- | ------ | ---------- | ----------- | ------ | ------------- | ----------- |
+| 1     | 8     | 30          | 80     | 35         | meadow      | Guardian | – | – |
+| 2     | 8     | 35          | 105    | 43         | forest      | Boss   | 1.0  | 1.0  |
+| 3     | 9     | 40          | 140    | 52         | coast       | Guardian | – | – |
+| 4     | 9     | 45          | 170    | 62         | cave        | Boss   | 1.25 | 0.93 |
+| 5     | 10    | 50          | 205    | 72         | snow        | Guardian | – | – |
+| 6     | 10    | 55          | 240    | 83         | volcano     | Boss   | 1.5  | 0.86 |
+| 7     | 11    | 60          | 275    | 95         | swamp       | Guardian | – | – |
+| 8     | 11    | 65          | 310    | 100        | ruins       | Copy boss | 1.75 | 0.8 |
+| 9     | 12    | 70          | 345    | 100        | crypt       | Guardian | – | – |
+| 10    | 12    | No cap      | 385    | 100        | lair        | Final boss | 2.0 | 0.74 |
 
-Of the 90 usable legendaries, 36 can be bosses on floors 1 to 3, 24 on floor 4 and 23 on floor 5. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.
+- **Room rules:** 3 to 12 enemies, at most 8 alive at once: bigger rooms come in waves. Leftover budget gives one enemy more health (gold outline) instead of being wasted.
+- **Roles:** chaser, shooter, tank or support (`core/combat/roles.js`). From floor 3 every wave mixes at least two; a type without variety borrows a guest of another type.
+- **Rhythm:** quiet, normal and intense rooms at 80 %, 100 % and 125 % of the budget, picked from the seed. Two intense rooms are never neighbors.
+- **Fairness:** the attack cap keeps enemy damage growth under 8 % per floor (checked at startup) and no hit takes more than 35 % of a full health bar.
+- **Recovery:** rest room 50 %, guardian 20 %, boss 30 %, a room cleared without being hit 5 %.
+- **Allies:** 12 % per combat room, plus 4 points for each room without one, back to 12 % when one appears. The streak carries over between floors. One guaranteed ally per boss.
+
+Of the 90 usable legendaries, 57 can be bosses on floors 2, 4 and 6 (stat sum 534 to 659), the five Normal ones on floor 8 (the copy pattern) and 21 on floor 10 (660 or more). Floors 2, 4 and 6 take the first three of a seeded shuffle, weakest first, so they never repeat. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.
 
 "Types available" counts the types that have at least three non-legendary Pokémon under the cap, so rooms do not repeat too much.
 
@@ -323,12 +335,13 @@ Of the 90 usable legendaries, 36 can be bosses on floors 1 to 3, 24 on floor 4 a
 
 With 90 usable legendaries you will not program 90 fights. Each **type** has one boss pattern with two phases, and each boss also uses a big, telegraphed version of its type's move. A dual-type boss uses both patterns and both moves. The patterns are data (`src/content/bossPatterns/{type}.json`) built from ten **formations** in `core/combat/boss/formations`: the formation decides where and when, the data decides numbers, color and effect.
 
-- Boss health is a normal enemy's × 15, plus 25 % per floor. Boss damage has its own multiplier, with no floor bonus: later legendaries already hit harder.
+- Boss health is a normal enemy's × 15 times the floor's multiplier, and its waits shrink with the floor's wait multiplier. Boss damage has its own multiplier, with no floor bonus: later legendaries already hit harder.
 - Every attack marks the floor at least 500 ms before it hits, and the marked area is exactly the damaged area. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
 - At half health: 1 s pause, attacks cleared, the boss can't be hurt, a red tint and an aura. Then phase 2.
 - The boss never repeats the same attack three times in a row.
 - Slow works at half strength on bosses (movement and wait between attacks). Stun and push don't work.
-- On victory: short slow motion, the team heals 30 %, one guaranteed ally with the usual rarity roll, and the exit opens. After floor 5, the win screen.
+- On victory: short slow motion, the team heals 30 %, one guaranteed ally with the usual rarity roll, and the exit opens. After the last floor, the win screen.
+- **Guardians** close odd floors: a strong creature of the floor with × 6 health, its own attacks, a warned area attack and two helpers, with a short intro and a health bar. Beating it heals 20 %.
 
 | Type | Pattern | Formation | Phase 1 | Phase 2 |
 | -------- | ------------ | ------- | ----------------------------------------- | ------------------------------------------- |
@@ -921,7 +934,7 @@ Rules: text contrast of at least 4.5 to 1, color is never the only signal, no ch
 
 ### Phase 12. Bigger rooms, ten floors and the capsule machine
 
-**Goal:** a beta that feels finished. Part 12A covers bigger rooms and movement, 12B ten floors and difficulty, 12C coins, the capsule machine and the final polish.
+**Goal:** a beta that feels finished. Part 12A covers bigger rooms and movement, 12B ten floors and difficulty, 12C coins, the capsule machine and the final polish. The result is Beta 1.0.
 
 #### 12A. Bigger rooms and movement
 
@@ -941,6 +954,30 @@ Rules: text contrast of at least 4.5 to 1, color is never the only signal, no ch
 Rules: core never imports Phaser or content, a new structure, piece or environment only needs data files, numbers in `balance.js` and colors in `theme.js`. No changes to floors, coins or menus.
 
 **Done when:** rooms feel wide and varied, and moving feels smooth at any speed.
+
+#### 12B. Ten floors and difficulty
+
+1. Ten floors in `src/content/floors/` (see [Difficulty: cap and budget](#difficulty-cap-and-budget)).
+2. 3 to 12 enemies per room, 8 alive at most, waves, leftover budget as a reinforced enemy.
+3. Combat roles; mixed waves from floor 3.
+4. Quiet, normal and intense rooms; never two intense neighbors.
+5. Guardians on odd floors; 6. bosses on even floors (three seeded, copy boss, final boss); 7. scatter and cone patterns scaled to the bigger room.
+8. Attack cap per floor and 35 % hit cap; 9. recovery; 10. ally luck protection.
+11. `FloorIntro` scene between floors: floor, environment, team and what the floor brings.
+12. Save version 3: collection and stats kept; an unfinished five-floor run is recorded as abandoned and explained in the menu.
+13. Stats, records, tips and texts for ten floors. **Key check:** same seed, same floors; counts, waves, rhythm and role mixing hold on every floor.
+
+#### 12C. Coins, capsule machine and final polish
+
+1. `core/meta/wallet.js`: coins earned, spent and available, saved with the collection (save version 4).
+2. An ally already in the collection drops one coin when it appears, once per room even after reloading (`coinCells` in the run). The coin flies to the counter under the minimap. `coinsPerBoss` in `balance.coins`, at 0.
+3. `core/meta/capsule.js`: one pull costs one coin and uses the ally roller, with its own seed and a saved pull counter, so reloading cannot change a result. A new creature joins the collection and can lead; a repeat gives nothing back. The coin is charged and saved before the animation.
+4. `CapsuleMachine` scene, from the menu: a lantern-lit machine, coin slot, lever, falling capsule, opening and reveal, light and sound by rarity, skippable, with the odds of each rarity. Without coins the lever is disabled and a text explains how to earn them. Stats show coins, pulls and creatures from the machine.
+5. Polish: colors, depths and the three durations (120, 250 and 500 ms) live in `theme.js`; ambient loops (lanterns, drift, tips) are the only longer timings. One effect kit for hits, defeats, healing, statuses, doors and rewards, with the same light offset and pixel size. Every creature breathes when idle, braces before attacking, recoils when hit and shrinks away when defeated, whatever its sprite sheet has. Draw order: warnings, projectiles, numbers, health bars, effects, characters, decoration.
+6. Settings add reduced effects, larger text and high contrast, applied to every Text of every scene by `viewport.js`.
+7. "Beta 1.0" in the main menu.
+
+**Done when:** a friend plays ten floors, spends their coins and reads every screen with the settings they need.
 
 ### Phase 13. Accounts
 

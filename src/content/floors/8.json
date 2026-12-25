@@ -1,0 +1,14 @@
+{
+  "id": 8,
+  "rooms": 11,
+  "enemyCap": 65,
+  "budget": 310,
+  "damageCap": 100,
+  "environment": "ruins",
+  "finale": "boss",
+  "boss": {
+    "healthMultiplier": 1.75,
+    "waitMultiplier": 0.8
+  },
+  "news": ["copyBoss"]
+}

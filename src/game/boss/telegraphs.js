@@ -1,7 +1,8 @@
 import { waveFront } from '../../core/combat/boss/areas.js';
 import { drawShotMarks, fillArea, fillRingBand, strokeArea } from './areaDrawing.js';
+import { DEPTHS } from '../ui/theme.js';
 
-const GROUND_DEPTH = 2;
+const GROUND_DEPTH = DEPTHS.warnings;
 const MARK_KINDS = Object.freeze({
   warning: 'warning',
   flash: 'flash',

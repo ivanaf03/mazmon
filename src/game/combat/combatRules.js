@@ -7,6 +7,7 @@ export function createCombatRules(balance, typeChart) {
     typeMultipliers: balance.typeMultipliers,
     critical: balance.combat.critical,
     minimumDamage: balance.combat.minimumDamage,
+    maxHitRatio: balance.difficulty.maxHitRatio,
   };
 }
 
