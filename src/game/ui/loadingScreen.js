@@ -1,0 +1,93 @@
+import Phaser from 'phaser';
+import { pickOne } from '../../core/random/pick.js';
+import { createRandom } from '../../core/random/rng.js';
+import { seedFromTime } from '../../core/random/seed.js';
+import { createBar } from './kit/bar.js';
+import { createLantern } from './lantern.js';
+import { DURATIONS, FONT, LOGO, SPACING, TEXT_STYLES } from './theme.js';
+import { VIEW } from './viewport.js';
+
+const LAYOUT = { titleY: 92, lanternGap: 96, captionY: 150, barY: 166, tipY: 210 };
+const BAR = { width: 200, height: 6 };
+const TIP_WIDTH = 400;
+const TIPS_CHANNEL = 'tips';
+const FONT_EVENT = `${Phaser.Loader.Events.FILE_KEY_COMPLETE}font-${FONT.family}`;
+const NEXT = 1;
+
+function createTips(scene, tips) {
+  const roll = createRandom(seedFromTime(Date.now())).channel(TIPS_CHANNEL);
+  let index = tips.indexOf(pickOne(tips, roll));
+  const label = scene.add
+    .text(VIEW.width / 2, LAYOUT.tipY, tips[index], {
+      ...TEXT_STYLES.muted,
+      align: 'center',
+      wordWrap: { width: TIP_WIDTH },
+      lineSpacing: SPACING.tiny,
+    })
+    .setOrigin(0.5, 0);
+  const rotation = scene.time.addEvent({
+    delay: DURATIONS.tipRotation,
+    loop: true,
+    callback: () => {
+      index = (index + NEXT) % tips.length;
+      label.setText(tips[index]);
+    },
+  });
+  return { label, stop: () => rotation.remove() };
+}
+
+function addHeading(scene, { title, logo }) {
+  const centerX = VIEW.width / 2;
+  if (logo) return scene.add.image(centerX, LAYOUT.titleY, LOGO.key).setScale(LOGO.scale);
+  return scene.add.text(centerX, LAYOUT.titleY, title, TEXT_STYLES.display).setOrigin(0.5);
+}
+
+function buildView(scene, { title, logo, caption, tips }) {
+  const centerX = VIEW.width / 2;
+  const heading = addHeading(scene, { title, logo });
+  const texts = [
+    scene.add.text(centerX, LAYOUT.captionY, caption, TEXT_STYLES.body).setOrigin(0.5),
+  ];
+  const lanterns = [
+    ...createLantern(scene, { x: centerX - LAYOUT.lanternGap, y: LAYOUT.titleY }),
+    ...createLantern(scene, {
+      x: centerX + LAYOUT.lanternGap,
+      y: LAYOUT.titleY,
+      delay: DURATIONS.lanternFlicker / 2,
+    }),
+  ];
+  const bar = createBar(scene, {
+    x: centerX - BAR.width / 2,
+    y: LAYOUT.barY,
+    width: BAR.width,
+    height: BAR.height,
+  });
+  const tipView = tips?.length ? createTips(scene, tips) : null;
+  if (tipView) texts.push(tipView.label);
+  return {
+    bar,
+    refresh: () => texts.forEach((text) => text.updateText()),
+    destroy() {
+      tipView?.stop();
+      [heading, ...texts, ...lanterns, ...bar.parts].forEach((part) => part.destroy());
+    },
+  };
+}
+
+export function showLoadingScreen(scene, content) {
+  let view = null;
+  let progress = 0;
+  const grace = scene.time.delayedCall(DURATIONS.loadingGrace, () => {
+    view = buildView(scene, content);
+    view.bar.setValue(progress);
+  });
+  scene.load.on(Phaser.Loader.Events.PROGRESS, (value) => {
+    progress = value;
+    view?.bar.setValue(value, { animate: true });
+  });
+  scene.load.once(FONT_EVENT, () => view?.refresh());
+  scene.load.once(Phaser.Loader.Events.COMPLETE, () => {
+    grace.remove();
+    view?.destroy();
+  });
+}

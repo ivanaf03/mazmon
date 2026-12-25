@@ -1,6 +1,7 @@
+import { biomeTextureKey } from '../assets/biomeTiles.js';
 import { createTypeChip } from '../ui/typeChip.js';
 import { fillTemplate } from '../ui/format.js';
-import { TEXT_STYLES } from '../ui/style.js';
+import { TEXT_STYLES } from '../ui/theme.js';
 
 const ROWS_PER_COLUMN = 9;
 const COLUMN_GAP = 8;
@@ -9,10 +10,6 @@ const TEXT_OFFSET_X = 54;
 const LINE_OFFSET = 6;
 const CHIP = { width: 62, height: 14, gap: 2 };
 const LEFT_MIDDLE = [0, 0.5];
-
-export function biomeTextureKey(environment) {
-  return `biome-${environment.id}`;
-}
 
 export function biomeEntries(pokedex) {
   const { typeChart } = pokedex;

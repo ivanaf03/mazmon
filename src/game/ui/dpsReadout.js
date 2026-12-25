@@ -1,7 +1,7 @@
 import { createDpsMeter, readDps, recordDamage } from '../../core/combat/dpsMeter.js';
 import { COMBAT_EVENTS } from '../../core/combat/events.js';
 import { fillTemplate } from './format.js';
-import { TEXT_STYLES } from './style.js';
+import { TEXT_STYLES } from './theme.js';
 
 const HUD_DEPTH = 2000;
 const TOP_RIGHT = [1, 0];

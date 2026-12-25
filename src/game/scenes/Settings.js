@@ -3,11 +3,16 @@ import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { listenNavigation } from '../../platform/input.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
-import { createOptionList } from '../ui/optionList.js';
-import { TEXT_STYLES } from '../ui/style.js';
+import { createBar } from '../ui/kit/bar.js';
+import { createList } from '../ui/kit/list.js';
+import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
+import { goTo } from '../ui/sceneTransition.js';
+import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
+import { VIEW } from '../ui/viewport.js';
 
-const DIM = { color: 0x000000, alpha: 0.8 };
-const LAYOUT = { titleY: 50, firstRowY: 100, rowSpacing: 22, helpMargin: 4 };
+const PANEL = { width: 300, height: 180 };
+const LAYOUT = { titleOffset: 22, firstRowOffset: 60, rowSpacing: 24, rowWidth: 220 };
+const VOLUME_BAR = { width: 48, height: 4, offsetX: 52 };
 const VOLUME_KEYS = ['musicVolume', 'effectsVolume'];
 const SWITCH_KEYS = ['screenShake', 'flashes'];
 const FULL_PERCENT = 100;
@@ -27,21 +32,42 @@ export class Settings extends Phaser.Scene {
   }
 
   create() {
-    const { width, height } = this.scale;
-    if (this.overlay) this.add.rectangle(0, 0, width, height, DIM.color, DIM.alpha).setOrigin(0);
-    this.add.text(width / 2, LAYOUT.titleY, this.text.title, TEXT_STYLES.title).setOrigin(0.5);
+    const centerX = VIEW.width / 2;
+    if (this.overlay) addDim(this, FILLS.dim.strongAlpha);
+    const area = addCenteredPanel(this, PANEL.width, PANEL.height);
     this.add
-      .text(width / 2, height - LAYOUT.helpMargin, this.text.help, TEXT_STYLES.muted)
+      .text(centerX, area.y + LAYOUT.titleOffset, this.text.title, TEXT_STYLES.title)
+      .setOrigin(0.5);
+    this.add
+      .text(centerX, VIEW.height - SPACING.small, this.text.help, TEXT_STYLES.muted)
       .setOrigin(0.5, 1);
     const keys = [...VOLUME_KEYS, ...SWITCH_KEYS];
-    this.list = createOptionList(this, {
-      x: width / 2,
-      y: LAYOUT.firstRowY,
+    const firstRowY = area.y + LAYOUT.firstRowOffset;
+    this.list = createList(this, {
+      x: centerX,
+      y: firstRowY,
       spacing: LAYOUT.rowSpacing,
+      width: LAYOUT.rowWidth,
       options: keys.map((key, index) => this.optionFor(key, index)),
     });
+    this.volumeBars = Object.fromEntries(
+      VOLUME_KEYS.map((key, index) =>
+        this.addVolumeBar(key, firstRowY + index * LAYOUT.rowSpacing),
+      ),
+    );
     const stopBack = listenNavigation(this.input.keyboard, { back: () => this.close() });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopBack);
+  }
+
+  addVolumeBar(key, rowY) {
+    const bar = createBar(this, {
+      x: VIEW.width / 2 + VOLUME_BAR.offsetX,
+      y: rowY - VOLUME_BAR.height / 2,
+      width: VOLUME_BAR.width,
+      height: VOLUME_BAR.height,
+    });
+    bar.setValue(this.settings[key]);
+    return [key, bar];
   }
 
   get settings() {
@@ -53,6 +79,7 @@ export class Settings extends Phaser.Scene {
     const change = (direction) => {
       this.applySetting(key, isVolume ? this.nextVolume(key, direction) : !this.settings[key]);
       this.list.setLabel(index, this.labelFor(key));
+      this.volumeBars?.[key]?.setValue(this.settings[key], { animate: true });
     };
     return {
       label: this.labelFor(key),
@@ -89,6 +116,6 @@ export class Settings extends Phaser.Scene {
       this.scene.stop();
       return;
     }
-    this.scene.start(this.returnTo);
+    goTo(this, this.returnTo);
   }
 }

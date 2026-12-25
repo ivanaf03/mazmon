@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { chanceOf } from '../../core/recruit/rarity.js';
 import { pokemonNumber } from '../assets/pokemonSprites.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
-import { FILLS, TEXT_STYLES } from '../ui/style.js';
+import { createPanel } from '../ui/kit/panel.js';
+import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { createDetailSprite } from './detailSprite.js';
 
 const MAX_STAT = 100;
@@ -76,7 +77,7 @@ export function createDetailPanel(scene, config) {
   const left = x + LAYOUT.padding;
   const centerX = x + width / 2;
   const wikiText = text.wiki;
-  scene.add.rectangle(x, y, width, height, FILLS.panel).setOrigin(0);
+  createPanel(scene, { x, y, width, height });
   const sprite = createDetailSprite(scene, {
     x: centerX,
     y: y + LAYOUT.spriteCenterY,

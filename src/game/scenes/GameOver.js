@@ -3,19 +3,25 @@ import { formatSeed } from '../../core/random/seed.js';
 import { listenNavigation } from '../../platform/input.js';
 import { createPortraitLoader } from '../assets/portraits.js';
 import { fillTemplate, formatDuration } from '../ui/format.js';
-import { createOptionList } from '../ui/optionList.js';
-import { TEXT_STYLES } from '../ui/style.js';
+import { createList } from '../ui/kit/list.js';
+import { createPanel } from '../ui/kit/panel.js';
+import { goTo } from '../ui/sceneTransition.js';
+import { TEXT_STYLES } from '../ui/theme.js';
+import { VIEW } from '../ui/viewport.js';
 
 const LAYOUT = {
-  titleY: 28,
-  firstLineY: 60,
-  lineSpacing: 14,
+  panel: { x: 90, y: 8, width: 300, height: 254 },
+  titleY: 30,
+  firstLineY: 58,
+  lineSpacing: 16,
   teamY: 158,
   portraitSize: 32,
   portraitGap: 4,
-  optionsY: 196,
-  optionSpacing: 18,
+  optionsY: 194,
+  optionSpacing: 20,
+  optionWidth: 160,
 };
+const OUTCOME_STYLES = { victory: TEXT_STYLES.success, defeat: TEXT_STYLES.danger };
 
 export class GameOver extends Phaser.Scene {
   constructor() {
@@ -24,9 +30,13 @@ export class GameOver extends Phaser.Scene {
 
   create(data) {
     this.text = this.registry.get('text').gameOver;
-    const centerX = this.scale.width / 2;
+    const centerX = VIEW.width / 2;
+    createPanel(this, LAYOUT.panel);
     this.add
-      .text(centerX, LAYOUT.titleY, this.text.outcomes[data.outcome], TEXT_STYLES.title)
+      .text(centerX, LAYOUT.titleY, this.text.outcomes[data.outcome], {
+        ...TEXT_STYLES.title,
+        color: OUTCOME_STYLES[data.outcome].color,
+      })
       .setOrigin(0.5);
     this.linesOf(data).forEach((line, index) =>
       this.add
@@ -34,14 +44,15 @@ export class GameOver extends Phaser.Scene {
         .setOrigin(0.5),
     );
     if (data.teamIds) this.showTeam(data.teamIds);
-    createOptionList(this, {
+    createList(this, {
       x: centerX,
       y: LAYOUT.optionsY,
       spacing: LAYOUT.optionSpacing,
+      width: LAYOUT.optionWidth,
       options: this.optionsOf(data),
     });
     const stopNavigation = listenNavigation(this.input.keyboard, {
-      back: () => this.scene.start('Menu'),
+      back: () => goTo(this, 'Menu'),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
   }
@@ -59,12 +70,12 @@ export class GameOver extends Phaser.Scene {
   }
 
   optionsOf(data) {
-    const newRun = { label: this.text.newRun, onPress: () => this.scene.start('TeamSelect', {}) };
-    const menu = { label: this.text.back, onPress: () => this.scene.start('Menu') };
+    const newRun = { label: this.text.newRun, onPress: () => goTo(this, 'TeamSelect', {}) };
+    const menu = { label: this.text.back, onPress: () => goTo(this, 'Menu') };
     if (data.seed === undefined) return [menu];
     const repeat = {
       label: this.text.repeatSeed,
-      onPress: () => this.scene.start('TeamSelect', { seed: data.seed }),
+      onPress: () => goTo(this, 'TeamSelect', { seed: data.seed }),
     };
     return [repeat, newRun, menu];
   }
@@ -74,7 +85,7 @@ export class GameOver extends Phaser.Scene {
     const portraits = createPortraitLoader(this, pokedex.typeChart);
     const { portraitSize, portraitGap, teamY } = LAYOUT;
     const rowWidth = teamIds.length * (portraitSize + portraitGap) - portraitGap;
-    const firstX = (this.scale.width - rowWidth) / 2 + portraitSize / 2;
+    const firstX = (VIEW.width - rowWidth) / 2 + portraitSize / 2;
     teamIds.forEach((pokemonId, index) => {
       const x = firstX + index * (portraitSize + portraitGap);
       portraits.request(pokedex.getPokemon(pokemonId), (textureKey) =>

@@ -7,7 +7,10 @@ export function openPause(scene) {
   if (!scene.scene.isActive() || scene.locked) return;
   scene.scene.pause();
   scene.scene.pause(HUD_SCENE);
-  scene.scene.launch(PAUSE_SCENE, { returnTo: scene.scene.key });
+  scene.scene.launch(PAUSE_SCENE, {
+    returnTo: scene.scene.key,
+    onAbandon: () => scene.flow?.abandon(),
+  });
 }
 
 export function pauseOnBlur(scene) {

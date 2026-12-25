@@ -5,9 +5,9 @@ import { listenNavigation, listenSlotKeys } from '../../platform/input.js';
 import { createCardView } from '../recruit/cardView.js';
 import { createReplaceView } from '../recruit/replaceView.js';
 import { RECRUIT_CARD_SCENE } from '../run/recruiting.js';
+import { addDim } from '../ui/kit/overlay.js';
+import { DURATIONS } from '../ui/theme.js';
 
-const DIM = { color: 0x000000, alpha: 0.6 };
-const OPEN_MS = 280;
 const OPEN_EASE = 'Back.easeOut';
 
 export class RecruitCard extends Phaser.Scene {
@@ -26,8 +26,7 @@ export class RecruitCard extends Phaser.Scene {
   }
 
   create() {
-    const { width, height } = this.scale;
-    this.add.rectangle(0, 0, width, height, DIM.color, DIM.alpha).setOrigin(0);
+    addDim(this);
     this.showCard();
     this.listenKeys();
   }
@@ -53,7 +52,12 @@ export class RecruitCard extends Phaser.Scene {
 
   openAnimated(container) {
     container.setScale(0, 1);
-    this.tweens.add({ targets: container, scaleX: 1, duration: OPEN_MS, ease: OPEN_EASE });
+    this.tweens.add({
+      targets: container,
+      scaleX: 1,
+      duration: DURATIONS.cardOpen,
+      ease: OPEN_EASE,
+    });
   }
 
   showCard() {

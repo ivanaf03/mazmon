@@ -1,0 +1,42 @@
+import Phaser from 'phaser';
+import { ALL_DOORS_MASK } from '../rooms/place.js';
+
+export const TEST_SETUP_KEY = 'testRoomSetup';
+export const DOOR_COMBINATIONS = ALL_DOORS_MASK + 1;
+
+export function defaultSetup(balance) {
+  const { player, enemy } = balance;
+  return {
+    playerId: player.pokemonId,
+    enemyId: enemy.pokemonId,
+    enemyCount: enemy.count,
+    immortal: true,
+    roomId: null,
+    environmentId: null,
+    doorMask: ALL_DOORS_MASK,
+    bossId: null,
+    bossFloor: 1,
+    secondPhase: false,
+    immortalPlayer: true,
+  };
+}
+
+export function setupChoices(pokedex) {
+  return {
+    pokemonIds: pokedex.allPokemon().map((pokemon) => pokemon.id),
+    roomIds: [null, ...pokedex.allRooms().map((room) => room.id)],
+    environmentIds: [null, ...pokedex.allEnvironments().map((environment) => environment.id)],
+    bossIds: [
+      null,
+      ...pokedex
+        .allBosses()
+        .map((boss) => boss.pokemonId)
+        .sort((first, second) => first - second),
+    ],
+    floorIds: pokedex.allFloors().map((floor) => floor.id),
+  };
+}
+
+export function stepThrough(options, current, step) {
+  return options[Phaser.Math.Wrap(options.indexOf(current) + step, 0, options.length)];
+}

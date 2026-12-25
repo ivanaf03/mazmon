@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { DEFAULT_FILTERS, SORT_KEYS } from '../../core/wiki/query.js';
-import { createButton } from '../ui/button.js';
 import { fillTemplate } from '../ui/format.js';
-import { COLORS, FILLS, TEXT_STYLES } from '../ui/style.js';
+import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
+import { COLORS, FILLS, TEXT_STYLES } from '../ui/theme.js';
 
 const TOP_LEFT = [0, 0];
 const SEARCH_MAX_LENGTH = 14;
@@ -17,6 +17,7 @@ const LAYOUT = {
   searchWidth: 264,
   searchHeight: 14,
   searchPadding: 3,
+  searchBorder: 1,
 };
 
 function isPrintable(event) {
@@ -32,6 +33,7 @@ function createSearchField(scene, x, y) {
   const box = scene.add
     .rectangle(x, y, searchWidth, searchHeight, FILLS.field)
     .setOrigin(0)
+    .setStrokeStyle(LAYOUT.searchBorder, FILLS.border)
     .setInteractive({ useHandCursor: true });
   const label = scene.add.text(x + searchPadding, y, '', TEXT_STYLES.body);
   return { box, label };
@@ -51,7 +53,7 @@ export function createFilterBar(scene, config) {
     sort: (sort) => wikiText.sorts[sort],
   };
   let filters = { ...DEFAULT_FILTERS };
-  let typing = false;
+  let typing = config.startTyping ?? false;
 
   const cycleButton = (key, buttonX) =>
     createButton(scene, {
@@ -59,6 +61,7 @@ export function createFilterBar(scene, config) {
       y,
       label: '',
       origin: TOP_LEFT,
+      variant: BUTTON_VARIANTS.plain,
       onPress: () => update({ [key]: nextChoice(choices[key], filters[key]) }),
     });
   const buttons = {
@@ -71,6 +74,7 @@ export function createFilterBar(scene, config) {
     y,
     label: wikiText.filters.clear,
     origin: TOP_LEFT,
+    variant: BUTTON_VARIANTS.plain,
     onPress: () => clear(),
   });
   const count = scene.add.text(x + LAYOUT.countRight, y, '', TEXT_STYLES.muted).setOrigin(1, 0);
@@ -85,6 +89,7 @@ export function createFilterBar(scene, config) {
     const value = typing ? `${filters.search}${CARET}` : filters.search;
     search.label.setText(fillTemplate(wikiText.filters.search, { value }));
     search.label.setColor(typing ? COLORS.highlight : COLORS.text);
+    search.box.setStrokeStyle(LAYOUT.searchBorder, typing ? FILLS.focus : FILLS.border);
   }
 
   function update(changes) {

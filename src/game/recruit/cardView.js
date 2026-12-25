@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
-import { createButton } from '../ui/button.js';
 import { fillTemplate } from '../ui/format.js';
-import { FILLS, TEXT_STYLES } from '../ui/style.js';
+import { createButton } from '../ui/kit/button.js';
+import { drawPanel } from '../ui/kit/panel.js';
+import { TEXT_STYLES } from '../ui/theme.js';
+import { VIEW } from '../ui/viewport.js';
 import { COLUMN_HEIGHT, createPokemonColumn } from './pokemonColumn.js';
 
 const PANEL = { width: 200, height: 256 };
@@ -17,6 +19,8 @@ const LAYOUT = {
   textWidth: 188,
 };
 const FRAME_LINE_WIDTH = 1;
+const RARITY_INSET = 2;
+const BUTTON_WIDTH = 80;
 const ATTACK_SEPARATOR = ' · ';
 
 function colorString(color) {
@@ -47,9 +51,10 @@ function createLines(scene, config) {
 
 export function createCardView(scene, config) {
   const { pokemon, health, rarityColor, typeChart, text, choices } = config;
-  const { width, height } = scene.scale;
-  const panel = scene.add
-    .rectangle(0, 0, PANEL.width, PANEL.height, FILLS.panel)
+  const area = { x: -PANEL.width / 2, y: TOP, width: PANEL.width, height: PANEL.height };
+  const panel = drawPanel(scene.add.graphics(), area);
+  const rarityFrame = scene.add
+    .rectangle(0, 0, PANEL.width - RARITY_INSET * 2, PANEL.height - RARITY_INSET * 2)
     .setStrokeStyle(FRAME_LINE_WIDTH, rarityColor);
   const column = scene.add.container(
     0,
@@ -60,29 +65,30 @@ export function createCardView(scene, config) {
     createButton(scene, {
       x: (index - (choices.length - 1) / 2) * LAYOUT.buttonsSpacing,
       y: LAYOUT.buttonsY,
+      width: BUTTON_WIDTH,
       label: choice.label,
       onPress: choice.onPress,
-      onOver: () => focus(index),
-      onOut: () => focus(focused),
+      onHover: () => focus(index),
     }),
   );
-  const container = scene.add.container(width / 2, height / 2, [
+  const container = scene.add.container(VIEW.width / 2, VIEW.height / 2, [
     panel,
+    rarityFrame,
     column,
     ...createLines(scene, config),
-    ...buttons.map((button) => button.object),
+    ...buttons.flatMap((button) => button.parts),
   ]);
   let focused = 0;
 
   function focus(index) {
     focused = Phaser.Math.Wrap(index, 0, buttons.length);
-    buttons.forEach((button, buttonIndex) => button.setHighlighted(buttonIndex === focused));
+    buttons.forEach((button, buttonIndex) => button.setFocused(buttonIndex === focused));
   }
 
   focus(0);
   return {
     container,
     move: (step) => focus(focused + step),
-    confirm: () => choices[focused].onPress(),
+    confirm: () => buttons[focused].press(),
   };
 }

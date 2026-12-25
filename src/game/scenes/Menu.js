@@ -1,16 +1,27 @@
 import Phaser from 'phaser';
+import { pickOne } from '../../core/random/pick.js';
+import { createRandom } from '../../core/random/rng.js';
+import { seedFromTime } from '../../core/random/seed.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
+import { RUN_RESULTS } from '../../core/stats/playerStats.js';
+import { queueBiomeTiles } from '../assets/biomeTiles.js';
 import { MUSIC_TRACKS } from '../audio/soundEvents.js';
-import { openConfirmDialog } from '../ui/confirmDialog.js';
+import { createDungeonBackdrop } from '../menu/dungeonBackdrop.js';
+import { recordRunEnd } from '../run/runRecord.js';
 import { fillTemplate } from '../ui/format.js';
-import { createOptionList } from '../ui/optionList.js';
+import { openDialog } from '../ui/kit/dialog.js';
+import { createList } from '../ui/kit/list.js';
+import { createPanel } from '../ui/kit/panel.js';
+import { goTo } from '../ui/sceneTransition.js';
 import { watchStorageWarning } from '../ui/storageWarning.js';
-import { TEXT_STYLES } from '../ui/style.js';
+import { DURATIONS, LOGO, SPACING } from '../ui/theme.js';
+import { VIEW } from '../ui/viewport.js';
 
-const TITLE_Y = 56;
-const SUMMARY_Y = 88;
-const FIRST_OPTION_Y = 118;
-const OPTION_SPACING = 20;
+const LAYOUT = { titleY: 44, panelTop: 84, optionWidth: 150, optionSpacing: 20 };
+const PANEL_PADDING = SPACING.medium;
+const TITLE_FLOAT = { distance: 2, ease: 'Sine.easeInOut' };
+const BACKDROP_CHANNEL = 'backdrop';
+const FOREVER = -1;
 
 export class Menu extends Phaser.Scene {
   constructor() {
@@ -23,41 +34,80 @@ export class Menu extends Phaser.Scene {
     this.pokedex = this.registry.get('pokedex');
     const saved = this.registry.get('saves').load(SAVE_KINDS.run);
     this.savedSession = saved ? this.registry.get('floorPlanner').resume(saved) : null;
+    this.random = createRandom(seedFromTime(Date.now()));
+    this.environment = pickOne(
+      this.pokedex.allEnvironments(),
+      this.random.channel(BACKDROP_CHANNEL),
+    );
   }
 
   preload() {
     this.audio.queueMusic(this.load, MUSIC_TRACKS.menu);
+    queueBiomeTiles(this, [this.environment], this.registry.get('roomLayout').tileSize);
   }
 
   create() {
-    const text = this.text.menu;
-    const centerX = this.scale.width / 2;
-    this.add.text(centerX, TITLE_Y, text.title, TEXT_STYLES.title).setOrigin(0.5);
-    if (this.savedSession)
-      this.add
-        .text(centerX, SUMMARY_Y, this.summaryOf(this.savedSession.run), TEXT_STYLES.muted)
-        .setOrigin(0.5);
-    this.list = createOptionList(this, {
-      x: centerX,
-      y: FIRST_OPTION_Y,
-      spacing: OPTION_SPACING,
-      options: this.options(text),
+    createDungeonBackdrop(this, {
+      environment: this.environment,
+      layout: this.registry.get('roomLayout'),
+      roll: this.random.channel(BACKDROP_CHANNEL),
     });
+    this.addTitle();
+    this.addOptions();
     this.audio.playMusic(MUSIC_TRACKS.menu);
     watchStorageWarning(this, this.text.storageUnavailable);
   }
 
-  options(text) {
-    const devTools = this.registry.get('devTools');
+  addTitle() {
+    const centerX = VIEW.width / 2;
+    const title = this.add.image(centerX, LAYOUT.titleY, LOGO.key).setScale(LOGO.scale);
+    this.tweens.add({
+      targets: title,
+      y: LAYOUT.titleY - TITLE_FLOAT.distance,
+      duration: DURATIONS.titleFloat,
+      ease: TITLE_FLOAT.ease,
+      yoyo: true,
+      repeat: FOREVER,
+    });
+  }
+
+  addOptions() {
+    const options = this.options();
+    const centerX = VIEW.width / 2;
+    const firstY = LAYOUT.panelTop + PANEL_PADDING + LAYOUT.optionSpacing / 2;
+    createPanel(this, {
+      x: centerX - LAYOUT.optionWidth / 2 - PANEL_PADDING * 2,
+      y: LAYOUT.panelTop,
+      width: LAYOUT.optionWidth + PANEL_PADDING * 4,
+      height: options.length * LAYOUT.optionSpacing + PANEL_PADDING * 2,
+    });
+    this.list = createList(this, {
+      x: centerX,
+      y: firstY,
+      spacing: LAYOUT.optionSpacing,
+      width: LAYOUT.optionWidth,
+      options,
+    });
+  }
+
+  options() {
+    const { menu } = this.text;
+    const option = (key, onPress) => ({ label: menu[key], hint: menu.hints[key], onPress });
     return [
       ...(this.savedSession
-        ? [{ label: text.continue, onPress: () => this.scene.start('Dungeon', this.savedSession) }]
+        ? [
+            {
+              ...option('continue', () => goTo(this, 'Dungeon', this.savedSession)),
+              hint: this.summaryOf(this.savedSession.run),
+            },
+          ]
         : []),
-      { label: text.newRun, onPress: () => this.newRun() },
-      { label: text.wiki, onPress: () => this.scene.start('Wiki') },
-      { label: text.settings, onPress: () => this.scene.start('Settings', { returnTo: 'Menu' }) },
-      { label: text.credits, onPress: () => this.scene.start('Credits') },
-      ...(devTools ? [{ label: text.testRoom, onPress: () => this.scene.start('TestSetup') }] : []),
+      option('newRun', () => this.newRun()),
+      option('wiki', () => goTo(this, 'Wiki')),
+      option('stats', () => goTo(this, 'Stats')),
+      option('settings', () => goTo(this, 'Settings', { returnTo: 'Menu' })),
+      option('credits', () => goTo(this, 'Credits')),
+      option('testRoom', () => goTo(this, 'TestSetup')),
     ];
   }
 
@@ -70,19 +120,26 @@ export class Menu extends Phaser.Scene {
   }
 
   newRun() {
-    const startNew = () => this.scene.start('TeamSelect', {});
+    const startNew = () => goTo(this, 'TeamSelect', {});
     if (!this.savedSession) {
       startNew();
       return;
     }
     const text = this.text.menu;
     this.list.setEnabled(false);
-    openConfirmDialog(this, {
+    openDialog(this, {
       message: text.overwrite,
       confirmLabel: text.overwriteConfirm,
       cancelLabel: text.cancel,
-      onConfirm: startNew,
+      onConfirm: () => this.abandonSaved(startNew),
       onCancel: () => this.list.setEnabled(true),
     });
+  }
+
+  abandonSaved(then) {
+    this.registry.get('saves').remove(SAVE_KINDS.run);
+    recordRunEnd(this.registry, this.savedSession.run, RUN_RESULTS.abandoned);
+    this.savedSession = null;
+    then();
   }
 }

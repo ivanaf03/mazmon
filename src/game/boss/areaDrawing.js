@@ -1,6 +1,7 @@
 import { AREA_KINDS } from '../../core/combat/boss/areas.js';
 import { pointAt } from '../../core/combat/geometry.js';
 import { angleBetween } from '../../core/movement/direction.js';
+import { outlineLineStyle, underlineStyle } from '../attacks/outline.js';
 
 const FULL_TURN = Math.PI * 2;
 const QUARTER_TURN = Math.PI / 2;
@@ -28,6 +29,9 @@ function ringArc(graphics, ring, { inner, outer }) {
 export function fillRingBand(graphics, ring, band, { color, alpha }) {
   graphics.lineStyle(band.outer - band.inner, color, alpha);
   ringArc(graphics, ring, band);
+  outlineLineStyle(graphics, alpha);
+  ringArc(graphics, ring, { inner: band.inner, outer: band.inner });
+  ringArc(graphics, ring, { inner: band.outer, outer: band.outer });
 }
 
 const FILLERS = {
@@ -71,9 +75,13 @@ export function fillArea(graphics, area, style) {
   }
   graphics.fillStyle(style.color, style.alpha);
   FILLERS[area.kind](graphics, area);
+  outlineLineStyle(graphics, style.alpha);
+  STROKERS[area.kind](graphics, area);
 }
 
 export function strokeArea(graphics, area, { color, alpha, lineWidth }) {
+  underlineStyle(graphics, lineWidth, alpha);
+  STROKERS[area.kind](graphics, area);
   graphics.lineStyle(lineWidth, color, alpha);
   STROKERS[area.kind](graphics, area);
 }
@@ -83,10 +91,14 @@ export function drawShotMarks(
   { origin, angles, length, innerRadius },
   { color, alpha, lineWidth },
 ) {
+  const marks = angles.map((angle) => [
+    pointAt(origin, angle, innerRadius),
+    pointAt(origin, angle, innerRadius + length),
+  ]);
+  const strokeMarks = () =>
+    marks.forEach(([start, end]) => graphics.lineBetween(start.x, start.y, end.x, end.y));
+  underlineStyle(graphics, lineWidth, alpha);
+  strokeMarks();
   graphics.lineStyle(lineWidth, color, alpha);
-  for (const angle of angles) {
-    const start = pointAt(origin, angle, innerRadius);
-    const end = pointAt(origin, angle, innerRadius + length);
-    graphics.lineBetween(start.x, start.y, end.x, end.y);
-  }
+  strokeMarks();
 }

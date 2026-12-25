@@ -17,7 +17,9 @@ import { Hud } from '../game/scenes/Hud.js';
 import { Menu } from '../game/scenes/Menu.js';
 import { Pause } from '../game/scenes/Pause.js';
 import { RecruitCard } from '../game/scenes/RecruitCard.js';
+import { PokemonPicker } from '../game/scenes/PokemonPicker.js';
 import { Settings } from '../game/scenes/Settings.js';
+import { Stats } from '../game/scenes/Stats.js';
 import { TeamSelect } from '../game/scenes/TeamSelect.js';
 import { TestSetup } from '../game/scenes/TestSetup.js';
 import { Wiki } from '../game/scenes/Wiki.js';
@@ -25,12 +27,12 @@ import { WikiBiomes } from '../game/scenes/WikiBiomes.js';
 import { WikiBosses } from '../game/scenes/WikiBosses.js';
 import { WikiMoves } from '../game/scenes/WikiMoves.js';
 import { WikiTypes } from '../game/scenes/WikiTypes.js';
+import { installSceneTransitions } from '../game/ui/sceneTransition.js';
+import { COLORS } from '../game/ui/theme.js';
+import { canvasSizeFor, installViewport, zoomFor } from '../game/ui/viewport.js';
 import { assertSoundsListed, registerServices } from './services.js';
 
-const GAME_WIDTH = 480;
-const GAME_HEIGHT = 270;
 const CONTAINER_ID = 'game';
-const DEV_TOOLS = import.meta.env.DEV;
 const SEED_PARAMETER = 'seed';
 const MS_PER_SECOND = 1000;
 const LIST_SEPARATOR = '; ';
@@ -75,19 +77,18 @@ export function createGameConfig() {
   assertTraitsDescribed();
   assertBossPatternsFair();
   assertSoundsListed();
+  const canvasSize = canvasSizeFor(zoomFor(window.innerWidth, window.innerHeight));
   return {
     type: Phaser.AUTO,
     parent: CONTAINER_ID,
-    backgroundColor: '#000000',
+    backgroundColor: COLORS.background,
     pixelArt: true,
     disableContextMenu: true,
     scale: {
-      mode: Phaser.Scale.FIT,
+      mode: Phaser.Scale.NONE,
       autoCenter: Phaser.Scale.CENTER_BOTH,
-      width: GAME_WIDTH,
-      height: GAME_HEIGHT,
-      min: { width: GAME_WIDTH, height: GAME_HEIGHT },
-      snap: { width: GAME_WIDTH, height: GAME_HEIGHT },
+      width: canvasSize.width,
+      height: canvasSize.height,
     },
     physics: {
       default: 'arcade',
@@ -97,6 +98,7 @@ export function createGameConfig() {
       Boot,
       Menu,
       Wiki,
+      Stats,
       WikiTypes,
       WikiMoves,
       WikiBiomes,
@@ -109,7 +111,8 @@ export function createGameConfig() {
       Credits,
       Pause,
       Settings,
-      ...(DEV_TOOLS ? [TestSetup] : []),
+      TestSetup,
+      PokemonPicker,
     ],
     callbacks: {
       preBoot: (game) => {
@@ -117,13 +120,16 @@ export function createGameConfig() {
         game.registry.set('pokedex', pokedex);
         game.registry.set('roomLayout', roomLayout);
         game.registry.set('text', text);
-        game.registry.set('devTools', DEV_TOOLS);
         registerServices(game);
         game.registry.set(
           'floorPlanner',
           createFloorPlanner({ pokedex, balance, layout: roomLayout }),
         );
         game.registry.set('seedOverride', seedFromAddress());
+      },
+      postBoot: (game) => {
+        installViewport(game);
+        installSceneTransitions(game);
       },
     },
   };

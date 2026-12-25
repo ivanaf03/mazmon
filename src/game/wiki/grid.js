@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { pokemonNumber } from '../assets/pokemonSprites.js';
-import { FILLS, TEXT_STYLES } from '../ui/style.js';
+import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 
 const PORTRAIT_INSET = 2;
-const SELECTION_LINE_WIDTH = 1;
+const SELECTION_LINE_WIDTH = 2;
 const EMPTY_TEXTURE = '__DEFAULT';
 
 function createCell(scene, position, size, onPress) {
@@ -128,5 +128,6 @@ export function createWikiGrid(scene, config) {
     scrollBy: (rowDelta) => scrollTo(firstRow + rowDelta),
     moveSelection: (delta) =>
       selectIndex(Phaser.Math.Clamp(selected + delta, 0, entries.length - 1)),
+    selectId: (pokemonId) => selectIndex(entries.findIndex((pokemon) => pokemon.id === pokemonId)),
   };
 }

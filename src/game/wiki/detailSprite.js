@@ -6,7 +6,7 @@ import {
   spriteDataFor,
   textureKeyFor,
 } from '../assets/pokemonSprites.js';
-import { FILLS } from '../ui/style.js';
+import { FILLS } from '../ui/theme.js';
 
 const IDLE_ROW = 0;
 const MAX_SCALE = 2;

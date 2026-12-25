@@ -5,6 +5,8 @@ import { minimapCells } from '../../core/run/minimap.js';
 import {
   brokenTilesOf,
   clearRoom,
+  countBoss,
+  countDamage,
   countDefeat,
   countRecruit,
   decideAlly,
@@ -17,16 +19,22 @@ import {
 } from '../../core/run/runState.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { isMemberDefeated } from '../../core/run/team.js';
+import { RUN_RESULTS } from '../../core/stats/playerStats.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { placeExit } from '../rooms/exitMarker.js';
 import { feetOf } from '../rooms/navigator.js';
 import { lockAndFadeOut } from '../rooms/transition.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
+import { recordRunEnd } from './runRecord.js';
 
 export const HUD_SCENE = 'Hud';
 export const HUD_KEYS = Object.freeze({ room: 'hudRoom', team: 'hudTeam' });
-export const RUN_OUTCOMES = Object.freeze({ victory: 'victory', defeat: 'defeat' });
+export const RUN_OUTCOMES = Object.freeze({
+  victory: RUN_RESULTS.victory,
+  defeat: RUN_RESULTS.defeat,
+});
+const ENEMY_TEAM = 'enemy';
 const OUTCOME_SOUNDS = { victory: SOUND_EVENTS.victory, defeat: SOUND_EVENTS.defeat };
 
 const FULL_PERCENT = 100;
@@ -122,9 +130,14 @@ export function createRunFlow(scene, context) {
     };
   }
 
-  function finish(outcome) {
+  function endRun(result) {
     captureProgress();
     saves.remove(SAVE_KINDS.run);
+    recordRunEnd(scene.registry, run, result);
+  }
+
+  function finish(outcome) {
+    endRun(outcome);
     audio.stopMusic();
     audio.play(OUTCOME_SOUNDS[outcome]);
     lockAndFadeOut(scene, fadeMs, () => closeRun(scene, 'GameOver', summaryOf(outcome)));
@@ -167,12 +180,18 @@ export function createRunFlow(scene, context) {
       visit.planned.ally === null || isAllyDecided(run, cell) ? null : visit.planned.ally,
     decideAlly: (recruited) => {
       run = decideAlly(run, cell);
-      if (recruited) run = countRecruit(run);
+      if (recruited) run = countRecruit(run, visit.planned.ally);
       captureProgress();
       saveRun();
     },
     countDefeat: () => {
       run = countDefeat(run);
+    },
+    countBoss: () => {
+      run = countBoss(run);
+    },
+    countDamage: (targetTeam, amount) => {
+      run = countDamage(run, targetTeam === ENEMY_TEAM ? { dealt: amount } : { taken: amount });
     },
     onBreak: (removal) => {
       run = recordBroken(run, cell, removalKeys(room.model, removal));
@@ -185,5 +204,6 @@ export function createRunFlow(scene, context) {
       publishRoom();
     },
     onDefeat: () => finish(RUN_OUTCOMES.defeat),
+    abandon: () => endRun(RUN_RESULTS.abandoned),
   };
 }

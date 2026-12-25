@@ -21,8 +21,9 @@ export function createRun({ seed, startCell, team }) {
     floor: 1,
     ...freshFloor(startCell),
     team,
+    roster: team.members.map((member) => member.pokemonId),
     rolls: {},
-    stats: { defeated: 0, recruited: 0 },
+    stats: { defeated: 0, recruited: 0, bosses: 0, damageDealt: 0, damageTaken: 0 },
     elapsedMs: 0,
   };
 }
@@ -31,12 +32,27 @@ export function recordProgress(run, { team, rolls, elapsedMs }) {
   return { ...run, team, rolls, elapsedMs };
 }
 
-export function countDefeat(run) {
-  return { ...run, stats: { ...run.stats, defeated: run.stats.defeated + 1 } };
+function addToStats(run, changes) {
+  const stats = Object.fromEntries(
+    Object.entries(changes).map(([key, amount]) => [key, run.stats[key] + amount]),
+  );
+  return { ...run, stats: { ...run.stats, ...stats } };
 }
 
-export function countRecruit(run) {
-  return { ...run, stats: { ...run.stats, recruited: run.stats.recruited + 1 } };
+export function countDefeat(run) {
+  return addToStats(run, { defeated: 1 });
+}
+
+export function countRecruit(run, pokemonId) {
+  return { ...addToStats(run, { recruited: 1 }), roster: withUnique(run.roster, pokemonId) };
+}
+
+export function countBoss(run) {
+  return addToStats(run, { bosses: 1 });
+}
+
+export function countDamage(run, { dealt = 0, taken = 0 }) {
+  return addToStats(run, { damageDealt: dealt, damageTaken: taken });
 }
 
 export function enterRoom(run, cell) {

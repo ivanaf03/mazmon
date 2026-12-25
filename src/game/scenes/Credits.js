@@ -3,7 +3,9 @@ import { listenNavigation } from '../../platform/input.js';
 import { CREDIT_KINDS, creditEntries } from '../credits/creditEntries.js';
 import { addBackControl } from '../ui/backControl.js';
 import { fillTemplate } from '../ui/format.js';
-import { COLORS, FILLS, TEXT_STYLES } from '../ui/style.js';
+import { goTo } from '../ui/sceneTransition.js';
+import { FILLS, TEXT_STYLES } from '../ui/theme.js';
+import { VIEW } from '../ui/viewport.js';
 
 const CREDITS_KEY = 'credits';
 const CREDITS_URL = 'assets/CREDITS.md';
@@ -14,7 +16,7 @@ const LAYOUT = {
   bottomBand: 18,
   entryGap: 4,
   headingGap: 10,
-  back: { x: 476, y: 0, origin: [1, 0] },
+  back: { x: 476, y: 2, origin: [1, 0] },
 };
 const SCROLL_STEP = 24;
 const BAND_DEPTH = 10;
@@ -45,8 +47,7 @@ export class Credits extends Phaser.Scene {
 
   addCredit(entry, y) {
     if (entry.kind === CREDIT_KINDS.heading) {
-      const style = { ...TEXT_STYLES.body, color: COLORS.highlight };
-      return this.addEntry(entry.text, style, y + LAYOUT.headingGap);
+      return this.addEntry(entry.text, TEXT_STYLES.accent, y + LAYOUT.headingGap);
     }
     if (entry.kind === CREDIT_KINDS.names) {
       const title = fillTemplate(this.text.credits.spriteArtists, { count: entry.names.length });
@@ -57,7 +58,7 @@ export class Credits extends Phaser.Scene {
   }
 
   addEntry(line, style, y) {
-    const width = this.scale.width - LAYOUT.margin * 2;
+    const width = VIEW.width - LAYOUT.margin * 2;
     const text = this.add.text(LAYOUT.margin, y, line, {
       ...style,
       wordWrap: { width },
@@ -68,17 +69,18 @@ export class Credits extends Phaser.Scene {
   }
 
   drawFrame() {
-    const { width, height } = this.scale;
+    const { width, height } = VIEW;
     this.add.rectangle(0, 0, width, LAYOUT.bandHeight, FILLS.panel).setOrigin(0);
+    this.add.rectangle(0, LAYOUT.bandHeight, width, 1, FILLS.divider).setOrigin(0);
     this.add
       .rectangle(0, height - LAYOUT.bottomBand, width, LAYOUT.bottomBand, FILLS.panel)
       .setOrigin(0);
-    this.add.text(LAYOUT.margin, 0, this.text.credits.title, TEXT_STYLES.body);
+    this.add.text(LAYOUT.margin, 2, this.text.credits.title, TEXT_STYLES.accent);
     this.add.text(width / 2, height, this.text.credits.help, TEXT_STYLES.muted).setOrigin(0.5, 1);
     addBackControl(this, {
       ...LAYOUT.back,
       label: this.text.back,
-      onBack: () => this.scene.start('Menu'),
+      onBack: () => goTo(this, 'Menu'),
     });
     this.children.list
       .filter((child) => child !== this.content)
@@ -86,7 +88,7 @@ export class Credits extends Phaser.Scene {
   }
 
   scrollBy(amount) {
-    const visible = this.scale.height - LAYOUT.top - LAYOUT.bottomBand;
+    const visible = VIEW.height - LAYOUT.top - LAYOUT.bottomBand;
     const lowest = Math.min(LAYOUT.top, LAYOUT.top - (this.contentHeight - visible));
     this.content.y = Phaser.Math.Clamp(this.content.y - amount, lowest, LAYOUT.top);
   }

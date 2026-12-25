@@ -4,9 +4,10 @@ import { RUN_CLOCK_KEY } from '../run/runClock.js';
 import { HUD_KEYS, HUD_SCENE } from '../run/runFlow.js';
 import { fillTemplate } from '../ui/format.js';
 import { drawMinimap, minimapSize } from '../ui/minimap.js';
-import { SIDE_PANEL_WIDTH, TEXT_STYLES } from '../ui/style.js';
+import { SIDE_PANEL_WIDTH, TEXT_STYLES } from '../ui/theme.js';
 import { watchStorageWarning } from '../ui/storageWarning.js';
 import { createTeamPanel } from '../ui/teamPanel.js';
+import { VIEW } from '../ui/viewport.js';
 
 const MARGIN = 2;
 const TEAM_PANEL_TOP = 14;
@@ -21,7 +22,7 @@ export class Hud extends Phaser.Scene {
     const balance = this.registry.get('balance');
     const text = this.registry.get('text');
     this.text = text.run;
-    const titleX = SIDE_PANEL_WIDTH + (this.scale.width - SIDE_PANEL_WIDTH) / 2;
+    const titleX = SIDE_PANEL_WIDTH + (VIEW.width - SIDE_PANEL_WIDTH) / 2;
     this.title = this.add.text(titleX, 0, '', TEXT_STYLES.body).setOrigin(0.5, 0);
     this.minimap = this.add.graphics();
     this.portraits = createPortraitLoader(this, pokedex.typeChart);
@@ -59,7 +60,7 @@ export class Hud extends Phaser.Scene {
     if (!room) return;
     const floor = fillTemplate(this.text.floor, { floor: room.floor });
     this.title.setText(fillTemplate(this.text.title, { floor, room: room.name }));
-    const origin = { x: MARGIN, y: this.scale.height - MARGIN - minimapSize(room.grid).height };
+    const origin = { x: MARGIN, y: VIEW.height - MARGIN - minimapSize(room.grid).height };
     drawMinimap(this.minimap, room, origin);
   }
 }

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { FILLS, SIDE_PANEL_WIDTH, TEXT_STYLES } from '../ui/style.js';
+import { FILLS, SIDE_PANEL_WIDTH, TEXT_STYLES } from '../ui/theme.js';
+import { VIEW } from '../ui/viewport.js';
 
 const LAYOUT = { bandHeight: 64, accentHeight: 2, titleOffsetY: -8, hintOffsetY: 18, depth: 1300 };
 const OPEN_MS = 180;
@@ -8,9 +9,9 @@ const BAND_ALPHA = 0.85;
 const OPEN_EASE = 'Back.easeOut';
 
 function introParts(scene, { title, hint }) {
-  const centerX = SIDE_PANEL_WIDTH + (scene.scale.width - SIDE_PANEL_WIDTH) / 2;
-  const centerY = scene.scale.height / 2;
-  const width = scene.scale.width - SIDE_PANEL_WIDTH;
+  const centerX = SIDE_PANEL_WIDTH + (VIEW.width - SIDE_PANEL_WIDTH) / 2;
+  const centerY = VIEW.height / 2;
+  const width = VIEW.width - SIDE_PANEL_WIDTH;
   const { bandHeight, accentHeight, titleOffsetY, hintOffsetY, depth } = LAYOUT;
   const accentY = bandHeight / 2;
   return [

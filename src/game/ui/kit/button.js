@@ -1,0 +1,141 @@
+import Phaser from 'phaser';
+import { COLORS, DURATIONS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
+
+export const BUTTON_VARIANTS = Object.freeze({ framed: 'framed', plain: 'plain' });
+
+const CENTERED = [0.5, 0.5];
+const PADDING = {
+  framed: { x: SPACING.medium, y: SPACING.tiny },
+  plain: { x: SPACING.tiny, y: 0 },
+};
+const MARKER = { width: 4, height: 6, gap: SPACING.small };
+const PRESS_OFFSET = 1;
+const BORDER_WIDTH = 1;
+const INVISIBLE = 0;
+const UNDERLINE_HEIGHT = 1;
+
+const LOOKS = {
+  normal: { fill: FILLS.panel, border: FILLS.border, color: COLORS.text, underline: false },
+  hover: { fill: FILLS.raised, border: FILLS.frame, color: COLORS.text, underline: true },
+  focus: { fill: FILLS.raised, border: FILLS.focus, color: COLORS.highlight, underline: true },
+  pressed: { fill: FILLS.pressed, border: FILLS.focus, color: COLORS.highlight, underline: true },
+  disabled: { fill: FILLS.field, border: FILLS.field, color: COLORS.disabled, underline: false },
+};
+
+function lookOf(flags) {
+  if (flags.disabled) return LOOKS.disabled;
+  if (flags.pressed) return LOOKS.pressed;
+  if (flags.focused) return LOOKS.focus;
+  if (flags.hovered) return LOOKS.hover;
+  return LOOKS.normal;
+}
+
+function createParts(scene, config) {
+  const box = scene.add.rectangle(0, 0, 1, 1).setOrigin(0);
+  const underline = scene.add.rectangle(0, 0, 0, UNDERLINE_HEIGHT).setOrigin(0);
+  const marker = scene.add.triangle(0, 0, 0, 0, MARKER.width, MARKER.height / 2, 0, MARKER.height);
+  marker.setFillStyle(FILLS.focus);
+  const text = scene.add.text(0, 0, config.label, config.style ?? TEXT_STYLES.body).setOrigin(0.5);
+  const parts = { box, underline, marker, text };
+  Object.values(parts).forEach((part) => part.setDepth(config.depth));
+  return parts;
+}
+
+function layoutParts(parts, config) {
+  const { box, underline, marker, text } = parts;
+  const padding = PADDING[config.variant];
+  const width = config.width ?? text.width + padding.x * 2;
+  const height = text.height + padding.y * 2;
+  const left = config.x - width * config.origin[0];
+  const top = config.y - height * config.origin[1];
+  box.setPosition(left, top).setSize(width, height);
+  text.setPosition(left + width / 2, top + height / 2);
+  underline.setPosition(text.x - text.width / 2, top + height - UNDERLINE_HEIGHT);
+  underline.setSize(text.width, UNDERLINE_HEIGHT);
+  marker.setPosition(left - MARKER.gap - MARKER.width, top + height / 2 - MARKER.height / 2);
+  marker.setOrigin(0);
+}
+
+function definedEntries(config) {
+  return Object.fromEntries(Object.entries(config).filter(([, value]) => value !== undefined));
+}
+
+export function createButton(scene, config) {
+  const settings = {
+    variant: BUTTON_VARIANTS.framed,
+    origin: CENTERED,
+    depth: 0,
+    ...definedEntries(config),
+  };
+  const parts = createParts(scene, settings);
+  const { box, underline, marker, text } = parts;
+  layoutParts(parts, settings);
+  const flags = { hovered: false, focused: false, pressed: false, disabled: false };
+  const framed = settings.variant === BUTTON_VARIANTS.framed;
+
+  function render() {
+    const look = lookOf(flags);
+    box.setFillStyle(look.fill, framed ? 1 : INVISIBLE);
+    if (framed) box.setStrokeStyle(BORDER_WIDTH, look.border);
+    text.setColor(look.color);
+    text.y = box.y + box.height / 2 + (flags.pressed ? PRESS_OFFSET : 0);
+    marker.setVisible(flags.focused && !flags.disabled);
+    underline.setFillStyle(look.border).setVisible(!framed && look.underline);
+  }
+
+  function set(changes) {
+    Object.assign(flags, changes);
+    render();
+  }
+
+  function press() {
+    if (flags.disabled) return;
+    set({ pressed: true });
+    scene.time.delayedCall(DURATIONS.press, () => {
+      if (!box.active) return;
+      set({ pressed: false });
+      settings.onPress?.();
+    });
+  }
+
+  box.setInteractive({ useHandCursor: true });
+  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
+    set({ hovered: true });
+    settings.onHover?.();
+  });
+  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => set({ hovered: false, pressed: false }));
+  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+    if (!flags.disabled) set({ pressed: true });
+  });
+  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+    if (!flags.pressed) return;
+    set({ pressed: false });
+    settings.onPress?.();
+  });
+  render();
+
+  return {
+    parts: Object.values(parts),
+    press,
+    setFocused: (focused) => set({ focused }),
+    setDisabled(disabled) {
+      set({ disabled, pressed: false });
+      if (disabled) box.disableInteractive();
+      else box.setInteractive({ useHandCursor: true });
+    },
+    setLabel(label) {
+      text.setText(label);
+      layoutParts(parts, settings);
+      render();
+    },
+    isDisabled: () => flags.disabled,
+    bounds: () => box.getBounds(),
+    width: () => box.width,
+    setVisible(visible) {
+      [box, text].forEach((part) => part.setVisible(visible));
+      if (!visible) [underline, marker].forEach((part) => part.setVisible(false));
+      else render();
+    },
+    destroy: () => Object.values(parts).forEach((part) => part.destroy()),
+  };
+}
