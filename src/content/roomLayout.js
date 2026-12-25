@@ -3,8 +3,8 @@ function doorTiles(positions, wallPieces) {
 }
 
 export const roomLayout = {
-  widthInTiles: 25,
-  heightInTiles: 15,
+  widthInTiles: 35,
+  heightInTiles: 21,
   tileSize: 16,
   tilesetName: 'room-template',
   tileLayers: ['floor', 'walls', 'obstacles'],
@@ -13,9 +13,42 @@ export const roomLayout = {
   outerLayer: 'walls',
   breakableLayer: 'obstacles',
   spawnNames: { enemy: 'enemy', boss: 'boss', exit: 'exit' },
-  roomClasses: ['combat', 'start', 'rest', 'boss'],
+  slotName: 'slot',
+  roomClasses: ['combat', 'start', 'rest', 'guardian', 'boss'],
   combatClass: 'combat',
-  enemySpawns: { min: 6, max: 8 },
+  enemySpawns: { min: 10, max: 14 },
+  slots: {
+    min: 6,
+    max: 9,
+    sizes: [
+      { width: 3, height: 3 },
+      { width: 5, height: 3 },
+      { width: 5, height: 5 },
+    ],
+  },
+  pieceTags: ['cover', 'block', 'hazard', 'breakable', 'decoration'],
+  pieceLegend: {
+    r: { layer: 'obstacles', pieces: [24], solid: true },
+    b: { layer: 'obstacles', pieces: [25], solid: true },
+    '[': { layer: 'obstacles', pieces: [26], solid: false },
+    ']': { layer: 'obstacles', pieces: [27], solid: false },
+    '{': { layer: 'obstacles', pieces: [32], solid: true },
+    '}': { layer: 'obstacles', pieces: [33], solid: true },
+    d: { layer: 'obstacles', pieces: [28], solid: false },
+    '~': { layer: 'floor', pieces: [29, 30], solid: true },
+    '#': { layer: 'walls', pieces: [8], solid: true },
+  },
+  pathPieces: [4, 5, 7, 22],
+  decorationPiece: 28,
+  emptyCell: '.',
+  mirrorSwaps: {
+    horizontal: { '[': ']', ']': '[', '{': '}', '}': '{' },
+    vertical: { '[': '{', '{': '[', ']': '}', '}': ']' },
+  },
+  treeParts: { topLeft: '[', topRight: ']', bottomLeft: '{', bottomRight: '}' },
+  wallTiles: { fill: 8, top: 12, left: 11, right: 10, front: [16, 17] },
+  pathWidth: 2,
+  interior: { left: 1, top: 2, right: 33, bottom: 19 },
   doorClearance: 2,
   spawnDoorDistance: 3,
   previewPieces: [0, 24, 29],
@@ -35,9 +68,9 @@ export const roomLayout = {
     north: {
       tiles: doorTiles(
         [
-          [11, 1],
-          [12, 1],
-          [13, 1],
+          [16, 1],
+          [17, 1],
+          [18, 1],
         ],
         [16, 17, 16],
       ),
@@ -48,9 +81,9 @@ export const roomLayout = {
     east: {
       tiles: doorTiles(
         [
-          [24, 6],
-          [24, 7],
-          [24, 8],
+          [34, 9],
+          [34, 10],
+          [34, 11],
         ],
         [11, 11, 11],
       ),
@@ -61,9 +94,9 @@ export const roomLayout = {
     south: {
       tiles: doorTiles(
         [
-          [11, 14],
-          [12, 14],
-          [13, 14],
+          [16, 20],
+          [17, 20],
+          [18, 20],
         ],
         [12, 12, 12],
       ),
@@ -74,9 +107,9 @@ export const roomLayout = {
     west: {
       tiles: doorTiles(
         [
-          [0, 6],
-          [0, 7],
-          [0, 8],
+          [0, 9],
+          [0, 10],
+          [0, 11],
         ],
         [10, 10, 10],
       ),

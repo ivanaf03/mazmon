@@ -9,19 +9,18 @@ const AREA_SHAPE = 'area';
 const PROJECTILE_SHAPE = 'projectile';
 const OBSTACLE_RULES = { passes: 'pass', blocked: 'block' };
 
-export function bossMaxHealth(healthRating, floor, { formulas, health }) {
-  const floorMultiplier = 1 + health.perFloor * (floor - 1);
+export function bossMaxHealth(healthRating, floorMultiplier, { formulas, health }) {
   return Math.round(
     enemyMaxHealth(healthRating, formulas) * health.enemyMultiplier * floorMultiplier,
   );
 }
 
-export function createBossCombatant(pokemon, { floor, formulas, boss }) {
+export function createBossCombatant(pokemon, { healthMultiplier, formulas, boss }) {
   const combatant = createCombatant({ pokemon, role: BOSS_ROLE }, formulas);
   return {
     ...combatant,
     health: createHealth(
-      bossMaxHealth(pokemon.stats.health, floor, { formulas, health: boss.health }),
+      bossMaxHealth(pokemon.stats.health, healthMultiplier, { formulas, health: boss.health }),
     ),
   };
 }
@@ -80,9 +79,13 @@ export function slowestSpeedOf(formulas, rating) {
   return playerSpeed(rating, formulas);
 }
 
-export function bossPhaseRules(defaults, overrides) {
+function scaledWait(phase, waitMultiplier) {
+  return { ...phase, waitMs: Math.round(phase.waitMs * waitMultiplier) };
+}
+
+export function bossPhaseRules(defaults, overrides, waitMultiplier = 1) {
   return {
-    first: { ...defaults.first, ...overrides.first },
-    second: { ...defaults.second, ...overrides.second },
+    first: scaledWait({ ...defaults.first, ...overrides.first }, waitMultiplier),
+    second: scaledWait({ ...defaults.second, ...overrides.second }, waitMultiplier),
   };
 }

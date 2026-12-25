@@ -10,6 +10,10 @@ export function healHealth(health, amount) {
   return { ...health, current: Math.min(health.max, health.current + amount) };
 }
 
+export function cappedHit(amount, health, maxRatio) {
+  return Math.min(amount, Math.ceil(health.max * maxRatio));
+}
+
 export function isDead(health) {
   return health.current === 0;
 }

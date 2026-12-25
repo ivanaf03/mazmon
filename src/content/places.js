@@ -1,5 +1,6 @@
 import { SEPARATOR, filesIn, readFolder, validate } from './readFiles.js';
 import { roomPropertiesOf, roomSchema } from './roomSchema.js';
+import { balance } from './balance.js';
 import { environmentSchema, floorSchema } from './schemas.js';
 
 const ENVIRONMENTS_FOLDER = 'environments/';
@@ -29,10 +30,27 @@ function checkFloor({ value, location }, index, { environmentsById, errors }) {
   }
 }
 
+function damageFactor(attackRating) {
+  const { base, perAttack, ratingScale } = balance.formulas.damage;
+  return base + (perAttack * attackRating) / ratingScale;
+}
+
+function checkDamageGrowth(entry, previous, errors) {
+  if (!previous) return;
+  const growth = damageFactor(entry.value.damageCap) / damageFactor(previous.value.damageCap);
+  if (growth <= 1 + balance.difficulty.maxDamageGrowth) return;
+  errors.push(
+    `${entry.location}${SEPARATOR}damageCap: Enemy damage grows too fast from the floor before`,
+  );
+}
+
 export function readFloors(files, environmentsById, errors) {
   const entries = [...readFolder(files, FLOORS_FOLDER, floorSchema, errors).values()];
   const sorted = entries.sort((first, second) => first.value.id - second.value.id);
-  sorted.forEach((entry, index) => checkFloor(entry, index, { environmentsById, errors }));
+  sorted.forEach((entry, index) => {
+    checkFloor(entry, index, { environmentsById, errors });
+    checkDamageGrowth(entry, sorted[index - 1], errors);
+  });
   if (sorted.length === 0) errors.push(`${FLOORS_FOLDER}: No floors`);
   return sorted.map((entry) => entry.value);
 }

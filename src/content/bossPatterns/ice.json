@@ -20,7 +20,7 @@
       "intervalMs": 900,
       "warnMs": 850,
       "layout": "random",
-      "count": 5,
+      "count": 8,
       "radius": 22
     },
     "second": {
@@ -28,7 +28,7 @@
       "intervalMs": 750,
       "warnMs": 700,
       "layout": "random",
-      "count": 6,
+      "count": 10,
       "radius": 24,
       "linger": {
         "durationMs": 1800,

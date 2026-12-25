@@ -2,7 +2,7 @@
 
 Dec 24, 2026 · @Iván
 
-A room-based roguelite in the style of _Isaac_, built with JavaScript and Phaser 4, with rarity-based recruiting and an in-game wiki. It is built in 12 phases, and each one ends in something you can play or test.
+A room-based roguelite in the style of _Isaac_, built with JavaScript and Phaser 4, with rarity-based recruiting and an in-game wiki. It is built in 14 phases, and each one ends in something you can play or test.
 
 This guide is the design reference. The procedures live in the project skills (see [Skills](#skills)). If this guide and a skill disagree, fix the skill. If this guide and the interactive design book (the Mazmon artifact) disagree, the artifact wins, because it holds the latest decisions.
 
@@ -26,12 +26,12 @@ Nothing is pending. Each row says what was chosen and what it implies. Changing 
 | Where the boss is           | One at the end of each floor                                                                                                 | A dungeon is 5 floors. Bosses get stronger on every floor                                                                                 | 7 and 9 | Decided |
 | The three starters          | You own all three but pick one to start a run                                                                                | You enter the dungeon with a single Pokémon, so recruiting feels exciting                                                                 | 8      | Decided |
 | Where recruits come from    | The whole game, by rarity only                                                                                               | If they depended on room type, the chance shown in the wiki would stop being true                                                         | 8      | Decided |
-| Ally from the boss          | None. Only the 15 % after each combat room                                                                                   | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
+| Ally from the boss          | One guaranteed per boss, plus 12 % per combat room with luck protection                                                                                   | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
 | Duplicate ally              | Usable for that run, no reward                                                                                               | The card says you already own it. The collection does not change                                                                          | 8      | Decided |
 | On death                    | Recruits stay in your collection forever                                                                                     | A reason to play again. The alternative, losing them, is harsher                                                                          | 8 and 10 | Decided |
 | Evolutions                  | Not for now                                                                                                                  | Each stage is already a different Pokémon in the wiki. Can be added later as an item (stones)                                             | Future | Decided |
-| Accounts                    | Google sign-in through Supabase, optional                                                                                    | No passwords and no mail server. The game works without an account                                                                        | 11     | Decided |
-| Who plays                   | You and your friends                                                                                                         | Private repository and Vercel-protected deployment with a shareable link                                                                  | 12     | Decided |
+| Accounts                    | Google sign-in through Supabase, optional                                                                                    | No passwords and no mail server. The game works without an account                                                                        | 13     | Decided |
+| Who plays                   | You and your friends                                                                                                         | Private repository and Vercel-protected deployment with a shareable link                                                                  | 14     | Decided |
 | Language                    | Docs, skills and code in English. Player-facing text in Spanish                                                              | Pokémon and move names stay as in the Spanish games                                                                                       | All    | Decided |
 | Lint and tests              | ESLint is required. No automated tests                                                                                       | See "Checks without tests" below                                                                                                          | All    | Decided |
 | Skills                      | `.claude/skills` is the only source of truth                                                                                 | The guide describes them but never copies their text                                                                                      | All    | Decided |
@@ -51,7 +51,7 @@ Run loop (five floors, recruits are kept)
         |
   Pick your leader (one of your collection)
         |
-  +-> Room of a type ---> defeat everyone ---> maybe an ally (15 %)
+  +-> Room of a type ---> defeat everyone ---> maybe an ally (12 %+)
   |        |                                          |
   |        +-- rooms left on this floor <-------------+
   |                                                   |
@@ -198,31 +198,34 @@ Build **Ember, Water Gun and Razor Leaf** first (Ascuas, Pistola Agua and Hoja A
 
 ## Rooms, floors and bosses
 
-Draw about 10 combat rooms by hand in Tiled and let chance place them. A room generated entirely by code tends to feel bland or unfair. It is also what _Isaac_ does.
+Draw the structure of each room by hand in Tiled and let a seeded assembler fill it with obstacle pieces. A room generated entirely by code tends to feel bland or unfair; a fixed room gets repetitive. Mixing both is what _Isaac_ does with its room pools.
 
 ```text
-A floor of 8 rooms                   A room template: 25 × 15 tiles
+A floor of 8 rooms                   A room structure: 35 × 21 tiles
 
-        [Rest]--[Water]                   +-----------[N]-----------+
-                  |                       |                         |
- [Bug]--[Grass]--[Start]--[Normal]--[Ground]--[Boss]                |
-                                         [W]    enemy spots (6-8)  [E]
- Doors are always in the middle of        |    obstacles            |
- each side, three tiles wide.             +-----------[S]-----------+
+        [Rest]--[Water]                   +-------------[N]-------------+
+                  |                       |  [slot]   path   [slot]     |
+ [Bug]--[Grass]--[Start]--[Normal]--[Ground]--[Boss]                    |
+                                         [W]  spawn points (10-14)     [E]
+ Doors are always in the middle of        |  [slot]   6 to 9 slots      |
+ each side, three tiles wide.             +-------------[S]-------------+
 ```
 
 ### How a room is designed
 
-[Tiled](https://www.mapeditor.org) is a free map editor that exports JSON, and Phaser reads it directly. Each template has three tile layers (floor, walls, obstacles) and one object layer with the enemy positions.
+[Tiled](https://www.mapeditor.org) is a free map editor that exports JSON, and Phaser reads it directly. Each structure has three tile layers (floor, walls, obstacles) and one object layer with spawn points and slots.
 
-- **Fixed size:** 25 × 15 tiles of 16 px, which is 400 × 240. It fits on a 480 × 270 screen with room for the interface.
-- **The four doors are always in the middle of each side.** That way any room fits with any other. The code walls off the ones that are not used.
-- **The template does not know its type.** The type only changes the tile drawing. A room of a type uses that type's environment, and its enemies are Pokémon of that type, single or dual. 10 combat templates with 18 environments are already 180 different rooms.
-- **Map properties:** `class` (combat, start, rest or boss) and `name` (shown to the player). Spawn points are objects named `enemy` or `boss`. The player enters one tile inside the first used door, in the order south, west, east, north.
-- **Tile properties** in the embedded tileset `room-template`: `collides` (walls, closed doors, obstacles, water, lava and pits), `breakable` (obstacles) and `anchorX`/`anchorY` (offset from each piece of a large obstacle to its top-left piece). Walkers stop at any solid tile. Attacks stop only at solid tiles in `walls` and `obstacles`, so hazards on the floor never block a shot.
-- **Keep two tiles free in front of each door**, so nobody hits you on arrival.
-- **Between 6 and 8 enemy spots**, even if fewer are used. The game picks among them at random.
-- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (heals the team once per floor) and _boss_.
+- **Fixed size:** 35 × 21 tiles of 16 px, which is 560 × 336. It fits on the 640 × 360 screen beside the 56 px team column.
+- **The four doors are always in the middle of each side, three tiles wide.** That way any room fits with any other. The code walls off the ones that are not used.
+- **The structure does not know its type.** The type only changes the tile drawing. A room of a type uses that type's environment, and its enemies are Pokémon of that type, single or dual.
+- **Map properties:** `class` (combat, start, rest, guardian or boss) and `name` (shown to the player). Spawn points are objects named `enemy`, `boss` or `exit`. Slots are rectangles named `slot`, of 3 × 3, 5 × 3 or 5 × 5 tiles. The player enters one tile inside the first used door, in the order south, west, east, north.
+- **What the structure draws:** the outer walls, inner walls, door paths and the empty slots. Obstacles come from the pieces.
+- **Tile properties** in the embedded tileset `room-template`: `collides` (walls, closed doors, obstacles, water, lava and pits), `breakable` (piece 25), `anchorX`/`anchorY` (offset from each piece of a large obstacle to its top-left piece) and `baseOffset` (rows from a tree top down to its base, used for drawing order). Walkers stop at any solid tile. Attacks stop only at solid tiles in `walls` and `obstacles`, so hazards on the floor never block a shot.
+- **Keep two tiles free in front of each door**, so nobody hits you on arrival, and a path two tiles wide between every door and spawn point even with every slot full.
+- **Between 10 and 14 enemy spots** in combat rooms, 3 tiles or more from any door. Enemies are placed by role, never closer than 7 tiles to the player.
+- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (heals the team once per floor), _guardian_ and _boss_.
+
+**Obstacle pieces** live in `src/content/pieces/`, one file each, with a `tag` (cover, block, hazard, breakable or decoration), `rows` drawn with the legend of `src/content/roomLayout.js` and optional `mirrors` (horizontal, vertical, both). `r` is a sturdy rock (piece 24), `b` a breakable one (25), `[]` over `{}` a tree whose top can be walked behind (26, 27, 32 and 33), `d` decoration (28), `~` a hazard (29 and 30) and `#` a wall block. `core/rooms/assembly.js` fills the slots from the seed: tag weights move from cover to hazards as floors go deeper, combat and guardian rooms end with 12 % to 22 % of their floor taken, and a piece that breaks the two-tile path is removed. Decoration only fills slots left over.
 
 For the drawing to be swappable, every tileset must have the same pieces in the same place of the image. This is the most important rule of this part.
 
@@ -242,12 +245,15 @@ Each environment is one image of 8 × 5 tiles of 16 px (128 × 80). Pieces are n
 | 19                | Door frame                                     |
 | 20                | Open door, far side                            |
 | 21 and 23         | Closed door, front and side                    |
-| 24 and 25         | Single-piece obstacles                         |
-| 26, 27, 32 and 33 | Large four-piece obstacle                      |
+| 24                | Sturdy single-piece obstacle                   |
+| 25                | Breakable single-piece obstacle                |
+| 26, 27, 32 and 33 | Tree: the top row is walked behind, the base collides |
 | 28                | Decoration without collision                   |
 | 29 and 30         | Water, lava or pit                             |
 | 31                | Attack warning                                 |
 | 34 to 39          | Free, for berries and items                    |
+
+The game never draws the floor tile by tile: `game/rooms/floorArt.js` bakes floor, paths, hazards and decoration into one texture with rounded corners, soft edges and a shadow under walls, and takes the outline, shadow and dust tones from the sheet itself. A new environment only needs its sheet.
 
 ### Environments
 
@@ -285,21 +291,33 @@ A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.c
 5. The farthest dead end is the boss. Another dead end is the rest room, which heals the team.
 6. If rooms are missing or the boss touches the start, discard the map and repeat. It takes milliseconds.
 
-Then every combat room gets a template and a type. Types are drawn from a bag: all available types appear once before any repeats. The room is filled with enemies of that type, weighted toward the cap, until the budget or the spots run out. The 15 % ally roll is made per combat room, at generation time, so the same seed always gives the same allies.
+Then every combat room gets a template and a type. Types are drawn from a bag: all available types appear once before any repeats. The room is filled with enemies of that type, weighted toward the cap, until the budget or the spots run out. The ally roll (12 % plus luck protection) is made per combat room, at generation time, so the same seed always gives the same allies.
 
 ### Difficulty: cap and budget
 
-Your idea of a stat ceiling works very well. The **cap** limits each enemy's average and the **budget** limits the sum of averages in a room. The game adds enemies, preferring those close to the cap, until the budget is spent.
+The **cap** limits each enemy's average and the **budget** limits the sum of averages in a room. The game adds enemies, preferring those close to the cap, until the budget is spent. Every floor is one file in `src/content/floors/`; no code assumes how many there are.
 
-| Floor | Rooms | Average cap | Budget | Enemies per room | Boss, by stat sum (and in Kanto) |
-| ----- | ----- | ----------- | ------ | ---------------- | -------------------------------- |
-| 1     | 8     | 30          | 80     | 3 on average     | 534 to 589 (a legendary bird)    |
-| 2     | 8     | 40          | 130    | 4                | 534 to 589                       |
-| 3     | 9     | 50          | 180    | 5                | 534 to 589                       |
-| 4     | 10    | 60          | 240    | 5                | 590 to 659 (Mew)                 |
-| 5     | 10    | No cap      | 300    | 6                | 660 or more (Mewtwo)             |
+| Floor | Rooms | Average cap | Budget | Attack cap | Environment | Finale | Boss health × | Boss wait × |
+| ----- | ----- | ----------- | ------ | ---------- | ----------- | ------ | ------------- | ----------- |
+| 1     | 8     | 30          | 80     | 35         | meadow      | Guardian | – | – |
+| 2     | 8     | 35          | 105    | 43         | forest      | Boss   | 1.0  | 1.0  |
+| 3     | 9     | 40          | 140    | 52         | coast       | Guardian | – | – |
+| 4     | 9     | 45          | 170    | 62         | cave        | Boss   | 1.25 | 0.93 |
+| 5     | 10    | 50          | 205    | 72         | snow        | Guardian | – | – |
+| 6     | 10    | 55          | 240    | 83         | volcano     | Boss   | 1.5  | 0.86 |
+| 7     | 11    | 60          | 275    | 95         | swamp       | Guardian | – | – |
+| 8     | 11    | 65          | 310    | 100        | ruins       | Copy boss | 1.75 | 0.8 |
+| 9     | 12    | 70          | 345    | 100        | crypt       | Guardian | – | – |
+| 10    | 12    | No cap      | 385    | 100        | lair        | Final boss | 2.0 | 0.74 |
 
-Of the 90 usable legendaries, 36 can be bosses on floors 1 to 3, 24 on floor 4 and 23 on floor 5. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.
+- **Room rules:** 3 to 12 enemies, at most 8 alive at once: bigger rooms come in waves. Leftover budget gives one enemy more health (gold outline) instead of being wasted.
+- **Roles:** chaser, shooter, tank or support (`core/combat/roles.js`). From floor 3 every wave mixes at least two; a type without variety borrows a guest of another type.
+- **Rhythm:** quiet, normal and intense rooms at 80 %, 100 % and 125 % of the budget, picked from the seed. Two intense rooms are never neighbors.
+- **Fairness:** the attack cap keeps enemy damage growth under 8 % per floor (checked at startup) and no hit takes more than 35 % of a full health bar.
+- **Recovery:** rest room 50 %, guardian 20 %, boss 30 %, a room cleared without being hit 5 %.
+- **Allies:** 12 % per combat room, plus 4 points for each room without one, back to 12 % when one appears. The streak carries over between floors. One guaranteed ally per boss.
+
+Of the 90 usable legendaries, 57 can be bosses on floors 2, 4 and 6 (stat sum 534 to 659), the five Normal ones on floor 8 (the copy pattern) and 21 on floor 10 (660 or more). Floors 2, 4 and 6 take the first three of a seeded shuffle, weakest first, so they never repeat. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.
 
 "Types available" counts the types that have at least three non-legendary Pokémon under the cap, so rooms do not repeat too much.
 
@@ -317,12 +335,13 @@ Of the 90 usable legendaries, 36 can be bosses on floors 1 to 3, 24 on floor 4 a
 
 With 90 usable legendaries you will not program 90 fights. Each **type** has one boss pattern with two phases, and each boss also uses a big, telegraphed version of its type's move. A dual-type boss uses both patterns and both moves. The patterns are data (`src/content/bossPatterns/{type}.json`) built from ten **formations** in `core/combat/boss/formations`: the formation decides where and when, the data decides numbers, color and effect.
 
-- Boss health is a normal enemy's × 15, plus 25 % per floor. Boss damage has its own multiplier, with no floor bonus: later legendaries already hit harder.
+- Boss health is a normal enemy's × 15 times the floor's multiplier, and its waits shrink with the floor's wait multiplier. Boss damage has its own multiplier, with no floor bonus: later legendaries already hit harder.
 - Every attack marks the floor at least 500 ms before it hits, and the marked area is exactly the damaged area. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
 - At half health: 1 s pause, attacks cleared, the boss can't be hurt, a red tint and an aura. Then phase 2.
 - The boss never repeats the same attack three times in a row.
 - Slow works at half strength on bosses (movement and wait between attacks). Stun and push don't work.
-- On victory: short slow motion, the team heals 30 %, one guaranteed ally with the usual rarity roll, and the exit opens. After floor 5, the win screen.
+- On victory: short slow motion, the team heals 30 %, one guaranteed ally with the usual rarity roll, and the exit opens. After the last floor, the win screen.
+- **Guardians** close odd floors: a strong creature of the floor with × 6 health, its own attacks, a warned area attack and two helpers, with a short intro and a health bar. Beating it heals 20 %.
 
 | Type | Pattern | Formation | Phase 1 | Phase 2 |
 | -------- | ------------ | ------- | ----------------------------------------- | ------------------------------------------- |
@@ -406,7 +425,9 @@ The third-party ones do not come with the pieces in the same order. You will hav
 src/content/sprites/
   0001.json          the manifest: offsets, frame sizes, durations
 src/content/rooms/
-  clearing.json  pillars.json  start.json  rest.json  boss.json ...
+  clearing.json  pillars.json  start.json  rest.json  guardian.json  boss.json ...
+src/content/pieces/
+  rock-cluster.json  pond-small.json  grove.json ...   obstacle pieces
 src/content/environments/
   meadow.json  cave.json ...   name and tileset of each environment
 public/assets/
@@ -475,7 +496,7 @@ Phaser is a loop that repeats about 60 times per second: it reads keys, moves ob
 2. **Your own calculations use `delta`**, the milliseconds since the previous frame. Otherwise the game runs faster on 144 Hz screens.
 3. **Do not create objects in `update`.** Recycle them with a `Group` of limited size.
 4. **Scenes are reused.** When closing one, remove the events you added to global emitters, in the `SHUTDOWN` event. Otherwise they pile up on restart.
-5. **Turn on `pixelArt: true`** and size the canvas to 480 × 270 times the largest whole number that fits the window, with every camera zoomed by that factor. That way each pixel grows in whole multiples and does not blur, and text renders at full resolution.
+5. **Turn on `pixelArt: true`** and size the canvas to 640 × 360 times the largest whole number that fits the window, with every camera zoomed by that factor. That way each pixel grows in whole multiples and does not blur, and text renders at full resolution.
 
 Most tutorials are for Phaser 3 and this project uses 4. What you will notice most: `setTintFill` and `Geom.Point` no longer exist, and `Math.TAU` changed value. If an example fails, check the [migration guide](https://raw.githubusercontent.com/phaserjs/phaser/HEAD/changelog/v4/4.0/MIGRATION-GUIDE.md).
 
@@ -566,7 +587,7 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 | Another generation                | The generation number in `balance.js` and the sprite script | Code                                          |
 | A move with known shapes          | A file in `content/attacks`                              | `core` and `game`                                |
 | An attack shape                   | A file in `game/attacks`                                 | The other shapes                                 |
-| A room                            | A Tiled map in `content/rooms`                           | Code                                             |
+| A room                            | A Tiled structure in `content/rooms`, pieces in `content/pieces` | Code                                             |
 | An environment                    | A 40-piece sheet and a file in `content/environments`    | The maps and the code                            |
 | A boss                            | A file in `content/bosses`                               | Combat                                           |
 | A berry or item                   | `content/items` and, if new, an effect                   | Attacks, enemies and rooms                       |
@@ -673,7 +694,7 @@ The game is a static site: Vercel builds it on each `git push` and you need no s
 2. In Vercel, create a project and import the repository.
 3. Check that it detects Vite: command `npm run build` and folder `dist`.
 4. Turn on Vercel Authentication for production and previews. Friends enter with a shareable link. The free plan gives [one per account](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/sharable-links): give everybody the same one.
-5. In phase 12, add the two environment variables and redeploy.
+5. In phase 13, add the two environment variables and redeploy.
 6. In Supabase, set the production address as the site URL. Test Google sign-in there, because every preview has another address.
 7. From then on each branch has its own preview and `main` is production.
 
@@ -911,7 +932,54 @@ Rules: text contrast of at least 4.5 to 1, color is never the only signal, no ch
 
 **Done when:** a new player reads every screen without squinting and finds their records after a few runs.
 
-### Phase 12. Accounts
+### Phase 12. Bigger rooms, ten floors and the capsule machine
+
+**Goal:** a beta that feels finished. Part 12A covers bigger rooms and movement, 12B ten floors and difficulty, 12C coins, the capsule machine and the final polish. The result is Beta 1.0.
+
+#### 12A. Bigger rooms and movement
+
+1. The canvas is 640 × 360 times the largest whole number that fits the window. `Dungeon` and `Hud` use the whole canvas; menu scenes keep their 480 × 270 layout, centered by their camera (`game/ui/viewport.js`).
+2. Team column on the left, 56 px wide. The room takes the rest: 35 × 21 tiles of 16 px, centered. Minimap and floor number float over the top right corner of the room and fade when a creature is under them.
+3. Room structures of 35 × 21 with three-tile doors centered on each side, 10 to 14 spawn points and 6 to 9 empty slots of 3 × 3, 5 × 3 or 5 × 5 tiles (see [How a room is designed](#how-a-room-is-designed)).
+4. 12 combat structures plus start, rest, guardian and boss.
+5. At least 30 obstacle pieces of 3 × 3, 5 × 3 and 5 × 5, tagged cover, block, hazard, breakable or decoration. Mirrored variants count.
+6. `core/rooms/assembly.js` fills the slots from the seed, the floor and the room. Early floors get more cover, later floors more hazards and less free space. Obstacles cover 12 % to 22 % of the floor, and a path two tiles wide always joins every door and spawn point: a piece that breaks it is removed. **Key check:** the same seed builds the same room, and no seed breaks the path.
+7. Enemies are placed by role: ranged ones far away and near cover, melee ones in the middle, none closer than 7 tiles to the player. They wait a moment before their first attack.
+8. Speeds, ranges and projectile travel match the new size: crossing the room takes about 3 s at medium speed.
+9. Clean edges: the floor is baked into one texture with rounded corners and soft edges between floor, path and hazards, and a soft shadow under walls and obstacles. Obstacles are drawn by depth, so creatures pass behind tree tops.
+10. 1 px outline in a dark tone of the environment around every creature, and positions snapped to the world pixel grid while drawing, so nothing trembles.
+11. Movement with a short acceleration and braking, a slight tilt when turning, squash on start and stop, dust in the environment's color and a shadow. Aim stays instant.
+12. One effect kit (`game/effects/effectKit.js`) for projectile trails, launch flashes and impacts by type.
+
+Rules: core never imports Phaser or content, a new structure, piece or environment only needs data files, numbers in `balance.js` and colors in `theme.js`. No changes to floors, coins or menus.
+
+**Done when:** rooms feel wide and varied, and moving feels smooth at any speed.
+
+#### 12B. Ten floors and difficulty
+
+1. Ten floors in `src/content/floors/` (see [Difficulty: cap and budget](#difficulty-cap-and-budget)).
+2. 3 to 12 enemies per room, 8 alive at most, waves, leftover budget as a reinforced enemy.
+3. Combat roles; mixed waves from floor 3.
+4. Quiet, normal and intense rooms; never two intense neighbors.
+5. Guardians on odd floors; 6. bosses on even floors (three seeded, copy boss, final boss); 7. scatter and cone patterns scaled to the bigger room.
+8. Attack cap per floor and 35 % hit cap; 9. recovery; 10. ally luck protection.
+11. `FloorIntro` scene between floors: floor, environment, team and what the floor brings.
+12. Save version 3: collection and stats kept; an unfinished five-floor run is recorded as abandoned and explained in the menu.
+13. Stats, records, tips and texts for ten floors. **Key check:** same seed, same floors; counts, waves, rhythm and role mixing hold on every floor.
+
+#### 12C. Coins, capsule machine and final polish
+
+1. `core/meta/wallet.js`: coins earned, spent and available, saved with the collection (save version 4).
+2. An ally already in the collection drops one coin when it appears, once per room even after reloading (`coinCells` in the run). The coin flies to the counter under the minimap. `coinsPerBoss` in `balance.coins`, at 0.
+3. `core/meta/capsule.js`: one pull costs one coin and uses the ally roller, with its own seed and a saved pull counter, so reloading cannot change a result. A new creature joins the collection and can lead; a repeat gives nothing back. The coin is charged and saved before the animation.
+4. `CapsuleMachine` scene, from the menu: a lantern-lit machine, coin slot, lever, falling capsule, opening and reveal, light and sound by rarity, skippable, with the odds of each rarity. Without coins the lever is disabled and a text explains how to earn them. Stats show coins, pulls and creatures from the machine.
+5. Polish: colors, depths and the three durations (120, 250 and 500 ms) live in `theme.js`; ambient loops (lanterns, drift, tips) are the only longer timings. One effect kit for hits, defeats, healing, statuses, doors and rewards, with the same light offset and pixel size. Every creature breathes when idle, braces before attacking, recoils when hit and shrinks away when defeated, whatever its sprite sheet has. Draw order: warnings, projectiles, numbers, health bars, effects, characters, decoration.
+6. Settings add reduced effects, larger text and high contrast, applied to every Text of every scene by `viewport.js`.
+7. "Beta 1.0" in the main menu.
+
+**Done when:** a friend plays ten floors, spends their coins and reads every screen with the settings they need.
+
+### Phase 13. Accounts
 
 **Goal:** a collection and a run that follow you across devices.
 
@@ -924,7 +992,7 @@ Rules: text contrast of at least 4.5 to 1, color is never the only signal, no ch
 
 **Done when:** you start on the PC and continue in another browser.
 
-### Phase 13. Launch
+### Phase 14. Launch
 
 **Goal:** your friends playing it for real.
 
@@ -955,7 +1023,7 @@ The skills live in `.claude/skills/<name>/SKILL.md`, inside the project and in G
 | `phaser-project`   | When touching `src/game`                           | Automatic                    |
 | `new-attack`       | Create a move, shape or effect                     | `/new-attack Shadow Ball`    |
 | `new-boss`         | Create or tune a boss and its pattern              | `/new-boss Zapdos`           |
-| `new-room`         | Create or review Tiled maps                        | `/new-room combat-06`        |
+| `new-room`         | Create or review room structures and pieces        | `/new-room combat-06`        |
 | `new-tileset`      | Create or reorder an environment sheet             | `/new-tileset swamp`         |
 | `supabase-accounts`| Google sign-in, tables, sync and account deletion  | `/supabase-accounts sync`    |
 | `explain`          | Understand JS or Phaser code                       | `/explain Dungeon.js`        |

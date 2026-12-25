@@ -68,7 +68,7 @@ export function createBossFight(scene, context) {
   } = context;
   const rules = balance.boss;
   const hurtRadius = balance.actor.hurtRadius;
-  const phases = bossPhaseRules(rules.phases, bossData.phases);
+  const phases = bossPhaseRules(rules.phases, bossData.phases, context.waitMultiplier);
   const brainRules = brainRulesFor(pokemon, { rules, phases });
   const patterns = pokemon.types.map(pokedex.bossPatternForType);
   const cycleChoices = copyableTypes(pokedex.allBossPatterns());

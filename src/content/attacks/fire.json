@@ -5,8 +5,8 @@
   "shape": "projectile",
   "power": 8,
   "cooldownMs": 300,
-  "range": 180,
+  "range": 225,
   "obstacles": "block",
   "effects": [{ "id": "burn", "durationMs": 3000, "tickMs": 500, "power": 2 }],
-  "settings": { "speed": 220, "radius": 3 }
+  "settings": { "speed": 255, "radius": 3 }
 }

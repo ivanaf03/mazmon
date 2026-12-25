@@ -1,63 +1,54 @@
 import Phaser from 'phaser';
-import { isStunned, speedMultiplierOf } from '../../core/combat/effects/statuses.js';
 import { COMBAT_EVENTS } from '../../core/combat/events.js';
 import { createRandom } from '../../core/random/rng.js';
 import { seedFromTime } from '../../core/random/seed.js';
 import { createTeam } from '../../core/run/team.js';
 import { createInput, listenNavigation, listenSlotKeys } from '../../platform/input.js';
-import { loadPokemonSprites, releaseUnusedSprites } from '../assets/pokemonSprites.js';
-import { createAttackSystem } from '../attacks/attackSystem.js';
-import { connectSoundCues } from '../audio/soundCues.js';
+import { createActorLooks } from '../actors/actorLooks.js';
 import { MUSIC_TRACKS, SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createBossEncounter } from '../boss/bossEncounter.js';
-import { createAttackController } from '../combat/attackController.js';
-import { createCombatRules, createTypeColors } from '../combat/combatRules.js';
-import { createCombatSystem } from '../combat/combatSystem.js';
-import { createFighters } from '../combat/fighters.js';
+import { createDungeonCombat } from '../combat/dungeonCombat.js';
+import { createFighterDriver } from '../combat/fighterDriver.js';
 import { spawnRoomFighters } from '../combat/roomSpawns.js';
-import { createDamageNumbers } from '../effects/damageNumbers.js';
-import { createHitFeedback } from '../effects/hitFeedback.js';
-import { createStatusTextures } from '../effects/statusIcons.js';
-import { createDoors } from '../rooms/doors.js';
+import { createWaveDirector } from '../combat/waveDirector.js';
+import { createEffectKit } from '../effects/effectKit.js';
+import { createGuardianEncounter } from '../guardian/guardianEncounter.js';
+import { watchDoors } from '../rooms/doorWatch.js';
 import { createNavigator, feetOf } from '../rooms/navigator.js';
-import { createRoom, loadRoom } from '../rooms/roomLoader.js';
+import { createRoom } from '../rooms/roomLoader.js';
 import { createTerrain } from '../rooms/terrain.js';
 import { fadeInThenUnlock, lockAndFadeOut } from '../rooms/transition.js';
+import { createBadgeWatch } from '../run/badgeWatch.js';
+import { rewardCleanClear } from '../run/cleanClear.js';
+import { grantCoins } from '../run/coinDrop.js';
 import { createFirstRunHints } from '../run/firstRunHints.js';
 import { openPause, pauseOnBlur } from '../run/pauseControl.js';
 import { createRecruiting } from '../run/recruiting.js';
-import {
-  floorPokemon,
-  floorTracks,
-  roomNameOf,
-  roomTrack,
-  runVisit,
-  testVisit,
-} from '../run/roomVisit.js';
+import { loadRoomAssets } from '../run/roomAssets.js';
+import { roomNameOf, roomTrack, runVisit, testVisit } from '../run/roomVisit.js';
 import { RUN_CLOCK_KEY, createRunClock } from '../run/runClock.js';
 import { RUN_OUTCOMES, closeRun, createRunFlow } from '../run/runFlow.js';
 import { createSquad, newMember } from '../run/squad.js';
 import { addBackControl } from '../ui/backControl.js';
-import { createDpsReadout } from '../ui/dpsReadout.js';
-import { fillTemplate } from '../ui/format.js';
+import { floorBadgeArea } from '../ui/floorBadge.js';
 import { HINT_IDS } from '../ui/hints.js';
-import { showLoadingScreen } from '../ui/loadingScreen.js';
 import { goTo } from '../ui/sceneTransition.js';
-import { TEXT_STYLES } from '../ui/theme.js';
+import { createTestRoomInterface } from '../ui/testRoomInterface.js';
 
 const BACK_POSITION = { x: 4, y: 0, origin: [0, 0] };
-const DPS_POSITION = { x: 476, y: 0 };
-const HELP_POSITION = { x: 476, y: 270, origin: [1, 1] };
 const COMBAT_CHANNEL = 'combat';
 const ROOM_CHANNEL = 'room';
 const SPAWN_CHANNEL = 'spawns';
 const BOSS_CHANNEL = 'boss';
+const EFFECTS_CHANNEL = 'effects';
 const GAME_OVER_SCENE = 'GameOver';
 const NORMAL_SPEED = 1;
+const ENEMY_TEAM = 'enemy';
 
 export class Dungeon extends Phaser.Scene {
   constructor() {
     super('Dungeon');
+    this.fullScreen = true;
   }
 
   init(data) {
@@ -73,16 +64,18 @@ export class Dungeon extends Phaser.Scene {
     this.flow = null;
     this.recruiting = null;
     this.bossEncounter = null;
+    this.guardianEncounter = null;
+    this.hints = null;
+    this.badgeWatch = null;
     this.intro = false;
     this.speedScale = NORMAL_SPEED;
     this.locked = true;
-    const context = { pokedex: this.pokedex, layout: this.roomLayout, balance: this.balance };
     this.session = this.testRoom ? null : this.sessionFrom(data);
     this.random = this.session
       ? createRandom(this.session.run.seed, this.session.run.rolls)
       : createRandom(seedFromTime(Date.now()));
     this.clock = createRunClock(this.session?.run.elapsedMs ?? 0);
-    this.hints = null;
+    const context = { pokedex: this.pokedex, layout: this.roomLayout, balance: this.balance };
     this.visit = this.session
       ? runVisit(context, this.session)
       : testVisit(context, this.testRoom, this.random.channel(ROOM_CHANNEL));
@@ -96,56 +89,42 @@ export class Dungeon extends Phaser.Scene {
   }
 
   preload() {
-    const { session, visit } = this;
-    const testList = [
-      visit.player,
-      ...new Set(visit.enemies),
-      ...(visit.boss ? [visit.boss.pokemon] : []),
-    ];
-    const pokemonList = session ? floorPokemon(this.pokedex, session) : testList;
-    if (!session || session.newFloor) releaseUnusedSprites(this, pokemonList);
-    if (session?.newFloor)
-      showLoadingScreen(this, {
-        title: fillTemplate(this.text.run.loading, { floor: session.run.floor }),
-        caption: this.text.loading.caption,
-        tips: this.text.loading.tips,
-      });
-    loadPokemonSprites(this, pokemonList, {
-      typeChart: this.pokedex.typeChart,
-      fallbackSize: this.balance.actor.fallbackSpriteSize,
+    loadRoomAssets(this, {
+      session: this.session,
+      visit: this.visit,
+      pokedex: this.pokedex,
+      balance: this.balance,
+      text: this.text,
+      audio: this.audio,
     });
-    this.queueMusic();
-    loadRoom(this, this.visit);
-  }
-
-  queueMusic() {
-    const { session, audio } = this;
-    if (session?.newFloor) {
-      const tracks = floorTracks(this.pokedex, session.plan, MUSIC_TRACKS.boss);
-      audio.releaseMusicExcept(tracks);
-      tracks.forEach((track) => audio.queueMusic(this.load, track));
-    }
-    audio.queueMusic(this.load, roomTrack(this.visit, MUSIC_TRACKS.boss));
   }
 
   create() {
-    this.room = createRoom(this, { ...this.visit, layout: this.roomLayout });
+    this.room = createRoom(this, {
+      ...this.visit,
+      layout: this.roomLayout,
+      art: this.balance.roomArt,
+    });
     if (this.session) this.flow = this.createFlow();
     this.terrain = createTerrain(this.room, this.flow?.onBreak);
     this.navigator = createNavigator(this.room, this.terrain, this.balance.navigation);
     this.controls = createInput(this.input);
+    this.createLooks();
     this.createCombat();
     this.spawnFighters();
     this.startBossEncounter();
+    this.startGuardianEncounter();
     this.createDoors();
     this.createInterface();
     this.flow?.enter(this.squad);
+    if (this.flow?.restedNow()) this.effects.heal(this.player.actor);
     this.listenTeamKeys();
     this.registry.set(RUN_CLOCK_KEY, this.clock);
     this.audio.playMusic(roomTrack(this.visit, MUSIC_TRACKS.boss));
     if (this.flow) this.startRunExtras();
     fadeInThenUnlock(this, this.balance.dungeon.transitionFadeMs);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.guardianEncounter?.end();
       this.bossEncounter?.end();
       this.combat.destroy();
     });
@@ -178,76 +157,84 @@ export class Dungeon extends Phaser.Scene {
     });
   }
 
+  createLooks() {
+    this.effects = createEffectKit(this, {
+      config: this.balance.effects,
+      roll: this.random.channel(EFFECTS_CHANNEL),
+    });
+    this.looks = createActorLooks(this, {
+      outlineColor: this.room.tones.outlineColor,
+      dustColor: this.room.tones.dustColor,
+      motion: this.balance.motion,
+      effects: this.effects,
+    });
+  }
+
   startRunExtras() {
     pauseOnBlur(this);
     this.hints = createFirstRunHints(this, { text: this.text.hints, saves: this.saves });
+    if (this.visit.waves.length > 0) {
+      rewardCleanClear(this, {
+        events: this.combat.events,
+        squad: this.squad,
+        ratio: this.balance.dungeon.cleanClearHealRatio,
+        effects: this.effects,
+        text: this.text,
+      });
+    }
+    this.badgeWatch = createBadgeWatch(this, {
+      area: floorBadgeArea(this.roomLayout, this.session.plan.grid),
+      fighters: this.fighters,
+    });
   }
 
   update(time, rawDelta) {
     this.clock.advance(rawDelta);
     if (this.locked || this.intro) return;
-    const now = this.clock.now();
+    this.driver.wake();
     const delta = rawDelta * this.speedScale;
     this.navigator.update(delta, feetOf(this.player.actor));
     this.attacks.update(delta);
     this.combat.update(delta);
     this.bossEncounter?.update(delta);
-    for (const fighter of this.fighters.living()) {
-      if (fighter.alive) this.driveFighter(fighter, now);
-    }
+    this.guardianEncounter?.update();
+    this.driver.update(this.fighters.living(), delta);
     this.dpsReadout?.update(time);
     this.recruiting?.update(this.player.actor);
+    this.badgeWatch?.update();
     this.hints?.observe(this.controls.read(this.cameras.main), this.squad.memberCount());
     if (this.player.alive) this.flow?.update(this.squad);
   }
 
   createCombat() {
-    const { balance, pokedex } = this;
-    const { hurtRadius } = balance.actor;
-    const colorOf = createTypeColors(pokedex.typeChart);
-    this.fighters = createFighters();
-    this.attacks = createAttackSystem(this, {
-      visuals: balance.attackVisuals,
-      hurtRadius,
+    const { colorOf, fighters, attacks, combat, controller } = createDungeonCombat(this, {
+      balance: this.balance,
+      pokedex: this.pokedex,
+      effects: this.effects,
       terrain: this.terrain,
-      colorOf,
-      foesOf: (fighter) => this.fighters.foesOf(fighter),
-      strike: (...hit) => this.combat.strike(...hit),
-      hurt: (...hurt) => this.combat.hurt(...hurt),
-    });
-    const { flashes } = this.attacks;
-    const now = () => this.clock.now();
-    this.combat = createCombatSystem({
-      fighters: this.fighters,
-      rules: createCombatRules(balance, pokedex.typeChart),
       roll: this.random.channel(COMBAT_CHANNEL),
-      now,
-      feedback: createHitFeedback(this, { config: balance.feedback, flashes, hurtRadius, now }),
-      colorOf,
-      flashes,
-      visuals: balance.attackVisuals,
+      now: () => this.clock.now(),
+      audio: this.audio,
       onDefeat: (fighter) => this.onDefeat(fighter),
+      onHurt: ({ target, amount }) => this.flow?.countDamage(target.team, amount),
     });
-    this.controller = createAttackController({
-      attacks: this.attacks,
-      events: this.combat.events,
-      warningMs: balance.enemy.warningMs,
+    Object.assign(this, { colorOf, fighters, attacks, combat });
+    this.driver = createFighterDriver({
+      controller,
+      clock: this.clock,
+      wakeMs: this.balance.enemy.wakeMs,
     });
-    const damageNumbers = createDamageNumbers(this, balance.feedback.damageNumbers);
-    this.combat.events.on(COMBAT_EVENTS.hurt, damageNumbers.show);
-    this.combat.events.on(COMBAT_EVENTS.hurt, ({ target, amount }) =>
-      this.flow?.countDamage(target.team, amount),
-    );
-    connectSoundCues(this.combat.events, this.audio);
-    createStatusTextures(this, balance.feedback.statusColors);
   }
 
   spawnFighters() {
     const { balance, pokedex, fighters } = this;
-    const { player } = spawnRoomFighters(this, {
+    this.spawnContext = {
       balance,
       pokedex,
       fighters,
+      looks: this.looks,
+      effects: this.effects,
+      roleOf: this.planner.roleOf,
       visit: this.visit,
       entrySide: this.session?.entrySide ?? null,
       room: this.room,
@@ -257,8 +244,11 @@ export class Dungeon extends Phaser.Scene {
       navigator: this.navigator,
       immortal: this.testRoom?.immortal ?? false,
       roll: this.random.channel(SPAWN_CHANNEL),
-      onContact: (enemy, target) => this.combat.touch(enemy, target, balance.enemy.contactPower),
-    });
+      onContact: (enemy, target) => {
+        if (this.driver.isAwake()) this.combat.touch(enemy, target, balance.enemy.contactPower);
+      },
+    };
+    const { player } = spawnRoomFighters(this, this.spawnContext);
     const team = this.flow?.team ?? createTeam(newMember(this.visit.player, balance.formulas));
     this.squad = createSquad(team, {
       pokedex,
@@ -267,42 +257,71 @@ export class Dungeon extends Phaser.Scene {
       immortal: this.testRoom?.immortalPlayer ?? false,
     });
     this.squad.take(player);
+    this.waves = createWaveDirector(this, {
+      context: this.spawnContext,
+      waves: this.visit.waves,
+      player: () => this.player,
+      effects: this.effects,
+    });
+  }
+
+  playIntro(encounter) {
+    this.intro = true;
+    encounter.start(() => {
+      this.intro = false;
+    });
+    return encounter;
+  }
+
+  startGuardianEncounter() {
+    if (!this.visit.guardian) return;
+    this.guardianEncounter = this.playIntro(
+      createGuardianEncounter(this, {
+        ...this.spawnContext,
+        squad: this.squad,
+        text: this.text,
+        audio: this.audio,
+      }),
+    );
   }
 
   startBossEncounter() {
     if (!this.visit.boss) return;
-    this.bossEncounter = createBossEncounter(this, {
-      visit: this.visit,
-      balance: this.balance,
-      pokedex: this.pokedex,
-      text: this.text,
-      fighters: this.fighters,
-      combat: this.combat,
-      attacks: this.attacks,
-      squad: this.squad,
-      room: this.room,
-      layout: this.roomLayout,
-      terrain: this.terrain,
-      roll: this.random.channel(BOSS_CHANNEL),
-      now: () => this.clock.now(),
-      audio: this.audio,
-    });
-    this.intro = true;
-    this.bossEncounter.start(() => {
-      this.intro = false;
-    });
+    this.bossEncounter = this.playIntro(
+      createBossEncounter(this, {
+        visit: this.visit,
+        balance: this.balance,
+        pokedex: this.pokedex,
+        text: this.text,
+        fighters: this.fighters,
+        looks: this.looks,
+        effects: this.effects,
+        combat: this.combat,
+        attacks: this.attacks,
+        squad: this.squad,
+        room: this.room,
+        layout: this.roomLayout,
+        terrain: this.terrain,
+        roll: this.random.channel(BOSS_CHANNEL),
+        now: () => this.clock.now(),
+        audio: this.audio,
+      }),
+    );
   }
 
   createDoors() {
-    const doors = createDoors(this.room, { layout: this.roomLayout, sides: this.visit.sides });
-    const hasFoes = this.fighters.team('enemy').length > 0;
-    doors.lock(hasFoes);
     if (this.flow && this.flow.pendingAlly() !== null) this.recruiting = this.createRecruiting();
-    this.combat.events.on(COMBAT_EVENTS.roomCleared, () => {
-      if (hasFoes) this.audio.play(SOUND_EVENTS.door);
-      doors.lock(false);
-      this.flow?.onCleared();
-      this.recruiting?.onCleared();
+    watchDoors(this.room, {
+      layout: this.roomLayout,
+      sides: this.visit.sides,
+      hasFoes: this.fighters.team(ENEMY_TEAM).length > 0,
+      events: this.combat.events,
+      effects: this.effects,
+      audio: this.audio,
+      onCleared: () => {
+        this.flow?.onCleared();
+        this.recruiting?.onCleared();
+      },
     });
   }
 
@@ -316,6 +335,9 @@ export class Dungeon extends Phaser.Scene {
       room: this.room,
       saves: this.saves,
       audio: this.audio,
+      effects: this.effects,
+      layout: this.roomLayout,
+      grid: this.session.plan.grid,
     });
   }
 
@@ -344,27 +366,10 @@ export class Dungeon extends Phaser.Scene {
     });
   }
 
-  speedOf(fighter) {
-    const { speed, statuses } = fighter.combatant;
-    if (fighter.warning || isStunned(statuses)) return 0;
-    return speed * speedMultiplierOf(statuses);
-  }
-
-  driveFighter(fighter, now) {
-    const intent = fighter.actor.act(now, this.speedOf(fighter));
-    if (fighter.aimsLive) fighter.aim = intent.aim;
-    intent.attacks.forEach((wanted, slotIndex) => {
-      if (wanted) this.controller.request(fighter, slotIndex, intent.aim, now);
-    });
-    this.controller.update(fighter, now);
-    if (!fighter.alive) return;
-    fighter.icons.update(fighter.actor, fighter.combatant.statuses);
-    fighter.healthBar.update(fighter.actor, fighter.combatant.health);
-  }
-
   onDefeat(fighter) {
     const isLeader = fighter === this.player;
     if (isLeader && this.squad.sendNextIn(this.clock.now())) return;
+    this.effects.defeat(fighter.actor, this.colorOf(fighter.combatant.types[0]));
     fighter.actor.defeat();
     fighter.icons.hide();
     fighter.healthBar.hide();
@@ -378,7 +383,17 @@ export class Dungeon extends Phaser.Scene {
       this.onBossDefeat();
       return;
     }
-    if (this.fighters.team('enemy').length === 0) this.emitCleared();
+    if (fighter === this.guardianEncounter?.guardian) {
+      this.flow?.countGuardian();
+      this.guardianEncounter.defeat();
+    }
+    this.onEnemyDefeat();
+  }
+
+  onEnemyDefeat() {
+    if (this.fighters.team(ENEMY_TEAM).length > 0) return;
+    if (this.waves.hasMore()) this.waves.advance();
+    else this.emitCleared();
   }
 
   emitCleared() {
@@ -386,14 +401,16 @@ export class Dungeon extends Phaser.Scene {
   }
 
   onBossDefeat() {
+    if (this.flow) grantCoins(this, { saves: this.saves, amount: this.balance.coins.coinsPerBoss });
     this.audio.playMusic(this.visit.environment.music);
     this.bossEncounter.defeat(() => {
-      if (this.fighters.team('enemy').length === 0) this.emitCleared();
+      if (this.fighters.team(ENEMY_TEAM).length === 0) this.emitCleared();
     });
   }
 
   onPlayerDefeat() {
     this.bossEncounter?.end();
+    this.guardianEncounter?.end();
     if (this.flow) {
       this.flow.onDefeat();
       return;
@@ -404,30 +421,17 @@ export class Dungeon extends Phaser.Scene {
   }
 
   createInterface() {
-    if (this.testRoom) {
-      const onBack = () => goTo(this, 'TestSetup');
-      addBackControl(this, { ...BACK_POSITION, label: this.text.back, onBack });
-      this.createTestInterface();
+    if (!this.testRoom) {
+      const onPause = () => openPause(this);
+      addBackControl(this, { ...BACK_POSITION, label: this.text.pause.button, onBack: onPause });
       return;
     }
-    const onPause = () => openPause(this);
-    addBackControl(this, { ...BACK_POSITION, label: this.text.pause.button, onBack: onPause });
-  }
-
-  createTestInterface() {
-    const text = this.text.testRoom;
-    this.dpsReadout = createDpsReadout(this, {
+    const onBack = () => goTo(this, 'TestSetup');
+    addBackControl(this, { ...BACK_POSITION, label: this.text.back, onBack });
+    this.dpsReadout = createTestRoomInterface(this, {
+      text: this.text.testRoom,
       events: this.combat.events,
-      position: DPS_POSITION,
-      template: text.dps,
       windowMs: this.balance.testRoom.dpsWindowMs,
     });
-    this.add
-      .text(HELP_POSITION.x, HELP_POSITION.y, text.roomHelp, TEXT_STYLES.muted)
-      .setOrigin(...HELP_POSITION.origin);
-    const stopListening = listenNavigation(this.input.keyboard, {
-      restart: () => this.scene.restart(),
-    });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopListening);
   }
 }

@@ -6,7 +6,7 @@ import { createCardView } from '../recruit/cardView.js';
 import { createReplaceView } from '../recruit/replaceView.js';
 import { RECRUIT_CARD_SCENE } from '../run/recruiting.js';
 import { addDim } from '../ui/kit/overlay.js';
-import { DURATIONS } from '../ui/theme.js';
+import { DURATIONS, RARITY_COLORS } from '../ui/theme.js';
 
 const OPEN_EASE = 'Back.easeOut';
 
@@ -66,7 +66,7 @@ export class RecruitCard extends Phaser.Scene {
       pokemon,
       health: this.request.newcomerHealth,
       owned: has(this.registry.get('collection'), pokemon.id),
-      rarityColor: this.balance.recruit.entrance[pokemon.rarity].color,
+      rarityColor: RARITY_COLORS[pokemon.rarity],
       attackNames: pokemon.types.map((type) => this.pokedex.attackForType(type).name),
       typeChart: this.pokedex.typeChart,
       text,

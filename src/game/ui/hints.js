@@ -1,5 +1,5 @@
-import { SIDE_PANEL_WIDTH, TEXT_STYLES } from './theme.js';
-import { VIEW } from './viewport.js';
+import { TEXT_STYLES } from './theme.js';
+import { centerOfArea, playAreaOf } from './viewport.js';
 
 export const HINT_IDS = Object.freeze({
   move: 'move',
@@ -21,11 +21,10 @@ function aimMoved(start, aim) {
 export function createHints(scene, { text, seen, onSeen }) {
   let pending = ORDER.filter((id) => !seen.includes(id));
   let aimStart = null;
-  const centerX = SIDE_PANEL_WIDTH + (VIEW.width - SIDE_PANEL_WIDTH) / 2;
+  const area = playAreaOf(scene);
   const label = scene.add
-    .text(centerX, VIEW.height - BOTTOM_MARGIN, '', TEXT_STYLES.chip)
+    .text(centerOfArea(area).x, area.y + area.height - BOTTOM_MARGIN, '', TEXT_STYLES.chip)
     .setOrigin(0.5)
-    .setScrollFactor(0)
     .setDepth(HINT_DEPTH);
 
   function show(teamSize) {

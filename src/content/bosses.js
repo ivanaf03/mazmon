@@ -28,13 +28,26 @@ export function readBossPatterns(files, errors) {
   return patternsByType;
 }
 
-function bossProblem(boss, { pokemonById, floorCount }) {
+function bossProblem(boss, { pokemonById, floors }) {
   const pokemon = pokemonById.get(boss.pokemonId);
   if (!pokemon) return `pokemonId: No Pokémon with id ${boss.pokemonId}`;
   if (pokemon.rarity !== BOSS_RARITY) return `pokemonId: ${pokemon.name} is not legendary`;
   if (pokemon.spriteStatus === MISSING_SPRITES) return `pokemonId: ${pokemon.name} has no sprites`;
-  const unknownFloor = boss.floors.find((floor) => floor > floorCount);
-  return unknownFloor ? `floors: No floor ${unknownFloor}` : null;
+  const bossFloorIds = floors.filter((floor) => floor.boss).map((floor) => floor.id);
+  const unknownFloor = boss.floors.find((floor) => !bossFloorIds.includes(floor));
+  return unknownFloor ? `floors: Floor ${unknownFloor} has no boss` : null;
+}
+
+function checkBossPools(bosses, floors, errors) {
+  for (const floor of floors.filter((candidate) => candidate.boss)) {
+    const pool = bosses.filter((boss) => boss.floors.includes(floor.id));
+    const sharing = new Set(pool.flatMap((boss) => boss.floors));
+    if (pool.length < Math.max(1, sharing.size)) {
+      errors.push(
+        `${BOSSES_FOLDER}: Floor ${floor.id} needs ${sharing.size} bosses, found ${pool.length}`,
+      );
+    }
+  }
 }
 
 export function readBosses(files, context, errors) {
@@ -46,9 +59,6 @@ export function readBosses(files, context, errors) {
       errors.push(`${location}${SEPARATOR}pokemonId: Repeated boss`);
     else bossesById.set(value.pokemonId, value);
   }
-  for (let floor = 1; floor <= context.floorCount; floor += 1) {
-    const hasBoss = [...bossesById.values()].some((boss) => boss.floors.includes(floor));
-    if (!hasBoss) errors.push(`${BOSSES_FOLDER}: No boss for floor ${floor}`);
-  }
+  checkBossPools([...bossesById.values()], context.floors, errors);
   return bossesById;
 }

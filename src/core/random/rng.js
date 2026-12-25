@@ -47,3 +47,7 @@ export function floorRandom(seed, floor) {
     FLOOR_CHANNELS.map((name) => [name, random.channel(`${name}/${floor}`)]),
   );
 }
+
+export function roomRandom(seed, floor, cell) {
+  return createRandom(seed).channel(`room/${floor}/${cell}`);
+}

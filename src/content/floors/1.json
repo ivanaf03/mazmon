@@ -3,5 +3,8 @@
   "rooms": 8,
   "enemyCap": 30,
   "budget": 80,
-  "environment": "meadow"
+  "damageCap": 35,
+  "environment": "meadow",
+  "finale": "guardian",
+  "news": ["guardian"]
 }

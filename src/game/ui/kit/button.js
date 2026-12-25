@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
 import { COLORS, DURATIONS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
+import { SOUND_EVENTS } from '../../audio/soundEvents.js';
+
+const AUDIO_KEY = 'audio';
 
 export const BUTTON_VARIANTS = Object.freeze({ framed: 'framed', plain: 'plain' });
 
@@ -88,13 +91,18 @@ export function createButton(scene, config) {
     render();
   }
 
+  function activate() {
+    scene.registry.get(AUDIO_KEY)?.play(SOUND_EVENTS.switch);
+    settings.onPress?.();
+  }
+
   function press() {
     if (flags.disabled) return;
     set({ pressed: true });
     scene.time.delayedCall(DURATIONS.press, () => {
       if (!box.active) return;
       set({ pressed: false });
-      settings.onPress?.();
+      activate();
     });
   }
 
@@ -110,7 +118,7 @@ export function createButton(scene, config) {
   box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
     if (!flags.pressed) return;
     set({ pressed: false });
-    settings.onPress?.();
+    activate();
   });
   render();
 

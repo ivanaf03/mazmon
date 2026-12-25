@@ -5,8 +5,8 @@
   "shape": "stream",
   "power": 3,
   "cooldownMs": 650,
-  "range": 110,
+  "range": 140,
   "obstacles": "block",
   "effects": [{ "id": "push", "speed": 90, "durationMs": 80 }],
-  "settings": { "speed": 260, "radius": 2, "droplets": 6, "durationMs": 300 }
+  "settings": { "speed": 300, "radius": 2, "droplets": 6, "durationMs": 300 }
 }

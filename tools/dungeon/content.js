@@ -5,6 +5,7 @@ import { bossSchema } from '../../src/content/bossSchema.js';
 import { roomLayout } from '../../src/content/roomLayout.js';
 import { roomPropertiesOf } from '../../src/content/roomSchema.js';
 import { floorSchema, pokemonSchema } from '../../src/content/schemas.js';
+import { combatRoleOf } from '../../src/core/combat/roles.js';
 import { combatTemplates } from '../../src/core/dungeon/templates.js';
 
 const CONTENT_FOLDER = new URL('../../src/content/', import.meta.url);
@@ -35,8 +36,18 @@ function readRooms() {
   return readFolder('rooms/').map(({ id, data }) => ({ id, ...roomPropertiesOf(data), map: data }));
 }
 
+function roleLookup(attacks) {
+  const attackByType = new Map(attacks.map((attack) => [attack.type, attack]));
+  const rules = {
+    meleeRange: balance.enemy.meleeRange,
+    supportEffects: balance.enemy.supportEffects,
+  };
+  return (pokemon) => combatRoleOf(pokemon, attackByType.get(pokemon.types[0]), rules);
+}
+
 export function loadDungeonContent() {
   const pool = readJson('pokemon.json').map((record) => pokemonSchema.parse(record));
+  const pokemonById = new Map(pool.map((pokemon) => [pokemon.id, pokemon]));
   const levels = readFolder('floors/')
     .map(({ data }) => floorSchema.parse(data))
     .sort((first, second) => first.id - second.id);
@@ -48,5 +59,7 @@ export function loadDungeonContent() {
     rules: balance.dungeon,
     allies: balance.recruit,
     templates: combatTemplates(readRooms(), roomLayout),
+    pokemonOf: (id) => pokemonById.get(id),
+    roleOf: roleLookup(loadAttacks()),
   };
 }

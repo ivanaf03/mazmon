@@ -1,4 +1,4 @@
-import { FILLS, SPACING } from '../theme.js';
+import { FILLS } from '../theme.js';
 
 const BORDER_WIDTH = 1;
 const CORNER_LENGTH = 4;
@@ -30,13 +30,4 @@ export function drawPanel(graphics, area, fill = FILLS.panel) {
 
 export function createPanel(scene, area, { fill, depth = 0 } = {}) {
   return drawPanel(scene.add.graphics(), area, fill).setDepth(depth);
-}
-
-export function innerArea(area, padding = SPACING.medium) {
-  return {
-    x: area.x + padding,
-    y: area.y + padding,
-    width: area.width - padding * 2,
-    height: area.height - padding * 2,
-  };
 }

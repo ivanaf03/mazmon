@@ -1,5 +1,6 @@
+import { placeEnemies } from '../../core/rooms/enemyPlacement.js';
 import { centerTile, nearestWalkable } from '../../core/rooms/reach.js';
-import { entryTile, pickSpawns, spawnsNamed } from '../../core/rooms/spawns.js';
+import { entryTile, spawnsNamed } from '../../core/rooms/spawns.js';
 import { centerOf } from '../../core/rooms/tiles.js';
 
 function actorPositionAt(room, localFeet, feet) {
@@ -17,9 +18,18 @@ export function centerPosition(room, feet) {
   return actorPositionAt(room, centerOf(room.model, tile), feet);
 }
 
-export function enemyPositions(room, { layout, count, feet }, roll) {
-  const spawns = pickSpawns(room.model.spawns, { name: layout.spawnNames.enemy, count }, roll);
-  return spawns.map((spawn) => actorPositionAt(room, spawn, feet));
+export function entryTileOf({ layout, sides, entrySide }) {
+  return entryTile(layout, sides, entrySide);
+}
+
+export function enemyPositions(room, placement, roll) {
+  const { layout, playerTile, roles, rules, feet } = placement;
+  const spawns = spawnsNamed(room.model.spawns, layout.spawnNames.enemy).map((spawn) => ({
+    x: spawn.tileX,
+    y: spawn.tileY,
+  }));
+  const tiles = placeEnemies(room.model, { spawns, entry: playerTile, roles, rules }, roll);
+  return tiles.map((tile) => actorPositionAt(room, centerOf(room.model, tile), feet));
 }
 
 export function namedSpawnPosition(room, { name, feet }) {

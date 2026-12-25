@@ -1,7 +1,10 @@
-const BAR_DEPTH = 1040;
+import { DEPTHS, FEEDBACK_COLORS } from '../ui/theme.js';
+
+const BAR_DEPTH = DEPTHS.healthBars;
 
 export function createHealthBar(scene, { config, team }) {
-  const { width, height, trackColor, colors } = config;
+  const { width, height } = config;
+  const { track: trackColor, ...colors } = FEEDBACK_COLORS.healthBar;
   const track = scene.add
     .rectangle(0, 0, width, height, trackColor)
     .setOrigin(0)

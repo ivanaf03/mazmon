@@ -5,7 +5,7 @@ import { addBackControl } from '../ui/backControl.js';
 import { fillTemplate } from '../ui/format.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { FILLS, TEXT_STYLES } from '../ui/theme.js';
-import { VIEW } from '../ui/viewport.js';
+import { VIEW, coverOf } from '../ui/viewport.js';
 
 const CREDITS_KEY = 'credits';
 const CREDITS_URL = 'assets/CREDITS.md';
@@ -70,11 +70,17 @@ export class Credits extends Phaser.Scene {
 
   drawFrame() {
     const { width, height } = VIEW;
+    const cover = coverOf(this);
+    const coverBottom = cover.y + cover.height;
+    const top = LAYOUT.bandHeight - cover.y;
+    this.add.rectangle(cover.x, cover.y, cover.width, top, FILLS.background).setOrigin(0);
     this.add.rectangle(0, 0, width, LAYOUT.bandHeight, FILLS.panel).setOrigin(0);
     this.add.rectangle(0, LAYOUT.bandHeight, width, 1, FILLS.divider).setOrigin(0);
+    const bottomY = height - LAYOUT.bottomBand;
     this.add
-      .rectangle(0, height - LAYOUT.bottomBand, width, LAYOUT.bottomBand, FILLS.panel)
+      .rectangle(cover.x, bottomY, cover.width, coverBottom - bottomY, FILLS.background)
       .setOrigin(0);
+    this.add.rectangle(0, bottomY, width, LAYOUT.bottomBand, FILLS.panel).setOrigin(0);
     this.add.text(LAYOUT.margin, 2, this.text.credits.title, TEXT_STYLES.accent);
     this.add.text(width / 2, height, this.text.credits.help, TEXT_STYLES.muted).setOrigin(0.5, 1);
     addBackControl(this, {

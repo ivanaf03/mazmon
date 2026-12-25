@@ -2,9 +2,6 @@ import { pointAt } from '../../core/combat/geometry.js';
 import { OUTLINE_WIDTH, outlineLineStyle, underlineStyle } from './outline.js';
 
 const SWIPE_WIDTH = 3;
-const SPARK_WIDTH = 1;
-const SPARK_ALPHA = 1;
-const FULL_TURN = Math.PI * 2;
 const HALF = 2;
 
 function strokeSegment(graphics, start, end) {
@@ -60,13 +57,4 @@ export function drawCircle(graphics, center, radius, style) {
 
 export function drawBeam(graphics, start, end, { width, ...style }) {
   outlinedSegment(graphics, start, end, { ...style, width });
-}
-
-export function drawSparks(graphics, center, { count, innerRadius, length, color }) {
-  for (let index = 0; index < count; index += 1) {
-    const angle = (FULL_TURN * index) / count;
-    const start = pointAt(center, angle, innerRadius);
-    const end = pointAt(center, angle, innerRadius + length);
-    outlinedSegment(graphics, start, end, { width: SPARK_WIDTH, color, alpha: SPARK_ALPHA });
-  }
 }

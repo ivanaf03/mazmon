@@ -1,0 +1,14 @@
+{
+  "id": 6,
+  "rooms": 10,
+  "enemyCap": 55,
+  "budget": 240,
+  "damageCap": 83,
+  "environment": "volcano",
+  "finale": "boss",
+  "boss": {
+    "healthMultiplier": 1.5,
+    "waitMultiplier": 0.86
+  },
+  "news": ["strongerBoss"]
+}

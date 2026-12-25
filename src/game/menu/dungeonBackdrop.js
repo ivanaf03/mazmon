@@ -1,8 +1,8 @@
 import { pickOne } from '../../core/random/pick.js';
 import { biomeTextureKey } from '../assets/biomeTiles.js';
 import { createLantern } from '../ui/lantern.js';
-import { DURATIONS, FILLS } from '../ui/theme.js';
-import { VIEW } from '../ui/viewport.js';
+import { AMBIENT_LOOPS, FILLS } from '../ui/theme.js';
+import { coverOf } from '../ui/viewport.js';
 
 const PERIOD_COLUMNS = 8;
 const LANTERN_COLUMN = 3;
@@ -45,30 +45,33 @@ function backdropData({ columns, rows, pieces, roll }) {
   });
 }
 
-function addLanterns(scene, { tileSize, columns }) {
+function addLanterns(scene, { tileSize, columns, cover }) {
   const lanternCount = Math.ceil(columns / PERIOD_COLUMNS);
   return Array.from({ length: lanternCount }, (unused, index) =>
     createLantern(scene, {
-      x: (index * PERIOD_COLUMNS + LANTERN_COLUMN) * tileSize + tileSize / 2,
-      y: tileSize + tileSize / 2,
-      delay: (index * DURATIONS.lanternFlicker) / lanternCount,
+      x: cover.x + (index * PERIOD_COLUMNS + LANTERN_COLUMN) * tileSize + tileSize / 2,
+      y: cover.y + tileSize + tileSize / 2,
+      delay: (index * AMBIENT_LOOPS.lanternFlicker) / lanternCount,
     }),
   ).flat();
 }
 
-function addVignette(scene) {
+function addVignette(scene, cover) {
   const vignette = scene.add.graphics();
-  vignette.fillRadialGradient(VIEW.width / 2, VIEW.height / 2, 0, VIEW.width * VIGNETTE_REACH, [
+  const centerX = cover.x + cover.width / 2;
+  const centerY = cover.y + cover.height / 2;
+  vignette.fillRadialGradient(centerX, centerY, 0, cover.width * VIGNETTE_REACH, [
     { color: FILLS.background, alpha: VIGNETTE_ALPHA.center, offset: 0 },
     { color: FILLS.background, alpha: VIGNETTE_ALPHA.edge, offset: 1 },
   ]);
-  vignette.fillRect(0, 0, VIEW.width, VIEW.height);
+  vignette.fillRect(cover.x, cover.y, cover.width, cover.height);
 }
 
 export function createDungeonBackdrop(scene, { environment, layout, roll }) {
   const { tileSize, backdropPieces } = layout;
-  const columns = Math.ceil(VIEW.width / tileSize) + PERIOD_COLUMNS;
-  const rows = Math.ceil(VIEW.height / tileSize);
+  const cover = coverOf(scene);
+  const columns = Math.ceil(cover.width / tileSize) + PERIOD_COLUMNS;
+  const rows = Math.ceil(cover.height / tileSize);
   const map = scene.make.tilemap({
     data: backdropData({ columns, rows, pieces: backdropPieces, roll }),
     tileWidth: tileSize,
@@ -80,13 +83,13 @@ export function createDungeonBackdrop(scene, { environment, layout, roll }) {
     tileSize,
     tileSize,
   );
-  const ground = map.createLayer(0, tileset, 0, 0);
-  const drifting = [ground, ...addLanterns(scene, { tileSize, columns })];
+  const ground = map.createLayer(0, tileset, cover.x, cover.y);
+  const drifting = [ground, ...addLanterns(scene, { tileSize, columns, cover })];
   scene.tweens.add({
     targets: drifting,
     x: `-=${PERIOD_COLUMNS * tileSize}`,
-    duration: DURATIONS.backgroundDrift,
+    duration: AMBIENT_LOOPS.backgroundDrift,
     repeat: FOREVER,
   });
-  addVignette(scene);
+  addVignette(scene, cover);
 }

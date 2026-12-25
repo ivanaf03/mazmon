@@ -1,0 +1,56 @@
+import { COMBAT_EVENTS } from '../../core/combat/events.js';
+import { createAttackSystem } from '../attacks/attackSystem.js';
+import { connectSoundCues } from '../audio/soundCues.js';
+import { createDamageNumbers } from '../effects/damageNumbers.js';
+import { createHitFeedback } from '../effects/hitFeedback.js';
+import { createStatusTextures } from '../effects/statusIcons.js';
+import { FEEDBACK_COLORS } from '../ui/theme.js';
+import { createAttackController } from './attackController.js';
+import { createCombatRules, createTypeColors } from './combatRules.js';
+import { createCombatSystem } from './combatSystem.js';
+import { createFighters } from './fighters.js';
+
+function showHurtFeedback(scene, { events, balance, audio, onHurt }) {
+  const damageNumbers = createDamageNumbers(scene, balance.feedback.damageNumbers);
+  events.on(COMBAT_EVENTS.hurt, damageNumbers.show);
+  events.on(COMBAT_EVENTS.hurt, onHurt);
+  connectSoundCues(events, audio);
+  createStatusTextures(scene, FEEDBACK_COLORS.statuses);
+}
+
+export function createDungeonCombat(scene, setup) {
+  const { balance, pokedex, effects, terrain, roll, now, audio, onDefeat, onHurt } = setup;
+  const colorOf = createTypeColors(pokedex.typeChart);
+  const fighters = createFighters();
+  const parts = { colorOf, fighters };
+  parts.attacks = createAttackSystem(scene, {
+    visuals: balance.attackVisuals,
+    effects,
+    effectRules: balance.effects,
+    hurtRadius: balance.actor.hurtRadius,
+    terrain,
+    colorOf,
+    foesOf: (fighter) => fighters.foesOf(fighter),
+    strike: (...hit) => parts.combat.strike(...hit),
+    hurt: (...hurt) => parts.combat.hurt(...hurt),
+  });
+  parts.combat = createCombatSystem({
+    fighters,
+    rules: createCombatRules(balance, pokedex.typeChart),
+    roll,
+    now,
+    feedback: createHitFeedback(scene, { config: balance.feedback, effects, now }),
+    effects,
+    colorOf,
+    flashes: parts.attacks.flashes,
+    visuals: balance.attackVisuals,
+    onDefeat,
+  });
+  parts.controller = createAttackController({
+    attacks: parts.attacks,
+    events: parts.combat.events,
+    warningMs: balance.enemy.warningMs,
+  });
+  showHurtFeedback(scene, { events: parts.combat.events, balance, audio, onHurt });
+  return parts;
+}

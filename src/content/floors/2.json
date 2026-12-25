@@ -1,7 +1,14 @@
 {
   "id": 2,
   "rooms": 8,
-  "enemyCap": 40,
-  "budget": 130,
-  "environment": "forest"
+  "enemyCap": 35,
+  "budget": 105,
+  "damageCap": 43,
+  "environment": "forest",
+  "finale": "boss",
+  "boss": {
+    "healthMultiplier": 1.0,
+    "waitMultiplier": 1.0
+  },
+  "news": ["boss"]
 }

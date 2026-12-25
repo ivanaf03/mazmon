@@ -5,7 +5,7 @@
   "shape": "projectile",
   "power": 9,
   "cooldownMs": 300,
-  "range": 190,
+  "range": 240,
   "obstacles": "block",
-  "settings": { "speed": 230, "radius": 3, "homingTurnRate": 1.5 }
+  "settings": { "speed": 265, "radius": 3, "homingTurnRate": 1.5 }
 }

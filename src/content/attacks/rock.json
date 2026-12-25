@@ -5,7 +5,7 @@
   "shape": "projectile",
   "power": 26,
   "cooldownMs": 700,
-  "range": 200,
+  "range": 250,
   "obstacles": "break",
-  "settings": { "speed": 130, "radius": 5 }
+  "settings": { "speed": 150, "radius": 5 }
 }

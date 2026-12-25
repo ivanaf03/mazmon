@@ -15,6 +15,15 @@ function piecesOf(layer, firstGid) {
   return layer.data.map((gid) => (gid === EMPTY_GID ? EMPTY_PIECE : gid - firstGid));
 }
 
+function slotOf(object, tileSize) {
+  return {
+    x: Math.floor(object.x / tileSize),
+    y: Math.floor(object.y / tileSize),
+    width: Math.round(object.width / tileSize),
+    height: Math.round(object.height / tileSize),
+  };
+}
+
 function spawnOf(object, tileSize) {
   return {
     name: object.name,
@@ -34,7 +43,8 @@ export function readTemplate(map, layout) {
   const layers = Object.fromEntries(
     layout.tileLayers.map((name) => [name, piecesOf(layerNamed(map, name), tileset.firstgid)]),
   );
-  const spawnObjects = layerNamed(map, layout.spawnLayer)?.objects ?? [];
+  const objects = layerNamed(map, layout.spawnLayer)?.objects ?? [];
+  const isSlot = (object) => object.name === layout.slotName;
   return {
     width: map.width,
     height: map.height,
@@ -42,7 +52,8 @@ export function readTemplate(map, layout) {
     roomClass: propertiesToObject(map.properties)[CLASS_PROPERTY],
     pieces,
     layers,
-    spawns: spawnObjects.map((object) => spawnOf(object, tileSize)),
+    spawns: objects.filter((object) => !isSlot(object)).map((object) => spawnOf(object, tileSize)),
+    slots: objects.filter(isSlot).map((object) => slotOf(object, tileSize)),
     rules: {
       tileLayers: layout.tileLayers,
       attackLayers: layout.attackLayers,

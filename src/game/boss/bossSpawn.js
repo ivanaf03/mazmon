@@ -29,10 +29,10 @@ function bossSpec(visit, { balance, room, layout, player }) {
 }
 
 export function spawnBoss(scene, context) {
-  const { visit, balance, pokedex, fighters, room, player, onContact } = context;
-  const boss = spawnFighter(scene, bossSpec(visit, context), { balance, pokedex, fighters });
+  const { visit, balance, pokedex, fighters, looks, room, player, onContact } = context;
+  const boss = spawnFighter(scene, bossSpec(visit, context), { balance, pokedex, fighters, looks });
   const combatant = createBossCombatant(visit.boss.pokemon, {
-    floor: visit.boss.floor,
+    healthMultiplier: visit.boss.tuning.healthMultiplier,
     formulas: balance.formulas,
     boss: balance.boss,
   });

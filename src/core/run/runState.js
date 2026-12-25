@@ -11,6 +11,7 @@ function freshFloor(startCell) {
     cleared: [],
     broken: {},
     alliesDecided: [],
+    coinCells: [],
     restUsed: false,
   };
 }
@@ -19,11 +20,12 @@ export function createRun({ seed, startCell, team }) {
   return {
     seed,
     floor: 1,
+    allyMisses: 0,
     ...freshFloor(startCell),
     team,
     roster: team.members.map((member) => member.pokemonId),
     rolls: {},
-    stats: { defeated: 0, recruited: 0, bosses: 0, damageDealt: 0, damageTaken: 0 },
+    stats: { defeated: 0, recruited: 0, bosses: 0, guardians: 0, damageDealt: 0, damageTaken: 0 },
     elapsedMs: 0,
   };
 }
@@ -51,6 +53,10 @@ export function countBoss(run) {
   return addToStats(run, { bosses: 1 });
 }
 
+export function countGuardian(run) {
+  return addToStats(run, { guardians: 1 });
+}
+
 export function countDamage(run, { dealt = 0, taken = 0 }) {
   return addToStats(run, { damageDealt: dealt, damageTaken: taken });
 }
@@ -76,6 +82,14 @@ export function recordBroken(run, cell, tileKeys) {
   return { ...run, broken: { ...run.broken, [cell]: tiles } };
 }
 
+export function hasCoinFrom(run, cell) {
+  return run.coinCells.includes(cell);
+}
+
+export function claimCoin(run, cell) {
+  return { ...run, coinCells: withUnique(run.coinCells, cell) };
+}
+
 export function decideAlly(run, cell) {
   return { ...run, alliesDecided: withUnique(run.alliesDecided, cell) };
 }
@@ -89,6 +103,6 @@ export function useRest(run, ratio) {
   return { ...run, team: healLiving(run.team, ratio), restUsed: true };
 }
 
-export function nextFloor(run, startCell) {
-  return { ...run, floor: run.floor + 1, ...freshFloor(startCell) };
+export function nextFloor(run, { startCell, allyMisses }) {
+  return { ...run, floor: run.floor + 1, allyMisses, ...freshFloor(startCell) };
 }

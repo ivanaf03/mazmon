@@ -1,9 +1,10 @@
 import { FILLS, SIDE_PANEL_WIDTH, TEXT_STYLES } from './theme.js';
+import { SCREEN } from './viewport.js';
 
 const LAYOUT = {
   left: SIDE_PANEL_WIDTH + 6,
-  right: 474,
-  centerY: 262,
+  right: SCREEN.width - 6,
+  centerY: SCREEN.height - 6,
   barHeight: 5,
   markHeight: 9,
   markWidth: 1,
@@ -33,9 +34,16 @@ export function createBossBar(scene, { name, markRatio }) {
     .setOrigin(...LEFT_MIDDLE)
     .setDepth(depth);
   const mark = scene.add
-    .rectangle(barLeft + width * markRatio, centerY, markWidth, markHeight, FILLS.bossBar.mark)
+    .rectangle(
+      barLeft + width * (markRatio ?? 0),
+      centerY,
+      markWidth,
+      markHeight,
+      FILLS.bossBar.mark,
+    )
     .setOrigin(...MIDDLE)
-    .setDepth(depth);
+    .setDepth(depth)
+    .setVisible(markRatio !== null);
 
   function update({ health, phase, shielded, typeColor }) {
     const ratio = health.max > 0 ? health.current / health.max : 0;

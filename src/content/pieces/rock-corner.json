@@ -1,0 +1,5 @@
+{
+  "tag": "cover",
+  "rows": ["rrr", "r..", "r.."],
+  "mirrors": ["horizontal", "vertical", "both"]
+}

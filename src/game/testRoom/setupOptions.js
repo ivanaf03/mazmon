@@ -5,7 +5,7 @@ export const TEST_SETUP_KEY = 'testRoomSetup';
 export const DOOR_COMBINATIONS = ALL_DOORS_MASK + 1;
 
 export function defaultSetup(balance) {
-  const { player, enemy } = balance;
+  const { player, enemy, testRoom } = balance;
   return {
     playerId: player.pokemonId,
     enemyId: enemy.pokemonId,
@@ -15,7 +15,7 @@ export function defaultSetup(balance) {
     environmentId: null,
     doorMask: ALL_DOORS_MASK,
     bossId: null,
-    bossFloor: 1,
+    bossFloor: testRoom.bossFloor,
     secondPhase: false,
     immortalPlayer: true,
   };
@@ -33,7 +33,10 @@ export function setupChoices(pokedex) {
         .map((boss) => boss.pokemonId)
         .sort((first, second) => first - second),
     ],
-    floorIds: pokedex.allFloors().map((floor) => floor.id),
+    floorIds: pokedex
+      .allFloors()
+      .filter((floor) => floor.boss)
+      .map((floor) => floor.id),
   };
 }
 

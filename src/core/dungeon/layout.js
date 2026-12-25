@@ -4,6 +4,7 @@ export const ROOM_CLASSES = Object.freeze({
   start: 'start',
   combat: 'combat',
   rest: 'rest',
+  guardian: 'guardian',
   boss: 'boss',
 });
 
@@ -91,10 +92,10 @@ function describeRoom(grid, { cell, distance, roomClass, distances }) {
 }
 
 function describeLayout(grid, plan) {
-  const { start, boss, rest, distances } = plan;
+  const { start, finale, finaleClass, rest, distances } = plan;
   const classes = new Map([
     [start, ROOM_CLASSES.start],
-    [boss, ROOM_CLASSES.boss],
+    [finale, finaleClass],
     [rest, ROOM_CLASSES.rest],
   ]);
   const rooms = [...distances].map(([cell, distance]) =>
@@ -105,7 +106,7 @@ function describeLayout(grid, plan) {
       distances,
     }),
   );
-  return { grid, startCell: start, bossCell: boss, restCell: rest, rooms };
+  return { grid, startCell: start, finaleCell: finale, restCell: rest, rooms };
 }
 
 function tryLayout(rules, roll) {
@@ -113,13 +114,13 @@ function tryLayout(rules, roll) {
   if (grown.distances.size !== rules.roomCount) return null;
   const deadEnds = deadEndsOf(rules.grid, grown);
   if (deadEnds.length < MINIMUM_DEAD_ENDS) return null;
-  const boss = farthestOf(deadEnds, grown.distances);
-  if (grown.distances.get(boss) < rules.minBossDistance) return null;
+  const finale = farthestOf(deadEnds, grown.distances);
+  if (grown.distances.get(finale) < rules.minBossDistance) return null;
   const rest = pickOne(
-    deadEnds.filter((cell) => cell !== boss),
+    deadEnds.filter((cell) => cell !== finale),
     roll,
   );
-  return describeLayout(rules.grid, { ...grown, boss, rest });
+  return describeLayout(rules.grid, { ...grown, finale, finaleClass: rules.finaleClass, rest });
 }
 
 export function generateLayout(rules, roll) {

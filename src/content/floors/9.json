@@ -1,0 +1,10 @@
+{
+  "id": 9,
+  "rooms": 12,
+  "enemyCap": 70,
+  "budget": 345,
+  "damageCap": 100,
+  "environment": "crypt",
+  "finale": "guardian",
+  "news": ["bigWaves"]
+}

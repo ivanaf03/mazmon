@@ -1,7 +1,10 @@
 {
   "id": 3,
   "rooms": 9,
-  "enemyCap": 50,
-  "budget": 180,
-  "environment": "cave"
+  "enemyCap": 40,
+  "budget": 140,
+  "damageCap": 52,
+  "environment": "coast",
+  "finale": "guardian",
+  "news": ["mixedWaves"]
 }

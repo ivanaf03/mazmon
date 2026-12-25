@@ -9,7 +9,7 @@ const MS_PER_SECOND = 1000;
 const DEPLETED = 1e-6;
 
 export function createFightModel({ attacks, typeChart }) {
-  const { formulas, typeMultipliers, simulation, enemy, boss } = balance;
+  const { formulas, typeMultipliers, simulation, enemy, boss, guardian, difficulty } = balance;
   const attackByType = new Map(attacks.map((attack) => [attack.type, attack]));
   const multiplier = (attackType, defender) =>
     typeMultipliers[matchupOf(typeChart, attackType, defender.types)];
@@ -21,9 +21,14 @@ export function createFightModel({ attacks, typeChart }) {
     return Math.max(...options) * simulation.aimEfficiency;
   }
 
-  function enemyDps(attacker, target) {
+  function enemyDps(attacker, target, damageCap) {
     const attack = attackByType.get(attacker.types[0]);
-    const hit = rawDamage(attack.power, attacker.stats.attack, formulas);
+    const rating = Math.min(attacker.stats.attack, damageCap);
+    const rawHit = rawDamage(attack.power, rating, formulas);
+    const hit = Math.min(
+      rawHit,
+      playerMaxHealth(target.stats.health, formulas) * difficulty.maxHitRatio,
+    );
     const cooldownMs = attack.cooldownMs * enemy.cooldownMultiplier;
     return (
       ((hit * multiplier(attack.type, target) * MS_PER_SECOND) / cooldownMs) * simulation.exposure
@@ -40,14 +45,22 @@ export function createFightModel({ attacks, typeChart }) {
   return {
     member: (pokemon) => ({ pokemon, health: playerMaxHealth(pokemon.stats.health, formulas) }),
     maxHealthOf: (pokemon) => playerMaxHealth(pokemon.stats.health, formulas),
-    enemy: (pokemon) => ({
+    enemy: (pokemon, damageCap) => ({
       pokemon,
       health: enemyMaxHealth(pokemon.stats.health, formulas),
-      dps: enemyDps,
+      dps: (attacker, target) => enemyDps(attacker, target, damageCap),
     }),
-    boss: (pokemon, floor) => ({
+    guardian: (pokemon, damageCap) => ({
       pokemon,
-      health: bossMaxHealth(pokemon.stats.health, floor, { formulas, health: boss.health }),
+      health: enemyMaxHealth(pokemon.stats.health, formulas) * guardian.healthMultiplier,
+      dps: (attacker, target) => enemyDps(attacker, target, damageCap),
+    }),
+    boss: (pokemon, healthMultiplier) => ({
+      pokemon,
+      health: bossMaxHealth(pokemon.stats.health, healthMultiplier, {
+        formulas,
+        health: boss.health,
+      }),
       dps: bossDps,
     }),
     playerDps,

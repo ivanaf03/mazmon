@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../../platform/input.js';
 import { FILLS, SPACING, TEXT_STYLES } from '../theme.js';
-import { VIEW } from '../viewport.js';
+import { centerOfArea, coverOf, layoutOf } from '../viewport.js';
 import { createList } from './list.js';
 import { createPanel } from './panel.js';
 
@@ -12,8 +12,8 @@ const CANCEL_INDEX = 1;
 
 export function openDialog(scene, config) {
   const { message, confirmLabel, cancelLabel, onConfirm, onCancel } = config;
-  const centerX = VIEW.width / 2;
-  const centerY = VIEW.height / 2;
+  const { x: centerX, y: centerY } = centerOfArea(layoutOf(scene));
+  const cover = coverOf(scene);
   const area = {
     x: centerX - DIALOG.width / 2,
     y: centerY - DIALOG.height / 2,
@@ -22,7 +22,7 @@ export function openDialog(scene, config) {
   };
   const parts = [
     scene.add
-      .rectangle(0, 0, VIEW.width, VIEW.height, FILLS.dim.color, FILLS.dim.alpha)
+      .rectangle(cover.x, cover.y, cover.width, cover.height, FILLS.dim.color, FILLS.dim.alpha)
       .setOrigin(0)
       .setInteractive(),
     createPanel(scene, area),
@@ -33,7 +33,7 @@ export function openDialog(scene, config) {
         lineSpacing: SPACING.tiny,
       })
       .setOrigin(0.5),
-  ].map((part) => part.setDepth(DIALOG.depth).setScrollFactor(0));
+  ].map((part) => part.setDepth(DIALOG.depth));
 
   function close(then) {
     stopBack();
@@ -48,12 +48,13 @@ export function openDialog(scene, config) {
     spacing: OPTION_SPACING,
     width: OPTION_WIDTH,
     depth: DIALOG.depth,
-    initialFocus: CANCEL_INDEX,
+    initialFocus: cancelLabel ? CANCEL_INDEX : 0,
     options: [
       { label: confirmLabel, onPress: () => close(onConfirm) },
-      { label: cancelLabel, onPress: () => close(onCancel) },
+      ...(cancelLabel ? [{ label: cancelLabel, onPress: () => close(onCancel) }] : []),
     ],
   });
-  const stopBack = listenNavigation(scene.input.keyboard, { back: () => close(onCancel) });
+  const onBack = cancelLabel ? onCancel : onConfirm;
+  const stopBack = listenNavigation(scene.input.keyboard, { back: () => close(onBack) });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stopBack);
 }

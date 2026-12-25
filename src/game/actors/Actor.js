@@ -7,16 +7,23 @@ import { animationKey, resolveAction, totalDuration } from './animations.js';
 const MS_PER_SECOND = 1000;
 
 export class Actor extends Phaser.Physics.Arcade.Sprite {
-  constructor(scene, { x, y, textureKey, behavior, feet }) {
+  constructor(scene, { x, y, textureKey, behavior, feet, motion, looks, outlineColor = null }) {
     super(scene, x, y, textureKey);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.behavior = behavior;
     this.feet = feet;
+    this.motion = motion;
+    this.topSpeed = 0;
     this.stunnedUntil = 0;
     this.baseTint = null;
     this.body.setSize(feet.width, feet.height, false);
     this.become(textureKey);
+    this.look = looks.dress(this, outlineColor);
+  }
+
+  feetY() {
+    return this.y + this.feet.belowCenter;
   }
 
   become(textureKey) {
@@ -31,7 +38,9 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
   preUpdate(time, delta) {
     super.preUpdate(time, delta);
     this.alignBodyToFeet();
-    this.setDepth(this.y);
+    const depth = this.y + this.feet.belowCenter + this.feet.height / 2;
+    this.setDepth(depth);
+    this.look.placeAt(depth);
   }
 
   alignBodyToFeet() {
@@ -39,12 +48,25 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
     this.body.setOffset((this.width - width) / 2, this.height / 2 + belowCenter - height / 2);
   }
 
-  act(now, speed) {
+  act(now, speed, delta) {
     const intent = this.behavior.decide(this);
-    if (now >= this.stunnedUntil) this.setVelocity(intent.move.x * speed, intent.move.y * speed);
+    if (now >= this.stunnedUntil) this.steer(intent.move, speed, delta);
     this.face(intent.faceAngle);
     this.animate(intent.move, now);
+    this.look.follow(intent.move, now);
     return intent;
+  }
+
+  steer(move, speed, delta) {
+    const moving = move.x !== 0 || move.y !== 0;
+    this.topSpeed = Math.max(this.topSpeed, speed);
+    const rampMs = moving ? this.motion.accelerationMs : this.motion.brakingMs;
+    const maxChange = (this.topSpeed * delta) / rampMs;
+    const { velocity } = this.body;
+    const change = { x: move.x * speed - velocity.x, y: move.y * speed - velocity.y };
+    const length = Math.hypot(change.x, change.y);
+    const step = length <= maxChange ? 1 : maxChange / length;
+    this.setVelocity(velocity.x + change.x * step, velocity.y + change.y * step);
   }
 
   face(angle) {
@@ -66,6 +88,7 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
       until: now + totalDuration(this.spriteData.animations[resolved]),
     };
     this.play(this.animationFor(resolved));
+    this.look.react(action);
   }
 
   animationFor(action) {
@@ -109,6 +132,7 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
   }
 
   defeat() {
-    this.disableBody(true, true);
+    this.disableBody(true, false);
+    this.look.fall(() => this.setVisible(false));
   }
 }

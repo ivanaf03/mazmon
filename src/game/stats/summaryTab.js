@@ -11,7 +11,7 @@ const NOTE_OFFSET_Y = 50;
 const RESULTS = { top: 172, rowHeight: 22, labelWidth: 110, barWidth: 250, barHeight: 6 };
 const FULL_PERCENT = 100;
 
-function cardsOf(stats, text) {
+function cardsOf(stats, { text, floorCount }) {
   const labels = text.stats.summary;
   const whole = (value) => formatWhole(value, text);
   const percent = formatPercent(winRate(stats) * FULL_PERCENT, text);
@@ -26,7 +26,11 @@ function cardsOf(stats, text) {
       value: whole(stats.wins),
       note: fillTemplate(labels.abandoned, { count: stats.abandoned }),
     },
-    { label: labels.bestFloor, value: whole(stats.bestFloor) },
+    {
+      label: labels.bestFloor,
+      value: whole(stats.bestFloor),
+      note: fillTemplate(labels.bestFloorNote, { total: floorCount }),
+    },
     {
       label: labels.bestTime,
       value: stats.bestTimeMs === null ? '-' : formatDuration(stats.bestTimeMs),
@@ -35,7 +39,11 @@ function cardsOf(stats, text) {
     { label: labels.playTime, value: formatDuration(stats.playTimeMs) },
     { label: labels.defeated, value: whole(stats.defeated) },
     { label: labels.recruited, value: whole(stats.recruited) },
-    { label: labels.bosses, value: whole(stats.bosses) },
+    {
+      label: labels.bosses,
+      value: whole(stats.bosses),
+      note: fillTemplate(labels.guardiansNote, { count: whole(stats.guardians) }),
+    },
     { label: labels.damageDealt, value: whole(stats.damageDealt) },
     { label: labels.damageTaken, value: whole(stats.damageTaken) },
   ];
@@ -82,7 +90,23 @@ function addResultBars(scene, stats, text) {
   });
 }
 
+const MACHINE_ROW = 3;
+
+function addMachineLine(scene, text) {
+  const { wallet, capsule } = scene.registry.get('collection');
+  const line = fillTemplate(text.stats.summary.machine, {
+    earned: formatWhole(wallet.earned, text),
+    spent: formatWhole(wallet.spent, text),
+    pulls: formatWhole(capsule.pulls, text),
+    obtained: formatWhole(capsule.obtained.length, text),
+  });
+  const y = RESULTS.top + MACHINE_ROW * RESULTS.rowHeight;
+  scene.add.text(CARD.left + SPACING.small, y, line, TEXT_STYLES.muted);
+}
+
 export function showSummaryTab(scene, { stats, text }) {
-  cardsOf(stats, text).forEach((card, index) => addCard(scene, card, index));
+  const floorCount = scene.registry.get('pokedex').allFloors().length;
+  cardsOf(stats, { text, floorCount }).forEach((card, index) => addCard(scene, card, index));
   addResultBars(scene, stats, text);
+  addMachineLine(scene, text);
 }

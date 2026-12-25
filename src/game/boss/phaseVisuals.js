@@ -1,11 +1,11 @@
 import { flashCamera, shakeCamera } from '../effects/cameraEffects.js';
-import { FILLS } from '../ui/theme.js';
+import { DURATIONS, FEEDBACK_COLORS, FILLS } from '../ui/theme.js';
 
 const AURA_DEPTH_OFFSET = 1;
 const AURA_FEET_OFFSET = 6;
 const PULSE_SCALE = 1.4;
-const PULSE_MS = 450;
-const FLASH_MS = 250;
+const PULSE_MS = DURATIONS.slow;
+const FLASH_MS = DURATIONS.medium;
 const SECOND_PHASE_AURA = FILLS.secondPhaseAura;
 
 export function createPhaseVisuals(scene, { boss, visuals }) {
@@ -30,8 +30,8 @@ export function createPhaseVisuals(scene, { boss, visuals }) {
   });
 
   function enterSecondPhase() {
-    boss.actor.setBaseTint(visuals.phaseTint);
-    aura.setFillStyle(visuals.phaseTint, auraSize.alpha).setVisible(true);
+    boss.actor.setBaseTint(FEEDBACK_COLORS.phaseTint);
+    aura.setFillStyle(FEEDBACK_COLORS.phaseTint, auraSize.alpha).setVisible(true);
     pulse.play();
     shakeCamera(scene, visuals.shakeMs, visuals.shakeIntensity);
     flashCamera(scene, FLASH_MS);
