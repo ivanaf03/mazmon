@@ -15,6 +15,7 @@
     "make-bosses": "node tools/make-bosses.js",
     "recolor-tilesets": "node tools/recolor-tileset.js",
     "make-logo": "node tools/make-logo.js",
+    "make-capsule-art": "node tools/make-capsule-art.js",
     "simulate": "node tools/simulate.js"
   },
   "dependencies": {

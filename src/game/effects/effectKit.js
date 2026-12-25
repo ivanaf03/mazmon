@@ -63,6 +63,38 @@ function createPrimitives(scene, { config, roll }) {
   return { animate, dot, ring, roll };
 }
 
+const PIXEL_TEXTURE = 'effect-pixel';
+const DUST_ALPHA = [0, 0.5, 0];
+
+function ensurePixelTexture(scene, size) {
+  if (scene.textures.exists(PIXEL_TEXTURE)) return;
+  const graphics = scene.make.graphics({}, false);
+  graphics.fillStyle(EFFECT_LIGHT.highlight).fillRect(0, 0, size, size);
+  graphics.generateTexture(PIXEL_TEXTURE, size, size);
+  graphics.destroy();
+}
+
+function createDust(scene, { config, reduced }) {
+  return (area, { color, count, speed, lifeMs, depth = LOW_DEPTH }) => {
+    ensurePixelTexture(scene, config.pixelSize);
+    const total = reduced() ? Math.ceil(count / HALF) : count;
+    return scene.add
+      .particles(0, 0, PIXEL_TEXTURE, {
+        x: { min: area.x, max: area.x + area.width },
+        y: { min: area.y, max: area.y + area.height },
+        speedX: { min: -speed, max: speed },
+        speedY: { min: -speed, max: speed / HALF },
+        alpha: { values: DUST_ALPHA },
+        tint: color,
+        lifespan: lifeMs,
+        frequency: lifeMs / total,
+        maxAliveParticles: total,
+        advance: lifeMs,
+      })
+      .setDepth(depth);
+  };
+}
+
 function lightOffset(point) {
   return { x: point.x + EFFECT_LIGHT.offset.x, y: point.y + EFFECT_LIGHT.offset.y };
 }
@@ -126,6 +158,8 @@ export function createEffectKit(scene, { config, roll }) {
     trail,
     flash,
     burst,
+    dust: createDust(scene, { config, reduced }),
+    isReduced: reduced,
     hit: (position, color) => burst(position, { color, count: config.burst.count }),
     defeat(position, color) {
       flash(position, { color, radius: config.defeat.radius });

@@ -26,6 +26,13 @@ export function assertSoundsListed() {
     throw new Error(`sounds.js music: missing ${missingTracks.join(', ')}`);
 }
 
+export function assertCapsuleEffectsListed() {
+  const effects = balance.capsule.rarityEffects;
+  const missing = Object.keys(balance.recruit.rarityWeights).filter((rarity) => !effects[rarity]);
+  if (missing.length > 0)
+    throw new Error(`balance.js capsule.rarityEffects: missing ${missing.join(', ')}`);
+}
+
 function loadCollection(saves) {
   const knownIds = new Set(pokedex.allPokemon().map((pokemon) => pokemon.id));
   const saved = saves.load(SAVE_KINDS.collection);

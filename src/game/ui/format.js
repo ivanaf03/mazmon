@@ -41,6 +41,11 @@ export function formatDate(timestamp, text) {
   return new Intl.DateTimeFormat(text.locale, DATE_PARTS).format(timestamp);
 }
 
+export function formatCount(count, forms, text) {
+  const form = new Intl.PluralRules(text.locale).select(count) === 'one' ? forms.one : forms.other;
+  return fillTemplate(form, { count: formatWhole(count, text) });
+}
+
 export function formatWhole(value, text) {
   return new Intl.NumberFormat(text.locale).format(Math.round(value));
 }
