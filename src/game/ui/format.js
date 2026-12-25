@@ -17,3 +17,20 @@ export function formatPercent(value, text) {
   });
   return fillTemplate(text.percent, { value: formatter.format(value) });
 }
+
+const MS_PER_SECOND = 1000;
+const SECONDS_PER_MINUTE = 60;
+const MINUTES_PER_HOUR = 60;
+const TWO_DIGITS = 2;
+
+const pad = (value) => String(value).padStart(TWO_DIGITS, '0');
+
+export function formatDuration(milliseconds) {
+  const totalSeconds = Math.floor(milliseconds / MS_PER_SECOND);
+  const seconds = totalSeconds % SECONDS_PER_MINUTE;
+  const totalMinutes = Math.floor(totalSeconds / SECONDS_PER_MINUTE);
+  const hours = Math.floor(totalMinutes / MINUTES_PER_HOUR);
+  const minutes = totalMinutes % MINUTES_PER_HOUR;
+  if (hours === 0) return `${minutes}:${pad(seconds)}`;
+  return `${hours}:${pad(minutes)}:${pad(seconds)}`;
+}

@@ -1,5 +1,6 @@
 {
   "id": "peaks",
   "name": "Cumbres",
-  "tileset": "tilesets/peaks.png"
+  "tileset": "tilesets/peaks.png",
+  "music": "cold"
 }

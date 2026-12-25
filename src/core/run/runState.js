@@ -16,7 +16,27 @@ function freshFloor(startCell) {
 }
 
 export function createRun({ seed, startCell, team }) {
-  return { seed, floor: 1, ...freshFloor(startCell), team };
+  return {
+    seed,
+    floor: 1,
+    ...freshFloor(startCell),
+    team,
+    rolls: {},
+    stats: { defeated: 0, recruited: 0 },
+    elapsedMs: 0,
+  };
+}
+
+export function recordProgress(run, { team, rolls, elapsedMs }) {
+  return { ...run, team, rolls, elapsedMs };
+}
+
+export function countDefeat(run) {
+  return { ...run, stats: { ...run.stats, defeated: run.stats.defeated + 1 } };
+}
+
+export function countRecruit(run) {
+  return { ...run, stats: { ...run.stats, recruited: run.stats.recruited + 1 } };
 }
 
 export function enterRoom(run, cell) {
@@ -46,10 +66,6 @@ export function decideAlly(run, cell) {
 
 export function isAllyDecided(run, cell) {
   return run.alliesDecided.includes(cell);
-}
-
-export function setTeam(run, team) {
-  return { ...run, team };
 }
 
 export function useRest(run, ratio) {

@@ -1,5 +1,6 @@
 {
   "id": "meadow",
   "name": "Pradera",
-  "tileset": "tilesets/meadow.png"
+  "tileset": "tilesets/meadow.png",
+  "music": "meadow"
 }

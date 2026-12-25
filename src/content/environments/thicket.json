@@ -1,5 +1,6 @@
 {
   "id": "thicket",
   "name": "Espesura",
-  "tileset": "tilesets/thicket.png"
+  "tileset": "tilesets/thicket.png",
+  "music": "forest"
 }

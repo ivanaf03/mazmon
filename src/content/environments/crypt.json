@@ -1,5 +1,6 @@
 {
   "id": "crypt",
   "name": "Cripta",
-  "tileset": "tilesets/crypt.png"
+  "tileset": "tilesets/crypt.png",
+  "music": "shadow"
 }

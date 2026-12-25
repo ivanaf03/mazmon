@@ -23,10 +23,9 @@ function damageFor(attacker, target, attack, context) {
   return calculateDamage(hit, context.rules, context.roll);
 }
 
-export function createCombatSystem(scene, context) {
-  const { fighters, feedback, onDefeat } = context;
+export function createCombatSystem(context) {
+  const { fighters, feedback, onDefeat, now } = context;
   const events = createCombatEvents();
-  const now = () => scene.time.now;
 
   function afterDamage(attacker, target, damage) {
     events.emit(COMBAT_EVENTS.hurt, { attacker, target, ...damage });

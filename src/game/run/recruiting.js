@@ -1,5 +1,7 @@
 import { add as addToCollection } from '../../core/run/collection.js';
+import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { add as addMember, replace } from '../../core/run/team.js';
+import { allySound } from '../audio/soundEvents.js';
 import { fillTemplate } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
 import { createAllyEncounter } from './allyEncounter.js';
@@ -9,7 +11,7 @@ export const RECRUIT_CARD_SCENE = 'RecruitCard';
 const COLLECTION_KEY = 'collection';
 
 export function createRecruiting(scene, context) {
-  const { flow, squad, pokedex, balance, text, room } = context;
+  const { flow, squad, pokedex, balance, text, room, saves, audio } = context;
   const pokemon = pokedex.getPokemon(flow.pendingAlly());
   const encounter = createAllyEncounter(scene, {
     room,
@@ -28,18 +30,17 @@ export function createRecruiting(scene, context) {
         ? addMember(team, member, maxSize)
         : replace(team, replaceIndex, member),
     );
-    scene.registry.set(
-      COLLECTION_KEY,
-      addToCollection(scene.registry.get(COLLECTION_KEY), pokemon.id),
-    );
+    const collection = addToCollection(scene.registry.get(COLLECTION_KEY), pokemon.id);
+    scene.registry.set(COLLECTION_KEY, collection);
+    saves.save(SAVE_KINDS.collection, collection);
     showNotice(scene, fillTemplate(text.run.joined, { name: pokemon.name }));
   }
 
   function decide(decision, member) {
     if (!decision) return;
-    flow.decideAlly();
     encounter.leave();
     if (decision.recruit) join(member, decision.replaceIndex);
+    flow.decideAlly(decision.recruit);
   }
 
   function open() {
@@ -57,7 +58,10 @@ export function createRecruiting(scene, context) {
 
   return {
     open,
-    onCleared: () => encounter.appear(true),
+    onCleared: () => {
+      encounter.appear(true);
+      audio.play(allySound(pokemon.rarity));
+    },
     update: (actor) => encounter.update(actor),
   };
 }

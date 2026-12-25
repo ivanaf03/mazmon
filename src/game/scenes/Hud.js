@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
 import { createPortraitLoader } from '../assets/portraits.js';
+import { RUN_CLOCK_KEY } from '../run/runClock.js';
 import { HUD_KEYS, HUD_SCENE } from '../run/runFlow.js';
 import { fillTemplate } from '../ui/format.js';
 import { drawMinimap, minimapSize } from '../ui/minimap.js';
 import { SIDE_PANEL_WIDTH, TEXT_STYLES } from '../ui/style.js';
+import { watchStorageWarning } from '../ui/storageWarning.js';
 import { createTeamPanel } from '../ui/teamPanel.js';
 
 const MARGIN = 2;
@@ -17,7 +19,8 @@ export class Hud extends Phaser.Scene {
   create() {
     const pokedex = this.registry.get('pokedex');
     const balance = this.registry.get('balance');
-    this.text = this.registry.get('text').run;
+    const text = this.registry.get('text');
+    this.text = text.run;
     const titleX = SIDE_PANEL_WIDTH + (this.scale.width - SIDE_PANEL_WIDTH) / 2;
     this.title = this.add.text(titleX, 0, '', TEXT_STYLES.body).setOrigin(0.5, 0);
     this.minimap = this.add.graphics();
@@ -35,10 +38,12 @@ export class Hud extends Phaser.Scene {
     this.listen(HUD_KEYS.room, (value) => this.drawRoom(value));
     this.listen(HUD_KEYS.team, (value) => this.teamPanel.draw(value));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.portraits.stop());
+    watchStorageWarning(this, text.storageUnavailable);
   }
 
   update() {
-    this.teamPanel.updateCooldowns(this.time.now);
+    const clock = this.registry.get(RUN_CLOCK_KEY);
+    if (clock) this.teamPanel.updateCooldowns(clock.now());
   }
 
   listen(key, draw) {

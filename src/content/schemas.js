@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sounds } from './sounds.js';
 
 export const TYPE_IDS = [
   'normal',
@@ -138,6 +139,7 @@ export const environmentSchema = z.strictObject({
   id: z.string().regex(ENVIRONMENT_ID),
   name: z.string().min(1),
   tileset: z.string().regex(TILESET_PATH),
+  music: z.enum(Object.keys(sounds.music)),
 });
 
 export const typeSchema = z

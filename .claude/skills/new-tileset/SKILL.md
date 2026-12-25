@@ -11,7 +11,7 @@ Design reference: `docs/guide.md`, "The 40-piece sheet" (position table), "Envir
 ## The contract
 
 - One image per environment, 8 x 5 tiles of 16 px, which is 128 x 80, saved to `public/assets/tilesets/{id}.png`.
-- One data file per environment, `src/content/environments/{id}.json`, with `id`, `name` (Spanish, shown in the wiki and the test room) and `tileset`. The registry picks it up: no code changes.
+- One data file per environment, `src/content/environments/{id}.json`, with `id`, `name` (Spanish, shown in the wiki and the test room), `tileset` and `music` (a track id from `src/content/sounds.js`; several environments share a track). The registry picks it up: no code changes.
 - Each type points to exactly one environment with the `environment` field of `src/content/types/{type}.json`. Every type has its own.
 - Every environment keeps each piece at the same position (floor variants, path, walls, door states, obstacles, hazard, warning, free slots). Rooms are drawn once and work with any environment. Never move a piece for one environment only.
 - Seven environments are drawn by hand: meadow, forest, cave, coast, volcano, snow and ruins. The rest are color variants generated from them.

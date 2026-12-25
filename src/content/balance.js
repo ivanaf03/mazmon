@@ -122,6 +122,23 @@ export const balance = {
   collection: {
     starterIds: [1, 4, 7],
   },
+  audio: {
+    pitchVariation: 0.06,
+    maxCopies: 3,
+    crossfadeMs: 900,
+    musicVolume: 0.6,
+    effectsVolume: 0.7,
+  },
+  settings: {
+    defaults: { musicVolume: 0.7, effectsVolume: 0.8, screenShake: true, flashes: true },
+    volumeStep: 0.1,
+  },
+  simulation: {
+    runs: 200,
+    walkSecondsPerRoom: 4,
+    aimEfficiency: 0.6,
+    exposure: 0.12,
+  },
   dungeon: {
     layout: {
       grid: { width: 9, height: 8 },

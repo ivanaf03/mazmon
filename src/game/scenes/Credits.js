@@ -1,0 +1,107 @@
+import Phaser from 'phaser';
+import { listenNavigation } from '../../platform/input.js';
+import { CREDIT_KINDS, creditEntries } from '../credits/creditEntries.js';
+import { addBackControl } from '../ui/backControl.js';
+import { fillTemplate } from '../ui/format.js';
+import { COLORS, FILLS, TEXT_STYLES } from '../ui/style.js';
+
+const CREDITS_KEY = 'credits';
+const CREDITS_URL = 'assets/CREDITS.md';
+const LAYOUT = {
+  margin: 8,
+  top: 24,
+  bandHeight: 20,
+  bottomBand: 18,
+  entryGap: 4,
+  headingGap: 10,
+  back: { x: 476, y: 0, origin: [1, 0] },
+};
+const SCROLL_STEP = 24;
+const BAND_DEPTH = 10;
+const NAME_JOINER = ' · ';
+const LINE_SPACING = 2;
+
+export class Credits extends Phaser.Scene {
+  constructor() {
+    super('Credits');
+  }
+
+  preload() {
+    this.load.text(CREDITS_KEY, CREDITS_URL);
+  }
+
+  create() {
+    this.text = this.registry.get('text');
+    this.content = this.add.container(0, LAYOUT.top);
+    const markdown = this.cache.text.get(CREDITS_KEY);
+    const entries = markdown ? creditEntries(markdown) : [];
+    this.contentHeight =
+      entries.length === 0
+        ? this.addEntry(this.text.credits.failed, TEXT_STYLES.body, 0)
+        : entries.reduce((y, entry) => this.addCredit(entry, y), 0);
+    this.drawFrame();
+    this.listenScroll();
+  }
+
+  addCredit(entry, y) {
+    if (entry.kind === CREDIT_KINDS.heading) {
+      const style = { ...TEXT_STYLES.body, color: COLORS.highlight };
+      return this.addEntry(entry.text, style, y + LAYOUT.headingGap);
+    }
+    if (entry.kind === CREDIT_KINDS.names) {
+      const title = fillTemplate(this.text.credits.spriteArtists, { count: entry.names.length });
+      const afterTitle = this.addEntry(title, TEXT_STYLES.body, y + LAYOUT.headingGap);
+      return this.addEntry(entry.names.join(NAME_JOINER), TEXT_STYLES.muted, afterTitle);
+    }
+    return this.addEntry(entry.text, TEXT_STYLES.muted, y);
+  }
+
+  addEntry(line, style, y) {
+    const width = this.scale.width - LAYOUT.margin * 2;
+    const text = this.add.text(LAYOUT.margin, y, line, {
+      ...style,
+      wordWrap: { width },
+      lineSpacing: LINE_SPACING,
+    });
+    this.content.add(text);
+    return y + text.height + LAYOUT.entryGap;
+  }
+
+  drawFrame() {
+    const { width, height } = this.scale;
+    this.add.rectangle(0, 0, width, LAYOUT.bandHeight, FILLS.panel).setOrigin(0);
+    this.add
+      .rectangle(0, height - LAYOUT.bottomBand, width, LAYOUT.bottomBand, FILLS.panel)
+      .setOrigin(0);
+    this.add.text(LAYOUT.margin, 0, this.text.credits.title, TEXT_STYLES.body);
+    this.add.text(width / 2, height, this.text.credits.help, TEXT_STYLES.muted).setOrigin(0.5, 1);
+    addBackControl(this, {
+      ...LAYOUT.back,
+      label: this.text.back,
+      onBack: () => this.scene.start('Menu'),
+    });
+    this.children.list
+      .filter((child) => child !== this.content)
+      .forEach((child) => child.setDepth(BAND_DEPTH));
+  }
+
+  scrollBy(amount) {
+    const visible = this.scale.height - LAYOUT.top - LAYOUT.bottomBand;
+    const lowest = Math.min(LAYOUT.top, LAYOUT.top - (this.contentHeight - visible));
+    this.content.y = Phaser.Math.Clamp(this.content.y - amount, lowest, LAYOUT.top);
+  }
+
+  listenScroll() {
+    const onWheel = (pointer, currentlyOver, deltaX, deltaY) =>
+      this.scrollBy(Math.sign(deltaY) * SCROLL_STEP);
+    this.input.on(Phaser.Input.Events.POINTER_WHEEL, onWheel);
+    const stopNavigation = listenNavigation(this.input.keyboard, {
+      up: () => this.scrollBy(-SCROLL_STEP),
+      down: () => this.scrollBy(SCROLL_STEP),
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      stopNavigation();
+      this.input.off(Phaser.Input.Events.POINTER_WHEEL, onWheel);
+    });
+  }
+}

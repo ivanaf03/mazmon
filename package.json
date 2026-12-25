@@ -13,7 +13,8 @@
     "check-rooms": "node tools/check-rooms.js",
     "print-floor": "node tools/print-floor.js",
     "make-bosses": "node tools/make-bosses.js",
-    "recolor-tilesets": "node tools/recolor-tileset.js"
+    "recolor-tilesets": "node tools/recolor-tileset.js",
+    "simulate": "node tools/simulate.js"
   },
   "dependencies": {
     "phaser": "^4.3.0",

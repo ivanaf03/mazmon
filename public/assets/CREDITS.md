@@ -10,6 +10,25 @@ Mazmon is a fan project with no relation to Nintendo, Creatures Inc., GAME FREAK
 
 - `fonts/monogram-extended.ttf`: [monogram](https://datagoblin.itch.io/monogram) by Vinícius Menézio (datagoblin), under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [gitlab.com/datagoblin/monogram](https://gitlab.com/datagoblin/monogram).
 
+## Sound effects
+
+All from [The Essential Retro Video Game Sound Effects Collection [512 sounds]](https://opengameart.org/content/512-sound-effects-8-bit-style) by Juhani Junkala (SubspaceAudio), under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Renamed, otherwise unchanged:
+
+- `audio/sfx/projectile.wav`: `sfx_wpn_laser3.wav`. `stream.wav`: `sfx_wpn_laser8.wav`. `beam.wav`: `sfx_wpn_laser10.wav`. `cone.wav`: `sfx_exp_short_soft3.wav`. `melee.wav`: `sfx_wpn_punch2.wav`. `area.wav`: `sfx_exp_medium3.wav`.
+- `audio/sfx/hit.wav`: `sfx_damage_hit2.wav`. `strong-hit.wav`: `sfx_sounds_impact3.wav`. `hurt.wav`: `sfx_sounds_damage1.wav`. `door.wav`: `sfx_movement_dooropen1.wav`. `switch.wav`: `sfx_movement_portal1.wav`. `boss-warning.wav`: `sfx_alarm_loop3.wav`.
+- `audio/sfx/ally-common.wav`: `sfx_sounds_powerup2.wav`. `ally-uncommon.wav`: `sfx_sounds_powerup4.wav`. `ally-rare.wav`: `sfx_sounds_powerup7.wav`. `ally-very-rare.wav`: `sfx_sounds_powerup10.wav`. `ally-epic.wav`: `sfx_sounds_fanfare1.wav`. `ally-legendary.wav`: `sfx_sounds_fanfare3.wav`.
+
+## Music and jingles
+
+All under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), from OpenGameArt. Renamed, otherwise unchanged:
+
+- `audio/music/menu.ogg`: [Other Center](https://opengameart.org/content/other-center) by zesona.
+- `audio/music/boss.ogg`: [Let the Battles Begin!](https://opengameart.org/content/let-the-battles-begin) by northivanastan.
+- `audio/music/meadow.ogg`: [Flowerbed Fields [Loop]](https://opengameart.org/content/flowerbed-fields-loop) by Zane Little Music.
+- `audio/music/forest.ogg`: "02 - Exploration", and `audio/sfx/victory.ogg`: "04 - Victory", from [Bite Sized: RPG Tunes](https://opengameart.org/content/bite-sized-rpg-tunes) by Guy G. Gamerson.
+- `audio/music/cave.ogg`: "Dungeon", `shadow.ogg`: "The Shrine of Mysteries", `heat.ogg`: "Castle on the Mountain", and `audio/sfx/defeat.ogg`: "Game Over", from [15 Melodic RPG Chiptunes](https://opengameart.org/content/15-melodic-rpg-chiptunes) by Aureolus_Omicron.
+- `audio/music/cold.mp3`: [Snow City Theme](https://opengameart.org/content/snow-city-theme) by Tarush Singhal.
+
 ## Tilesets and rooms
 
 - `tilesets/meadow.png`, `forest.png`, `cave.png`, `coast.png`, `volcano.png`, `snow.png` and `ruins.png`: drawn for this project in its design document (Mazmon resource pack). Own work.

@@ -14,21 +14,30 @@ function hashChannel(seed, name) {
 
 function mulberry32(initialState) {
   let state = initialState;
-  return () => {
+  const roll = () => {
     state = (state + MULBERRY_INCREMENT) | 0;
     let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
     mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
     return ((mixed ^ (mixed >>> 14)) >>> 0) / UINT32_RANGE;
   };
+  return { roll, state: () => state };
 }
 
-export function createRandom(seed) {
+export function createRandom(seed, savedStates = {}) {
   const channels = new Map();
+
+  function open(name) {
+    const generator = mulberry32(savedStates[name] ?? hashChannel(seed, name));
+    channels.set(name, generator);
+    return generator;
+  }
+
   return {
-    channel(name) {
-      if (!channels.has(name)) channels.set(name, mulberry32(hashChannel(seed, name)));
-      return channels.get(name);
-    },
+    channel: (name) => (channels.get(name) ?? open(name)).roll,
+    states: () => ({
+      ...savedStates,
+      ...Object.fromEntries([...channels].map(([name, generator]) => [name, generator.state()])),
+    }),
   };
 }
 

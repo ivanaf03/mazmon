@@ -1,3 +1,5 @@
+import { flashCamera, shakeCamera } from '../effects/cameraEffects.js';
+
 const AURA_DEPTH_OFFSET = 1;
 const AURA_FEET_OFFSET = 6;
 const PULSE_SCALE = 1.4;
@@ -30,8 +32,8 @@ export function createPhaseVisuals(scene, { boss, visuals }) {
     boss.actor.setBaseTint(visuals.phaseTint);
     aura.setFillStyle(visuals.phaseTint, auraSize.alpha).setVisible(true);
     pulse.play();
-    scene.cameras.main.shake(visuals.shakeMs, visuals.shakeIntensity);
-    scene.cameras.main.flash(FLASH_MS);
+    shakeCamera(scene, visuals.shakeMs, visuals.shakeIntensity);
+    flashCamera(scene, FLASH_MS);
   }
 
   function showType(color) {

@@ -7,6 +7,8 @@ import { createTeam } from '../../core/run/team.js';
 import { createInput, listenNavigation, listenSlotKeys } from '../../platform/input.js';
 import { loadPokemonSprites, releaseUnusedSprites } from '../assets/pokemonSprites.js';
 import { createAttackSystem } from '../attacks/attackSystem.js';
+import { connectSoundCues } from '../audio/soundCues.js';
+import { MUSIC_TRACKS, SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createBossEncounter } from '../boss/bossEncounter.js';
 import { createAttackController } from '../combat/attackController.js';
 import { createCombatRules, createTypeColors } from '../combat/combatRules.js';
@@ -21,13 +23,24 @@ import { createNavigator, feetOf } from '../rooms/navigator.js';
 import { createRoom, loadRoom } from '../rooms/roomLoader.js';
 import { createTerrain } from '../rooms/terrain.js';
 import { fadeInThenUnlock, lockAndFadeOut } from '../rooms/transition.js';
+import { createFirstRunHints } from '../run/firstRunHints.js';
+import { openPause, pauseOnBlur } from '../run/pauseControl.js';
 import { createRecruiting } from '../run/recruiting.js';
-import { floorPokemon, roomNameOf, runVisit, testVisit } from '../run/roomVisit.js';
+import {
+  floorPokemon,
+  floorTracks,
+  roomNameOf,
+  roomTrack,
+  runVisit,
+  testVisit,
+} from '../run/roomVisit.js';
+import { RUN_CLOCK_KEY, createRunClock } from '../run/runClock.js';
 import { RUN_OUTCOMES, closeRun, createRunFlow } from '../run/runFlow.js';
 import { createSquad, newMember } from '../run/squad.js';
 import { addBackControl } from '../ui/backControl.js';
 import { createDpsReadout } from '../ui/dpsReadout.js';
 import { fillTemplate } from '../ui/format.js';
+import { HINT_IDS } from '../ui/hints.js';
 import { showLoadingBar } from '../ui/loadingBar.js';
 import { TEXT_STYLES } from '../ui/style.js';
 
@@ -52,7 +65,8 @@ export class Dungeon extends Phaser.Scene {
     this.roomLayout = this.registry.get('roomLayout');
     this.text = this.registry.get('text');
     this.planner = this.registry.get('floorPlanner');
-    this.random = createRandom(seedFromTime(Date.now()));
+    this.saves = this.registry.get('saves');
+    this.audio = this.registry.get('audio');
     this.testRoom = data?.testRoom ?? null;
     this.dpsReadout = null;
     this.flow = null;
@@ -63,6 +77,11 @@ export class Dungeon extends Phaser.Scene {
     this.locked = true;
     const context = { pokedex: this.pokedex, layout: this.roomLayout, balance: this.balance };
     this.session = this.testRoom ? null : this.sessionFrom(data);
+    this.random = this.session
+      ? createRandom(this.session.run.seed, this.session.run.rolls)
+      : createRandom(seedFromTime(Date.now()));
+    this.clock = createRunClock(this.session?.run.elapsedMs ?? 0);
+    this.hints = null;
     this.visit = this.session
       ? runVisit(context, this.session)
       : testVisit(context, this.testRoom, this.random.channel(ROOM_CHANNEL));
@@ -70,7 +89,7 @@ export class Dungeon extends Phaser.Scene {
 
   sessionFrom(data) {
     if (data?.run) return data;
-    const seed = this.registry.get('seedOverride') ?? seedFromTime(Date.now());
+    const seed = data.seed ?? this.registry.get('seedOverride') ?? seedFromTime(Date.now());
     const starter = this.pokedex.getPokemon(data.starterId);
     return this.planner.startRun(seed, createTeam(newMember(starter, this.balance.formulas)));
   }
@@ -90,7 +109,18 @@ export class Dungeon extends Phaser.Scene {
       typeChart: this.pokedex.typeChart,
       fallbackSize: this.balance.actor.fallbackSpriteSize,
     });
+    this.queueMusic();
     loadRoom(this, this.visit);
+  }
+
+  queueMusic() {
+    const { session, audio } = this;
+    if (session?.newFloor) {
+      const tracks = floorTracks(this.pokedex, session.plan, MUSIC_TRACKS.boss);
+      audio.releaseMusicExcept(tracks);
+      tracks.forEach((track) => audio.queueMusic(this.load, track));
+    }
+    audio.queueMusic(this.load, roomTrack(this.visit, MUSIC_TRACKS.boss));
   }
 
   create() {
@@ -106,6 +136,9 @@ export class Dungeon extends Phaser.Scene {
     this.createInterface();
     this.flow?.enter(this.squad);
     this.listenTeamKeys();
+    this.registry.set(RUN_CLOCK_KEY, this.clock);
+    this.audio.playMusic(roomTrack(this.visit, MUSIC_TRACKS.boss));
+    if (this.flow) this.startRunExtras();
     fadeInThenUnlock(this, this.balance.dungeon.transitionFadeMs);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.bossEncounter?.end();
@@ -126,6 +159,13 @@ export class Dungeon extends Phaser.Scene {
       layout: this.roomLayout,
       balance: this.balance,
       text: this.text,
+      saves: this.saves,
+      audio: this.audio,
+      progress: () => ({
+        team: this.squad.team(),
+        rolls: this.random.states(),
+        elapsedMs: this.clock.now(),
+      }),
       roomName: roomNameOf(this.visit.planned, {
         typeChart: this.pokedex.typeChart,
         text: this.text.run,
@@ -133,18 +173,26 @@ export class Dungeon extends Phaser.Scene {
     });
   }
 
+  startRunExtras() {
+    pauseOnBlur(this);
+    this.hints = createFirstRunHints(this, { text: this.text.hints, saves: this.saves });
+  }
+
   update(time, rawDelta) {
+    this.clock.advance(rawDelta);
     if (this.locked || this.intro) return;
+    const now = this.clock.now();
     const delta = rawDelta * this.speedScale;
     this.navigator.update(delta, feetOf(this.player.actor));
     this.attacks.update(delta);
     this.combat.update(delta);
     this.bossEncounter?.update(delta);
     for (const fighter of this.fighters.living()) {
-      if (fighter.alive) this.driveFighter(fighter, time);
+      if (fighter.alive) this.driveFighter(fighter, now);
     }
     this.dpsReadout?.update(time);
     this.recruiting?.update(this.player.actor);
+    this.hints?.observe(this.controls.read(this.cameras.main), this.squad.memberCount());
     if (this.player.alive) this.flow?.update(this.squad);
   }
 
@@ -163,11 +211,13 @@ export class Dungeon extends Phaser.Scene {
       hurt: (...hurt) => this.combat.hurt(...hurt),
     });
     const { flashes } = this.attacks;
-    this.combat = createCombatSystem(this, {
+    const now = () => this.clock.now();
+    this.combat = createCombatSystem({
       fighters: this.fighters,
       rules: createCombatRules(balance, pokedex.typeChart),
       roll: this.random.channel(COMBAT_CHANNEL),
-      feedback: createHitFeedback(this, { config: balance.feedback, flashes, hurtRadius }),
+      now,
+      feedback: createHitFeedback(this, { config: balance.feedback, flashes, hurtRadius, now }),
       colorOf,
       flashes,
       visuals: balance.attackVisuals,
@@ -180,6 +230,7 @@ export class Dungeon extends Phaser.Scene {
     });
     const damageNumbers = createDamageNumbers(this, balance.feedback.damageNumbers);
     this.combat.events.on(COMBAT_EVENTS.hurt, damageNumbers.show);
+    connectSoundCues(this.combat.events, this.audio);
     createStatusTextures(this, balance.feedback.statusColors);
   }
 
@@ -225,6 +276,8 @@ export class Dungeon extends Phaser.Scene {
       layout: this.roomLayout,
       terrain: this.terrain,
       roll: this.random.channel(BOSS_CHANNEL),
+      now: () => this.clock.now(),
+      audio: this.audio,
     });
     this.intro = true;
     this.bossEncounter.start(() => {
@@ -234,9 +287,11 @@ export class Dungeon extends Phaser.Scene {
 
   createDoors() {
     const doors = createDoors(this.room, { layout: this.roomLayout, sides: this.visit.sides });
-    doors.lock(this.fighters.team('enemy').length > 0);
+    const hasFoes = this.fighters.team('enemy').length > 0;
+    doors.lock(hasFoes);
     if (this.flow && this.flow.pendingAlly() !== null) this.recruiting = this.createRecruiting();
     this.combat.events.on(COMBAT_EVENTS.roomCleared, () => {
+      if (hasFoes) this.audio.play(SOUND_EVENTS.door);
       doors.lock(false);
       this.flow?.onCleared();
       this.recruiting?.onCleared();
@@ -251,7 +306,15 @@ export class Dungeon extends Phaser.Scene {
       balance: this.balance,
       text: this.text,
       room: this.room,
+      saves: this.saves,
+      audio: this.audio,
     });
+  }
+
+  switchLeader(index) {
+    if (!this.squad.switchTo(index, this.clock.now())) return;
+    this.audio.play(SOUND_EVENTS.switch);
+    this.hints?.done(HINT_IDS.switch);
   }
 
   listenTeamKeys() {
@@ -262,7 +325,7 @@ export class Dungeon extends Phaser.Scene {
       };
     const stopSlots = listenSlotKeys(
       this.input.keyboard,
-      whenFree((index) => this.squad.switchTo(index, this.time.now)),
+      whenFree((index) => this.switchLeader(index)),
     );
     const stopInteract = listenNavigation(this.input.keyboard, {
       interact: whenFree(() => this.recruiting?.open()),
@@ -293,7 +356,7 @@ export class Dungeon extends Phaser.Scene {
 
   onDefeat(fighter) {
     const isLeader = fighter === this.player;
-    if (isLeader && this.squad.sendNextIn(this.time.now)) return;
+    if (isLeader && this.squad.sendNextIn(this.clock.now())) return;
     fighter.actor.defeat();
     fighter.icons.hide();
     fighter.healthBar.hide();
@@ -301,6 +364,7 @@ export class Dungeon extends Phaser.Scene {
       this.onPlayerDefeat();
       return;
     }
+    this.flow?.countDefeat();
     if (fighter.isBoss) {
       this.onBossDefeat();
       return;
@@ -313,6 +377,7 @@ export class Dungeon extends Phaser.Scene {
   }
 
   onBossDefeat() {
+    this.audio.playMusic(this.visit.environment.music);
     this.bossEncounter.defeat(() => {
       if (this.fighters.team('enemy').length === 0) this.emitCleared();
     });
@@ -330,11 +395,14 @@ export class Dungeon extends Phaser.Scene {
   }
 
   createInterface() {
-    const onBack = this.testRoom
-      ? () => this.scene.start('TestSetup')
-      : () => closeRun(this, 'Menu');
-    addBackControl(this, { ...BACK_POSITION, label: this.text.back, onBack });
-    if (this.testRoom) this.createTestInterface();
+    if (this.testRoom) {
+      const onBack = () => this.scene.start('TestSetup');
+      addBackControl(this, { ...BACK_POSITION, label: this.text.back, onBack });
+      this.createTestInterface();
+      return;
+    }
+    const onPause = () => openPause(this);
+    addBackControl(this, { ...BACK_POSITION, label: this.text.pause.button, onBack: onPause });
   }
 
   createTestInterface() {

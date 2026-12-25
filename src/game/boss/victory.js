@@ -1,4 +1,5 @@
 import { healLiving } from '../../core/run/team.js';
+import { flashCamera } from '../effects/cameraEffects.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
 
@@ -14,7 +15,7 @@ function setSlowMotion(scene, scale) {
 
 export function playBossVictory(scene, { squad, victory, message, onDone }) {
   setSlowMotion(scene, victory.slowMotionScale);
-  scene.cameras.main.flash(FLASH_MS);
+  flashCamera(scene, FLASH_MS);
   scene.time.delayedCall(victory.slowMotionMs, () => {
     setSlowMotion(scene, NORMAL_SPEED);
     if (squad.fighter.alive) squad.apply((team) => healLiving(team, victory.healRatio));

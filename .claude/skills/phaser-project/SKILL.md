@@ -24,6 +24,7 @@ Load the matching skill with the Skill tool before writing Phaser code. If the t
 | Game size, FIT, snap, fullscreen, pixel-art scaling | `scale-and-responsive` |
 | Tweens, easing, pulses, fades | `tweens` |
 | Camera shake, flash, fades | `cameras` |
+| Sound effects, music, volume, autoplay unlock | `audio-and-sound` |
 | Timers, delayed calls, slow motion | `time-and-timers` |
 | Graphics, shapes, floor marks, bars | `graphics-and-shapes` |
 
@@ -31,7 +32,9 @@ The skills copied from `node_modules/phaser/skills` are not edited by hand: when
 
 ## Scenes
 
-- `Boot` loads the common assets. `Menu` and `Wiki` are independent. `TeamSelect` picks the starter before a run. `Dungeon` runs the game and `Hud` runs on top of it, with the team on the left. `RecruitCard` opens over a paused `Dungeon`. `Account` handles sign-in and `GameOver` the end screen.
+- `Boot` loads the common assets and the sound effects. `Menu`, `Wiki`, `Settings` and `Credits` are independent. `TeamSelect` picks the leader from the collection before a run. `Dungeon` runs the game and `Hud` runs on top of it, with the team on the left. `RecruitCard` and `Pause` open over a paused `Dungeon`; `Settings` can open over a sleeping `Pause`. `Account` handles sign-in and `GameOver` the end screen.
+- Inside a run, time comes from the run clock (`game/run/runClock.js`), never from `scene.time.now`: it stops while the scene is paused and is saved with the run.
+- Sounds play through `platform/audio.js` by event name. Camera shake and flash go through `game/effects/cameraEffects.js`, which respects the settings.
 - Scenes coordinate. Logic goes in `core` and behavior goes in `actors` and `attacks`.
 - Every event added to a global emitter is removed on `SHUTDOWN`.
 - Scenes never wait for the network. They read and write local state; `platform/sync.js` talks to the cloud.

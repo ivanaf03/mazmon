@@ -1,3 +1,4 @@
+import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createTypeColors } from '../combat/combatRules.js';
 import { fillTemplate } from '../ui/format.js';
 import { createBossFight } from './bossFight.js';
@@ -31,10 +32,12 @@ export function createBossEncounter(scene, context) {
     room: context.room,
     terrain: context.terrain,
     roll,
+    now: context.now,
     colorOf: createTypeColors(pokedex.typeChart),
   });
 
   function start(onIntroDone) {
+    context.audio.play(SOUND_EVENTS.bossWarning);
     playBossIntro(scene, {
       title: fillTemplate(text.boss.introTitle, { name: pokemon.name }),
       hint: text.boss.introHint,
