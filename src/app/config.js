@@ -31,8 +31,8 @@ import { WikiMoves } from '../game/scenes/WikiMoves.js';
 import { WikiTypes } from '../game/scenes/WikiTypes.js';
 import { installSceneTransitions } from '../game/ui/sceneTransition.js';
 import { COLORS } from '../game/ui/theme.js';
-import { canvasSizeFor, installViewport, zoomFor } from '../game/ui/viewport.js';
-import { assertSoundsListed, registerServices } from './services.js';
+import { installViewport } from '../game/ui/viewport.js';
+import { assertCapsuleEffectsListed, assertSoundsListed, registerServices } from './services.js';
 
 const CONTAINER_ID = 'game';
 const SEED_PARAMETER = 'seed';
@@ -86,7 +86,7 @@ export function createGameConfig() {
   assertBossPatternsFair();
   assertFloorNewsDescribed();
   assertSoundsListed();
-  const canvasSize = canvasSizeFor(zoomFor(window.innerWidth, window.innerHeight));
+  assertCapsuleEffectsListed();
   return {
     type: Phaser.AUTO,
     parent: CONTAINER_ID,
@@ -94,10 +94,7 @@ export function createGameConfig() {
     pixelArt: true,
     disableContextMenu: true,
     scale: {
-      mode: Phaser.Scale.NONE,
-      autoCenter: Phaser.Scale.CENTER_BOTH,
-      width: canvasSize.width,
-      height: canvasSize.height,
+      mode: Phaser.Scale.RESIZE,
     },
     physics: {
       default: 'arcade',

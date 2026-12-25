@@ -8,6 +8,7 @@ import { RUN_RESULTS } from '../../core/stats/playerStats.js';
 import { queueBiomeTiles } from '../assets/biomeTiles.js';
 import { MUSIC_TRACKS } from '../audio/soundEvents.js';
 import { createDungeonBackdrop } from '../menu/dungeonBackdrop.js';
+import { createMachineButton } from '../menu/machineButton.js';
 import { recordRunEnd } from '../run/runRecord.js';
 import { fillTemplate } from '../ui/format.js';
 import { openDialog } from '../ui/kit/dialog.js';
@@ -18,7 +19,7 @@ import { watchStorageWarning } from '../ui/storageWarning.js';
 import { AMBIENT_LOOPS, LOGO, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
-const LAYOUT = { titleY: 44, panelTop: 84, optionWidth: 150, optionSpacing: 20 };
+const LAYOUT = { titleY: 44, panelTop: 84, optionWidth: 150, optionSpacing: 20, machineGap: 18 };
 const PANEL_PADDING = SPACING.medium;
 const TITLE_FLOAT = { distance: 2, ease: 'Sine.easeInOut' };
 const BACKDROP_CHANNEL = 'backdrop';
@@ -116,11 +117,28 @@ export class Menu extends Phaser.Scene {
       width: LAYOUT.optionWidth,
       options,
     });
+    this.addMachineButton(options, firstY);
+  }
+
+  addMachineButton(options, firstY) {
+    const index = options.findIndex((option) => option.id === 'capsule');
+    const coins = availableCoins(this.registry.get('collection').wallet);
+    createMachineButton(this, {
+      x: VIEW.width / 2 - LAYOUT.optionWidth / 2 - PANEL_PADDING * 2 - LAYOUT.machineGap,
+      y: firstY + index * LAYOUT.optionSpacing,
+      lit: coins >= this.registry.get('balance').coins.capsuleCost,
+      onPress: () => goTo(this, 'CapsuleMachine'),
+    });
   }
 
   options() {
     const { menu } = this.text;
-    const option = (key, onPress) => ({ label: menu[key], hint: menu.hints[key], onPress });
+    const option = (key, onPress) => ({
+      id: key,
+      label: menu[key],
+      hint: menu.hints[key],
+      onPress,
+    });
     return [
       ...(this.savedSession
         ? [

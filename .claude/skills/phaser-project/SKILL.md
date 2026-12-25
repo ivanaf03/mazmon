@@ -27,12 +27,15 @@ Load the matching skill with the Skill tool before writing Phaser code. If the t
 | Sound effects, music, volume, autoplay unlock | `audio-and-sound` |
 | Timers, delayed calls, slow motion | `time-and-timers` |
 | Graphics, shapes, floor marks, bars | `graphics-and-shapes` |
+| Particle emitters, ambient dust | `particles` |
+| Mask filter, clipping, cut-outs | `masks-and-stencils` |
 
 The skills copied from `node_modules/phaser/skills` are not edited by hand: when Phaser is updated, copy them again.
 
 ## Scenes
 
 - `Boot` shows the loading screen and loads the common assets and the sound effects. `Menu`, `Wiki`, `Stats`, `Settings`, `Credits` and `TestSetup` are independent; `PokemonPicker` opens from `TestSetup` to search a Pokémon. `CapsuleMachine` spends coins on capsules. `TeamSelect` picks the leader from the collection before a run. `Dungeon` runs the game and `Hud` runs on top of it, with the team in a 56 px column on the left and the floor badge (floor, room name and minimap) floating over the top right corner of the room; it fades when a creature is under it. `RecruitCard` and `Pause` open over a paused `Dungeon`; `Settings` can open over a sleeping `Pause`. `FloorIntro` sits between floors (floor, environment, team, what the floor brings) and starts `Dungeon`. `Account` handles sign-in and `GameOver` the end screen.
+- `CapsuleMachine` is built from `game/capsule/`: `machineView.js` stacks the pixel art layers from `public/assets/capsule/` (made by `tools/make-capsule-art.js` with the geometry in `machineGeometry.js`), `pullDirector.js` plays one animation per step of `core/meta/pullFlow.js`, `revealStage.js` shows the rarity and the card, and `capsuleControls.js` handles the button, the crank (click, drag, keyboard) and the press lock. The result is saved before the first step runs. The scene removes its capsule textures on `SHUTDOWN`; the small menu machine is loaded by `Boot`.
 - Inside `Dungeon`, `game/combat/waveDirector.js` spawns later waves, `game/guardian/guardianEncounter.js` runs guardians and `game/boss/` runs bosses.
 - Inside a run, time comes from the run clock (`game/run/runClock.js`), never from `scene.time.now`: it stops while the scene is paused and is saved with the run.
 - Sounds play through `platform/audio.js` by event name. Camera shake and flash go through `game/effects/cameraEffects.js`, which respects the settings.
@@ -42,7 +45,7 @@ The skills copied from `node_modules/phaser/skills` are not edited by hand: when
 
 ## Interface
 
-- Colors, fonts, sizes, spacing, depths and durations live only in `game/ui/theme.js`. Transitions and animations use only `DURATIONS.fast` (120), `medium` (250) and `slow` (500); `AMBIENT_LOOPS` holds the slow idle loops.
+- Colors, fonts, sizes, spacing, depths and durations live only in `game/ui/theme.js`. Transitions and animations use only `DURATIONS.fast` (120), `medium` (250) and `slow` (500); `AMBIENT_LOOPS` holds the slow idle loops. The only exception is the capsule pull, whose step timings live in `balance.capsule.steps`.
 - Settings `reducedEffects`, `largerText` and `highContrast` are honored by the effect kit, camera effects, motion feel and every Text (`viewport.js`). ESLint rejects hex colors and `fontSize` anywhere else.
 - Build screens from the kit in `game/ui/kit/`: button, list, panel, bar, tabs, chip, tooltip, dialog and overlay. Every control works with mouse and keyboard and has normal, hover, focus, pressed and disabled states. Focus and selection never rely on color alone.
 - Text contrast is at least 4.5 to 1 against the surface behind it.

@@ -1,45 +1,33 @@
 import Phaser from 'phaser';
 import { canPull, pullCapsule } from '../../core/meta/capsule.js';
+import { PRESS_ACTIONS, PULL_STEPS, pressActionOf } from '../../core/meta/pullFlow.js';
 import { availableCoins } from '../../core/meta/wallet.js';
-import { createChanceTable } from '../../core/recruit/rarity.js';
-import { SAVE_KINDS } from '../../core/run/saveFormat.js';
-import { listenNavigation } from '../../platform/input.js';
-import { createPortraitLoader } from '../assets/portraits.js';
-import { allySound } from '../audio/soundEvents.js';
-import { createMachine } from '../capsule/machineArt.js';
-import { flashCamera } from '../effects/cameraEffects.js';
-import { createEffectKit } from '../effects/effectKit.js';
 import { createRandom } from '../../core/random/rng.js';
 import { seedFromTime } from '../../core/random/seed.js';
-import { playPull } from '../capsule/pullSequence.js';
+import { createChanceTable } from '../../core/recruit/rarity.js';
+import { SAVE_KINDS } from '../../core/run/saveFormat.js';
+import { createPortraitLoader } from '../assets/portraits.js';
+import { queueCapsuleArt, releaseCapsuleArt } from '../capsule/capsuleAssets.js';
+import { createPressGate, listenCapsuleControls } from '../capsule/capsuleControls.js';
+import { CAPSULE_LAYOUT } from '../capsule/capsuleLayout.js';
+import { createCapsuleWords } from '../capsule/capsuleTexts.js';
+import { createHelpControl } from '../capsule/helpPanel.js';
+import { startIdleLife } from '../capsule/idleLife.js';
+import { createMachineView } from '../capsule/machineView.js';
+import { createPullDirector } from '../capsule/pullDirector.js';
+import { createRevealStage } from '../capsule/revealStage.js';
+import { createShelf } from '../capsule/shelf.js';
+import { createSidePanel } from '../capsule/sidePanel.js';
+import { createWorkshop } from '../capsule/workshop.js';
+import { createEffectKit } from '../effects/effectKit.js';
 import { addBackControl } from '../ui/backControl.js';
-import { fillTemplate, formatPercent } from '../ui/format.js';
 import { createButton } from '../ui/kit/button.js';
-import { createPanel } from '../ui/kit/panel.js';
-import { createLantern } from '../ui/lantern.js';
 import { goTo } from '../ui/sceneTransition.js';
-import { AMBIENT_LOOPS, DURATIONS, RARITY_COLORS, SPACING, TEXT_STYLES } from '../ui/theme.js';
+import { RARITY_COLORS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
 const COLLECTION_KEY = 'collection';
-const LAYOUT = {
-  titleY: 6,
-  coinsY: 30,
-  leverY: 238,
-  leverWidth: 170,
-  hintY: 256,
-  lanterns: [
-    { x: 60, y: 70 },
-    { x: 240, y: 70 },
-  ],
-  odds: { x: 290, y: 30, width: 182, height: 112 },
-  reveal: { x: 290, y: 150, width: 182, height: 112 },
-  lineHeight: 13,
-  portraitSize: 48,
-};
-const MACHINE_CENTER_X = 150;
-const CENTER = 0.5;
-const EFFECTS_CHANNEL = 'effects';
+const RANDOM_CHANNEL = 'capsuleScene';
 
 export class CapsuleMachine extends Phaser.Scene {
   constructor() {
@@ -51,45 +39,85 @@ export class CapsuleMachine extends Phaser.Scene {
     this.balance = this.registry.get('balance');
     this.pokedex = this.registry.get('pokedex');
     this.audio = this.registry.get('audio');
-    this.pull = null;
-    this.revealParts = [];
+    this.saves = this.registry.get('saves');
+    this.chances = createChanceTable(
+      this.pokedex.allPokemon(),
+      this.balance.recruit.rarityWeights,
+    ).byRarity;
+    this.words = createCapsuleWords(this.text, {
+      coins: this.balance.coins,
+      pulses: this.balance.capsule.pulses,
+      chances: this.chances,
+    });
+  }
+
+  preload() {
+    queueCapsuleArt(this.load);
   }
 
   create() {
-    const text = this.text.capsule;
+    const roll = createRandom(seedFromTime(Date.now())).channel(RANDOM_CHANNEL);
+    this.effects = createEffectKit(this, { config: this.balance.effects, roll });
+    createWorkshop(this, { effects: this.effects, rules: this.balance.capsule.idle });
     this.add
-      .text(VIEW.width / 2, LAYOUT.titleY, text.title, TEXT_STYLES.title)
-      .setOrigin(CENTER, 0);
-    LAYOUT.lanterns.forEach((spot, index) =>
-      createLantern(this, { ...spot, delay: (index * AMBIENT_LOOPS.lanternFlicker) / 2 }),
-    );
-    this.machine = createMachine(this);
-    this.coins = this.add
-      .text(MACHINE_CENTER_X, LAYOUT.coinsY, '', TEXT_STYLES.accent)
-      .setOrigin(CENTER, 0);
-    this.lever = createButton(this, {
-      x: MACHINE_CENTER_X,
-      y: LAYOUT.leverY,
-      width: LAYOUT.leverWidth,
-      label: fillTemplate(text.lever, { cost: this.balance.coins.capsuleCost }),
-      onPress: () => this.startPull(),
+      .text(VIEW.width / 2, CAPSULE_LAYOUT.titleY, this.text.capsule.title, TEXT_STYLES.title)
+      .setOrigin(0.5, 0);
+    this.view = createMachineView(this);
+    this.idle = startIdleLife(this, {
+      view: this.view,
+      effects: this.effects,
+      roll,
+      rules: this.balance.capsule.idle,
     });
-    this.hint = this.add
-      .text(MACHINE_CENTER_X, LAYOUT.hintY, text.noCoins, { ...TEXT_STYLES.muted, align: 'center' })
-      .setOrigin(CENTER, 0);
     this.portraits = createPortraitLoader(this, this.pokedex.typeChart);
-    this.effects = createEffectKit(this, {
-      config: this.balance.effects,
-      roll: createRandom(seedFromTime(Date.now())).channel(EFFECTS_CHANNEL),
+    this.side = createSidePanel(this, {
+      text: this.text,
+      chances: this.chances,
+      onHelp: () => this.help.toggle(),
     });
-    this.addOdds(text);
-    createPanel(this, LAYOUT.reveal);
-    this.listenControls();
+    this.shelf = createShelf(this, {
+      text: this.text,
+      portraits: this.portraits,
+      pokedex: this.pokedex,
+      rules: {
+        recruit: this.balance.recruit,
+        cost: this.balance.coins.capsuleCost,
+        count: this.balance.capsule.shelfSize,
+      },
+    });
+    this.help = createHelpControl(this, {
+      text: this.text,
+      points: this.words.helpPoints,
+      saves: this.saves,
+    });
+    this.stage = createRevealStage(this, {
+      view: this.view,
+      text: this.text,
+      audio: this.audio,
+      typeChart: this.pokedex.typeChart,
+      portraits: this.portraits,
+      silhouetteMs: this.balance.capsule.steps.silhouetteMs,
+    });
+    this.addMainControls();
+    this.director = this.createDirector();
     this.refresh();
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.portraits.stop());
+    this.shelf.showRecent(this.collection());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release());
+    this.help.openOnFirstVisit();
   }
 
-  listenControls() {
+  addMainControls() {
+    const { button, footerY } = CAPSULE_LAYOUT;
+    this.button = createButton(this, {
+      x: VIEW.width / 2,
+      y: button.y,
+      width: button.width,
+      label: this.words.turn,
+      onPress: () => this.handlePress({ allowStart: true }),
+    });
+    this.footer = this.add
+      .text(VIEW.width / 2, footerY, '', { ...TEXT_STYLES.muted, align: 'center' })
+      .setOrigin(0.5, 0);
     addBackControl(this, {
       x: VIEW.width - SPACING.small,
       y: SPACING.tiny,
@@ -97,113 +125,108 @@ export class CapsuleMachine extends Phaser.Scene {
       label: this.text.back,
       onBack: () => this.leave(),
     });
-    const stop = listenNavigation(this.input.keyboard, { confirm: () => this.confirm() });
-    this.input.on(Phaser.Input.Events.POINTER_DOWN, () => this.pull?.skip());
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stop);
+    this.gate = createPressGate(this, this.balance.capsule.steps.pressLockMs);
+    listenCapsuleControls(this, {
+      view: this.view,
+      commitTurn: this.balance.capsule.crankCommitTurn,
+      canTurn: () => this.director.isIdle() && this.canAfford() && !this.help.isOpen(),
+      onPress: (options) => this.handlePress(options),
+      onHelp: () => this.help.toggle(),
+      onConfirm: () => this.confirm(),
+    });
+  }
+
+  createDirector() {
+    return createPullDirector(this, {
+      pulses: this.balance.capsule.pulses,
+      context: {
+        scene: this,
+        view: this.view,
+        effects: this.effects,
+        audio: this.audio,
+        timings: this.balance.capsule.steps,
+        reduced: this.effects.isReduced(),
+        showRarity: (context) => this.stage.showRarity(context),
+      },
+      onStep: (flow, details) => this.onStep(flow, details),
+    });
   }
 
   collection() {
     return this.registry.get(COLLECTION_KEY);
   }
 
-  refresh() {
-    const coins = availableCoins(this.collection().wallet);
-    const ready = canPull(this.collection(), this.balance.coins.capsuleCost);
-    this.coins.setText(fillTemplate(this.text.capsule.coins, { coins }));
-    this.lever.setDisabled(!ready || this.pull !== null);
-    this.hint.setVisible(!ready);
+  canAfford() {
+    return canPull(this.collection(), this.balance.coins.capsuleCost);
   }
 
-  addOdds(text) {
-    const { odds } = LAYOUT;
-    createPanel(this, odds);
-    const left = odds.x + SPACING.medium;
-    this.add.text(left, odds.y + SPACING.small, text.odds, TEXT_STYLES.accent);
-    const table = createChanceTable(this.pokedex.allPokemon(), this.balance.recruit.rarityWeights);
-    Object.entries(table.byRarity).forEach(([rarity, chance], index) => {
-      const line = fillTemplate(text.oddsLine, {
-        rarity: this.text.rarities[rarity],
-        chance: formatPercent(chance, this.text),
-      });
-      this.add.text(
-        left,
-        odds.y + SPACING.section + index * LAYOUT.lineHeight,
-        line,
-        TEXT_STYLES.body,
-      );
-    });
+  refresh() {
+    const { step } = this.director.flow();
+    const idle = step === PULL_STEPS.idle;
+    const ready = this.canAfford();
+    this.side.setCoins(availableCoins(this.collection().wallet));
+    this.idle.setCoinsReady(idle && ready);
+    const labels = {
+      [PULL_STEPS.idle]: this.words.turn,
+      [PULL_STEPS.reveal]: this.text.capsule.close,
+    };
+    this.button.setLabel(labels[step] ?? this.text.capsule.skip);
+    this.button.setDisabled(idle && !ready);
+    this.footer.setText(idle && !ready ? this.words.noCoins : this.text.capsule.controls);
   }
 
   confirm() {
-    if (this.pull) this.pull.skip();
-    else this.lever.press();
+    if (this.help.isOpen()) this.help.confirm();
+    else this.button.press();
   }
 
-  leave() {
-    this.pull?.skip();
-    goTo(this, 'Menu');
+  handlePress({ allowStart }) {
+    if (this.help.isOpen() || !this.gate.accept()) return;
+    const action = pressActionOf(this.director.flow());
+    if (action !== PRESS_ACTIONS.start) this.director.skip();
+    else if (allowStart) this.startPull();
   }
 
   startPull() {
-    const { capsuleCost } = this.balance.coins;
-    if (this.pull || !canPull(this.collection(), capsuleCost)) return;
+    if (!this.canAfford()) return;
     const { collection, result } = pullCapsule(this.collection(), {
       pool: this.pokedex.allPokemon(),
       recruit: this.balance.recruit,
-      cost: capsuleCost,
+      cost: this.balance.coins.capsuleCost,
     });
     this.registry.set(COLLECTION_KEY, collection);
-    this.registry.get('saves').save(SAVE_KINDS.collection, collection);
-    this.clearReveal();
+    this.saves.save(SAVE_KINDS.collection, collection);
     const pokemon = this.pokedex.getPokemon(result.pokemonId);
-    this.pull = playPull(this, {
-      lever: this.machine.lever,
+    this.portraits.request(pokemon, () => {});
+    this.director.start({
+      pokemon,
+      isNew: result.isNew,
       color: RARITY_COLORS[pokemon.rarity],
-      onReveal: (tray) => this.reveal(pokemon, { isNew: result.isNew, tray }),
+      rule: this.balance.capsule.rarityEffects[pokemon.rarity],
+      rarityShown: false,
+      melodyPlayed: false,
     });
-    this.refresh();
   }
 
-  clearReveal() {
-    this.revealParts.forEach((part) => part.destroy());
-    this.revealParts = [];
+  onStep(flow, { pull, skipped }) {
+    this.refresh();
+    if (flow.step === PULL_STEPS.idle) this.stage.close();
+    if (flow.step !== PULL_STEPS.reveal) return;
+    this.stage.open(pull, { skipped });
+    this.shelf.showRecent(this.collection());
   }
 
-  reveal(pokemon, { isNew, tray }) {
-    this.effects.reward(tray, RARITY_COLORS[pokemon.rarity]);
-    this.pull = null;
-    this.audio.play(allySound(pokemon.rarity));
-    flashCamera(this, DURATIONS.medium);
-    const { reveal, portraitSize } = LAYOUT;
-    const centerX = reveal.x + reveal.width / 2;
-    const text = this.text.capsule;
-    this.revealParts = [
-      this.add
-        .text(centerX, reveal.y + SPACING.small, pokemon.name, TEXT_STYLES.accent)
-        .setOrigin(CENTER, 0),
-      this.add
-        .text(
-          centerX,
-          reveal.y + reveal.height - SPACING.section,
-          this.text.rarities[pokemon.rarity],
-          TEXT_STYLES.body,
-        )
-        .setOrigin(CENTER, 0),
-      this.add
-        .text(
-          centerX,
-          reveal.y + reveal.height - SPACING.wide + SPACING.tiny,
-          isNew ? text.isNew : text.repeated,
-          isNew ? TEXT_STYLES.success : TEXT_STYLES.muted,
-        )
-        .setOrigin(CENTER, 0),
-    ];
-    this.portraits.request(pokemon, (key) => {
-      const image = this.add
-        .image(centerX, reveal.y + reveal.height / 2, key)
-        .setDisplaySize(portraitSize, portraitSize);
-      this.revealParts.push(image);
-    });
-    this.refresh();
+  leave() {
+    if (this.help.isOpen()) {
+      this.help.close();
+      return;
+    }
+    goTo(this, 'Menu');
+  }
+
+  release() {
+    this.portraits.stop();
+    this.view.lanterns.maskShape?.destroy();
+    releaseCapsuleArt(this.textures);
   }
 }

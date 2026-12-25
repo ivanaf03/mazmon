@@ -44,10 +44,10 @@ export function createAudio(sound, { manifest, rules, roll }) {
     return sound.getAll(key).filter((copy) => copy.isPlaying).length;
   }
 
-  function play(name) {
+  function play(name, { steadyPitch = false } = {}) {
     const key = effectKey(name);
     if (sound.locked || !cache.exists(key) || playingCopies(key) >= rules.maxCopies) return;
-    const pitch = FULL + (roll() * 2 - 1) * rules.pitchVariation;
+    const pitch = steadyPitch ? FULL : FULL + (roll() * 2 - 1) * rules.pitchVariation;
     sound.play(key, { volume: rules.effectsVolume * volumes.effects, rate: pitch });
   }
 

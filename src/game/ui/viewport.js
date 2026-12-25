@@ -4,21 +4,7 @@ import { COLORS, READABILITY, SIDE_PANEL_WIDTH } from './theme.js';
 export const SCREEN = Object.freeze({ width: 640, height: 360 });
 export const VIEW = Object.freeze({ width: 480, height: 270 });
 
-const FRAME_OFFSET = Object.freeze({
-  x: (SCREEN.width - VIEW.width) / 2,
-  y: (SCREEN.height - VIEW.height) / 2,
-});
-const MINIMUM_ZOOM = 1;
 const TOP_LEFT = 0;
-
-export function zoomFor(width, height) {
-  const fit = Math.floor(Math.min(width / SCREEN.width, height / SCREEN.height));
-  return Math.max(MINIMUM_ZOOM, fit);
-}
-
-export function canvasSizeFor(zoom) {
-  return { width: SCREEN.width * zoom, height: SCREEN.height * zoom };
-}
 
 export function usesFullScreen(scene) {
   return scene.fullScreen === true;
@@ -42,9 +28,18 @@ export function centerOfArea(area) {
   return { x: area.x + area.width / 2, y: area.y + area.height / 2 };
 }
 
+function zoomOf(scene) {
+  const design = layoutOf(scene);
+  const { width, height } = scene.scale.gameSize;
+  return Math.min(width / design.width, height / design.height);
+}
+
 export function coverOf(scene) {
-  if (usesFullScreen(scene)) return { x: 0, y: 0, ...SCREEN };
-  return { x: -FRAME_OFFSET.x, y: -FRAME_OFFSET.y, ...SCREEN };
+  const design = layoutOf(scene);
+  const zoom = zoomOf(scene);
+  const width = scene.scale.width / zoom;
+  const height = scene.scale.height / zoom;
+  return { x: (design.width - width) / 2, y: (design.height - height) / 2, width, height };
 }
 
 function sharpenTexts(gameObjects, zoom) {
@@ -54,16 +49,17 @@ function sharpenTexts(gameObjects, zoom) {
   });
 }
 
-function zoomCameras(scene, zoom) {
+function zoomCameras(scene) {
+  const zoom = zoomOf(scene);
   const cover = coverOf(scene);
   scene.cameras.cameras.forEach((camera) =>
     camera.setOrigin(TOP_LEFT).setZoom(zoom).setScroll(cover.x, cover.y),
   );
 }
 
-function applyZoom(scene, zoom) {
-  zoomCameras(scene, zoom);
-  sharpenTexts(scene.children.list, zoom);
+function applyZoom(scene) {
+  zoomCameras(scene);
+  sharpenTexts(scene.children.list, zoomOf(scene));
 }
 
 function isStarted(scene) {
@@ -84,34 +80,22 @@ function makeReadable(text, settings) {
   text.setStroke(COLORS.outline, READABILITY.contrastStroke);
 }
 
-function watchScene(scene, currentZoom) {
+function watchScene(scene) {
   const events = scene.sys.events;
-  events.on(Phaser.Scenes.Events.READY, () => zoomCameras(scene, currentZoom()));
+  events.on(Phaser.Scenes.Events.READY, () => zoomCameras(scene));
   events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, (gameObject) => {
     if (!(gameObject instanceof Phaser.GameObjects.Text)) return;
-    gameObject.setResolution(currentZoom());
+    gameObject.setResolution(zoomOf(scene));
     makeReadable(gameObject, scene.registry.get(SETTINGS_KEY));
   });
 }
 
 export function installViewport(game) {
-  let zoom = game.scale.width / SCREEN.width;
-  const currentZoom = () => zoom;
   game.scene.scenes.forEach((scene) => {
-    watchScene(scene, currentZoom);
-    if (isStarted(scene)) applyZoom(scene, zoom);
+    watchScene(scene);
+    if (isStarted(scene)) applyZoom(scene);
   });
-
-  game.scale.on(Phaser.Scale.Events.RESIZE, () => {
-    const { width, height } = game.scale.parentSize;
-    const next = zoomFor(width, height);
-    if (next === zoom) return;
-    zoom = next;
-    const size = canvasSizeFor(zoom);
-    game.scale.resize(size.width, size.height);
-    game.scene
-      .getScenes(false)
-      .filter(isStarted)
-      .forEach((scene) => applyZoom(scene, zoom));
-  });
+  game.scale.on(Phaser.Scale.Events.RESIZE, () =>
+    game.scene.getScenes(false).filter(isStarted).forEach(applyZoom),
+  );
 }

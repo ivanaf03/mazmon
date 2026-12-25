@@ -11,9 +11,25 @@ export const SOUND_EVENTS = Object.freeze({
 
 export const MUSIC_TRACKS = Object.freeze({ menu: 'menu', boss: 'boss' });
 
+export const CAPSULE_SOUNDS = Object.freeze({
+  coin: 'capsule.coin',
+  crank: 'capsule.crank',
+  gears: 'capsule.gears',
+  rolling: 'capsule.rolling',
+  pulse: 'capsule.pulse',
+  open: 'capsule.open',
+});
+
 export const shapeSound = (shape) => `shape.${shape}`;
 export const allySound = (rarity) => `ally.${rarity}`;
+export const capsuleMelody = (rarity) => `capsule.melody.${rarity}`;
 
 export function requiredSounds({ shapes, rarities }) {
-  return [...Object.values(SOUND_EVENTS), ...shapes.map(shapeSound), ...rarities.map(allySound)];
+  return [
+    ...Object.values(SOUND_EVENTS),
+    ...Object.values(CAPSULE_SOUNDS),
+    ...shapes.map(shapeSound),
+    ...rarities.map(allySound),
+    ...rarities.map(capsuleMelody),
+  ];
 }

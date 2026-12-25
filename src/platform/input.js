@@ -10,9 +10,10 @@ const NAVIGATION_KEYS = {
   restart: ['R'],
   nextTab: ['TAB'],
   interact: ['E'],
+  help: ['H'],
 };
 
-const SINGLE_PRESS_INTENTS = new Set(['confirm', 'back', 'restart', 'nextTab', 'interact']);
+const SINGLE_PRESS_INTENTS = new Set(['confirm', 'back', 'restart', 'nextTab', 'interact', 'help']);
 
 const SLOT_KEYS = [
   ['ONE', 'NUMPAD_ONE'],

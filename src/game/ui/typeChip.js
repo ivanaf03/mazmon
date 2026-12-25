@@ -9,6 +9,7 @@ export function createTypeChip(scene, area) {
   const chip = createChip(scene, area);
   return {
     box: chip.box,
+    text: chip.text,
     show: (typeChart, typeId) => chip.show(typeChart[typeId].name, typeFillOf(typeChart, typeId)),
   };
 }

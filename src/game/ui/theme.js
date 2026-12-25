@@ -53,6 +53,11 @@ export const AMBIENT_LOOPS = {
   backgroundDrift: 16000,
   titleFloat: 2400,
   noticeHold: 2000,
+  lanternSway: 1800,
+  blinkEvery: 3200,
+  smokeEvery: 1400,
+  slotGlow: 1100,
+  machineGlow: 1500,
 };
 
 export const DEPTHS = {
@@ -144,15 +149,39 @@ export const TEXT_STYLES = {
   chip: { ...baseText, stroke: COLORS.outline, strokeThickness: 2 },
 };
 
+export const CAPSULE_ART = {
+  outline: 0x0b0908,
+  violet: { dark: 0x2a1a3a, mid: 0x45295e, light: 0x6a4290 },
+  roof: { dark: 0x1e1229, mid: 0x34204a, light: 0x4e3270 },
+  brass: { dark: 0x6e4a22, mid: 0xa07a45, light: 0xd9a865 },
+  glass: { dark: 0x120e18, mid: 0x1c1626, light: 0x2a2238, shine: 0xfff1d6 },
+  gem: { dark: 0x1f8a80, mid: 0x4fd6c8, light: 0xb8fff4 },
+  mouth: { dark: 0x0b0908, teeth: 0xf3e6cc },
+  steel: { dark: 0x3a3836, mid: 0x5e5a55, light: 0x8e877e },
+  paper: {
+    off: { dark: 0x3e3029, mid: 0x5c4a3d, light: 0x7a6553 },
+    pulsing: { dark: 0x7a4026, mid: 0xb0663a, light: 0xd98c55 },
+    lit: { dark: 0xc0703c, mid: 0xffb54d, light: 0xffe3b0 },
+  },
+  lanternFrame: { mid: 0x5a3f26, light: 0x8a6a44 },
+  light: 0xffffff,
+  coin: { dark: 0xa07a1e, mid: 0xffd84a, light: 0xfff1a8 },
+  workshop: {
+    mortar: 0x090706,
+    stone: { dark: 0x13100e, mid: 0x1a1613, light: 0x221d19 },
+    wood: { dark: 0x1c130c, mid: 0x2a1c11, light: 0x382616 },
+    metal: { dark: 0x26231f, mid: 0x38342f, light: 0x4e4943 },
+    chain: 0x2e2a26,
+  },
+};
+
 export const CAPSULE_MACHINE = {
-  body: 0x3a2c20,
-  trim: 0xa07a45,
-  glass: 0x261d17,
-  glassShine: 0xfff1d6,
-  slot: 0x0b0908,
-  lever: 0xd85a45,
-  capsules: [0xd85a45, 0x8fc7ea, 0x8cc66a, 0xffb54d],
-  capsuleShell: 0xf3e6cc,
+  neutralLight: 0xffd27a,
+  slotGlow: 0xffd84a,
+  smoke: 0x8a8094,
+  dust: 0xffd27a,
+  silhouette: 0xfff1d6,
+  shelfSlot: 0x0f0c0a,
 };
 
 export const ENVIRONMENT_SHADES = { outline: 0.3, shadow: 0.25, dust: 1.1 };

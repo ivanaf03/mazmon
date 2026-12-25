@@ -23,7 +23,7 @@ Imports go one way, enforced by `eslint.config.js`: app imports all, game import
 - No comments in the code.
 - Phaser 4, not 3. Before writing any Phaser code, in any file, load the official skill for the topic. The topic map is in the `phaser-project` skill.
 - Randomness only through core/random. Never Math.random.
-- Balance numbers go in src/content/balance.js. Colors, depths and the three durations (120, 250 and 500 ms) go in src/game/ui/theme.js.
+- Balance numbers go in src/content/balance.js. Colors, depths and the three durations (120, 250 and 500 ms) go in src/game/ui/theme.js. The only other animation timings are the capsule pull steps in `balance.capsule.steps`.
 - Small effects (hits, defeats, healing, statuses, doors, rewards, dust, trails) come from src/game/effects/effectKit.js.
 - Every new resource is recorded in public/assets/CREDITS.md.
 - The game never waits for the network. Accounts are optional.
