@@ -3,7 +3,7 @@ import { distanceBetween } from '../../core/combat/geometry.js';
 import { animationKey, resolveAction } from '../actors/animations.js';
 import { spriteDataFor, textureKeyFor } from '../assets/pokemonSprites.js';
 import { centerPosition } from '../rooms/placement.js';
-import { TEXT_STYLES } from '../ui/style.js';
+import { TEXT_STYLES } from '../ui/theme.js';
 
 const IDLE_ROW = 0;
 const AURA = { width: 22, height: 8, alpha: 0.45 };

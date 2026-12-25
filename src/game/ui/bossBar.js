@@ -1,4 +1,4 @@
-import { FILLS, SIDE_PANEL_WIDTH, TEXT_STYLES } from './style.js';
+import { FILLS, SIDE_PANEL_WIDTH, TEXT_STYLES } from './theme.js';
 
 const LAYOUT = {
   left: SIDE_PANEL_WIDTH + 6,

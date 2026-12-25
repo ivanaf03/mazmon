@@ -1,16 +1,19 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../platform/input.js';
 import { addBackControl } from '../ui/backControl.js';
+import { createPanel } from '../ui/kit/panel.js';
+import { goTo } from '../ui/sceneTransition.js';
 import { addWikiTabs } from '../wiki/tabs.js';
+import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 import { createTypeMatrix } from '../wiki/typeMatrix.js';
 import { createTypePanel } from '../wiki/typePanel.js';
 
 const LAYOUT = {
-  tabs: { x: 4, y: 0, width: 472 },
-  back: { x: 476, y: 0, origin: [1, 0] },
   matrix: { x: 4, y: 18 },
   panel: { x: 288, y: 20, width: 188, bottom: 268 },
 };
+const PANEL_MARGIN = 4;
+const PANEL_BOTTOM = 268;
 
 export class WikiTypes extends Phaser.Scene {
   constructor() {
@@ -21,11 +24,17 @@ export class WikiTypes extends Phaser.Scene {
     const text = this.registry.get('text');
     const { typeChart } = this.registry.get('pokedex');
     const { typeMultipliers } = this.registry.get('balance');
-    addWikiTabs(this, { ...LAYOUT.tabs, text, current: 'types' });
+    addWikiTabs(this, { ...WIKI_LAYOUT.tabs, text, current: 'types' });
     addBackControl(this, {
-      ...LAYOUT.back,
+      ...WIKI_LAYOUT.back,
       label: text.back,
-      onBack: () => this.scene.start('Menu'),
+      onBack: () => goTo(this, 'Menu'),
+    });
+    createPanel(this, {
+      x: LAYOUT.panel.x - PANEL_MARGIN,
+      y: LAYOUT.panel.y - PANEL_MARGIN / 2,
+      width: LAYOUT.panel.width + PANEL_MARGIN * 1.5,
+      height: PANEL_BOTTOM - LAYOUT.panel.y + PANEL_MARGIN / 2,
     });
     const panel = createTypePanel(this, {
       ...LAYOUT.panel,

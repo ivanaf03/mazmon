@@ -1,6 +1,6 @@
 import { relationsOf } from '../../core/wiki/typeRelations.js';
 import { fillTemplate, formatNumber } from '../ui/format.js';
-import { TEXT_STYLES } from '../ui/style.js';
+import { TEXT_STYLES } from '../ui/theme.js';
 import { createTypeChip } from '../ui/typeChip.js';
 
 const LAYOUT = {

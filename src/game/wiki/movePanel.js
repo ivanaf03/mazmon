@@ -1,4 +1,4 @@
-import { COLORS, TEXT_STYLES } from '../ui/style.js';
+import { COLORS, TEXT_STYLES } from '../ui/theme.js';
 import { createTypeChip } from '../ui/typeChip.js';
 import { STAT_KEYS, describeSingleTypeBonus, describeStats, describeTraits } from './moveText.js';
 

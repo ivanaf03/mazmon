@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { readTemplate } from '../../core/rooms/template.js';
 import { withPieces } from '../../core/rooms/tiles.js';
-import { SIDE_PANEL_WIDTH } from '../ui/style.js';
+import { SIDE_PANEL_WIDTH } from '../ui/theme.js';
 import { applyPieces } from './tileChanges.js';
+import { VIEW } from '../ui/viewport.js';
 
 const ASSETS_ROOT = 'assets/';
 const COLLIDING = { collides: true };
@@ -23,8 +24,8 @@ export function loadRoom(scene, { room, environment }) {
 
 function centeredOrigin(scene, map) {
   return {
-    x: SIDE_PANEL_WIDTH + (scene.scale.width - SIDE_PANEL_WIDTH - map.widthInPixels) / 2,
-    y: (scene.scale.height - map.heightInPixels) / 2,
+    x: SIDE_PANEL_WIDTH + (VIEW.width - SIDE_PANEL_WIDTH - map.widthInPixels) / 2,
+    y: (VIEW.height - map.heightInPixels) / 2,
   };
 }
 

@@ -1,5 +1,11 @@
-export function createCollection(starterIds) {
-  return { recruited: Object.fromEntries(starterIds.map((id) => [id, true])) };
+import { createPlayerStats, recordRun } from '../stats/playerStats.js';
+
+export function createCollection(starterIds, stats = createPlayerStats()) {
+  return { recruited: Object.fromEntries(starterIds.map((id) => [id, true])), stats };
+}
+
+export function recordFinishedRun(collection, summary) {
+  return { ...collection, stats: recordRun(collection.stats, summary) };
 }
 
 export function has(collection, pokemonId) {

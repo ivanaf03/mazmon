@@ -28,7 +28,8 @@ function loadCollection(saves) {
   const knownIds = new Set(pokedex.allPokemon().map((pokemon) => pokemon.id));
   const saved = saves.load(SAVE_KINDS.collection);
   const savedIds = saved ? recruitedIds(saved).filter((id) => knownIds.has(id)) : [];
-  return createCollection([...new Set([...balance.collection.starterIds, ...savedIds])]);
+  const ids = [...new Set([...balance.collection.starterIds, ...savedIds])];
+  return saved ? createCollection(ids, saved.stats) : createCollection(ids);
 }
 
 function createSaveServices(game) {

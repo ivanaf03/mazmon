@@ -1,6 +1,6 @@
 import { spawnsNamed } from '../../core/rooms/spawns.js';
 import { centerOf } from '../../core/rooms/tiles.js';
-import { FILLS } from '../ui/style.js';
+import { FILLS } from '../ui/theme.js';
 
 const BORDER_WIDTH = 2;
 

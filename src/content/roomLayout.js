@@ -19,6 +19,17 @@ export const roomLayout = {
   doorClearance: 2,
   spawnDoorDistance: 3,
   previewPieces: [0, 24, 29],
+  backdropPieces: {
+    floors: [0, 1, 2],
+    decoratedFloor: 3,
+    path: 4,
+    shadow: 6,
+    wall: 16,
+    wallBase: 17,
+    decoratedWall: 18,
+    obstacle: 24,
+    decoration: 28,
+  },
   entryOrder: ['south', 'west', 'east', 'north'],
   doors: {
     north: {

@@ -1,16 +1,17 @@
 import Phaser from 'phaser';
-import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { listenNavigation } from '../../platform/input.js';
 import { PAUSE_SCENE } from '../run/pauseControl.js';
 import { HUD_SCENE } from '../run/runFlow.js';
-import { openConfirmDialog } from '../ui/confirmDialog.js';
-import { createOptionList } from '../ui/optionList.js';
-import { TEXT_STYLES } from '../ui/style.js';
+import { openDialog } from '../ui/kit/dialog.js';
+import { createList } from '../ui/kit/list.js';
+import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
+import { SPACING, TEXT_STYLES } from '../ui/theme.js';
+import { VIEW } from '../ui/viewport.js';
 
-const DIM = { color: 0x000000, alpha: 0.6 };
-const TITLE_Y = 80;
-const FIRST_OPTION_Y = 130;
-const OPTION_SPACING = 20;
+const PANEL = { width: 200, height: 130 };
+const OPTION = { width: 160, spacing: 22 };
+const TITLE_OFFSET = 18;
+const OPTIONS_OFFSET = 54;
 
 export class Pause extends Phaser.Scene {
   constructor() {
@@ -19,18 +20,23 @@ export class Pause extends Phaser.Scene {
 
   init(data) {
     this.returnTo = data.returnTo;
+    this.onAbandon = data.onAbandon;
     this.text = this.registry.get('text').pause;
     this.dialogOpen = false;
   }
 
   create() {
-    const { width, height } = this.scale;
-    this.add.rectangle(0, 0, width, height, DIM.color, DIM.alpha).setOrigin(0);
-    this.add.text(width / 2, TITLE_Y, this.text.title, TEXT_STYLES.title).setOrigin(0.5);
-    this.list = createOptionList(this, {
-      x: width / 2,
-      y: FIRST_OPTION_Y,
-      spacing: OPTION_SPACING,
+    addDim(this);
+    const area = addCenteredPanel(this, PANEL.width, PANEL.height);
+    const centerX = VIEW.width / 2;
+    this.add
+      .text(centerX, area.y + TITLE_OFFSET + SPACING.small, this.text.title, TEXT_STYLES.title)
+      .setOrigin(0.5);
+    this.list = createList(this, {
+      x: centerX,
+      y: area.y + OPTIONS_OFFSET,
+      spacing: OPTION.spacing,
+      width: OPTION.width,
       options: [
         { label: this.text.resume, onPress: () => this.resumeRun() },
         { label: this.text.settings, onPress: () => this.openSettings() },
@@ -59,7 +65,7 @@ export class Pause extends Phaser.Scene {
   confirmAbandon() {
     this.dialogOpen = true;
     this.list.setEnabled(false);
-    openConfirmDialog(this, {
+    openDialog(this, {
       message: this.text.abandonQuestion,
       confirmLabel: this.text.abandonConfirm,
       cancelLabel: this.text.cancel,
@@ -72,7 +78,7 @@ export class Pause extends Phaser.Scene {
   }
 
   abandon() {
-    this.registry.get('saves').remove(SAVE_KINDS.run);
+    this.onAbandon?.();
     this.registry.get('audio').stopMusic();
     this.scene.stop(HUD_SCENE);
     this.scene.stop(this.returnTo);

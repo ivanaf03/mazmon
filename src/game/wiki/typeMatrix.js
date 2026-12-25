@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { matchupOf } from '../../core/combat/effectiveness.js';
-import { FILLS, TEXT_STYLES } from '../ui/style.js';
+import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { createTypeChip, typeFillOf } from '../ui/typeChip.js';
 
 const LAYOUT = {

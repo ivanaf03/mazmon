@@ -475,7 +475,7 @@ Phaser is a loop that repeats about 60 times per second: it reads keys, moves ob
 2. **Your own calculations use `delta`**, the milliseconds since the previous frame. Otherwise the game runs faster on 144 Hz screens.
 3. **Do not create objects in `update`.** Recycle them with a `Group` of limited size.
 4. **Scenes are reused.** When closing one, remove the events you added to global emitters, in the `SHUTDOWN` event. Otherwise they pile up on restart.
-5. **Turn on `pixelArt: true`** and the `FIT` scale mode with `snap` to the game size. That way each pixel grows in whole multiples and does not blur.
+5. **Turn on `pixelArt: true`** and size the canvas to 480 × 270 times the largest whole number that fits the window, with every camera zoomed by that factor. That way each pixel grows in whole multiples and does not blur, and text renders at full resolution.
 
 Most tutorials are for Phaser 3 and this project uses 4. What you will notice most: `setTintFill` and `Geom.Point` no longer exist, and `Math.TAU` changed value. If an example fails, check the [migration guide](https://raw.githubusercontent.com/phaserjs/phaser/HEAD/changelog/v4/4.0/MIGRATION-GUIDE.md).
 
@@ -673,7 +673,7 @@ The game is a static site: Vercel builds it on each `git push` and you need no s
 2. In Vercel, create a project and import the repository.
 3. Check that it detects Vite: command `npm run build` and folder `dist`.
 4. Turn on Vercel Authentication for production and previews. Friends enter with a shareable link. The free plan gives [one per account](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/sharable-links): give everybody the same one.
-5. In phase 11, add the two environment variables and redeploy.
+5. In phase 12, add the two environment variables and redeploy.
 6. In Supabase, set the production address as the site URL. Test Google sign-in there, because every preview has another address.
 7. From then on each branch has its own preview and `main` is production.
 
@@ -892,7 +892,26 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 
 **Done when:** someone who is not you finishes a run and starts another.
 
-### Phase 11. Accounts
+### Phase 11. Look, menus and stats
+
+**Goal:** a game that looks finished and remembers how you play. Part 11A covers the look, the menus and the stats.
+
+1. Sharp text: the canvas is 480 × 270 times the largest whole number that fits the window. Every camera zooms by that factor, so pixel art stays whole while text renders at full resolution (`game/ui/viewport.js`).
+2. Write `game/ui/theme.js` with colors, fonts, sizes, spacing and durations: a dark dungeon lit by warm lanterns. No color or font size outside it, enforced by ESLint.
+3. Build the UI kit in `game/ui/kit/`: button, panel, bar, tabs, chip, tooltip, dialog and list, with normal, hover, focus, pressed and disabled states, usable with mouse and keyboard.
+4. Loading screen with logo, real progress bar and rotating tips. It shows nothing if loading takes under 300 ms.
+5. Main menu over an animated dungeon made from the environment tilesets, with Continue, Play, Wiki, Stats, Settings, Credits and the test room, open to every player.
+6. One shared 250 ms scene transition that locks input while it runs.
+7. Redesign leader selection, wiki, pause, settings, ally card and end screen with the kit. Same behavior, new look.
+8. `core/stats/playerStats.js`: runs, wins, best floor, best time, play time, defeated, recruited, bosses, damage dealt and taken, uses per creature and per type (runs in which it was on the team) and the last 20 runs. Abandoned runs count as played, never as won.
+9. Save the stats inside the collection with a new save version and a migration. **Key check:** an old save keeps its whole collection.
+10. Stats scene with Summary, Creatures and History tabs, large numbers, simple bars and a message when there are no runs yet.
+
+Rules: text contrast of at least 4.5 to 1, color is never the only signal, no changes to combat, rooms or balance.
+
+**Done when:** a new player reads every screen without squinting and finds their records after a few runs.
+
+### Phase 12. Accounts
 
 **Goal:** a collection and a run that follow you across devices.
 
@@ -905,7 +924,7 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 
 **Done when:** you start on the PC and continue in another browser.
 
-### Phase 12. Launch
+### Phase 13. Launch
 
 **Goal:** your friends playing it for real.
 

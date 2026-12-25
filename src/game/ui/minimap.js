@@ -1,5 +1,5 @@
 import { MINIMAP_STATES } from '../../core/run/minimap.js';
-import { FILLS } from './style.js';
+import { FILLS } from './theme.js';
 
 const CELL = { width: 7, height: 5, gap: 1 };
 const ICON = { size: 3, offsetX: 2, offsetY: 1 };

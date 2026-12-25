@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { fillTemplate } from '../ui/format.js';
-import { FILLS, TEXT_STYLES } from '../ui/style.js';
+import { drawPanel } from '../ui/kit/panel.js';
+import { FILLS, TEXT_STYLES } from '../ui/theme.js';
+import { VIEW } from '../ui/viewport.js';
 import { COLUMN_HEIGHT, createPokemonColumn } from './pokemonColumn.js';
 
 const PANEL = { width: 476, height: 230 };
@@ -8,6 +10,7 @@ const TOP = -PANEL.height / 2;
 const COLUMN = { width: 64, spacing: 66, headerY: TOP + 24, contentY: TOP + 40 };
 const FRAME_HEIGHT = COLUMN_HEIGHT + 20;
 const LAYOUT = { titleY: TOP + 4, helpY: TOP + 34 + FRAME_HEIGHT };
+const FOCUSED_LINE_WIDTH = 2;
 const FRAME_LINE_WIDTH = 1;
 const NEWCOMER_COLUMNS = 1;
 
@@ -42,7 +45,6 @@ function createEntry(scene, entry, { x, header, onPress, config }) {
 
 export function createReplaceView(scene, config) {
   const { newcomer, members, text, onPick } = config;
-  const { width, height } = scene.scale;
   const columnCount = members.length + NEWCOMER_COLUMNS;
   const newcomerEntry = createEntry(scene, newcomer, {
     x: columnX(0, columnCount),
@@ -57,8 +59,13 @@ export function createReplaceView(scene, config) {
       config,
     }),
   );
-  const container = scene.add.container(width / 2, height / 2, [
-    scene.add.rectangle(0, 0, PANEL.width, PANEL.height, FILLS.panel),
+  const container = scene.add.container(VIEW.width / 2, VIEW.height / 2, [
+    drawPanel(scene.add.graphics(), {
+      x: -PANEL.width / 2,
+      y: TOP,
+      width: PANEL.width,
+      height: PANEL.height,
+    }),
     scene.add.text(0, LAYOUT.titleY, text.recruit.replaceTitle, TEXT_STYLES.body).setOrigin(0.5, 0),
     ...newcomerEntry.parts,
     ...memberEntries.flatMap((entry) => entry.parts),
@@ -77,7 +84,7 @@ export function createReplaceView(scene, config) {
     focused = Phaser.Math.Wrap(index, 0, memberEntries.length);
     memberEntries.forEach((entry, entryIndex) =>
       entry.frame.setStrokeStyle(
-        FRAME_LINE_WIDTH,
+        entryIndex === focused ? FOCUSED_LINE_WIDTH : FRAME_LINE_WIDTH,
         entryIndex === focused ? FILLS.selection : FILLS.cell,
       ),
     );

@@ -1,5 +1,5 @@
 import { fillTemplate } from './format.js';
-import { COLORS, FILLS, TEXT_STYLES } from './style.js';
+import { COLORS, FILLS, TEXT_STYLES } from './theme.js';
 import { typeFillOf } from './typeChip.js';
 
 const SLOT = { width: 76, height: 32, gap: 1 };
@@ -11,8 +11,8 @@ const STRIPE = { width: 22, height: 3 };
 const NAME_WIDTH = 45;
 const MAX_TYPES = 2;
 const FRAME = { alpha: 0.75, lineWidth: 1 };
-const DEFEATED = { tint: 0x555566, alpha: 0.5 };
-const COOLDOWN = { color: 0x000000, alpha: 0.6 };
+const DEFEATED = FILLS.team.defeated;
+const COOLDOWN = FILLS.team.cooldown;
 const EMPTY_TEXTURE = '__DEFAULT';
 const FULL = 1;
 

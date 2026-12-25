@@ -1,4 +1,4 @@
-import { TEXT_STYLES } from '../ui/style.js';
+import { TEXT_STYLES } from '../ui/theme.js';
 
 const NUMBER_DEPTH = 1100;
 const PLAYER_TEAM = 'player';

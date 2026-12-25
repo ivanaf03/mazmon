@@ -14,6 +14,7 @@
     "print-floor": "node tools/print-floor.js",
     "make-bosses": "node tools/make-bosses.js",
     "recolor-tilesets": "node tools/recolor-tileset.js",
+    "make-logo": "node tools/make-logo.js",
     "simulate": "node tools/simulate.js"
   },
   "dependencies": {

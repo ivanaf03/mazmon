@@ -1,3 +1,5 @@
+import { FILLS } from '../ui/theme.js';
+
 const ICON_PATTERNS = {
   burn: ['..#..', '.##..', '.###.', '#####', '.###.'],
   slow: ['#.#.#', '.###.', '##.##', '.###.', '#.#.#'],
@@ -9,7 +11,7 @@ const STATUS_IDS = Object.keys(ICON_PATTERNS);
 const BORDER = 1;
 const PIXEL = 1;
 const FILLED = '#';
-const BACKDROP_COLOR = 0x15151f;
+const BACKDROP_COLOR = FILLS.statusBackdrop;
 const ICON_DEPTH = 1050;
 
 function textureKeyFor(statusId) {

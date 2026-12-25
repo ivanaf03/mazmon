@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RUN_RESULTS, createPlayerStats } from '../stats/playerStats.js';
 
 export const SAVE_KINDS = Object.freeze({
   collection: 'collection',
@@ -15,6 +16,9 @@ const NUMERIC_KEY = /^\d+$/;
 const count = z.number().int().nonnegative();
 const cellList = z.array(count);
 const ratio = z.number().min(0).max(1);
+const amount = z.number().nonnegative();
+const pokemonId = z.number().int().positive();
+const usesSchema = z.record(z.string(), count);
 
 const healthSchema = z.object({
   current: z.number().nonnegative(),
@@ -24,7 +28,7 @@ const healthSchema = z.object({
 });
 
 const memberSchema = z.object({
-  pokemonId: z.number().int().positive(),
+  pokemonId,
   health: healthSchema,
   statuses: z.record(z.string(), z.looseObject({})),
   cooldowns: z.array(z.number()),
@@ -48,21 +52,75 @@ const runSchema = z.object({
   alliesDecided: cellList,
   restUsed: z.boolean(),
   team: teamSchema,
+  roster: z.array(pokemonId).min(1),
   rolls: z.record(z.string(), z.number().int()),
-  stats: z.object({ defeated: count, recruited: count }),
-  elapsedMs: z.number().nonnegative(),
+  stats: z.object({
+    defeated: count,
+    recruited: count,
+    bosses: count,
+    damageDealt: amount,
+    damageTaken: amount,
+  }),
+  elapsedMs: amount,
 });
+
+const historySchema = z.object({
+  result: z.enum(Object.values(RUN_RESULTS)),
+  floor: z.number().int().positive(),
+  elapsedMs: amount,
+  defeated: count,
+  recruited: count,
+  starterId: pokemonId.nullable(),
+  seed: z.number().int().min(0).max(UINT32_MAX),
+  endedAt: amount,
+});
+
+const playerStatsSchema = z.object({
+  runs: count,
+  wins: count,
+  abandoned: count,
+  bestFloor: count,
+  bestTimeMs: amount.nullable(),
+  playTimeMs: amount,
+  defeated: count,
+  recruited: count,
+  bosses: count,
+  damageDealt: amount,
+  damageTaken: amount,
+  creatureUses: usesSchema,
+  typeUses: usesSchema,
+  history: z.array(historySchema),
+});
+
+function addPlayerStats(collection) {
+  return { ...collection, stats: createPlayerStats() };
+}
+
+function addRunCounters(saved) {
+  const { run } = saved;
+  return {
+    ...saved,
+    run: {
+      ...run,
+      roster: run.team.members.map((member) => member.pokemonId),
+      stats: { ...run.stats, bosses: 0, damageDealt: 0, damageTaken: 0 },
+    },
+  };
+}
 
 const FORMATS = {
   [SAVE_KINDS.collection]: {
-    version: 1,
-    schema: z.object({ recruited: z.record(z.string().regex(NUMERIC_KEY), z.literal(true)) }),
-    migrations: [],
+    version: 2,
+    schema: z.object({
+      recruited: z.record(z.string().regex(NUMERIC_KEY), z.literal(true)),
+      stats: playerStatsSchema,
+    }),
+    migrations: [addPlayerStats],
   },
   [SAVE_KINDS.run]: {
-    version: 1,
+    version: 2,
     schema: z.object({ run: runSchema, entrySide: z.string().nullable() }),
-    migrations: [],
+    migrations: [addRunCounters],
   },
   [SAVE_KINDS.settings]: {
     version: 1,

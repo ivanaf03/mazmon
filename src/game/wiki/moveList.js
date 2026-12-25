@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { FILLS, TEXT_STYLES } from '../ui/style.js';
+import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { createTypeChip } from '../ui/typeChip.js';
 
 const LAYOUT = {

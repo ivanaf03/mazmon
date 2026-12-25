@@ -1,15 +1,12 @@
 import Phaser from 'phaser';
+import { queueBiomeTiles } from '../assets/biomeTiles.js';
 import { addBackControl } from '../ui/backControl.js';
-import { biomeTextureKey, createBiomeList } from '../wiki/biomeList.js';
+import { goTo } from '../ui/sceneTransition.js';
+import { createBiomeList } from '../wiki/biomeList.js';
 import { addWikiTabs } from '../wiki/tabs.js';
+import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 
-const ASSETS_ROOT = 'assets/';
-const TILE_SIZE = 16;
-const LAYOUT = {
-  tabs: { x: 4, y: 0, width: 472 },
-  back: { x: 476, y: 0, origin: [1, 0] },
-  list: { x: 8, y: 34, columnWidth: 226, rowHeight: 26 },
-};
+const LIST = { x: 8, y: 34, columnWidth: 226, rowHeight: 26 };
 
 export class WikiBiomes extends Phaser.Scene {
   constructor() {
@@ -17,26 +14,20 @@ export class WikiBiomes extends Phaser.Scene {
   }
 
   preload() {
-    for (const environment of this.registry.get('pokedex').allEnvironments()) {
-      const key = biomeTextureKey(environment);
-      if (this.textures.exists(key)) continue;
-      this.load.spritesheet(key, `${ASSETS_ROOT}${environment.tileset}`, {
-        frameWidth: TILE_SIZE,
-        frameHeight: TILE_SIZE,
-      });
-    }
+    const { tileSize } = this.registry.get('roomLayout');
+    queueBiomeTiles(this, this.registry.get('pokedex').allEnvironments(), tileSize);
   }
 
   create() {
     const text = this.registry.get('text');
     const pokedex = this.registry.get('pokedex');
     const { previewPieces } = this.registry.get('roomLayout');
-    addWikiTabs(this, { ...LAYOUT.tabs, text, current: 'biomes' });
+    addWikiTabs(this, { ...WIKI_LAYOUT.tabs, text, current: 'biomes' });
     addBackControl(this, {
-      ...LAYOUT.back,
+      ...WIKI_LAYOUT.back,
       label: text.back,
-      onBack: () => this.scene.start('Menu'),
+      onBack: () => goTo(this, 'Menu'),
     });
-    createBiomeList(this, { ...LAYOUT.list, pokedex, text, previewPieces });
+    createBiomeList(this, { ...LIST, pokedex, text, previewPieces });
   }
 }

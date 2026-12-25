@@ -41,8 +41,9 @@ import { addBackControl } from '../ui/backControl.js';
 import { createDpsReadout } from '../ui/dpsReadout.js';
 import { fillTemplate } from '../ui/format.js';
 import { HINT_IDS } from '../ui/hints.js';
-import { showLoadingBar } from '../ui/loadingBar.js';
-import { TEXT_STYLES } from '../ui/style.js';
+import { showLoadingScreen } from '../ui/loadingScreen.js';
+import { goTo } from '../ui/sceneTransition.js';
+import { TEXT_STYLES } from '../ui/theme.js';
 
 const BACK_POSITION = { x: 4, y: 0, origin: [0, 0] };
 const DPS_POSITION = { x: 476, y: 0 };
@@ -104,7 +105,11 @@ export class Dungeon extends Phaser.Scene {
     const pokemonList = session ? floorPokemon(this.pokedex, session) : testList;
     if (!session || session.newFloor) releaseUnusedSprites(this, pokemonList);
     if (session?.newFloor)
-      showLoadingBar(this, fillTemplate(this.text.run.loading, { floor: session.run.floor }));
+      showLoadingScreen(this, {
+        title: fillTemplate(this.text.run.loading, { floor: session.run.floor }),
+        caption: this.text.loading.caption,
+        tips: this.text.loading.tips,
+      });
     loadPokemonSprites(this, pokemonList, {
       typeChart: this.pokedex.typeChart,
       fallbackSize: this.balance.actor.fallbackSpriteSize,
@@ -230,6 +235,9 @@ export class Dungeon extends Phaser.Scene {
     });
     const damageNumbers = createDamageNumbers(this, balance.feedback.damageNumbers);
     this.combat.events.on(COMBAT_EVENTS.hurt, damageNumbers.show);
+    this.combat.events.on(COMBAT_EVENTS.hurt, ({ target, amount }) =>
+      this.flow?.countDamage(target.team, amount),
+    );
     connectSoundCues(this.combat.events, this.audio);
     createStatusTextures(this, balance.feedback.statusColors);
   }
@@ -366,6 +374,7 @@ export class Dungeon extends Phaser.Scene {
     }
     this.flow?.countDefeat();
     if (fighter.isBoss) {
+      this.flow?.countBoss();
       this.onBossDefeat();
       return;
     }
@@ -396,7 +405,7 @@ export class Dungeon extends Phaser.Scene {
 
   createInterface() {
     if (this.testRoom) {
-      const onBack = () => this.scene.start('TestSetup');
+      const onBack = () => goTo(this, 'TestSetup');
       addBackControl(this, { ...BACK_POSITION, label: this.text.back, onBack });
       this.createTestInterface();
       return;

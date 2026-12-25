@@ -1,10 +1,12 @@
 import { distanceBetween, rotateToward } from '../../core/combat/geometry.js';
 import { angleBetween } from '../../core/movement/direction.js';
+import { FILLS } from '../ui/theme.js';
+import { outlineShape } from './outline.js';
 
 const ABOVE_ACTORS_DEPTH = 1000;
 const MS_PER_SECOND = 1000;
 const PLACEHOLDER_RADIUS = 1;
-const PLACEHOLDER_COLOR = 0xffffff;
+const PLACEHOLDER_COLOR = FILLS.placeholder;
 
 function releaseShot(shot) {
   shot.body.stop();
@@ -111,7 +113,7 @@ export function createProjectiles(kit, size) {
     const launchTile = kit.terrain.tileAt(fighter.actor);
     Object.assign(shot.flight, { fighter, attack, angle, settings, traveled: 0, launchTile });
     shot.flight.hitIds.clear();
-    shot.setRadius(settings.radius).setFillStyle(kit.colorOf(attack.type));
+    outlineShape(shot.setRadius(settings.radius).setFillStyle(kit.colorOf(attack.type)));
     shot.body.enable = true;
     shot.body.setCircle(settings.radius);
     shot.body.reset(fighter.actor.x, fighter.actor.y);

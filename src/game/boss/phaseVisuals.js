@@ -1,11 +1,12 @@
 import { flashCamera, shakeCamera } from '../effects/cameraEffects.js';
+import { FILLS } from '../ui/theme.js';
 
 const AURA_DEPTH_OFFSET = 1;
 const AURA_FEET_OFFSET = 6;
 const PULSE_SCALE = 1.4;
 const PULSE_MS = 450;
 const FLASH_MS = 250;
-const SECOND_PHASE_AURA = 0xffffff;
+const SECOND_PHASE_AURA = FILLS.secondPhaseAura;
 
 export function createPhaseVisuals(scene, { boss, visuals }) {
   const { aura: auraSize } = visuals;

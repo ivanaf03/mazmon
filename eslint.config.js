@@ -32,6 +32,27 @@ export default [
     languageOptions: { globals: globals.browser },
   },
   {
+    files: BROWSER_LAYERS,
+    ignores: ['src/game/ui/theme.js'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[raw=/^0x[0-9a-fA-F]{6}$/]',
+          message: 'Colors live in src/game/ui/theme.js.',
+        },
+        {
+          selector: 'Literal[value=/^#[0-9a-fA-F]{3,8}$/]',
+          message: 'Colors live in src/game/ui/theme.js.',
+        },
+        {
+          selector: "Property[key.name='fontSize']",
+          message: 'Font sizes live in src/game/ui/theme.js.',
+        },
+      ],
+    },
+  },
+  {
     files: ['src/core/**/*.js'],
     rules: blockImports(
       ['phaser', 'content', 'game', 'platform', 'app'],

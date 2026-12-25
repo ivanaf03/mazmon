@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { animationKey, resolveAction } from '../actors/animations.js';
 import { spriteDataFor, textureKeyFor } from '../assets/pokemonSprites.js';
 import { fillTemplate } from '../ui/format.js';
-import { TEXT_STYLES } from '../ui/style.js';
+import { TEXT_STYLES } from '../ui/theme.js';
 import { typeFillOf } from '../ui/typeChip.js';
 
 const IDLE_ROW = 0;

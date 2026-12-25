@@ -12,6 +12,8 @@ const NAVIGATION_KEYS = {
   interact: ['E'],
 };
 
+const SINGLE_PRESS_INTENTS = new Set(['confirm', 'back', 'restart', 'nextTab', 'interact']);
+
 const SLOT_KEYS = [
   ['ONE', 'NUMPAD_ONE'],
   ['TWO', 'NUMPAD_TWO'],
@@ -57,10 +59,21 @@ function bindKeys(keyboard, bindings) {
   return () => bindings.forEach(([event, handler]) => keyboard.off(event, handler));
 }
 
+function ignoringRepeats(intent, handler) {
+  if (!SINGLE_PRESS_INTENTS.has(intent)) return handler;
+  return (event) => {
+    if (!event?.repeat) handler(event);
+  };
+}
+
 export function listenNavigation(keyboard, handlers) {
-  const bindings = Object.entries(handlers).flatMap(([intent, handler]) =>
-    NAVIGATION_KEYS[intent].map((key) => [Phaser.Input.Keyboard.Events.KEY_DOWN + key, handler]),
-  );
+  const bindings = Object.entries(handlers).flatMap(([intent, handler]) => {
+    const listener = ignoringRepeats(intent, handler);
+    return NAVIGATION_KEYS[intent].map((key) => [
+      Phaser.Input.Keyboard.Events.KEY_DOWN + key,
+      listener,
+    ]);
+  });
   return bindKeys(keyboard, bindings);
 }
 

@@ -34,3 +34,13 @@ export function formatDuration(milliseconds) {
   if (hours === 0) return `${minutes}:${pad(seconds)}`;
   return `${hours}:${pad(minutes)}:${pad(seconds)}`;
 }
+
+const DATE_PARTS = { day: '2-digit', month: '2-digit' };
+
+export function formatDate(timestamp, text) {
+  return new Intl.DateTimeFormat(text.locale, DATE_PARTS).format(timestamp);
+}
+
+export function formatWhole(value, text) {
+  return new Intl.NumberFormat(text.locale).format(Math.round(value));
+}
