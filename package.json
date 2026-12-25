@@ -4,6 +4,9 @@
   "description": "Room-based Pokémon roguelite built with Phaser 4 and Vite",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
