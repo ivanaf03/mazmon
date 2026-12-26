@@ -19,6 +19,7 @@ import { orbit } from './orbit.js';
 import { roamers } from './roamers.js';
 import { clones } from './clones.js';
 import { cocoon } from './cocoon.js';
+import { slowedSettings } from './slowdown.js';
 import { inOrder } from './waves.js';
 
 export const COPY_FORMATION = 'copy';
@@ -65,7 +66,8 @@ export function findUnfairPatterns(patternSets, limits) {
   return patternSets.flatMap((patternSet) => unfairPhases(patternSet, limits));
 }
 
-export function planAttack(pattern, phase, situation) {
-  const planned = FORMATIONS[pattern.formation].plan(pattern.phases[phase], situation);
+export function planAttack(pattern, { phase, slowdown, situation }) {
+  const settings = slowedSettings(pattern.phases[phase], slowdown);
+  const planned = FORMATIONS[pattern.formation].plan(settings, situation);
   return { ...planned, steps: inOrder(planned.steps) };
 }

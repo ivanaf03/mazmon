@@ -345,7 +345,8 @@ With 90 usable legendaries you will not program 90 fights. Each **type** has a s
 - At half health: 1 s pause, attacks cleared, the boss can't be hurt, a red tint and an aura. Then phase 2.
 - The boss never uses the same attack twice in a row, except Normal, which only copies.
 - Slow works at half strength on bosses (movement and wait between attacks). Stun, paralysis, stagger and push don't work.
-- Every 10 s the boss summons a wild Pokémon of the floor (one of its type if possible), up to three alive. They flee when the boss falls.
+- Pattern files hold the base rhythm. `balance.boss.attackSlowdown` stretches it in play: warnings, gaps and dashes last longer, and rings and shots travel slower (× 1.15 in phase 1, × 1.25 in phase 2).
+- The boss summons two wild Pokémon of the floor (of its type if possible) 4 s into the fight and then every 10 s times the floor's wait multiplier, up to five alive. They have 70 % health and attack less often than room enemies. They flee when the boss falls.
 - Entrance: letterbox bars, the boss in silhouette, then a banner in its type color with a shake. Doors that lead to a boss glow red until it falls.
 - On victory: slow motion with bursts, a victory banner, the team heals 30 %, one guaranteed ally with the usual rarity roll, and the exit hole opens with a pulsing glow. After the last floor, the win screen. If the team falls, slow motion and a defeat banner first.
 

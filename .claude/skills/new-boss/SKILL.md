@@ -12,6 +12,7 @@ Design reference: `docs/guide.md`, "Bosses" and "Difficulty: cap and budget".
 
 - Each **type** has a set of patterns: `src/content/bossPatterns/{type}.json`, validated by `src/content/bossSchema.js` and `src/content/bossFormationSchema.js`. Four per type, three in both phases and one only in phase 2. Each has a formation, power, effects, Spanish name, wiki description and settings per phase. Normal has a single `copy`.
 - 21 **formations** in `src/core/combat/boss/formations` turn settings into timed steps: scatter, bands, spokes, dash, ring, cone, ambush, spiral, trail, volley, march, leap, ricochet, slashes, implosion, curtain, creep, orbit, roamers, clones and cocoon, plus copy (Normal), which reuses the leader's move or another type's patterns.
+- Pattern files hold the base rhythm. `balance.boss.attackSlowdown` stretches it per phase in play (`formations/slowdown.js`): times × slowdown, ring and shot speeds ÷ slowdown, `linger` untouched. To make every boss slower or faster, change only that. A new timing or speed setting must be added there.
 - `linger` in the settings of a pattern leaves its areas on the floor for a while (lava, ice, acid). Only some formations accept it: see the schema.
 - Every type also gives the boss a scaled version of the type's move (`balance.boss.move`), announced only by the charge animation, like enemy moves. A boss's attacks are its types' patterns plus its types' moves.
 - A boss is one file in `src/content/bosses`: `pokemonId`, `floors` and optional per-phase `waitMs` and `moveSpeedRatio`. `npm run make-bosses` writes or updates the `floors` of every file from the tiers in `balance.boss.floorTiers` (type and stat sum). Floors that share a pool take a seeded shuffle without repeats, weakest first. The Pokémon's own record never holds boss attacks.
@@ -33,7 +34,7 @@ Design reference: `docs/guide.md`, "Bosses" and "Difficulty: cap and budget".
 - Never the same attack twice in a row (`balance.boss.maxRepeats`), except the Normal copy.
 - Timed effects update with `delta` and are cleaned up when the boss or the team falls.
 - Slow at half strength on bosses, no stun, paralysis, stagger or push. Boss patterns never use stun, paralyze, stagger or chain on the player.
-- Every `balance.boss.summons.intervalMs` (10 s) the boss summons a wild Pokémon next to itself, up to `maxAlive`. The pool comes from `core/combat/boss/summons.js`: the floor's enemies that share a type with the boss, or any of them. Summons flee when the boss falls.
+- The boss summons `balance.boss.summons.count` (2) wild Pokémon next to itself after `firstDelayMs` (4 s) and then every `intervalMs` (10 s) × the floor's `boss.waitMultiplier`, up to `maxAlive` (5). They use the summons' own `healthMultiplier` and `cooldownMultiplier`, weaker than room enemies. The pool comes from `core/combat/boss/summons.js`: the floor's enemies that share a type with the boss, or any of them. Summons flee when the boss falls.
 - Entrance (`game/boss/bossIntro.js`): letterbox bars, the boss as a silhouette, then a banner in the type color with a shake and a flash. Phase 2 shows a rage notice.
 - On defeat: slow motion with bursts around the boss, a victory banner, heal the team 30 %, one guaranteed ally with the usual rarity roll, the exit hole opens. If the team falls, slow motion and a defeat banner before the end screen.
 
