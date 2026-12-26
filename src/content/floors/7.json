@@ -2,6 +2,8 @@
   "id": 7,
   "rooms": 11,
   "levels": { "first": 60, "last": 68, "boss": 70 },
+  "strength": { "minimum": 37, "maximum": 55 },
+  "guardians": 2,
   "environment": "swamp",
   "boss": {
     "count": 2,

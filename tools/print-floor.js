@@ -1,4 +1,4 @@
-import { encounterEnemyIds } from '../src/core/dungeon/encounters.js';
+import { waveEnemyIds } from '../src/core/dungeon/encounters.js';
 import { generateFloorPlan } from '../src/core/dungeon/floorPlan.js';
 import { formatSeed, parseSeed } from '../src/core/random/seed.js';
 import { loadDungeonContent } from './dungeon/content.js';
@@ -6,7 +6,7 @@ import { loadDungeonContent } from './dungeon/content.js';
 const DEFAULT_SEED = '1';
 const DEFAULT_FLOOR = 1;
 const EMPTY_CELL = '.';
-const CELL_MARKS = { start: 'S', combat: 'C', rest: 'R', boss: 'B' };
+const CELL_MARKS = { start: 'S', combat: 'C', rest: 'R', boss: 'B', guardian: 'G', stone: 'P', ally: 'A' };
 
 function drawGrid(plan) {
   const marks = new Map(plan.rooms.map((room) => [room.cell, CELL_MARKS[room.roomClass]]));
@@ -18,12 +18,17 @@ function drawGrid(plan) {
 
 function describeRoom(room, namesById) {
   const position = `${CELL_MARKS[room.roomClass]} (${room.x},${room.y}) d${room.distance} Lv ${room.level}`;
-  if (!room.encounter) return `${position} ${room.roomClass}`;
-  const { type, template, rhythm, waves } = room.encounter;
-  const names = waves.map((wave) => wave.map((id) => namesById.get(id)).join(', ')).join(' | ');
   const ally = room.ally === null ? '' : ` · ally ${namesById.get(room.ally)}`;
-  const count = encounterEnemyIds(room.encounter).length;
-  return `${position} ${type ?? 'mixed'} · ${template} · ${rhythm} · ${count}: ${names}${ally}`;
+  if (!room.encounter) return `${position} ${room.roomClass}${ally}`;
+  const { environment, template, rhythm, waves, guardian } = room.encounter;
+  const namesOf = (ids) => ids.map((id) => namesById.get(id)).join(', ');
+  const place = `${position} ${environment} · ${template}`;
+  if (guardian) {
+    const escorts = namesOf(guardian.escortIds);
+    return `${place} · guardian ${namesById.get(guardian.pokemonId)} with ${escorts}${ally}`;
+  }
+  const count = waveEnemyIds(room.encounter).length;
+  return `${place} · ${rhythm} · ${count}: ${waves.map(namesOf).join(' | ')}${ally}`;
 }
 
 function finaleOf(plan, namesById) {

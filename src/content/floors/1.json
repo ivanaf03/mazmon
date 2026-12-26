@@ -2,11 +2,13 @@
   "id": 1,
   "rooms": 8,
   "levels": { "first": 1, "last": 8, "boss": 10 },
+  "strength": { "minimum": 8, "maximum": 27 },
+  "guardians": 1,
   "environment": "meadow",
   "boss": {
     "count": 1,
     "healthMultiplier": 5,
     "waitMultiplier": 1.2
   },
-  "news": ["boss", "crossing"]
+  "news": ["boss", "crossing", "guardian"]
 }

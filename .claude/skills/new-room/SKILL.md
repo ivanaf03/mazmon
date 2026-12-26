@@ -19,13 +19,17 @@ Design reference: `docs/guide.md`, "Rooms, floors and bosses". The tile pieces a
 - The structure draws walls, inner walls and door paths (pieces 4 and 5) only. The `obstacles` layer stays empty: pieces fill it.
 - Slots: rectangle objects named `slot` of 3 x 3, 5 x 3 or 5 x 5 tiles, 6 to 9 per structure.
 - Spawn points: point objects named `enemy` (10 to 14 in combat rooms, 3 tiles or more from any door), `boss` and `exit` (boss rooms).
-- The room never mentions a Pokémon type. The type only changes the tileset image.
+- The room never mentions a Pokémon type. The biome (`src/content/environments`) decides the tileset, the enemy types and the living terrain.
+- Guardian rooms use combat structures; stone and ally rooms use the rest structure.
+- Boss rooms get no pieces: `balance.rooms.classTags.boss` is empty. Never add obstacles there, they trap the bosses.
 
 ## Piece format
 
 - One file per piece in `src/content/pieces/{id}.json`: `tag` (cover, block, hazard, breakable or decoration), `rows` (strings of the same length, 3 x 3, 5 x 3 or 5 x 5) and optional `mirrors` (`horizontal`, `vertical`, `both`). Mirrors that look the same as the base are skipped.
 - Legend: `.` empty, `r` sturdy rock, `b` breakable, `[` `]` over `{` `}` a tree (always the whole 2 x 2), `d` decoration, `~` hazard, `#` wall block (tiled automatically).
 - Cover pieces protect, block pieces never break, hazard pieces stop walkers but not shots (Water crosses water, Fire crosses lava, Flying crosses everything but outer walls), breakable pieces open up, decoration only fills slots that are left over.
+
+- The assembler places pieces in mirrored pairs (`core/rooms/symmetry.js`) and favors one tag per combat room.
 
 ## Design
 

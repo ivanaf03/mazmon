@@ -4,7 +4,7 @@ import { COLORS, FILLS, TEXT_STYLES } from '../ui/theme.js';
 
 const LAYOUT = {
   firstRowY: 38,
-  rowSpacing: 14,
+  rowSpacing: 12,
   markerX: 14,
   labelX: 24,
   previousX: 132,

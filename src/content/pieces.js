@@ -65,7 +65,8 @@ function hasMatchingTreeParts(rows) {
 }
 
 function pieceFrom(id, tag, rows) {
-  return { id, tag, rows, width: rows[0].length, height: rows.length };
+  const flips = Object.fromEntries(MIRRORS.map((mirror) => [mirror, mirrorRows(rows, mirror)]));
+  return { id, tag, rows, flips, width: rows[0].length, height: rows.length };
 }
 
 function variantsOf(id, piece) {

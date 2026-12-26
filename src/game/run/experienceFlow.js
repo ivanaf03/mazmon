@@ -44,8 +44,13 @@ function floatLabel(scene, actor, content) {
 
 export function createExperienceFlow(scene, context) {
   const { plan, squad, pokedex, balance, effects, audio, text } = context;
-  const { perEnemyLevel, perBoss } = plan.experience;
+  const { perEnemyLevel, perGuardian, perBoss } = plan.experience;
   const sharing = { floorLevel: plan.levels.first, cap: plan.levels.boss };
+
+  function experienceFrom({ isBoss, isGuardian, combatant }) {
+    if (isBoss) return perBoss;
+    return isGuardian ? perGuardian : perEnemyLevel * combatant.level;
+  }
 
   function celebrate(levelUp) {
     const { actor, combatant } = squad.fighter;
@@ -58,8 +63,7 @@ export function createExperienceFlow(scene, context) {
   return {
     onDefeat(fighter) {
       if (fighter.isSummon) return;
-      const amount = fighter.isBoss ? perBoss : perEnemyLevel * fighter.combatant.level;
-      const levelUps = squad.gainExperience(amount, sharing);
+      const levelUps = squad.gainExperience(experienceFrom(fighter), sharing);
       if (levelUps.length === 0) return;
       audio.play(SOUND_EVENTS.levelUp);
       const leaderUp = levelUps.find(({ index }) => index === squad.leaderIndex());

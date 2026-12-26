@@ -1,5 +1,6 @@
 import { balance } from '../src/content/balance.js';
-import { encounterEnemyIds } from '../src/core/dungeon/encounters.js';
+import { waveEnemyIds } from '../src/core/dungeon/encounters.js';
+import { reinforceAt } from '../src/core/dungeon/waves.js';
 import { ROOM_CLASSES } from '../src/core/dungeon/layout.js';
 import { generateFloorPlan } from '../src/core/dungeon/floorPlan.js';
 import { pickOne } from '../src/core/random/pick.js';
@@ -46,8 +47,14 @@ function bossesOf(floor, plan) {
 function foesOf(room, floor, plan) {
   if (room.roomClass === ROOM_CLASSES.boss) return bossesOf(floor, plan);
   if (!room.encounter) return [];
-  const { level } = room.encounter;
-  return encounterEnemyIds(room.encounter).map((id) => model.creature(pokemonById.get(id), level));
+  const { level, guardian } = room.encounter;
+  const creatureOf = (id) => model.creature(pokemonById.get(id), level);
+  if (guardian) {
+    const { count } = balance.dungeon.guardians.escorts;
+    const escorts = guardian.escortIds.slice(0, count).map(creatureOf);
+    return [model.guardian(pokemonById.get(guardian.pokemonId), level, escorts)];
+  }
+  return waveEnemyIds(room.encounter).map(creatureOf);
 }
 
 function healthOf({ health, maxHealth }) {
@@ -83,15 +90,24 @@ function healAfter(team, room) {
   if (room.roomClass === ROOM_CLASSES.boss) healTeam(team, balance.boss.victory.healRatio);
 }
 
+function experienceFor(foe, { perBoss, perGuardian, perEnemyLevel }) {
+  if (foe.isBoss) return perBoss;
+  return foe.isGuardian ? perGuardian : perEnemyLevel * foe.level;
+}
+
+function aliveLimit({ level }) {
+  const { enemies, reinforcements } = balance.dungeon.encounters;
+  return Math.min(enemies.maxAlive, enemies.waveSize + reinforceAt(level, reinforcements));
+}
+
 function visitRoom(team, room, context) {
   const { floor, plan, totals } = context;
   if (room.roomClass === ROOM_CLASSES.rest) healTeam(team, balance.dungeon.restHealRatio);
-  const { perBoss, perEnemyLevel } = plan.experience;
   const fight = fightRoom(team, foesOf(room, floor, plan), {
     model,
-    maxAlive: balance.dungeon.encounters.enemies.maxAlive,
+    maxAlive: aliveLimit(room),
     onDefeat: (foe, leader) =>
-      grantExperience(team, leader, foe.isBoss ? perBoss : perEnemyLevel * foe.level, plan),
+      grantExperience(team, leader, experienceFor(foe, plan.experience), plan),
   });
   totals.seconds += fight.seconds + balance.simulation.walkSecondsPerRoom;
   totals.damage += fight.damage;

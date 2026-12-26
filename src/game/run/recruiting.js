@@ -25,6 +25,17 @@ export function createRecruiting(scene, context) {
     effects: context.effects,
   });
   if (flow.isCleared()) encounter.appear(false);
+  if (flow.isAllyRoom()) payForDuplicate();
+
+  function payForDuplicate() {
+    dropDuplicateCoin(scene, {
+      ...context,
+      pokemon,
+      from: encounter.position,
+      onDropped: () =>
+        showNotice(scene, fillTemplate(text.run.duplicateCoin, { name: pokemon.name })),
+    });
+  }
 
   function join(member, replaceIndex) {
     const maxSize = balance.team.maxSize;
@@ -65,13 +76,7 @@ export function createRecruiting(scene, context) {
     onCleared: () => {
       encounter.appear(true);
       audio.play(allySound(pokemon.rarity));
-      dropDuplicateCoin(scene, {
-        ...context,
-        pokemon,
-        from: encounter.position,
-        onDropped: () =>
-          showNotice(scene, fillTemplate(text.run.duplicateCoin, { name: pokemon.name })),
-      });
+      payForDuplicate();
     },
     update: (actor) => encounter.update(actor),
   };

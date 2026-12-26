@@ -34,6 +34,7 @@ import { lockAndFadeOut } from '../rooms/transition.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
 import { HUD_SCENE, createHudReport } from './hudReport.js';
+import { isPeaceful } from './roomVisit.js';
 import { recordRunEnd } from './runRecord.js';
 
 export const RUN_OUTCOMES = Object.freeze({
@@ -45,6 +46,7 @@ const FLOOR_INTRO_SCENE = 'FloorIntro';
 const OUTCOME_SOUNDS = { victory: SOUND_EVENTS.victory, defeat: SOUND_EVENTS.defeat };
 
 const FULL_PERCENT = 100;
+const GUARANTEED = 1;
 
 function finaleSides(plan, run, planned) {
   return Object.entries(planned.doors)
@@ -70,6 +72,11 @@ export function createRunFlow(scene, context) {
   const fadeMs = balance.dungeon.transitionFadeMs;
   let run = session.run;
   let restedNow = false;
+  const stoneChances = {
+    [ROOM_CLASSES.combat]: balance.stones.chance,
+    [ROOM_CLASSES.guardian]: GUARANTEED,
+    [ROOM_CLASSES.stone]: GUARANTEED,
+  };
   const report = createHudReport(scene.registry, { ...context, plan });
 
   const brokenKeys = brokenTilesOf(run, cell);
@@ -79,6 +86,12 @@ export function createRunFlow(scene, context) {
   markFinaleDoors(scene, { room, layout, sides: finaleSides(plan, run, visit.planned) });
   if (!scene.scene.isActive(HUD_SCENE)) scene.scene.launch(HUD_SCENE);
   if (roomClass === ROOM_CLASSES.rest) rest();
+  if (isPeaceful(visit) && !isCleared(run, cell)) settlePeacefulRoom();
+
+  function settlePeacefulRoom() {
+    run = clearRoom(run, cell);
+    rollRoomStone();
+  }
 
   function rest() {
     if (run.restUsed) return;
@@ -105,7 +118,8 @@ export function createRunFlow(scene, context) {
   }
 
   function rollRoomStone() {
-    if (!visit.planned.encounter) return;
+    const chance = stoneChances[roomClass];
+    if (chance === undefined) return;
     const type = rollStone(
       {
         seed: run.seed,
@@ -114,13 +128,12 @@ export function createRunFlow(scene, context) {
         types: pokedex.allStones().map((stone) => stone.type),
         team: run.team.members.map((member) => pokedex.getPokemon(member.pokemonId)),
       },
-      balance.stones,
+      { ...balance.stones, chance },
     );
     if (type !== null) run = dropStone(run, cell, type);
   }
 
   function enter(squad) {
-    if (visit.enemies.length === 0 && visit.bosses.length === 0) run = clearRoom(run, cell);
     if (isCleared(run, cell)) exit?.show();
     saveRun();
     report.reportRoom(run);
@@ -190,6 +203,7 @@ export function createRunFlow(scene, context) {
     enter,
     update,
     isCleared: () => isCleared(run, cell),
+    isAllyRoom: () => roomClass === ROOM_CLASSES.ally,
     pendingAlly: () =>
       visit.planned.ally === null || isAllyDecided(run, cell) ? null : visit.planned.ally,
     decideAlly: (recruited) => {

@@ -2,7 +2,7 @@ const FNV_OFFSET = 2166136261;
 const FNV_PRIME = 16777619;
 const MULBERRY_INCREMENT = 0x6d2b79f5;
 const UINT32_RANGE = 4294967296;
-const FLOOR_CHANNELS = ['map', 'encounters', 'allies', 'boss'];
+const FLOOR_CHANNELS = ['map', 'encounters', 'allies', 'boss', 'specials'];
 
 function hashChannel(seed, name) {
   let hash = (FNV_OFFSET ^ seed) >>> 0;

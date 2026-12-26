@@ -1,5 +1,6 @@
 import { createDirector } from '../../core/combat/boss/director.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
+import { createSummons } from '../combat/summons.js';
 import { flashCamera, shakeCamera } from '../effects/cameraEffects.js';
 import { fillTemplate } from '../ui/format.js';
 import { DURATIONS } from '../ui/theme.js';
@@ -34,6 +35,11 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
       seat: { index, count: opponents.length },
     }),
   );
+  const summons = createSummons(scene, {
+    ...context,
+    rules: rules.summons,
+    summoners: duelists.map(({ summoner }) => summoner),
+  });
   const [{ accent }] = duelists;
   const wording = {
     ...(duelists.length > 1 ? text.boss.pair : text.boss.single),
@@ -78,6 +84,7 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
 
   function end() {
     duelists.forEach((duelist) => duelist.end());
+    summons.dismiss();
   }
 
   return {
@@ -87,13 +94,18 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
     update(delta) {
       director.advance(delta);
       duelists.forEach((duelist) => duelist.update(delta));
+      summons.update(delta);
     },
     onBossDefeat(boss, onCleared) {
       const fallen = duelists.find((duelist) => duelist.boss === boss);
       fallen.end();
       const survivors = fighting();
-      if (survivors.length === 0) celebrate(fallen, onCleared);
-      else survivors.forEach((survivor) => survivor.fightAlone());
+      if (survivors.length > 0) {
+        survivors.forEach((survivor) => survivor.fightAlone());
+        return;
+      }
+      summons.dismiss();
+      celebrate(fallen, onCleared);
     },
     triumph(onDone) {
       end();

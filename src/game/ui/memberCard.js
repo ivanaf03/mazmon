@@ -9,13 +9,13 @@ import { SCREEN } from './viewport.js';
 const CARD = { width: 196, padding: 6, rowHeight: 15 };
 const CHIP = { width: 72, height: 13, gap: 3 };
 const BAR = { width: 54, height: 4 };
-const ROWS = { name: 4, chips: 21, stats: 38, moves: 87 };
+const ROWS = { name: 4, chips: 21, stats: 38, moves: 102 };
 const STONE_HEIGHT = 32;
 const SWATCH = { size: 7, gap: 4 };
 const NAME_WIDTH = 140;
 const FULL_RATING = 100;
 const MAX_TYPES = 2;
-const STAT_IDS = ['attack', 'health', 'speed'];
+const STAT_IDS = ['attack', 'health', 'defense', 'speed'];
 const MIDDLE_LEFT = [0, 0.5];
 
 function createStatRow(scene, { y, label }) {

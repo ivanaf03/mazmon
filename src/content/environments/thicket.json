@@ -1,7 +1,9 @@
 {
   "id": "thicket",
   "name": "Espesura",
+  "types": ["bug", "grass", "poison", "flying"],
   "tileset": "tilesets/thicket.png",
   "music": "forest",
+  "event": "spores",
   "hazard": "water"
 }

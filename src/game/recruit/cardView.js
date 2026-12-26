@@ -12,7 +12,7 @@ const LAYOUT = {
   rarityY: TOP + 4,
   columnY: TOP + 18,
   attacksY: TOP + 22 + COLUMN_HEIGHT,
-  ownedY: TOP + 200,
+  ownedY: TOP + 205,
   buttonsY: TOP + 224,
   buttonsSpacing: 90,
   helpY: TOP + 240,

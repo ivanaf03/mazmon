@@ -66,6 +66,7 @@ export const AMBIENT_LOOPS = {
   machineGlow: 1500,
   exitPulse: 1000,
   finaleDoorPulse: 1400,
+  guardianPulse: 1200,
   evolutionGlow: 1200,
   mapPulse: 1000,
 };
@@ -119,6 +120,8 @@ export const FILLS = {
   exitRim: 0xa07a45,
   exitGlow: 0xffb54d,
   finaleDoor: 0xd85a45,
+  guardianGlow: 0xff2e2e,
+  reinforcement: 0xff8a75,
   placeholder: 0xffffff,
   coin: 0xffd84a,
   statusBackdrop: 0x17120f,
@@ -144,6 +147,7 @@ export const FILLS = {
     states: { current: 0xffe3b0, combat: 0xff8a75, cleared: 0xa8957d, unexplored: 0x4a3d33 },
     markers: {
       boss: 0xd85a45,
+      guardian: 0xffa23a,
       exit: 0xffffff,
       rest: 0x8cc66a,
       stone: 0x4fd6c8,

@@ -1,7 +1,9 @@
 {
   "id": "swamp",
   "name": "Ciénaga",
+  "types": ["poison", "water", "bug", "ghost"],
   "tileset": "tilesets/swamp.png",
   "music": "forest",
+  "event": "spores",
   "hazard": "water"
 }

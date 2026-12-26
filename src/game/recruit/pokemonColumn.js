@@ -8,7 +8,7 @@ import { TEXT_STYLES } from '../ui/theme.js';
 import { typeFillOf } from '../ui/typeChip.js';
 
 const IDLE_ROW = 0;
-const STAT_IDS = ['attack', 'speed'];
+const STAT_IDS = ['attack', 'defense', 'speed'];
 const FIXED_LINES = 2;
 const COMPACT_NAME_WIDTH = 62;
 const STONE = { x: 24, y: 12, scale: 0.5 };
@@ -20,7 +20,7 @@ const LAYOUT = {
   chipsY: 66,
   chip: { width: 60, height: 13, gap: 1 },
   firstLineY: 96,
-  lineSpacing: 13,
+  lineSpacing: 12,
 };
 
 export const COLUMN_HEIGHT =

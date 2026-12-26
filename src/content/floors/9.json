@@ -2,6 +2,8 @@
   "id": 9,
   "rooms": 12,
   "levels": { "first": 80, "last": 88, "boss": 90 },
+  "strength": { "minimum": 45, "maximum": 66 },
+  "guardians": 2,
   "environment": "crypt",
   "boss": {
     "count": 2,

@@ -21,6 +21,7 @@ function createRoleLookup(pokedex, balance) {
 export function createFloorPlanner({ pokedex, balance, layout }) {
   const floors = pokedex.allFloors();
   const templates = combatTemplates(pokedex.allRooms(), layout);
+  const environments = pokedex.allEnvironments();
   const pool = pokedex.allPokemon();
   const knownIds = new Set(pool.map((pokemon) => pokemon.id));
   const roleOf = createRoleLookup(pokedex, balance);
@@ -36,6 +37,7 @@ export function createFloorPlanner({ pokedex, balance, layout }) {
       experience: balance.experience,
       pool,
       templates,
+      environments,
       allies: balance.recruit,
       allyMisses,
       roleOf,

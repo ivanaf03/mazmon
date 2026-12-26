@@ -2,6 +2,8 @@
   "id": 3,
   "rooms": 9,
   "levels": { "first": 20, "last": 28, "boss": 30 },
+  "strength": { "minimum": 18, "maximum": 37 },
+  "guardians": 1,
   "environment": "coast",
   "boss": {
     "count": 1,

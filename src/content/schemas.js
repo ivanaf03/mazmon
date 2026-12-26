@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { balance } from './balance.js';
 import { sounds } from './sounds.js';
 
 export const TYPE_IDS = [
@@ -72,7 +73,7 @@ const evolutionList = z
   .optional();
 
 function toPokemon(record) {
-  const [attack, health, speed] = record.n;
+  const [attack, health, defense, speed] = record.n;
   return {
     id: record.id,
     name: record.nombre,
@@ -80,7 +81,7 @@ function toPokemon(record) {
     generation: record.g,
     types: record.t,
     base: Object.fromEntries(BASE_STAT_NAMES.map((name, index) => [name, record.b[index]])),
-    stats: { attack, health, speed },
+    stats: { attack, health, defense, speed },
     rarity: record.r,
     spriteStatus: record.s,
     missingAnimations: record.f,
@@ -97,7 +98,7 @@ export const pokemonSchema = z
     g: z.number().int().min(1).max(MAX_GENERATION),
     t: typeList,
     b: z.array(positiveInteger).length(BASE_STAT_NAMES.length),
-    n: z.tuple([stat, stat, stat]),
+    n: z.tuple([stat, stat, stat, stat]),
     r: indexInto(RARITIES),
     s: indexInto(SPRITE_STATUSES),
     f: missingAnimationList,
@@ -154,10 +155,16 @@ const floorLevels = z
   .strictObject({ first: positiveInteger, last: positiveInteger, boss: positiveInteger })
   .refine(hasRisingLevels, 'Levels must rise from the first room to the boss');
 
+const floorStrength = z
+  .strictObject({ minimum: positiveInteger, maximum: positiveInteger.max(MAX_STAT) })
+  .refine(({ minimum, maximum }) => minimum < maximum, 'Strength must go from low to high');
+
 export const floorSchema = z.strictObject({
   id: positiveInteger,
   rooms: positiveInteger,
   levels: floorLevels,
+  strength: floorStrength,
+  guardians: z.number().int().min(0),
   environment: z.string().regex(ENVIRONMENT_ID),
   boss: z.strictObject({ count: positiveInteger.max(MAX_BOSSES), ...bossTuning }),
   finalBoss: z.strictObject({ pokemonId: positiveInteger, ...bossTuning }).optional(),
@@ -174,11 +181,19 @@ export const stoneSchema = z.strictObject({
   image: z.string().regex(STONE_PATH),
 });
 
+const MINIMUM_ENVIRONMENT_TYPES = 3;
+const TERRAIN_EVENTS = Object.keys(balance.livingTerrain.kinds);
+
 export const environmentSchema = z.strictObject({
   id: z.string().regex(ENVIRONMENT_ID),
   name: z.string().min(1),
+  types: z
+    .array(z.enum(TYPE_IDS))
+    .min(MINIMUM_ENVIRONMENT_TYPES)
+    .refine(hasNoRepeats, 'Repeated type'),
   tileset: z.string().regex(TILESET_PATH),
   music: z.enum(Object.keys(sounds.music)),
+  event: z.enum(TERRAIN_EVENTS),
   hazard: z.enum(['water', 'lava', 'pit']),
 });
 

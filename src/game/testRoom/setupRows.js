@@ -43,6 +43,8 @@ function roomRows(context) {
         save({ enemyCount: Phaser.Math.Wrap(getSetup().enemyCount - 1 + step, 0, maxEnemies) + 1 }),
       describe: () => String(getSetup().enemyCount),
     },
+    toggleRow(context, 'guardian', text.guardian),
+    toggleRow(context, 'livingTerrain', text.livingTerrain),
     toggleRow(context, 'immortal', text.immortal),
     optionRow(context, {
       key: 'roomId',

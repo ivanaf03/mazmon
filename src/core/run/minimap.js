@@ -11,6 +11,7 @@ export const MAP_STATES = Object.freeze({
 
 export const MAP_MARKERS = Object.freeze({
   boss: 'boss',
+  guardian: 'guardian',
   exit: 'exit',
   rest: 'rest',
   stone: 'stone',
@@ -26,12 +27,15 @@ function stateOf(run, cell) {
 function markersOf(run, { cell, roomClass, ally }) {
   const cleared = isCleared(run, cell);
   const isFinale = roomClass === ROOM_CLASSES.boss;
+  const awaits = (awaitedClass) => roomClass === awaitedClass && !cleared;
   const isPresent = {
-    [MAP_MARKERS.boss]: isFinale && !cleared,
+    [MAP_MARKERS.boss]: awaits(ROOM_CLASSES.boss),
+    [MAP_MARKERS.guardian]: awaits(ROOM_CLASSES.guardian),
     [MAP_MARKERS.exit]: isFinale && cleared,
     [MAP_MARKERS.rest]: roomClass === ROOM_CLASSES.rest && !run.restUsed,
-    [MAP_MARKERS.stone]: stoneAt(run, cell) !== null,
-    [MAP_MARKERS.ally]: cleared && ally !== null && !isAllyDecided(run, cell),
+    [MAP_MARKERS.stone]: awaits(ROOM_CLASSES.stone) || stoneAt(run, cell) !== null,
+    [MAP_MARKERS.ally]:
+      awaits(ROOM_CLASSES.ally) || (cleared && ally !== null && !isAllyDecided(run, cell)),
   };
   return Object.values(MAP_MARKERS).filter((marker) => isPresent[marker]);
 }

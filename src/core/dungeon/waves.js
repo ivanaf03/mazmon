@@ -1,5 +1,9 @@
 import { averageRating } from './rating.js';
 
+export function reinforceAt(level, { early, late, lateFromLevel }) {
+  return level >= lateFromLevel ? late : early;
+}
+
 function countRoles(enemies, roleOf) {
   const counts = new Map();
   enemies.forEach((pokemon) => {
@@ -28,24 +32,27 @@ function closestInRating(candidates, target) {
   );
 }
 
-function otherRoles(pools, roleOf, majority) {
-  for (const pool of pools) {
-    const others = pool.filter((pokemon) => roleOf(pokemon) !== majority);
-    if (others.length > 0) return others;
+function findSwap(enemies, majority, { candidates, quotas, roleOf }) {
+  const others = candidates.filter((pokemon) => roleOf(pokemon) !== majority);
+  const replaceable = enemies
+    .map((pokemon, index) => ({ pokemon, index }))
+    .filter(({ pokemon }) => roleOf(pokemon) === majority)
+    .reverse();
+  for (const { pokemon, index } of replaceable) {
+    const kin = others.filter((other) => other.types.includes(quotas[index]));
+    if (kin.length > 0) return { index, pokemon: closestInRating(kin, pokemon) };
   }
-  return [];
+  return null;
 }
 
-export function mixRoles(enemies, { candidates, guests, roleOf, waveCount }) {
+export function mixRoles(enemies, { candidates, quotas, roleOf, waveCount }) {
   let mixed = [...enemies];
   for (let attempt = 0; attempt < enemies.length; attempt += 1) {
     const counts = countRoles(mixed, roleOf);
     if (isMixed(counts, waveCount)) return mixed;
-    const majority = majorityOf(counts);
-    const others = otherRoles([candidates, guests], roleOf, majority);
-    if (others.length === 0) return mixed;
-    const index = mixed.findLastIndex((pokemon) => roleOf(pokemon) === majority);
-    mixed = mixed.with(index, closestInRating(others, mixed[index]));
+    const swap = findSwap(mixed, majorityOf(counts), { candidates, quotas, roleOf });
+    if (!swap) return mixed;
+    mixed = mixed.with(swap.index, swap.pokemon);
   }
   return mixed;
 }

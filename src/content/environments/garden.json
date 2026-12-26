@@ -1,7 +1,9 @@
 {
   "id": "garden",
   "name": "Jardín",
+  "types": ["fairy", "grass", "bug", "psychic"],
   "tileset": "tilesets/garden.png",
   "music": "meadow",
+  "event": "geyser",
   "hazard": "water"
 }

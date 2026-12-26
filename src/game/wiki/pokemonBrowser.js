@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { createChanceTable } from '../../core/recruit/rarity.js';
+import { allyFloors } from '../../core/recruit/recruit.js';
 import { DEFAULT_FILTERS, queryWiki } from '../../core/wiki/query.js';
 import { listenNavigation } from '../../platform/input.js';
 import { createPortraitLoader } from '../assets/portraits.js';
@@ -28,7 +28,7 @@ export function createPokemonBrowser(scene, config) {
     ...layout.detail,
     text,
     typeChart: pokedex.typeChart,
-    chances: createChanceTable(pokedex.allPokemon(), balance.recruit.rarityWeights),
+    allyFloorsOf: (pokemon) => allyFloors(pokemon, pokedex.allFloors(), balance.recruit),
     isKnown,
     formulas: balance.formulas,
     maxLevel: config.maxLevel,

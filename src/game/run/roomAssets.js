@@ -7,7 +7,8 @@ import { floorPokemon, floorTracks, roomTrack } from './roomVisit.js';
 
 function testPokemon(visit) {
   const bosses = visit.bosses.flatMap(({ pokemon, helpers }) => [pokemon, ...helpers]);
-  return [...new Set([visit.player, ...visit.enemies, ...bosses])];
+  const guards = visit.guardian ? [visit.guardian.pokemon, ...visit.guardian.escorts] : [];
+  return [...new Set([visit.player, ...visit.enemies, ...guards, ...bosses])];
 }
 
 function showFloorLoading(scene, { floor, text }) {

@@ -12,6 +12,8 @@ export function defaultSetup(balance) {
     playerLevel: testRoom.level,
     enemyLevel: testRoom.level,
     enemyCount: enemy.count,
+    guardian: false,
+    livingTerrain: false,
     immortal: true,
     roomId: null,
     environmentId: null,

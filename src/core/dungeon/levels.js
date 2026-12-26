@@ -4,6 +4,11 @@ export function startLevelOf(floors, floor) {
   return floors[floor - 2]?.levels.boss ?? FIRST_LEVEL;
 }
 
+export function floorProgress(floor, floorCount) {
+  const lastIndex = Math.max(1, floorCount - 1);
+  return Math.min(1, Math.max(0, (floor - 1) / lastIndex));
+}
+
 export function assignRoomLevels(rooms, { first, last }) {
   const distances = rooms.map((room) => room.distance);
   const nearest = Math.min(...distances);

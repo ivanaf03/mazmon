@@ -1,7 +1,9 @@
 {
   "id": "lair",
   "name": "Guarida",
+  "types": ["dragon", "fire", "dark", "flying"],
   "tileset": "tilesets/lair.png",
   "music": "shadow",
+  "event": "eruption",
   "hazard": "lava"
 }

@@ -1,7 +1,9 @@
 {
   "id": "snow",
   "name": "Nieve",
+  "types": ["ice", "water", "steel", "fairy"],
   "tileset": "tilesets/snow.png",
   "music": "cold",
+  "event": "icicle",
   "hazard": "water"
 }

@@ -10,6 +10,7 @@ function leveledStats({ stats }, level, formulas) {
     level,
     growth: levelGrowth(level, formulas),
     attack: stats.attack,
+    defense: stats.defense,
     speed: speedAt(stats.speed, level, formulas),
   };
 }

@@ -1,7 +1,9 @@
 {
   "id": "peaks",
   "name": "Cumbres",
+  "types": ["flying", "ice", "rock", "dragon"],
   "tileset": "tilesets/peaks.png",
   "music": "cold",
+  "event": "icicle",
   "hazard": "water"
 }

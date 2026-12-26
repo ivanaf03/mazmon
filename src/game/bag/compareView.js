@@ -16,16 +16,16 @@ const ROWS = {
   portrait: TOP + 50,
   name: TOP + 74,
   chips: TOP + 92,
-  stats: TOP + 122,
+  stats: TOP + 121,
   arrows: TOP + 50,
   buttons: TOP + 184,
   help: TOP + 198,
 };
-const STAT_SPACING = 15;
+const STAT_SPACING = 14;
 const PORTRAIT_SIZE = 40;
 const CHIP = { width: 60, height: 13, gap: 1 };
 const BUTTON = { width: 100, offsetX: 60 };
-const STATS = ['health', 'attack', 'speed'];
+const STATS = ['health', 'attack', 'defense', 'speed'];
 const TARGET_ARROW_OFFSET = 34;
 
 function createSide(scene, x, { typeChart, portraits }) {

@@ -75,6 +75,9 @@ function dressActor(scene, actor, { config }) {
     beforeRender,
     afterRender,
     placeAt,
+    setOutlineColor(color) {
+      outlines.forEach((outline) => outline.setTint(color));
+    },
     setHovering(value) {
       hovering = value;
     },

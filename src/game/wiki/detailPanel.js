@@ -1,33 +1,32 @@
 import Phaser from 'phaser';
 import { statsAt } from '../../core/combat/stats.js';
-import { chanceOf } from '../../core/recruit/rarity.js';
 import { pokemonNumber } from '../assets/pokemonSprites.js';
-import { fillTemplate, formatPercent } from '../ui/format.js';
+import { fillTemplate } from '../ui/format.js';
 import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { createSlider } from '../ui/kit/slider.js';
 import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { createDetailSprite } from './detailSprite.js';
 
-const BEST_RATINGS = { stats: { attack: 100, health: 100, speed: 100 } };
+const BEST_RATINGS = { stats: { attack: 100, health: 100, defense: 100, speed: 100 } };
 const FIRST_LEVEL = 1;
 const MISSING_SPRITE = 'missing';
 const LAYOUT = {
   padding: 6,
-  spriteCenterY: 42,
-  spriteMaxSize: 68,
-  nameY: 76,
-  typesY: 93,
+  spriteCenterY: 36,
+  spriteMaxSize: 58,
+  nameY: 66,
+  typesY: 83,
   chip: { width: 60, height: 13, gap: 4 },
-  levelY: 107,
+  levelY: 97,
   slider: { offsetX: 60, offsetY: 8, width: 124 },
-  firstStatY: 121,
-  statSpacing: 13,
+  firstStatY: 111,
+  statSpacing: 12,
   statLabelWidth: 70,
   bar: { width: 82, height: 5, offsetY: 5, valueGap: 6 },
-  rarityY: 160,
-  chanceY: 173,
-  noteY: 186,
+  rarityY: 159,
+  floorsY: 171,
+  noteY: 183,
   evolutionY: 208,
 };
 
@@ -79,8 +78,14 @@ function typeLabels(pokemon, known, typeChart, unknownLabel) {
   }));
 }
 
+function allyFloorsText(floors, wording) {
+  if (floors.length === 0) return wording.none;
+  const template = floors.length > 1 ? wording.range : wording.single;
+  return fillTemplate(template, { first: floors[0], last: floors.at(-1) });
+}
+
 export function createDetailPanel(scene, config) {
-  const { x, y, width, height, text, typeChart, chances, isKnown, loadOptions } = config;
+  const { x, y, width, height, text, typeChart, allyFloorsOf, isKnown, loadOptions } = config;
   const { formulas, maxLevel = FIRST_LEVEL, onEvolution = null } = config;
   const left = x + LAYOUT.padding;
   const centerX = x + width / 2;
@@ -97,7 +102,7 @@ export function createDetailPanel(scene, config) {
     name: scene.add.text(centerX, y + LAYOUT.nameY, '', TEXT_STYLES.body).setOrigin(0.5, 0),
     level: scene.add.text(left, y + LAYOUT.levelY, '', TEXT_STYLES.body),
     rarity: scene.add.text(left, y + LAYOUT.rarityY, '', TEXT_STYLES.body),
-    chance: scene.add.text(left, y + LAYOUT.chanceY, '', TEXT_STYLES.body),
+    floors: scene.add.text(left, y + LAYOUT.floorsY, '', TEXT_STYLES.body),
     note: scene.add.text(left, y + LAYOUT.noteY, '', TEXT_STYLES.muted),
   };
   const chips = [createChip(scene, y + LAYOUT.typesY), createChip(scene, y + LAYOUT.typesY)];
@@ -158,11 +163,10 @@ export function createDetailPanel(scene, config) {
   }
 
   function writeLines(pokemon, known) {
-    const chance = formatPercent(chanceOf(chances, pokemon), text);
     lines.number.setText(fillTemplate(wikiText.number, { number: pokemonNumber(pokemon.id) }));
     lines.name.setText(known ? pokemon.name : wikiText.unknown);
     lines.rarity.setText(fillTemplate(wikiText.rarity, { rarity: text.rarities[pokemon.rarity] }));
-    lines.chance.setText(fillTemplate(wikiText.chance, { chance }));
+    lines.floors.setText(allyFloorsText(allyFloorsOf(pokemon), wikiText.allyFloors));
     lines.note.setText(pokemon.spriteStatus === MISSING_SPRITE ? wikiText.token : '');
   }
 

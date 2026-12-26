@@ -1,5 +1,6 @@
 import { pickWeighted, shuffle } from '../random/pick.js';
 import { blockedShare, joinsAll, pathTargets } from './clearance.js';
+import { mirroredPiece, pickMirror, twinOf } from './symmetry.js';
 import { EMPTY_PIECE, pieceAt, withPieces } from './tiles.js';
 
 const WALL_LAYER = 'walls';
@@ -22,6 +23,12 @@ function weightsAt(tagWeights, progress) {
       interpolate(tagWeights.early[tag], tagWeights.late[tag], progress),
     ]),
   );
+}
+
+function withTheme(weights, { fillerTag, themeBoost }, roll) {
+  const tags = Object.keys(weights).filter((tag) => tag !== fillerTag);
+  const theme = pickWeighted(tags, (tag) => weights[tag], roll);
+  return { ...weights, [theme]: weights[theme] * themeBoost };
 }
 
 function fits(piece, slot) {
@@ -101,12 +108,19 @@ function tryPiece(room, piece, { slot, rules, targets }) {
   return placement;
 }
 
-function fillSlot(room, slot, context, roll) {
+function tryPair(room, piece, { slot, twin, mirror, ...context }) {
+  const first = tryPiece(room, piece, { ...context, slot });
+  if (!first || !twin) return first;
+  const second = tryPiece(first.room, mirroredPiece(piece, mirror), { ...context, slot: twin });
+  return second && { room: second.room, cells: [...first.cells, ...second.cells] };
+}
+
+function fillSlots(room, { slot, twin }, context, roll) {
   let candidates = candidatesFor(slot, context);
   const { attemptsPerSlot } = context.rules;
   for (let attempt = 0; attempt < attemptsPerSlot && candidates.length > 0; attempt += 1) {
     const choice = pickWeighted(candidates, (candidate) => candidate.weight, roll);
-    const placement = tryPiece(room, choice.piece, { ...context, slot });
+    const placement = tryPair(room, choice.piece, { ...context, slot, twin });
     if (placement) return placement;
     candidates = candidates.filter((candidate) => candidate !== choice);
   }
@@ -121,11 +135,18 @@ function fillerContext(context) {
 function fillRoom(template, context, { goal, roll }) {
   let room = template;
   const changes = [];
+  const filled = new Set();
   const filler = fillerContext(context);
   for (const slot of shuffle(template.slots, roll)) {
+    if (filled.has(slot)) continue;
+    const twin = twinOf(slot, template.slots, context);
+    filled.add(slot).add(twin);
     const reached = blockedShare(room, context.rules.interior) >= goal;
     if (reached && roll() >= context.rules.fillerChance) continue;
-    const placement = fillSlot(room, slot, reached ? filler : context, roll);
+    const settings = reached ? filler : context;
+    const placement =
+      fillSlots(room, { slot, twin }, settings, roll) ??
+      fillSlots(room, { slot, twin: null }, settings, roll);
     if (!placement) continue;
     room = placement.room;
     changes.push(...placement.cells);
@@ -141,7 +162,9 @@ export function assembleRoom(template, { pieces, rules, progress }, roll) {
   const context = {
     pieces,
     rules,
-    weights: weightsAt(rules.tagWeights, progress),
+    interior: rules.interior,
+    mirror: pickMirror(template.slots, rules.interior, roll),
+    weights: withTheme(weightsAt(rules.tagWeights, progress), rules, roll),
     allowedTags: rules.classTags[template.roomClass] ?? [],
     targets: pathTargets(template, rules.doors),
   };

@@ -2,6 +2,8 @@
   "id": 10,
   "rooms": 12,
   "levels": { "first": 90, "last": 98, "boss": 100 },
+  "strength": { "minimum": 49, "maximum": 100 },
+  "guardians": 2,
   "environment": "lair",
   "boss": {
     "count": 2,

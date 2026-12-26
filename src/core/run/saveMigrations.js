@@ -55,13 +55,17 @@ function closeRunWithoutLevels(saved) {
   return { legacyRun: { ...run, evolved: [], stats: { ...run.stats, ...NO_PROGRESS } } };
 }
 
+function closeRunWithOldRooms(saved) {
+  return { legacyRun: saved.legacyRun ?? saved.run };
+}
+
 function addReadabilitySettings(settings) {
   return { ...settings, reducedEffects: false, largerText: false, highContrast: false };
 }
 
 export const MIGRATIONS = Object.freeze({
   collection: [addPlayerStats, keepStats, addWalletAndCapsule, addLevelStats],
-  run: [addRunCounters, closeFiveFloorRun, addCoinCells, closeRunWithoutLevels],
+  run: [addRunCounters, closeFiveFloorRun, addCoinCells, closeRunWithoutLevels, closeRunWithOldRooms],
   settings: [addReadabilitySettings],
   hints: [],
 });

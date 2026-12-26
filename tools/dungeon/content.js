@@ -5,7 +5,7 @@ import { bossPatternSetSchema, bossSchema } from '../../src/content/bossSchema.j
 import { attachEvolutions } from '../../src/content/evolutions.js';
 import { roomLayout } from '../../src/content/roomLayout.js';
 import { roomPropertiesOf } from '../../src/content/roomSchema.js';
-import { floorSchema, pokemonSchema } from '../../src/content/schemas.js';
+import { environmentSchema, floorSchema, pokemonSchema } from '../../src/content/schemas.js';
 import { combatRoleOf } from '../../src/core/combat/roles.js';
 import { combatTemplates } from '../../src/core/dungeon/templates.js';
 
@@ -67,6 +67,7 @@ export function loadDungeonContent() {
     rules: balance.dungeon,
     experience: balance.experience,
     allies: balance.recruit,
+    environments: readFolder('environments/').map(({ data }) => environmentSchema.parse(data)),
     templates: combatTemplates(readRooms(), roomLayout),
     pokemonOf: (id) => pokemonById.get(id),
     roleOf: roleLookup(loadAttacks()),
