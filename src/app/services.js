@@ -10,6 +10,7 @@ import { SAVE_KINDS } from '../core/run/saveFormat.js';
 import { MUSIC_TRACKS, requiredSounds } from '../game/audio/soundEvents.js';
 import { STORAGE_WARNING_KEY } from '../game/ui/storageWarning.js';
 import { createAudio } from '../platform/audio.js';
+import { createHeldKeys } from '../platform/input.js';
 import { createSaves } from '../platform/saves.js';
 import { browserBackend, createStorage } from '../platform/storage.js';
 
@@ -66,6 +67,7 @@ export function registerServices(game) {
   audio.setVolumes(settings);
   game.registry.set('saves', saves);
   game.registry.set('audio', audio);
+  game.registry.set('heldKeys', createHeldKeys(window));
   game.registry.set('settings', settings);
   game.registry.set('collection', loadCollection(saves));
   game.registry.set('hints', saves.load(SAVE_KINDS.hints) ?? NO_HINTS);
