@@ -43,7 +43,15 @@ function setNormalized(target, x, y) {
   target.y = length > 0 ? y / length : 0;
 }
 
-export function createInput(input) {
+export function createHeldKeys(target) {
+  const heldCodes = new Set();
+  target.addEventListener('keydown', (event) => heldCodes.add(event.keyCode));
+  target.addEventListener('keyup', (event) => heldCodes.delete(event.keyCode));
+  target.addEventListener('blur', () => heldCodes.clear());
+  return { isHeld: (key) => heldCodes.has(key.keyCode) };
+}
+
+export function createInput(input, { isHeld }) {
   const { W, A, S, D } = input.keyboard.addKeys('W,A,S,D');
   const pointer = input.mousePointer;
   const intents = {
@@ -56,8 +64,8 @@ export function createInput(input) {
   function read(camera) {
     setNormalized(
       intents.move,
-      Number(D.isDown) - Number(A.isDown),
-      Number(S.isDown) - Number(W.isDown),
+      Number(isHeld(D)) - Number(isHeld(A)),
+      Number(isHeld(S)) - Number(isHeld(W)),
     );
     pointer.positionToCamera(camera, intents.aim);
     intents.primary = pointer.leftButtonDown();

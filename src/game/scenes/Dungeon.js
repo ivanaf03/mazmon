@@ -133,7 +133,7 @@ export class Dungeon extends Phaser.Scene {
     if (this.session) this.flow = this.createFlow();
     this.terrain = createTerrain(this.room, this.flow?.onBreak);
     this.navigator = createNavigator(this.room, this.terrain, this.balance.navigation);
-    this.controls = createInput(this.input);
+    this.controls = createInput(this.input, this.registry.get('heldKeys'));
     this.createLooks();
     this.createCombat();
     this.spawnFighters();
