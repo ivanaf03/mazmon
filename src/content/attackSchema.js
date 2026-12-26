@@ -55,15 +55,30 @@ const shardSettings = z.strictObject({
   range: positive,
 });
 
+const bounceSettings = z.strictObject({
+  count,
+  powerMultiplier: z.number().min(1),
+  growth: z.number().min(0),
+});
+
+const webSettings = z.strictObject({
+  radius: positive,
+  durationMs: milliseconds,
+  tickMs: milliseconds,
+  maxActive: count,
+  preyMultiplier: z.number().min(1),
+  effects: z.array(effectSchema).min(1).refine(hasUniqueIds, 'Repeated effect'),
+});
+
 const projectileSettings = z.strictObject({
   ...flightSettings,
   count: count.default(1),
   homingTurnRate: z.number().min(0).default(0),
-  returns: z.boolean().default(false),
-  exclusive: z.boolean().default(false),
   rehitMs: milliseconds.optional(),
   pull: pullSettings.optional(),
   shards: shardSettings.optional(),
+  bounces: bounceSettings.optional(),
+  web: webSettings.optional(),
 });
 
 const streamSettings = z.strictObject({
@@ -82,7 +97,7 @@ const lobSettings = z.strictObject({
   radius: positive,
   flightMs: milliseconds,
   arcHeight: positive,
-  exclusive: z.boolean().default(false),
+  maxActive: count.optional(),
   zone: zoneSettings,
 });
 
@@ -100,8 +115,6 @@ const shadowStepSettings = z.strictObject({
 });
 
 const waveSettings = z.strictObject({ durationMs: milliseconds, erasesShots: z.boolean() });
-
-const beamSettings = z.strictObject({ width: positive });
 
 const commonFields = {
   id: z.string().regex(ATTACK_ID),
@@ -131,5 +144,4 @@ export const attackSchema = z.discriminatedUnion('shape', [
   attackWith('fissure', fissureSettings, reachingObstacles),
   attackWith('shadowStep', shadowStepSettings, reachingObstacles),
   attackWith('wave', waveSettings, reachingObstacles),
-  attackWith('beam', beamSettings, travelingObstacles),
 ]);

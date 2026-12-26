@@ -188,21 +188,21 @@ Type index order: 0 Normal, 1 Fighting, 2 Flying, 3 Poison, 4 Ground, 5 Rock, 6 
 
 ## Types and moves
 
-Each type has one move with a way of attacking and an effect. The 18 combinations come from eight attack shapes, which is what you actually program.
+Each type has one move with a way of attacking and an effect. The 18 combinations come from seven attack shapes, which is what you actually program.
 
 | Type     | Move (shown in Spanish) | Shape       | What it does                                                  | Environment |
 | -------- | ----------------------- | ----------- | ------------------------------------------------------------- | ----------- |
 | Normal   | Rapidez                 | Projectile  | One straight star, no homing                                  | Meadow      |
 | Fighting | Ultrapuño               | Dash        | Charges through foes, hits hard and stuns briefly             | Badlands    |
 | Flying   | Tornado                 | Projectile  | Slow, grows, stops at obstacles, pulls foes in and hits again | Peaks       |
-| Poison   | Bomba Lodo              | Lob         | Lands after a delay and leaves a poison puddle, one at a time | Swamp       |
+| Poison   | Bomba Lodo              | Lob         | Lands after a delay and leaves a poison puddle, two at most   | Swamp       |
 | Ground   | Tierra Viva             | Fissure     | A line of bursts that runs forward and staggers               | Canyon      |
 | Rock     | Lanzarrocas             | Projectile  | Slow and strong, breaks obstacles, pushes, splits into shards | Cave        |
-| Bug      | Chupavidas              | Projectile  | A slow stinger, one at a time, that comes back on its first hit and strikes again, heals a little | Thicket     |
+| Bug      | Disparo Demora          | Projectile  | Weak silk that leaves a slowing web, two at most, and hits harder on whoever stands on one | Thicket     |
 | Ghost    | Bola Sombra             | Projectile  | Big and weak, crosses obstacles                               | Crypt       |
-| Steel    | Foco Resplandor         | Beam        | Instant, medium-range, narrow line, slow to recharge          | Foundry     |
+| Steel    | Rueda Doble             | Projectile  | A gear that bounces up to three times, stronger after each bounce, and hits twice at most | Foundry     |
 | Fire     | Ascuas                  | Projectile  | Weak hit, strong burn                                         | Volcano     |
-| Water    | Pistola Agua            | Stream      | Sixteen long-range drops that hit for very little             | Coast       |
+| Water    | Pistola Agua            | Stream      | Eight long-range drops that hit for little                    | Coast       |
 | Grass    | Hoja Afilada            | Projectile  | Five weak leaves in a fan                                     | Forest      |
 | Electric | Impactrueno             | Projectile  | Bounces to every foe nearby for little, may paralyze          | Powerplant  |
 | Psychic  | Confusión               | Projectile  | Chases the target, the only homing move                       | Ruins       |
@@ -220,7 +220,8 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 - **Advantages:** ×1.5 when effective and ×0.67 when not, with no immunities and no stacking with dual types. A ×2 or a ×0 in real time frustrates more than it entertains.
 
 - **Damage order:** `power × (0.6 + 0.8 × Attack / 100)`, then × type advantage, then × critical (5 % base, ×1.5, an attack may set its own chance), then the modifiers in list order (weaken, rend, later items), and only then round, with a minimum of 1. The critical roll uses the seeded `combat` channel of `core/random`.
-- **One at a time:** a move with `settings.exclusive` cannot be used again while its shot, bomb or puddle is active. The other move of a dual type still can.
+- **Limited at once:** a lob with `settings.maxActive` cannot be used while that many of its bombs and puddles are active. The other move of a dual type still can. Webs also have a limit, but a new one replaces the oldest.
+- **Bounces and webs:** `settings.bounces` makes a projectile rebound with more power each time; `pierce` counts its hits across all bounces. `settings.web` leaves a zone with effects where the shot ends, and `preyMultiplier` raises the damage of the silk on foes standing on a web of the same team.
 - **Crossing the room:** Flying creatures, the player included, move over every obstacle, but any attack they use inside a solid one fizzles and spends its cooldown. Flying enemies leave the obstacle before attacking, and bosses are exempt. Water ones cross water and Fire ones cross lava. Outer walls stop everyone. The rule is in `core/movement/movementMode.js`. A creature that ends up without its power over an obstacle, for example after a switch, is moved to the nearest free tile.
 - **Attack data:** each attack is one file in `content/attacks/{type}.json` with power, cooldown, range, shape settings and effects. Status numbers (burn ticks, slow amount, durations) live in the effect entry of the attack. `impact` (0 to 1) scales how long the target stays invulnerable after the hit, so attacks with many small hits work. `expectedHits` tells the DPS table how many hits of one use normally land. Global numbers (critical, multipliers, enemy warning) live in `balance.js`.
 - **Statuses:** burn, slow, stun, paralyze, stagger, weaken and rend live in the combatant state, advance with `delta`, refresh on reapply without stacking and are cleared on defeat.
@@ -372,6 +373,12 @@ Difficulty comes from levels, species and behavior, never from hidden multiplier
 - **Formations** (`core/rooms/formations.js`): scattered, a line with shooters behind the front, a pincer from two sides, the corners, or a ring around the player, which only later waves use.
 - **Living terrain:** 20 % of the combat rooms on floor 1, rising to 50 % on floor 10. Every 4.2 s the biome strikes marked areas, one of them on the player, after a 900 ms warning. It takes 8 % of full health from anyone inside, enemies included. Numbers in `balance.livingTerrain`.
 - **Behavior:** enemies warn 400 ms before attacking, pause after it, and only a few attack at the same time (`core/combat/attackTurns.js`).
+- **Combat style:** how an enemy moves comes from its stats (`core/tactics/styles.js`), the same on every floor. The numbers are in `balance.enemy.styles` and `balance.enemy.tactics`, and the behavior in `game/actors/behaviors/tacticalBehavior.js`.
+  - _Attacker_ (attack is its best stat): fights closer, leads its shots the most, dodges now and then.
+  - _Tank_ (health and defense): never dodges or hides. While it waits its turn it stands between you and its nearest ally that is not a tank.
+  - _Runner_ (speed): dodges often, circles far away, comes in to hit and leaves. Ranged ones hide.
+  - _Support_ (its first move slows or weakens): stays farthest and hides behind obstacles.
+- **Limits of the tactics:** nobody moves or dodges while charging an attack, every dodge has a reaction time, a chance to fail and a rest, hiding ends after 2.4 s and the last enemy alive never hides. Aim is led only in part, so changing direction always works.
 - **Roles:** chaser, shooter, tank or support (`core/combat/roles.js`). From level 20 every wave mixes at least two; swaps stay inside the biome's types.
 - **Rhythm:** quiet, normal and intense rooms with 80 %, 100 % and 125 % of the enemies, picked from the seed. Two intense rooms are never neighbors.
 - **Fairness:** no hit takes more than 35 % of the full health bar of a creature of the player's team. Enemies have no such cap.
@@ -393,6 +400,7 @@ With 90 usable legendaries you will not program 90 fights. Each **type** has a s
 - Some areas **linger**: lava, ice tracks, acid and puddles stay on the floor for a few seconds and hurt or slow whoever steps on them.
 - At half health: 1 s pause, attacks cleared, the boss can't be hurt, a red tint and an aura. Then phase 2.
 - The boss never uses the same attack twice in a row, except Normal, which only copies.
+- **Boss tactics** (`core/combat/boss/tactics.js`, numbers in `balance.boss.tactics`): attacks that suit the situation (you are near, far or in a corner) weigh more, and type moves out of reach weigh less. Between attacks it looks for a good distance, avoids corners and keeps away from its partner, and may sidestep a shot, never during an attack. Its type moves aim slightly ahead of you; floor patterns do not.
 - Slow works at half strength on bosses (movement and wait between attacks). Stun, paralysis, stagger and push don't work.
 - Pattern files hold the base rhythm. `balance.boss.attackSlowdown` stretches it in play: warnings, gaps and dashes last longer, and rings and shots travel slower (× 1.15 in phase 1, × 1.25 in phase 2).
 - Bosses summon two wild Pokémon of the floor (of their type if possible) 4 s into the fight and then every 10 s times the floor's wait multiplier, up to five alive in the room. They flee when the last boss falls. `game/combat/summons.js` serves bosses and guardians.
@@ -620,6 +628,7 @@ src/
   app/          main.js  config.js
   core/
     combat/     damage.js  effectiveness.js  effects/
+    tactics/    styles.js  threats.js  aim.js  positioning.js
     pokemon/    ratings.js
     recruit/    rarity.js
     dungeon/    layout.js  encounters.js
@@ -631,7 +640,7 @@ src/
   game/
     scenes/     Boot  Menu  Wiki  Dungeon  Hud  Bag  Evolution  Account  GameOver
     actors/     Actor.js  behaviors/
-    attacks/    projectile  stream  lob  dash  fissure  shadowStep  wave  beam
+    attacks/    projectile  stream  lob  dash  fissure  shadowStep  wave
     rooms/      roomLoader.js  doors.js  terrain.js  navigator.js
   platform/
     storage.js  cloud.js  sync.js  input.js  audio.js
@@ -647,7 +656,7 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 1. **Run state is a plain object.** It holds team, health, floor and seed. Sprites reflect it, never the other way around. Saving the run is converting it to JSON, in the browser or in Supabase.
 2. **Randomness has a seed and channels.** Separate generators for map, encounters, boss and allies. With the same seed you can repeat an exact bug. `Math.random` is forbidden.
 3. **Attack shapes and effects are separate.** Water is "stream + push". Combining them differently needs no new code.
-4. **An actor is composed, not inherited.** Player, enemy and boss are the same `Actor` with a different brain: keyboard, chase, keep distance or boss pattern.
+4. **An actor is composed, not inherited.** Player, enemy and boss are the same `Actor` with a different brain: keyboard, tactics by combat style or boss pattern.
 5. **Numbers live in `balance.js`.** Odds, formulas, limits, multipliers and the generation limit, together in a single file.
 6. **The game never waits for the network.** It writes locally and `sync.js` uploads changes when it can.
 
@@ -899,7 +908,7 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 2. Define the advantage table as data. **Key check:** effective gives ×1.5, resisted ×0.67, never an immunity, and a dual type never stacks.
 3. Program the `projectile` and `stream` shapes, and with them Ember, Water Gun and Razor Leaf.
 4. Create the combat announcements (shoot, hit, take damage, defeat, room cleared) and connect the first effect, burn.
-5. Add the other shapes: `lob`, `dash`, `fissure`, `shadowStep`, `wave` and `beam`.
+5. Add the other shapes: `lob`, `dash`, `fissure`, `shadowStep` and `wave`.
 6. Complete the 18 attacks in `content/attacks`, one per type. From here almost everything is data.
 7. Assign the second type to the right click.
 8. Make enemies attack with the same system, with a visual warning before shooting.

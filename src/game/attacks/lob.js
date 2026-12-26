@@ -26,7 +26,8 @@ export function createLobShape(kit) {
     const color = kit.colorOf(attack.type);
     kit.effects.flash(center, { color, radius: radius / 2 });
     kit.effects.burst(center, { color, count: kit.effectRules.defeat.count, distance: radius });
-    kit.zones.spawn(fighter, attack, center);
+    const spec = { ...attack.settings.zone, radius };
+    kit.zones.spawn({ fighter, attack, center, spec, draw: drawCircle });
   }
 
   const casts = createCasts(kit, {
@@ -48,8 +49,14 @@ export function createLobShape(kit) {
       const from = positionOf(fighter);
       casts.start({ fighter, attack, from, center: clampToRange(from, aim, attack.range) });
     },
-    isActive: (fighter, attack) =>
-      casts.isActive(fighter, attack) || kit.zones.isActive(fighter, attack),
+    countActive: (fighter, attack) =>
+      casts.active().filter((cast) => cast.fighter === fighter && cast.attack === attack).length +
+      kit.zones.countActive(fighter, attack),
+    landingsAgainst: (team) =>
+      casts
+        .active()
+        .filter((cast) => cast.fighter.team !== team)
+        .map(({ center, attack }) => ({ center, radius: attack.settings.radius })),
     update: casts.update,
     clearFrom: casts.clearFrom,
   };

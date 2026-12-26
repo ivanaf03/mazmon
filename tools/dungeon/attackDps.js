@@ -20,26 +20,25 @@ function zoneDamagePerUse(attack) {
   return Math.floor(zone.durationMs / zone.tickMs) * zone.power;
 }
 
-function returnFlightMs({ settings }) {
-  const { hurtRadius } = balance.actor;
-  const outward = balance.dpsCheck.engageDistance - hurtRadius - settings.radius;
-  return ((2 * outward - hurtRadius) * MS_PER_SECOND) / settings.speed;
+function minimumIntervalMs({ cooldownMs, settings }) {
+  const { maxActive, zone, flightMs } = settings;
+  if (maxActive === undefined) return cooldownMs;
+  return Math.max(cooldownMs, (flightMs + zone.durationMs) / maxActive);
 }
 
-function activeMs(attack) {
-  const { exclusive, zone, flightMs } = attack.settings;
-  if (!exclusive) return 0;
-  return zone ? flightMs + zone.durationMs : returnFlightMs(attack);
+function preyFactor({ settings }) {
+  if (!settings.web) return 1;
+  return 1 + (settings.web.preyMultiplier - 1) * balance.dpsCheck.preyShare;
 }
 
 export function damagePerUse(attack, attacker) {
   const hit = rawDamage(attack.power, attacker, balance.formulas);
   const zone = zoneDamagePerUse(attack) * levelGrowth(attacker.level, balance.formulas);
-  return hit * attack.expectedHits * criticalFactor(attack) + zone;
+  return hit * attack.expectedHits * criticalFactor(attack) * preyFactor(attack) + zone;
 }
 
 export function attackDps(attack, attacker) {
   const perUse = damagePerUse(attack, attacker);
   const status = statusDps(attack) * levelGrowth(attacker.level, balance.formulas);
-  return (perUse * MS_PER_SECOND) / Math.max(attack.cooldownMs, activeMs(attack)) + status;
+  return (perUse * MS_PER_SECOND) / minimumIntervalMs(attack) + status;
 }

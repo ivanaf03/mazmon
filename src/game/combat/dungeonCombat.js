@@ -35,6 +35,7 @@ export function createDungeonCombat(scene, setup) {
     foesOf: (fighter) => fighters.foesOf(fighter),
     strike: (...hit) => parts.combat.strike(...hit),
     hurt: (...hurt) => parts.combat.hurt(...hurt),
+    afflict: (...affliction) => parts.combat.afflict(...affliction),
   });
   parts.combat = createCombatSystem({
     fighters,

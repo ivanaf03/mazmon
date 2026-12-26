@@ -1,25 +1,29 @@
 {
-  "id": "leechLife",
-  "name": "Chupavidas",
+  "id": "stringShot",
+  "name": "Disparo Demora",
   "type": "bug",
   "shape": "projectile",
-  "power": 9,
-  "cooldownMs": 760,
-  "range": 150,
+  "power": 8,
+  "cooldownMs": 600,
+  "range": 190,
   "obstacles": "block",
   "impact": 0.7,
-  "expectedHits": 2,
-  "effects": [
-    {
-      "id": "heal",
-      "ratio": 0.11
-    }
-  ],
   "settings": {
-    "speed": 120,
+    "speed": 215,
     "radius": 4,
-    "pierce": 20,
-    "returns": true,
-    "exclusive": true
+    "web": {
+      "radius": 24,
+      "durationMs": 3500,
+      "tickMs": 250,
+      "maxActive": 2,
+      "preyMultiplier": 1.6,
+      "effects": [
+        {
+          "id": "slow",
+          "durationMs": 450,
+          "speedMultiplier": 0.55
+        }
+      ]
+    }
   }
 }

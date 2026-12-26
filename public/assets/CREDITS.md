@@ -14,7 +14,7 @@ Mazmon is a fan project with no relation to Nintendo, Creatures Inc., GAME FREAK
 
 All from [The Essential Retro Video Game Sound Effects Collection [512 sounds]](https://opengameart.org/content/512-sound-effects-8-bit-style) by Juhani Junkala (SubspaceAudio), under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Renamed, otherwise unchanged:
 
-- `audio/sfx/projectile.wav`: `sfx_wpn_laser3.wav`. `stream.wav`: `sfx_wpn_laser8.wav`. `beam.wav`: `sfx_wpn_laser10.wav`. `cone.wav`: `sfx_exp_short_soft3.wav`. `melee.wav`: `sfx_wpn_punch2.wav`. `area.wav`: `sfx_exp_medium3.wav`.
+- `audio/sfx/projectile.wav`: `sfx_wpn_laser3.wav`. `stream.wav`: `sfx_wpn_laser8.wav`. `cone.wav`: `sfx_exp_short_soft3.wav`. `melee.wav`: `sfx_wpn_punch2.wav`. `area.wav`: `sfx_exp_medium3.wav`.
 - `audio/sfx/hit.wav`: `sfx_damage_hit2.wav`. `strong-hit.wav`: `sfx_sounds_impact3.wav`. `hurt.wav`: `sfx_sounds_damage1.wav`. `door.wav`: `sfx_movement_dooropen1.wav`. `switch.wav`: `sfx_movement_portal1.wav`. `boss-warning.wav`: `sfx_alarm_loop3.wav`.
 - `audio/sfx/ally-common.wav`: `sfx_sounds_powerup2.wav`. `ally-uncommon.wav`: `sfx_sounds_powerup4.wav`. `ally-rare.wav`: `sfx_sounds_powerup7.wav`. `ally-very-rare.wav`: `sfx_sounds_powerup10.wav`. `ally-epic.wav`: `sfx_sounds_fanfare1.wav`. `ally-legendary.wav`: `sfx_sounds_fanfare3.wav`.
 - `audio/sfx/capsule-coin.wav`: `sfx_coin_single1.wav`. `capsule-crank.wav`: `sfx_wpn_reload.wav`. `capsule-gears.wav`: `sfx_sound_mechanicalnoise4.wav`. `capsule-rolling.wav`: `sfx_sounds_falling3.wav`. `capsule-pulse.wav`: `sfx_sound_neutral1.wav`. `capsule-open.wav`: `sfx_sounds_pause5_out.wav`.

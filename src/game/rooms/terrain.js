@@ -43,8 +43,7 @@ export function createTerrain(room, onBreak = IGNORE_BREAK) {
   function clipLine(from, to, rule) {
     const segment = { from: room.toLocal(from), to: room.toLocal(to) };
     const hit = castRay(room.model, segment, (model, x, y) => stopsAttack(model, x, y, rule));
-    if (!hit) return { end: to, brokenTile: null };
-    return { end: room.toWorld(hit.point), brokenTile: breaksAt(hit.tile, rule) ? hit.tile : null };
+    return hit ? room.toWorld(hit.point) : to;
   }
 
   function fitsAt({ movementMode, feet }, { x, y }) {

@@ -3,6 +3,10 @@ const NO_VALUES = () => ({});
 
 const isNova = ({ settings }) => settings.spreadDegrees === FULL_CIRCLE;
 
+function slowestPace(effects) {
+  return Math.min(...effects.map(({ speedMultiplier = 1 }) => speedMultiplier));
+}
+
 const SETTING_TRAITS = [
   {
     id: 'nova',
@@ -35,11 +39,32 @@ const SETTING_TRAITS = [
     values: NO_VALUES,
   },
   { id: 'grows', applies: ({ settings }) => settings.endRadius > 0, values: NO_VALUES },
-  { id: 'returns', applies: ({ settings }) => settings.returns === true, values: NO_VALUES },
   {
-    id: 'exclusive',
-    applies: ({ settings }) => settings.exclusive === true,
-    values: NO_VALUES,
+    id: 'maxActive',
+    applies: ({ settings }) => settings.maxActive !== undefined,
+    values: ({ maxActive }) => ({ maxActive }),
+  },
+  {
+    id: 'bounces',
+    applies: ({ settings }) => settings.bounces !== undefined,
+    values: ({ bounces }) => ({
+      count: bounces.count,
+      powerMultiplier: bounces.powerMultiplier,
+    }),
+  },
+  {
+    id: 'web',
+    applies: ({ settings }) => settings.web !== undefined,
+    values: ({ web }) => ({
+      durationMs: web.durationMs,
+      maxActive: web.maxActive,
+      speedMultiplier: slowestPace(web.effects),
+    }),
+  },
+  {
+    id: 'prey',
+    applies: ({ settings }) => settings.web !== undefined,
+    values: ({ web }) => ({ preyMultiplier: web.preyMultiplier }),
   },
   { id: 'pull', applies: ({ settings }) => settings.pull !== undefined, values: NO_VALUES },
   {

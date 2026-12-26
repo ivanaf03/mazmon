@@ -414,7 +414,6 @@ export const text = {
         fissure: 'Grieta',
         shadowStep: 'Paso sombrío',
         wave: 'Onda',
-        beam: 'Rayo',
       },
       traits: {
         multiShot: '{count} proyectiles en abanico de {spreadDegrees}°',
@@ -425,8 +424,11 @@ export const text = {
         nova: '{count} proyectiles en círculo a tu alrededor',
         flame: 'Lanza {droplets} llamaradas en {durationMs} s',
         grows: 'Crece mientras avanza',
-        returns: 'Vuelve al tocar a un enemigo y golpea otra vez',
-        exclusive: 'No puedes lanzar otro hasta que desaparezca',
+        maxActive: 'Como mucho {maxActive} activos a la vez',
+        bounces:
+          'Rebota hasta {count} veces en muros y obstáculos. Cada rebote sube su daño al {powerMultiplier}',
+        web: 'Deja una telaraña de {durationMs} s, {maxActive} como mucho. Quien la pisa va al {speedMultiplier} de velocidad',
+        prey: 'Hace el {preyMultiplier} del daño a quien pisa una telaraña',
         pull: 'Atrae a los enemigos cercanos',
         shards: 'Al romperse suelta {count} esquirlas',
         lob: 'Tarda {flightMs} s en caer donde apuntas',

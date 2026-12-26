@@ -40,9 +40,5 @@ export function createCasts(kit, { advance, draw, finish = NOTHING }) {
     casts.filter((cast) => cast.active && cast.fighter === fighter).forEach(stop);
   }
 
-  function isActive(fighter, attack) {
-    return casts.some((cast) => cast.active && cast.fighter === fighter && cast.attack === attack);
-  }
-
-  return { start, update, clearFrom, isActive };
+  return { start, update, clearFrom, active: () => casts.filter((cast) => cast.active) };
 }
