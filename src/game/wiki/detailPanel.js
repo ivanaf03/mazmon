@@ -1,27 +1,34 @@
 import Phaser from 'phaser';
+import { statsAt } from '../../core/combat/stats.js';
 import { chanceOf } from '../../core/recruit/rarity.js';
 import { pokemonNumber } from '../assets/pokemonSprites.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
+import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
 import { createPanel } from '../ui/kit/panel.js';
+import { createSlider } from '../ui/kit/slider.js';
 import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { createDetailSprite } from './detailSprite.js';
 
-const MAX_STAT = 100;
+const BEST_RATINGS = { stats: { attack: 100, health: 100, speed: 100 } };
+const FIRST_LEVEL = 1;
 const MISSING_SPRITE = 'missing';
 const LAYOUT = {
   padding: 6,
-  spriteCenterY: 52,
-  spriteMaxSize: 80,
-  nameY: 94,
-  typesY: 110,
+  spriteCenterY: 42,
+  spriteMaxSize: 68,
+  nameY: 76,
+  typesY: 93,
   chip: { width: 60, height: 13, gap: 4 },
-  firstStatY: 128,
-  statSpacing: 14,
-  statLabelWidth: 60,
-  bar: { width: 92, height: 5, offsetY: 5, valueGap: 6 },
-  rarityY: 172,
-  chanceY: 186,
-  noteY: 202,
+  levelY: 107,
+  slider: { offsetX: 60, offsetY: 8, width: 124 },
+  firstStatY: 121,
+  statSpacing: 13,
+  statLabelWidth: 70,
+  bar: { width: 82, height: 5, offsetY: 5, valueGap: 6 },
+  rarityY: 160,
+  chanceY: 173,
+  noteY: 186,
+  evolutionY: 208,
 };
 
 function createChip(scene, y) {
@@ -57,10 +64,10 @@ function createStatRow(scene, x, y, name) {
   };
 }
 
-function setStat(row, value, unknownLabel) {
+function setStat(row, { value, maximum }, unknownLabel) {
   const known = value !== null;
   row.fill.setVisible(known);
-  if (known) row.fill.setSize((LAYOUT.bar.width * value) / MAX_STAT, LAYOUT.bar.height);
+  if (known) row.fill.setSize((LAYOUT.bar.width * value) / maximum, LAYOUT.bar.height);
   row.value.setText(known ? String(value) : unknownLabel);
 }
 
@@ -74,6 +81,7 @@ function typeLabels(pokemon, known, typeChart, unknownLabel) {
 
 export function createDetailPanel(scene, config) {
   const { x, y, width, height, text, typeChart, chances, isKnown, loadOptions } = config;
+  const { formulas, maxLevel = FIRST_LEVEL, onEvolution = null } = config;
   const left = x + LAYOUT.padding;
   const centerX = x + width / 2;
   const wikiText = text.wiki;
@@ -87,6 +95,7 @@ export function createDetailPanel(scene, config) {
   const lines = {
     number: scene.add.text(left, y + LAYOUT.padding, '', TEXT_STYLES.muted),
     name: scene.add.text(centerX, y + LAYOUT.nameY, '', TEXT_STYLES.body).setOrigin(0.5, 0),
+    level: scene.add.text(left, y + LAYOUT.levelY, '', TEXT_STYLES.body),
     rarity: scene.add.text(left, y + LAYOUT.rarityY, '', TEXT_STYLES.body),
     chance: scene.add.text(left, y + LAYOUT.chanceY, '', TEXT_STYLES.body),
     note: scene.add.text(left, y + LAYOUT.noteY, '', TEXT_STYLES.muted),
@@ -101,11 +110,52 @@ export function createDetailPanel(scene, config) {
       wikiText.stats[stat],
     ),
   );
+  let level = FIRST_LEVEL;
+  let shown = null;
+  const slider = maxLevel > FIRST_LEVEL ? createLevelSlider() : null;
+  const evolution = onEvolution ? createEvolutionButton() : null;
   const parts = [
     ...Object.values(lines),
+    ...(slider?.parts ?? []),
     ...chips.flatMap(Object.values),
     ...stats.flatMap(Object.values),
   ];
+
+  function createLevelSlider() {
+    return createSlider(scene, {
+      x: left + LAYOUT.slider.offsetX,
+      y: y + LAYOUT.levelY + LAYOUT.slider.offsetY,
+      width: LAYOUT.slider.width,
+      minimum: FIRST_LEVEL,
+      maximum: maxLevel,
+      value: level,
+      onChange: (next) => {
+        level = next;
+        writeStats();
+      },
+    });
+  }
+
+  function createEvolutionButton() {
+    return createButton(scene, {
+      x: centerX,
+      y: y + LAYOUT.evolutionY,
+      label: wikiText.evolution.open,
+      variant: BUTTON_VARIANTS.plain,
+      onPress: () => onEvolution(shown),
+    });
+  }
+
+  function writeStats() {
+    lines.level.setText(fillTemplate(text.run.level, { level }));
+    if (!shown) return;
+    const values = isKnown(shown) ? statsAt(shown, level, formulas) : null;
+    const best = statsAt(BEST_RATINGS, level, formulas);
+    stats.forEach((row, index) => {
+      const name = statNames[index];
+      setStat(row, { value: values?.[name] ?? null, maximum: best[name] }, wikiText.unknown);
+    });
+  }
 
   function writeLines(pokemon, known) {
     const chance = formatPercent(chanceOf(chances, pokemon), text);
@@ -118,19 +168,26 @@ export function createDetailPanel(scene, config) {
 
   function show(pokemon) {
     const known = isKnown(pokemon);
+    shown = pokemon;
+    evolution?.setVisible(true);
     parts.forEach((part) => part.setVisible(true));
     writeLines(pokemon, known);
     placeChips(chips, typeLabels(pokemon, known, typeChart, wikiText.unknown), centerX);
-    stats.forEach((row, index) =>
-      setStat(row, known ? pokemon.stats[statNames[index]] : null, wikiText.unknown),
-    );
+    writeStats();
     sprite.show(pokemon, !known);
   }
 
   function clear() {
+    shown = null;
+    evolution?.setVisible(false);
     parts.forEach((part) => part.setVisible(false));
     sprite.hide();
   }
 
-  return { show, clear, release: sprite.release };
+  return {
+    show,
+    clear,
+    changeLevel: (step) => slider?.changeBy(step),
+    release: sprite.release,
+  };
 }

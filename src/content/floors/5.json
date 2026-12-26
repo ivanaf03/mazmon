@@ -1,14 +1,12 @@
 {
   "id": 5,
   "rooms": 10,
-  "enemyCap": 50,
-  "budget": 180,
-  "damageCap": 72,
+  "levels": { "first": 40, "last": 48, "boss": 50 },
   "environment": "snow",
   "boss": {
-    "healthMultiplier": 0.95,
-    "waitMultiplier": 0.9,
-    "damageMultiplier": 0.85
+    "count": 2,
+    "healthMultiplier": 6,
+    "waitMultiplier": 0.9
   },
-  "news": ["tighterRooms"]
+  "news": ["twoBosses", "finalForms"]
 }

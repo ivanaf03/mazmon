@@ -9,6 +9,7 @@ export function openPause(scene) {
   scene.scene.pause(HUD_SCENE);
   scene.scene.launch(PAUSE_SCENE, {
     returnTo: scene.scene.key,
+    bagAccess: scene.bagAccess,
     onAbandon: () => scene.flow?.abandon(),
   });
 }

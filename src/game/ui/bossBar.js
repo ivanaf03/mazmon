@@ -1,28 +1,53 @@
-import { FILLS, SIDE_PANEL_WIDTH, TEXT_STYLES } from './theme.js';
+import { fitText } from './fitText.js';
+import { DEPTHS, FILLS, SIDE_PANEL_WIDTH, TEXT_STYLES } from './theme.js';
 import { SCREEN } from './viewport.js';
 
 const LAYOUT = {
   left: SIDE_PANEL_WIDTH + 6,
   right: SCREEN.width - 6,
-  centerY: SCREEN.height - 6,
+  bottomY: SCREEN.height - 6,
+  rowHeight: 12,
   barHeight: 5,
   markHeight: 9,
   markWidth: 1,
   frameWidth: 1,
+  nameWidth: 74,
   nameGap: 6,
-  depth: 1200,
 };
 const LEFT_MIDDLE = [0, 0.5];
 const MIDDLE = [0.5, 0.5];
 
-export function createBossBar(scene, { name, markRatio }) {
-  const { left, right, centerY, barHeight, markHeight, markWidth, frameWidth, nameGap, depth } =
-    LAYOUT;
+function createPlate(scene, centerY) {
+  const { left, right, rowHeight, nameGap } = LAYOUT;
+  const { color, alpha } = FILLS.plate;
+  return scene.add
+    .rectangle(left - nameGap, centerY, right - left + nameGap * 2, rowHeight, color, alpha)
+    .setOrigin(...LEFT_MIDDLE)
+    .setDepth(DEPTHS.interface);
+}
+
+export function createBossBar(scene, { name, markRatio, row }) {
+  const {
+    left,
+    right,
+    bottomY,
+    rowHeight,
+    barHeight,
+    markHeight,
+    markWidth,
+    frameWidth,
+    nameWidth,
+    nameGap,
+  } = LAYOUT;
+  const depth = DEPTHS.interface;
+  const centerY = bottomY - row * rowHeight;
+  const plate = createPlate(scene, centerY);
   const label = scene.add
-    .text(left, centerY, name, TEXT_STYLES.chip)
+    .text(left, centerY, '', TEXT_STYLES.chip)
     .setOrigin(...LEFT_MIDDLE)
     .setDepth(depth);
-  const barLeft = left + label.width + nameGap;
+  fitText(label, name, nameWidth);
+  const barLeft = left + nameWidth + nameGap;
   const width = right - barLeft;
   const track = scene.add
     .rectangle(barLeft, centerY, width, barHeight, FILLS.bossBar.track)
@@ -53,7 +78,7 @@ export function createBossBar(scene, { name, markRatio }) {
   }
 
   function destroy() {
-    [label, track, fill, mark].forEach((part) => part.destroy());
+    [plate, label, track, fill, mark].forEach((part) => part.destroy());
   }
 
   return { update, destroy };

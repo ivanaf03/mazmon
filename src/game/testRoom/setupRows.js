@@ -9,7 +9,21 @@ function pokemonRows(context) {
     change: (step) => save({ [key]: stepThrough(choices.pokemonIds, getSetup()[key], step) }),
     describe: () => describe.pokemon(getSetup()[key]),
   });
-  return [pokemonRow('playerId', text.player), pokemonRow('enemyId', text.enemy)];
+  return [
+    pokemonRow('playerId', text.player),
+    levelRow(context, 'playerLevel', text.playerLevel),
+    pokemonRow('enemyId', text.enemy),
+    levelRow(context, 'enemyLevel', text.enemyLevel),
+  ];
+}
+
+function levelRow({ getSetup, save, maxLevel }, key, label) {
+  return {
+    label,
+    change: (step) =>
+      save({ [key]: Phaser.Math.Wrap(getSetup()[key] - 1 + step, 0, maxLevel) + 1 }),
+    describe: () => String(getSetup()[key]),
+  };
 }
 
 function optionRow({ getSetup, save }, { key, label, options, describeValue }) {
@@ -66,7 +80,13 @@ function bossRows(context) {
       key: 'bossId',
       label: text.boss,
       options: choices.bossIds,
-      describeValue: describe.boss,
+      describeValue: (setup) => describe.boss(setup.bossId),
+    }),
+    optionRow(context, {
+      key: 'partnerId',
+      label: text.partner,
+      options: choices.bossIds,
+      describeValue: (setup) => describe.boss(setup.partnerId),
     }),
     optionRow(context, {
       key: 'bossFloor',

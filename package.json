@@ -19,7 +19,10 @@
     "recolor-tilesets": "node tools/recolor-tileset.js",
     "make-logo": "node tools/make-logo.js",
     "make-capsule-art": "node tools/make-capsule-art.js",
-    "simulate": "node tools/simulate.js"
+    "simulate": "node tools/simulate.js",
+    "balance-table": "node tools/balance-table.js",
+    "fetch-evolutions": "node tools/fetch-evolutions.js",
+    "fetch-stones": "node tools/fetch-stones.js"
   },
   "dependencies": {
     "phaser": "^4.3.0",

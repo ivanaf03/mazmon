@@ -12,11 +12,11 @@
   "effects": [
     {
       "id": "heal",
-      "ratio": 0.22
+      "ratio": 0.11
     }
   ],
   "settings": {
-    "speed": 300,
+    "speed": 120,
     "radius": 4,
     "pierce": 20,
     "returns": true

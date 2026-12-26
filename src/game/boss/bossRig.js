@@ -26,7 +26,11 @@ export function createBossRig(scene, context) {
     damageMultiplier: context.damageMultiplier,
   });
   const cocoon = createCocoon(scene, { boss, combat, effects, rules: rules.cocoon });
-  const bar = createBossBar(scene, { name: pokemon.name, markRatio: rules.phaseThreshold });
+  const bar = createBossBar(scene, {
+    name: pokemon.name,
+    markRatio: rules.phaseThreshold,
+    row: context.seat.index,
+  });
   const visuals = createPhaseVisuals(scene, { boss, visuals: rules.visuals });
   const runner = createPlanRunner({
     telegraphs,
@@ -42,6 +46,7 @@ export function createBossRig(scene, context) {
     colorOf,
     now: context.now,
     live: context.live,
+    isFair: context.isFair,
   });
 
   function clear() {
@@ -56,6 +61,7 @@ export function createBossRig(scene, context) {
     bar,
     visuals,
     hazards: zones.areas,
+    dangerAreas: () => [...runner.dangerAreas(), ...zones.areas()],
     updateMarks: telegraphs.update,
     clearMarks: telegraphs.clear,
     clear,

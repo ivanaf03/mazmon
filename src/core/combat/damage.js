@@ -1,13 +1,9 @@
 import { matchupOf } from './effectiveness.js';
 import { applyModifiers } from './modifiers.js';
+import { rawDamage } from './stats.js';
 
-export function rawDamage(power, attack, formulas) {
-  const { base, perAttack, ratingScale } = formulas.damage;
-  return power * (base + (perAttack * attack) / ratingScale);
-}
-
-export function contactDamage(power, attack, formulas) {
-  return Math.round(rawDamage(power, attack, formulas));
+export function contactDamage(power, attacker, formulas) {
+  return Math.round(rawDamage(power, attacker, formulas));
 }
 
 function rollCritical(critChance, critical, roll) {
@@ -16,8 +12,8 @@ function rollCritical(critChance, critical, roll) {
 }
 
 export function calculateDamage(hit, rules, roll) {
-  const { power, attack, attackType, defenderTypes, critChance, modifiers = [] } = hit;
-  const base = rawDamage(power, attack, rules.formulas);
+  const { power, attacker, attackType, defenderTypes, critChance, modifiers = [] } = hit;
+  const base = rawDamage(power, attacker, rules.formulas);
   const matchup = matchupOf(rules.typeChart, attackType, defenderTypes);
   const typed = base * rules.typeMultipliers[matchup];
   const critical = rollCritical(critChance, rules.critical, roll);

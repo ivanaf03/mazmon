@@ -1,14 +1,12 @@
 {
   "id": 9,
   "rooms": 12,
-  "enemyCap": 70,
-  "budget": 318,
-  "damageCap": 100,
+  "levels": { "first": 80, "last": 88, "boss": 90 },
   "environment": "crypt",
   "boss": {
-    "healthMultiplier": 1.55,
-    "waitMultiplier": 0.77,
-    "damageMultiplier": 1.05
+    "count": 2,
+    "healthMultiplier": 8,
+    "waitMultiplier": 0.77
   },
   "news": ["bigWaves"]
 }

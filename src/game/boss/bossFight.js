@@ -23,6 +23,8 @@ import { createTypeCycle } from './typeCycle.js';
 
 const MS_PER_SECOND = 1000;
 const ROOM_ORIGIN = Object.freeze({ x: 0, y: 0 });
+const NORMAL_HASTE = 1;
+const FASTEST_SLOWDOWN = 1;
 
 function positionOf(actor) {
   return { x: actor.x, y: actor.y };
@@ -31,7 +33,7 @@ function positionOf(actor) {
 function brainRulesFor(patternSets, { rules, phases }) {
   const attacks = Object.values(BOSS_PHASES).map((phase) => [
     phase,
-    bossAttackList(patternSets, phase, rules.attackWeights),
+    bossAttackList(patternSets, phase, rules),
   ]);
   return {
     attacks: Object.fromEntries(attacks),
@@ -54,12 +56,12 @@ function arenasOf(room, margin) {
 export function createBossFight(scene, context) {
   const { boss, pokemon, bossData, squad, balance, pokedex, room, terrain, roll, colorOf } =
     context;
+  const { damageMultiplier, director } = context;
   const rules = balance.boss;
   const hurtRadius = balance.actor.hurtRadius;
   const phases = bossPhaseRules(rules.phases, bossData.phases, context.waitMultiplier);
   const patternSets = pokemon.types.map(pokedex.bossPatternsForType);
   const brainRules = brainRulesFor(patternSets, { rules, phases });
-  const damageMultiplier = rules.damageMultiplier * context.damageMultiplier;
   const { arena, field } = arenasOf(room, rules.arenaMargin);
   const reachSpeed = slowestSpeedOf(balance.formulas, rules.slowestSpeedRating);
   const state = {
@@ -67,6 +69,7 @@ export function createBossFight(scene, context) {
     prepared: null,
     entry: null,
     leaderId: null,
+    haste: NORMAL_HASTE,
     over: false,
   };
 
@@ -85,8 +88,13 @@ export function createBossFight(scene, context) {
     };
   }
 
-  const rig = createBossRig(scene, { ...context, damageMultiplier, live });
+  const rig = createBossRig(scene, {
+    ...context,
+    live,
+    isFair: (step) => director.leavesSafePath(boss.id, step, live()),
+  });
   const { runner, bar, visuals } = rig;
+  director.join(boss.id, rig.dangerAreas);
 
   const cycle = createTypeCycle({
     patternSets,
@@ -103,11 +111,16 @@ export function createBossFight(scene, context) {
     return pokedex.getPokemon(squad.fighter.combatant.pokemonId).types[0];
   }
 
+  function slowdownNow() {
+    return Math.max(FASTEST_SLOWDOWN, rules.attackSlowdown[state.brain.phase] / state.haste);
+  }
+
   function launch(entry) {
     const situation = live();
     const prepared = prepareAttack(entry, state.brain.phase, {
       rules,
       damageMultiplier,
+      slowdown: slowdownNow(),
       patternsFor: pokedex.bossPatternsForType,
       moveFor: pokedex.attackForType,
       situation,
@@ -116,6 +129,7 @@ export function createBossFight(scene, context) {
     });
     Object.assign(state, { entry, prepared, leaderId: squad.fighter.combatant.pokemonId });
     boss.actor.behavior.hold();
+    director.begin(boss.id, entry);
     runner.start(prepared.plan, prepared.attack);
   }
 
@@ -138,6 +152,7 @@ export function createBossFight(scene, context) {
       launch(brainRules.attacks[state.brain.phase].find((entry) => entry.id === attackId)),
     [BRAIN_COMMANDS.phaseChange]: () => {
       rig.clear();
+      director.finish(boss.id);
       boss.actor.behavior.hold();
       boss.shielded = true;
       visuals.enterSecondPhase();
@@ -164,8 +179,9 @@ export function createBossFight(scene, context) {
     const input = {
       delta,
       healthRatio: health.current / health.max,
-      pace: speedMultiplierOf(statuses),
+      pace: speedMultiplierOf(statuses) * state.haste,
       roll,
+      allows: (entry) => director.allows(boss.id, entry),
     };
     const { brain, command } = stepBrain(state.brain, input, brainRules);
     state.brain = brain;
@@ -178,6 +194,7 @@ export function createBossFight(scene, context) {
     const finished = runner.update(delta);
     if (state.over) return;
     if (finished) {
+      director.finish(boss.id);
       state.brain = finishAttack(state.brain, brainRules);
       roam();
     }
@@ -197,6 +214,7 @@ export function createBossFight(scene, context) {
   function end() {
     if (state.over) return;
     state.over = true;
+    director.leave(boss.id);
     state.brain = defeatBrain(state.brain);
     rig.destroy();
   }
@@ -208,6 +226,10 @@ export function createBossFight(scene, context) {
     },
     update,
     end,
+    enrage(haste) {
+      state.haste = haste;
+      visuals.showSurvivor();
+    },
     isOver: () => state.over,
   };
 }

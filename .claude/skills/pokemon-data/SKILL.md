@@ -10,7 +10,7 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 
 ## Source of truth
 
-- `src/content/pokemon.json` comes from the resource pack and is never edited by hand. It keeps its compact keys; `schemas.js` (zod) converts them to English fields. Field meanings are in the guide, "The pokemon.json file".
+- `src/content/pokemon.json` comes from the resource pack and is never edited by hand. Only the evolutions field `e` is added, by `npm run fetch-evolutions`. It keeps its compact keys; `schemas.js` (zod) converts them to English fields. Field meanings are in the guide, "The pokemon.json file".
 - Ratings and rarity ship in the JSON (`n` and `r`) and are used as they are. If a number looks unfair, say so and propose a formula change instead of patching the JSON.
 - Every Pokémon is playable: with its sheet, or with a portrait token when SpriteCollab has no usable sheet. The `s` field is a snapshot; `pokemon.sprite` is the truth.
 
@@ -47,6 +47,12 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 - The script rewrites the generated table of `public/assets/CREDITS.md`. Never edit that table by hand.
 - Add each new author to `public/assets/CREDITS.md` as the files are downloaded.
 
+## Evolutions and stones
+
+- `npm run fetch-evolutions` rewrites `e` in `pokemon.json` from the PokeAPI species table. Each target asks for a stone of any type of the form that evolves. Evolutions to Pokémon that are not in the file are left out.
+- Each stone is a file in `src/content/stones` with `id` (the PokeAPI item name), Spanish `name`, `type` and `image`. There is exactly one per type; the registry fails at startup otherwise.
+- `npm run fetch-stones` downloads the item sprites to `public/assets/stones/`. Record new ones in `public/assets/CREDITS.md`.
+
 ## New generations
 
-Raising the generation limit is one number in `src/content/balance.js`, plus running the script for the new range. No code changes. Mention that the odds per Pokémon drop as the pool grows.
+Raising the generation limit is one number in `src/content/balance.js`, plus running the sprite script for the new range and `npm run fetch-evolutions`. No code changes. Mention that the odds per Pokémon drop as the pool grows.

@@ -1,13 +1,9 @@
 import { winRate } from '../../core/stats/playerStats.js';
 import { fillTemplate, formatDuration, formatPercent, formatWhole } from '../ui/format.js';
 import { createBar } from '../ui/kit/bar.js';
-import { createPanel } from '../ui/kit/panel.js';
 import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
+import { CARD, addCard } from './card.js';
 
-const CARD = { width: 90, height: 64, gap: 4, columns: 5, top: 26, left: 7 };
-const VALUE_OFFSET_Y = 30;
-const LABEL_OFFSET_Y = 8;
-const NOTE_OFFSET_Y = 50;
 const RESULTS = { top: 172, rowHeight: 22, labelWidth: 110, barWidth: 250, barHeight: 6 };
 const FULL_PERCENT = 100;
 
@@ -45,17 +41,13 @@ function cardsOf(stats, { text, floorCount }) {
   ];
 }
 
-function addCard(scene, card, index) {
+function cardPosition(index) {
   const column = index % CARD.columns;
   const row = Math.floor(index / CARD.columns);
-  const x = CARD.left + column * (CARD.width + CARD.gap);
-  const y = CARD.top + row * (CARD.height + CARD.gap);
-  const centerX = x + CARD.width / 2;
-  createPanel(scene, { x, y, width: CARD.width, height: CARD.height });
-  scene.add.text(centerX, y + LABEL_OFFSET_Y, card.label, TEXT_STYLES.muted).setOrigin(0.5, 0);
-  scene.add.text(centerX, y + VALUE_OFFSET_Y, card.value, TEXT_STYLES.title).setOrigin(0.5);
-  if (card.note)
-    scene.add.text(centerX, y + NOTE_OFFSET_Y, card.note, TEXT_STYLES.muted).setOrigin(0.5);
+  return {
+    x: CARD.left + column * (CARD.width + CARD.gap),
+    y: CARD.top + row * (CARD.height + CARD.gap),
+  };
 }
 
 function addResultBars(scene, stats, text) {
@@ -102,7 +94,9 @@ function addMachineLine(scene, text) {
 
 export function showSummaryTab(scene, { stats, text }) {
   const floorCount = scene.registry.get('pokedex').allFloors().length;
-  cardsOf(stats, { text, floorCount }).forEach((card, index) => addCard(scene, card, index));
+  cardsOf(stats, { text, floorCount }).forEach((card, index) =>
+    addCard(scene, card, cardPosition(index)),
+  );
   addResultBars(scene, stats, text);
   addMachineLine(scene, text);
 }

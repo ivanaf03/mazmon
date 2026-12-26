@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { registerAnimations, removeAnimations } from '../actors/animations.js';
+import { headOffsetOf } from './spriteTop.js';
 
 const TEXTURE_PREFIX = 'pokemon-';
 const NUMBER_DIGITS = 4;
@@ -17,8 +18,13 @@ export function spriteDataFor(scene, textureKey) {
   return scene.textures.get(textureKey).customData.sprite;
 }
 
+export function headOffsetFor(scene, textureKey) {
+  return scene.textures.get(textureKey).customData.headOffset;
+}
+
 function prepareTexture(scene, textureKey, sprite) {
-  scene.textures.get(textureKey).customData.sprite = sprite;
+  const texture = scene.textures.get(textureKey);
+  Object.assign(texture.customData, { sprite, headOffset: headOffsetOf(texture, sprite) });
   registerAnimations(scene, textureKey, sprite);
 }
 

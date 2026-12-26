@@ -20,7 +20,7 @@ const LAYOUT = {
 };
 const SCROLL_STEP = 24;
 const BAND_DEPTH = 10;
-const NAME_JOINER = ' · ';
+const NAME_JOINER = ' - ';
 const LINE_SPACING = 2;
 
 export class Credits extends Phaser.Scene {

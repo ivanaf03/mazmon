@@ -8,8 +8,6 @@ import { choosePlace, sideNames } from '../rooms/place.js';
 import { runRoomBuild, testRoomBuild } from '../rooms/roomBuild.js';
 
 const SEED_RANGE = 2 ** 32;
-const NO_DAMAGE_CAP = 100;
-const UNSCALED = 1;
 
 function templateOf(pokedex, planned) {
   if (planned.encounter) return pokedex.getRoom(planned.encounter.template);
@@ -19,7 +17,7 @@ function templateOf(pokedex, planned) {
 function firstEnemyType(pokedex, encounter) {
   if (encounter.type) return encounter.type;
   const [[first]] = encounter.waves;
-  return pokedex.getPokemon(first.pokemonId).types[0];
+  return pokedex.getPokemon(first).types[0];
 }
 
 function environmentOf(pokedex, plan, planned) {
@@ -28,19 +26,17 @@ function environmentOf(pokedex, plan, planned) {
   return pokedex.getEnvironment(plan.environment);
 }
 
-function bossTuning(pokedex, { floor, pokemonId }) {
-  const { boss, finalBoss } = pokedex.allFloors()[floor - 1];
-  return finalBoss?.pokemonId === pokemonId ? finalBoss : boss;
-}
-
 function opponentOf({ pokedex, balance }, { pokemonId, floor, helpers, startInSecondPhase }) {
   const pokemon = pokedex.getPokemon(pokemonId);
+  const { boss, finalBoss, levels } = pokedex.allFloors()[floor - 1];
   return {
     pokemon,
     data: pokedex.getBoss(pokemonId),
-    tuning: bossTuning(pokedex, { floor, pokemonId }),
+    level: levels.boss,
+    tuning: finalBoss?.pokemonId === pokemonId ? finalBoss : boss,
     startInSecondPhase,
-    summons: summonPool(pokemon, helpers, balance.boss.summons.poolSize),
+    helperLevel: levels.first,
+    helpers: summonPool(pokemon, helpers, balance.boss.summons.poolSize),
   };
 }
 
@@ -54,16 +50,7 @@ function bossesOf(context, { plan, run, planned }) {
 
 function wavesOf(pokedex, { run, planned }) {
   if (!planned.encounter || isCleared(run, planned.cell)) return [];
-  return planned.encounter.waves.map((wave) =>
-    wave.map(({ pokemonId, healthMultiplier }) => ({
-      pokemon: pokedex.getPokemon(pokemonId),
-      healthMultiplier,
-    })),
-  );
-}
-
-function allEnemies(waves) {
-  return waves.flat().map((entry) => entry.pokemon);
+  return planned.encounter.waves.map((wave) => wave.map(pokedex.getPokemon));
 }
 
 export function runVisit(context, { plan, run }) {
@@ -78,26 +65,25 @@ export function runVisit(context, { plan, run }) {
     environment: environmentOf(pokedex, plan, planned),
     sides: sidesFromNeighbors(sideNames(layout), planned.doors),
     player: pokedex.getPokemon(leaderOf(run.team).pokemonId),
+    playerLevel: leaderOf(run.team).level,
+    level: planned.level,
     waves,
-    enemies: allEnemies(waves),
-    damageCap: pokedex.allFloors()[run.floor - 1].damageCap,
+    enemies: waves.flat(),
     build: runRoomBuild(context, { seed: run.seed, floor: run.floor, cell: planned.cell }),
   };
 }
 
-function testBossesOf(context, { bossId, bossFloor, secondPhase }) {
-  if (bossId === null) return [];
+function testBossesOf(context, { bossId, partnerId, bossFloor, secondPhase }) {
   const { pokedex } = context;
-  const { types } = pokedex.getPokemon(bossId);
-  const helpers = types.flatMap((type) => pokedex.pokemonOfType(type));
-  return [
+  const bossIds = [...new Set([bossId, partnerId])].filter((id) => id !== null);
+  return bossIds.map((pokemonId) =>
     opponentOf(context, {
-      pokemonId: bossId,
+      pokemonId,
       floor: bossFloor,
-      helpers,
+      helpers: pokedex.getPokemon(pokemonId).types.flatMap(pokedex.pokemonOfType),
       startInSecondPhase: secondPhase,
     }),
-  ];
+  );
 }
 
 export function testVisit(context, setup, roll) {
@@ -107,19 +93,17 @@ export function testVisit(context, setup, roll) {
   const [boss = null] = bosses;
   const [bossRoom] = pokedex.roomsOfClass(ROOM_CLASSES.boss);
   const placeSetup = boss ? { ...setup, enemyId: boss.pokemon.id, roomId: bossRoom.id } : setup;
-  const wave = Array.from({ length: setup.enemyCount }, () => ({
-    pokemon: enemy,
-    healthMultiplier: UNSCALED,
-  }));
+  const wave = Array.from({ length: setup.enemyCount }, () => enemy);
   const waves = boss ? [] : [wave];
   return {
     ...choosePlace({ pokedex, layout, setup: placeSetup }, roll),
     planned: null,
     bosses,
     player: pokedex.getPokemon(setup.playerId),
+    playerLevel: setup.playerLevel,
+    level: setup.enemyLevel,
     waves,
-    enemies: allEnemies(waves),
-    damageCap: NO_DAMAGE_CAP,
+    enemies: waves.flat(),
     build: testRoomBuild(context, Math.floor(roll() * SEED_RANGE)),
   };
 }

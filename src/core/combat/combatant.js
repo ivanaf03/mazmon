@@ -1,36 +1,39 @@
-import { enemyMaxHealth, enemySpeed, playerMaxHealth, playerSpeed } from './derivedStats.js';
 import { NO_STATUSES, applyStatus, updateStatuses } from './effects/statuses.js';
-import { createHealth, healHealth, isDead, takeDamage, takeHit } from './health.js';
-
-const ROLE_FORMULAS = {
-  player: { maxHealth: playerMaxHealth, speed: playerSpeed },
-  enemy: { maxHealth: enemyMaxHealth, speed: enemySpeed },
-};
+import { createHealth, healHealth, isDead, resizeHealth, takeDamage, takeHit } from './health.js';
+import { levelGrowth, maxHealthAt, speedAt } from './stats.js';
 
 const IMMORTAL_MINIMUM_HEALTH = 1;
 const FULL_IMPACT = 1;
 
+function leveledStats({ stats }, level, formulas) {
+  return {
+    level,
+    growth: levelGrowth(level, formulas),
+    attack: stats.attack,
+    speed: speedAt(stats.speed, level, formulas),
+  };
+}
+
 export function createCombatant(options, formulas) {
-  const { pokemon, role, immortal = false, invulnerabilityMs = 0 } = options;
-  const derive = ROLE_FORMULAS[role];
-  if (!derive) throw new Error(`Unknown combat role ${role}`);
+  const { pokemon, level, immortal = false, invulnerabilityMs = 0 } = options;
   const minimumHealth = immortal ? IMMORTAL_MINIMUM_HEALTH : 0;
   return {
     pokemonId: pokemon.id,
     types: pokemon.types,
-    attack: pokemon.stats.attack,
-    speed: derive.speed(pokemon.stats.speed, formulas),
-    health: createHealth(derive.maxHealth(pokemon.stats.health, formulas), minimumHealth),
+    ...leveledStats(pokemon, level, formulas),
+    health: createHealth(maxHealthAt(pokemon.stats.health, level, formulas), minimumHealth),
     invulnerabilityMs,
     statuses: NO_STATUSES,
   };
 }
 
-export function tuneCombatant(combatant, { damageCap = null, healthMultiplier = 1 }) {
-  const attack = damageCap === null ? combatant.attack : Math.min(combatant.attack, damageCap);
-  if (healthMultiplier === 1) return { ...combatant, attack };
-  const max = Math.round(combatant.health.max * healthMultiplier);
-  return { ...combatant, attack, health: { ...combatant.health, max, current: max } };
+export function relevelCombatant(combatant, { pokemon, level }, formulas) {
+  const max = maxHealthAt(pokemon.stats.health, level, formulas);
+  return {
+    ...combatant,
+    ...leveledStats(pokemon, level, formulas),
+    health: resizeHealth(combatant.health, max),
+  };
 }
 
 function withHealth(combatant, health) {

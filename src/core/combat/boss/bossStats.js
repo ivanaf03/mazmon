@@ -1,8 +1,8 @@
 import { createCombatant } from '../combatant.js';
-import { enemyMaxHealth, playerSpeed } from '../derivedStats.js';
 import { createHealth } from '../health.js';
+import { maxHealthAt, speedAt } from '../stats.js';
 
-const BOSS_ROLE = 'enemy';
+const LOWEST_LEVEL = 1;
 const NO_CRITICALS = 0;
 const SLOW_STATUS = 'slow';
 const LOB_SHAPE = 'lob';
@@ -10,19 +10,15 @@ const FULL_IMPACT = 1;
 const PROJECTILE_SHAPE = 'projectile';
 const OBSTACLE_RULES = { passes: 'pass', blocked: 'block' };
 
-export function bossMaxHealth(healthRating, floorMultiplier, { formulas, health }) {
-  return Math.round(
-    enemyMaxHealth(healthRating, formulas) * health.enemyMultiplier * floorMultiplier,
-  );
+export function bossMaxHealth(healthRating, { level, healthMultiplier }, formulas) {
+  return Math.round(maxHealthAt(healthRating, level, formulas) * healthMultiplier);
 }
 
-export function createBossCombatant(pokemon, { healthMultiplier, formulas, boss }) {
-  const combatant = createCombatant({ pokemon, role: BOSS_ROLE }, formulas);
+export function createBossCombatant(pokemon, tuning, formulas) {
+  const combatant = createCombatant({ pokemon, level: tuning.level }, formulas);
   return {
     ...combatant,
-    health: createHealth(
-      bossMaxHealth(pokemon.stats.health, healthMultiplier, { formulas, health: boss.health }),
-    ),
+    health: createHealth(bossMaxHealth(pokemon.stats.health, tuning, formulas)),
   };
 }
 
@@ -78,7 +74,7 @@ export function adaptStatusForBoss(effect, { slowStrength, ignored }) {
 }
 
 export function slowestSpeedOf(formulas, rating) {
-  return playerSpeed(rating, formulas);
+  return speedAt(rating, LOWEST_LEVEL, formulas);
 }
 
 function scaledWait(phase, waitMultiplier) {

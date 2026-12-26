@@ -61,6 +61,16 @@ const missingAnimationList = z
   .array(z.enum(SOURCE_ANIMATIONS).transform((name) => name.toLowerCase()))
   .default([]);
 
+const evolutionTarget = z
+  .tuple([positiveInteger, typeList])
+  .transform(([id, types]) => ({ id, types }));
+
+const evolutionList = z
+  .array(evolutionTarget)
+  .min(1)
+  .refine((targets) => hasNoRepeats(targets.map(({ id }) => id)), 'Repeated evolution')
+  .optional();
+
 function toPokemon(record) {
   const [attack, health, speed] = record.n;
   return {
@@ -74,6 +84,7 @@ function toPokemon(record) {
     rarity: record.r,
     spriteStatus: record.s,
     missingAnimations: record.f,
+    evolutions: record.e ?? [],
     ...(record.c && { spriteFolder: record.c }),
   };
 }
@@ -91,6 +102,7 @@ export const pokemonSchema = z
     s: indexInto(SPRITE_STATUSES),
     f: missingAnimationList,
     c: z.string().min(1).optional(),
+    e: evolutionList,
   })
   .transform(toPokemon);
 
@@ -130,19 +142,36 @@ const TILESET_PATH = /^tilesets\/[a-z]+\.png$/;
 const bossTuning = {
   healthMultiplier: z.number().positive(),
   waitMultiplier: z.number().positive(),
-  damageMultiplier: z.number().positive(),
 };
+
+const MAX_BOSSES = 2;
+
+function hasRisingLevels({ first, last, boss }) {
+  return first <= last && last <= boss;
+}
+
+const floorLevels = z
+  .strictObject({ first: positiveInteger, last: positiveInteger, boss: positiveInteger })
+  .refine(hasRisingLevels, 'Levels must rise from the first room to the boss');
 
 export const floorSchema = z.strictObject({
   id: positiveInteger,
   rooms: positiveInteger,
-  enemyCap: stat.nullable(),
-  budget: positiveInteger,
-  damageCap: stat,
+  levels: floorLevels,
   environment: z.string().regex(ENVIRONMENT_ID),
-  boss: z.strictObject(bossTuning),
+  boss: z.strictObject({ count: positiveInteger.max(MAX_BOSSES), ...bossTuning }),
   finalBoss: z.strictObject({ pokemonId: positiveInteger, ...bossTuning }).optional(),
   news: z.array(z.string().min(1)).default([]),
+});
+
+const STONE_ID = /^[a-z-]+$/;
+const STONE_PATH = /^stones\/[a-z-]+\.png$/;
+
+export const stoneSchema = z.strictObject({
+  id: z.string().regex(STONE_ID),
+  name: z.string().min(1),
+  type: z.enum(TYPE_IDS),
+  image: z.string().regex(STONE_PATH),
 });
 
 export const environmentSchema = z.strictObject({

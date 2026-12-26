@@ -3,12 +3,12 @@ import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
 import { COLORS, FILLS, TEXT_STYLES } from '../ui/theme.js';
 
 const LAYOUT = {
-  firstRowY: 46,
-  rowSpacing: 16,
+  firstRowY: 38,
+  rowSpacing: 14,
   markerX: 14,
   labelX: 24,
-  previousX: 122,
-  valueX: 136,
+  previousX: 132,
+  valueX: 146,
   nextX: 462,
 };
 const MARKER = { width: 4, height: 6 };

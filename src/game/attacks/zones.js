@@ -1,3 +1,4 @@
+import { scalePower } from '../../core/combat/effects/scaleEffect.js';
 import { isInCircle } from '../../core/combat/geometry.js';
 import { drawCircle } from './drawing.js';
 import { canReach, styleFor } from './targeting.js';
@@ -6,12 +7,13 @@ const ZONE_DEPTH = 1;
 
 function tickZone(kit, zone) {
   const { durationMs, tickMs, power } = zone.attack.settings.zone;
+  const amount = scalePower(power, zone.fighter.combatant.growth);
   const due = Math.floor(Math.min(zone.elapsedMs, durationMs) / tickMs);
   for (; zone.ticksDealt < due; zone.ticksDealt += 1) {
     for (const foe of kit.foesOf(zone.fighter)) {
       if (!isInCircle(zone.center, zone.attack.settings.radius, foe.actor, kit.hurtRadius))
         continue;
-      if (canReach(kit, zone.center, foe, zone.attack)) kit.hurt(zone.fighter, foe, power);
+      if (canReach(kit, zone.center, foe, zone.attack)) kit.hurt(zone.fighter, foe, amount);
     }
   }
 }

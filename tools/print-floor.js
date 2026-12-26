@@ -17,12 +17,10 @@ function drawGrid(plan) {
 }
 
 function describeRoom(room, namesById) {
-  const position = `${CELL_MARKS[room.roomClass]} (${room.x},${room.y}) d${room.distance}`;
+  const position = `${CELL_MARKS[room.roomClass]} (${room.x},${room.y}) d${room.distance} Lv ${room.level}`;
   if (!room.encounter) return `${position} ${room.roomClass}`;
   const { type, template, rhythm, waves } = room.encounter;
-  const names = waves
-    .map((wave) => wave.map((entry) => namesById.get(entry.pokemonId)).join(', '))
-    .join(' | ');
+  const names = waves.map((wave) => wave.map((id) => namesById.get(id)).join(', ')).join(' | ');
   const ally = room.ally === null ? '' : ` · ally ${namesById.get(room.ally)}`;
   const count = encounterEnemyIds(room.encounter).length;
   return `${position} ${type ?? 'mixed'} · ${template} · ${rhythm} · ${count}: ${names}${ally}`;
@@ -35,7 +33,7 @@ function finaleOf(plan, namesById) {
 const content = loadDungeonContent();
 const seed = parseSeed(process.argv[2] ?? DEFAULT_SEED);
 const floor = Number(process.argv[3] ?? DEFAULT_FLOOR);
-if (seed === null || !content.levels[floor - 1]) {
+if (seed === null || !content.floors[floor - 1]) {
   console.error('Usage: npm run print-floor -- <seed in base 36> <floor>');
   process.exit(1);
 }

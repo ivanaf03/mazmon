@@ -12,7 +12,7 @@ const PORTRAIT_SCALE = 2;
 const ROWS = { tag: 6, portrait: 64, name: 104, chips: 120, rarity: 136, stats: 152 };
 const CHIP = { width: 58, height: 13, gap: 2 };
 const STAT_IDS = ['attack', 'health', 'speed'];
-const STAT_SEPARATOR = ' · ';
+const STAT_SEPARATOR = ' - ';
 const FRAME_INSET = 2;
 
 function colorString(color) {

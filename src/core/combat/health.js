@@ -1,3 +1,5 @@
+const MINIMUM_ALIVE = 1;
+
 export function createHealth(max, minimum = 0) {
   return { current: max, max, minimum, invulnerableUntil: 0 };
 }
@@ -8,6 +10,12 @@ export function takeDamage(health, amount) {
 
 export function healHealth(health, amount) {
   return { ...health, current: Math.min(health.max, health.current + amount) };
+}
+
+export function resizeHealth(health, max) {
+  if (isDead(health)) return { ...health, max };
+  const current = Math.max(MINIMUM_ALIVE, Math.round((health.current / health.max) * max));
+  return { ...health, max, current };
 }
 
 export function cappedHit(amount, health, maxRatio) {

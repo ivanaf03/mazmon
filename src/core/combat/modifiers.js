@@ -4,7 +4,3 @@ export function applyModifiers(value, modifiers) {
     value,
   );
 }
-
-export function applyModifiersAndRound(value, modifiers) {
-  return Math.round(applyModifiers(value, modifiers));
-}

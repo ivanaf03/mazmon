@@ -1,14 +1,12 @@
 {
   "id": 2,
   "rooms": 8,
-  "enemyCap": 35,
-  "budget": 96,
-  "damageCap": 43,
+  "levels": { "first": 10, "last": 18, "boss": 20 },
   "environment": "forest",
   "boss": {
-    "healthMultiplier": 0.55,
-    "waitMultiplier": 1.1,
-    "damageMultiplier": 0.65
+    "count": 1,
+    "healthMultiplier": 6,
+    "waitMultiplier": 1.1
   },
   "news": ["lastPattern"]
 }

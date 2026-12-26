@@ -11,6 +11,7 @@ const CHARGE_ANIMATION = 'charge';
 
 export function createBossSummons(scene, context) {
   const { boss, pool, spawnContext, squad, terrain, effects, audio, color, roll, now } = context;
+  const { level } = context;
   const rules = spawnContext.balance.boss.summons;
   const intervalMs = rules.intervalMs * context.intervalMultiplier;
   const group = connectEnemies(scene, spawnContext, { enemies: [], player: squad.fighter });
@@ -33,10 +34,9 @@ export function createBossSummons(scene, context) {
 
   function spawnAt(feet) {
     const position = { x: feet.x, y: feet.y - spawnContext.balance.actor.feet.belowCenter };
-    const entry = { pokemon: pickOne(pool, roll), healthMultiplier: rules.healthMultiplier };
     const spec = {
-      ...enemySpec(spawnContext, { position, entry }, squad.fighter),
-      cooldownMultiplier: rules.cooldownMultiplier,
+      ...enemySpec(spawnContext, { position, level, pokemon: pickOne(pool, roll) }, squad.fighter),
+      isSummon: true,
     };
     const minion = spawnFighter(scene, spec, { ...spawnContext, hazard: spawnContext.room.hazard });
     minion.actor.setCollideWorldBounds(true);
@@ -73,8 +73,7 @@ export function createBossSummons(scene, context) {
       spawnContext.fighters.remove(minion);
       effects.puff(minion.actor, { color });
       minion.actor.defeat();
-      minion.icons.hide();
-      minion.healthBar.hide();
+      minion.overhead.hide();
     }
     summoned = [];
   }

@@ -11,6 +11,7 @@ import {
   incomingDamageModifiers,
   outgoingDamageModifiers,
 } from '../../core/combat/effects/statuses.js';
+import { scaleEffect } from '../../core/combat/effects/scaleEffect.js';
 import { cappedHit, isInvulnerable } from '../../core/combat/health.js';
 import { COMBAT_EVENTS, createCombatEvents } from '../../core/combat/events.js';
 import { createOutcomeHandlers } from './outcomes.js';
@@ -18,7 +19,7 @@ import { createOutcomeHandlers } from './outcomes.js';
 function damageFor(attacker, target, attack, context) {
   const hit = {
     power: attack.power,
-    attack: attacker.combatant.attack,
+    attacker: attacker.combatant,
     attackType: attack.type,
     defenderTypes: target.combatant.types,
     critChance: attack.critChance,
@@ -30,10 +31,7 @@ function damageFor(attacker, target, attack, context) {
   return calculateDamage(hit, context.rules, context.roll);
 }
 
-const PLAYER_TEAM = 'player';
-
 function fairAmount(target, amount, rules) {
-  if (target.team !== PLAYER_TEAM) return amount;
   return cappedHit(amount, target.combatant.health, rules.maxHitRatio);
 }
 
@@ -73,6 +71,7 @@ export function createCombatSystem(context) {
       attack,
       damage,
       origin,
+      growth: attacker.combatant.growth,
       roll: context.roll,
     });
     afterDamage(attacker, target, damage);
@@ -80,7 +79,7 @@ export function createCombatSystem(context) {
 
   function touch(attacker, target, power) {
     if (!attacker.alive || !canBeHurt(target)) return;
-    const raw = contactDamage(power, attacker.combatant.attack, context.rules.formulas);
+    const raw = contactDamage(power, attacker.combatant, context.rules.formulas);
     const amount = fairAmount(target, raw, context.rules);
     const result = hitCombatant(target.combatant, { amount }, now());
     if (!result.landed) return;
@@ -109,9 +108,12 @@ export function createCombatSystem(context) {
     }
   }
 
-  function afflict(target, effects) {
+  function afflict(attacker, target, effects) {
     if (!canBeHurt(target)) return;
-    effects.forEach((effect) => outcomes.applyStatus({ targetId: target.id, effect }));
+    const { growth } = attacker.combatant;
+    effects
+      .map((effect) => scaleEffect(effect, growth))
+      .forEach((effect) => outcomes.applyStatus({ targetId: target.id, effect }));
   }
 
   const system = { events, strike, touch, hurt, afflict, update };

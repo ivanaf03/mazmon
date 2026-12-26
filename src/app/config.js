@@ -9,10 +9,12 @@ import { findUnhandledEffects } from '../core/combat/effects/handlers.js';
 import { parseSeed } from '../core/random/seed.js';
 import { attackTraits } from '../core/wiki/attackTraits.js';
 import { createFloorPlanner } from '../game/run/floorPlanner.js';
+import { Bag } from '../game/scenes/Bag.js';
 import { Boot } from '../game/scenes/Boot.js';
 import { CapsuleMachine } from '../game/scenes/CapsuleMachine.js';
 import { Credits } from '../game/scenes/Credits.js';
 import { Dungeon } from '../game/scenes/Dungeon.js';
+import { Evolution } from '../game/scenes/Evolution.js';
 import { FloorIntro } from '../game/scenes/FloorIntro.js';
 import { GameOver } from '../game/scenes/GameOver.js';
 import { Hud } from '../game/scenes/Hud.js';
@@ -27,7 +29,9 @@ import { TestSetup } from '../game/scenes/TestSetup.js';
 import { Wiki } from '../game/scenes/Wiki.js';
 import { WikiBiomes } from '../game/scenes/WikiBiomes.js';
 import { WikiBosses } from '../game/scenes/WikiBosses.js';
+import { WikiEvolution } from '../game/scenes/WikiEvolution.js';
 import { WikiMoves } from '../game/scenes/WikiMoves.js';
+import { WikiStones } from '../game/scenes/WikiStones.js';
 import { WikiTypes } from '../game/scenes/WikiTypes.js';
 import { installSceneTransitions } from '../game/ui/sceneTransition.js';
 import { COLORS } from '../game/ui/theme.js';
@@ -112,6 +116,8 @@ export function createGameConfig() {
       WikiMoves,
       WikiBiomes,
       WikiBosses,
+      WikiStones,
+      WikiEvolution,
       TeamSelect,
       FloorIntro,
       Dungeon,
@@ -120,6 +126,8 @@ export function createGameConfig() {
       GameOver,
       Credits,
       Pause,
+      Bag,
+      Evolution,
       Settings,
       TestSetup,
       PokemonPicker,

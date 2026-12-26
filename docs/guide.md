@@ -23,15 +23,17 @@ Nothing is pending. Each row says what was chosen and what it implies. Changing 
 | In-game wiki                | Silhouette until recruited                                                                                                   | Number, silhouette, rarity and chance are visible. Name and stats appear after recruiting                                                 | 4      | Decided |
 | Type advantages             | Yes, soft: ×1.5 and ×0.67                                                                                                    | No immunities and no stacking with dual types. It gives meaning to typed rooms and to swapping Pokémon                                    | 5      | Decided |
 | Tile size                   | 16 px                                                                                                                        | Pokémon-style tilesets with a clear license are 16. Mystery Dungeon ones use 24                                                           | 6      | Decided |
-| Where the boss is           | One at the end of each floor                                                                                                 | A dungeon is 5 floors. Bosses get stronger on every floor                                                                                 | 7 and 9 | Decided |
+| Where the boss is | At the end of each floor: one on floors 1 to 4, two at once on floors 5 to 10 | A dungeon is 10 floors. Bosses get stronger on every floor | 7, 9 and 14 | Decided |
 | The three starters          | You own all three but pick one to start a run                                                                                | You enter the dungeon with a single Pokémon, so recruiting feels exciting                                                                 | 8      | Decided |
 | Where recruits come from    | The whole game, by rarity only                                                                                               | If they depended on room type, the chance shown in the wiki would stop being true                                                         | 8      | Decided |
 | Ally from the boss          | One guaranteed per boss, plus 12 % per combat room with luck protection                                                                                   | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
-| Duplicate ally              | Usable for that run, no reward                                                                                               | The card says you already own it. The collection does not change                                                                          | 8      | Decided |
+| Duplicate ally | Usable for that run, and worth one coin | The card says you already own it. Coins go to the capsule machine | 8 and 12 | Decided |
 | On death                    | Recruits stay in your collection forever                                                                                     | A reason to play again. The alternative, losing them, is harsher                                                                          | 8 and 10 | Decided |
-| Evolutions                  | Not for now                                                                                                                  | Each stage is already a different Pokémon in the wiki. Can be added later as an item (stones)                                             | Future | Decided |
-| Accounts                    | Google sign-in through Supabase, optional                                                                                    | No passwords and no mail server. The game works without an account                                                                        | 13     | Decided |
-| Who plays                   | You and your friends                                                                                                         | Private repository and Vercel-protected deployment with a shareable link                                                                  | 14     | Decided |
+| Evolutions | With stones found in the run | One stone per type. The new form keeps its level and joins the collection | 14 | Decided |
+| Levels | Creatures level up inside a run, from 1 to 100 | The leader always starts at 1. Levels never leave the run | 14 | Decided |
+| Enemy difficulty | Same formulas as yours | Enemies are easier only because of how they behave: warnings, pauses and few attackers at once | 14 | Decided |
+| Accounts                    | Google sign-in through Supabase, optional                                                                                    | No passwords and no mail server. The game works without an account                                                                        | 15     | Decided |
+| Who plays                   | You and your friends                                                                                                         | Private repository and Vercel-protected deployment with a shareable link                                                                  | 16     | Decided |
 | Language                    | Docs, skills and code in English. Player-facing text in Spanish                                                              | Pokémon and move names stay as in the Spanish games                                                                                       | All    | Decided |
 | Lint and tests              | ESLint is required. No automated tests                                                                                       | See "Checks without tests" below                                                                                                          | All    | Decided |
 | Skills                      | `.claude/skills` is the only source of truth                                                                                 | The guide describes them but never copies their text                                                                                      | All    | Decided |
@@ -42,33 +44,35 @@ The project has no automated tests and none are written. Wherever this guide say
 
 ## The game
 
-You enter a room, the doors close, you defeat everyone, and you choose where to go next. At the end of each floor a legendary waits.
+You enter a room, the doors close, you defeat everyone, and you choose where to go next. At the end of each floor one or two legendaries wait.
 
 ```text
-Run loop (five floors, recruits are kept)
+Run loop (ten floors, recruits and evolutions are kept)
 
-  Menu: Play / Wiki
+  Menu: Play
         |
   Pick your leader (one of your collection)
         |
   +-> Room of a type ---> defeat everyone ---> maybe an ally (12 %+)
-  |        |                                          |
+  |        |                                   maybe a stone (15 %)
   |        +-- rooms left on this floor <-------------+
   |                                                   |
   |                                    floor explored v
-  +---- floors 1 to 4 <------------------ Legendary boss
+  +---- floors 1 to 9 <------------------ Legendary boss
                                                 |
-                                      floor 5 cleared
+                                      floor 10 cleared
                                                 v
                                          End of the run ---> Collection (always saved)
 
   If every team member falls at any point, the run ends too.
 ```
 
-- **Controls:** WASD to move, mouse to aim, left click for the first type's move and right click for the second. Keys 1 to 6 switch Pokémon.
-- **Team:** up to six Pokémon, switched with keys 1 to 6. You control one and the others wait without taking damage. Each has its own health.
-- **Menu:** two options, _Play_ and _Wiki_.
-- **Wiki:** three tabs. _Pokémon_: animated sprite, name, types, the three stats as bars, rarity and chance of appearing, with filters by type and rarity. _Tipos_: the 18 × 18 type chart, with what each type beats, fails against, fears and resists. _Movimientos_: the move of each type with its shape, numbers and effects, described from the data.
+- **Controls:** WASD to move, mouse to aim, left click for the first type's move and right click for the second. Keys 1 to 6 switch Pokémon. E looks at an ally, Tab opens the stone bag and Esc pauses.
+- **Team:** up to six Pokémon, switched with keys 1 to 6. You control one and the others wait without taking damage. Each has its own health, level and experience.
+- **Levels:** see [Levels and experience](#levels-and-experience).
+- **Stones:** see [Stones and evolution](#stones-and-evolution).
+- **Menu:** _Jugar_, _Continuar_ when there is a saved run, the capsule machine, _Wiki_, _Estadísticas_, _Ajustes_, _Créditos_ and the test room.
+- **Wiki:** tabs for Pokémon, types, moves, stones, biomes and bosses. _Pokémon_ shows the sprite, name, types, rarity, chance and the real stats at any level from 1 to 100 with a slider; Enter opens its evolution line. _Piedras_ shows each stone, its type and who uses it. Forms not in the collection stay as silhouettes with "???".
 - **Defeat:** the run ends when the whole team has fallen. The defeat screen returns to the menu by itself after a few seconds.
 - **Accounts:** optional. Without an account everything is saved in the browser.
 
@@ -125,21 +129,40 @@ Rarity comes from the sum of the six original stats. Legendaries and mythicals a
 
 ### From rating to gameplay
 
-The rating is not used directly. A formula turns it into gameplay values, and that formula is what you will tune while balancing.
+The rating is not used directly. One set of formulas in `core/combat/stats.js` turns it into gameplay values. You, enemies, allies and bosses all use the same ones; the numbers live in `balance.formulas`.
 
-| Gameplay value | Starting formula                    | With rating 30    | With rating 90     |
-| -------------- | ----------------------------------- | ----------------- | ------------------ |
-| Damage per hit | power × (0.6 + 0.8 × Attack / 100)  | 8.4 with power 10 | 13.2 with power 10 |
-| Player health  | 80 + 1.2 × Health                   | 116               | 188                |
-| Enemy health   | 20 + 0.6 × Health                   | 38                | 74                 |
-| Player speed   | 110 + 0.9 × Speed, in px/s          | 137               | 191                |
-| Enemy speed    | 60 % of the player's                | 82                | 115                |
+| Gameplay value | Formula | Rating 50, level 1 | Rating 50, level 50 | Rating 50, level 100 |
+| -------------- | ------- | ------------------ | ------------------- | -------------------- |
+| Growth         | 1 + 0.05 × (level − 1) | 1 | 3.45 | 5.95 |
+| Damage per hit | power × (0.6 + 0.8 × Attack / 100) × growth | 10 with power 10 | 34.5 | 59.5 |
+| Health         | (40 + 0.7 × Health) × growth | 75 | 259 | 446 |
+| Speed, px/s    | 126 + Speed + 0.15 × (level − 1) | 176 | 183 | 191 |
 
-At three shots per second, a floor 1 enemy falls in about 1.5 seconds if every shot lands. These are starting values, untested in play: tune them in phase 2 and again in phase 10, only inside `balance.js`.
+Damage and health grow at the same rate, so a fight between equals lasts the same at any level: an average creature falls in 9 uses of a move. `npm run balance-table` prints the full tables.
+
+### Levels and experience
+
+- The leader always starts a run at level 1. An ally joins at the level of the room where it was found. Levels end with the run.
+- Going up from a level costs 30 + 6 × level.
+- Each floor hands out enough experience to climb from the previous boss's level to its own: 90 % between its rooms, by enemy level, and 30 % with the boss. The extra 20 % forgives mistakes.
+- The creature in play takes 100 % of what is earned and each one waiting 70 %. A defeated one gets nothing. Five or more levels below the floor's first level, a creature earns 50 % more.
+- The cap is the level of the floor's boss. At the cap the team panel says "MÁX". What a boss summons gives no experience.
+- Every creature shows its level above its head. It turns red when it is five or more levels above your leader.
+- Levelling up heals what the maximum grows and shows the gain, with a sound.
+
+### Stones and evolution
+
+- 18 stones, one per type, drawn with items from the Pokémon games (`src/content/stones`). When a type has no stone of its own, another item stands for it: Flecha Venenosa for Poison, Revestimiento Metálico for Steel, and so on. The _Piedras_ tab of the wiki lists them all.
+- A combat room drops a stone 15 % of the time when it is cleared, in one of the room's types, decided by the seed. `balance.stones.stoneTeamBias` is the share of drops that favor the team; it is 0.
+- Stones go to a bag that belongs to the run. Tab, or the pause menu, opens it.
+- A creature evolves with a stone of any of its current types, out of combat and not defeated. With several evolutions you choose which one.
+- Before evolving, the bag compares both forms and asks for confirmation. The new form keeps its level and its share of health, and joins the collection.
+- The result is saved before the animation, which lasts about 4 seconds and can be skipped.
+- Creatures that can use a stone from the bag show its icon in the team panel and in the ally card.
 
 ### The `pokemon.json` file
 
-The resource pack ships one file with all 1025 entries, using compact keys. It stays exactly as delivered. The zod schema in `schemas.js` reads it and converts it to English fields, so the rest of the code never sees the short keys.
+The resource pack ships one file with all 1025 entries, using compact keys. Only `e` was added to what was delivered. The zod schema in `schemas.js` reads it and converts it to English fields, so the rest of the code never sees the short keys.
 
 | Key  | Meaning                                                                    | English field in code |
 | ---- | -------------------------------------------------------------------------- | --------------------- |
@@ -154,6 +177,7 @@ The resource pack ships one file with all 1025 entries, using compact keys. It s
 | `s`  | Sprite status: 2 complete, 1 some animation missing, 0 no usable sprites   | `spriteStatus`        |
 | `f`  | Animations that are missing, when `s` is 1                                 | `missingAnimations`   |
 | `c`  | Alternate sprite folder, for the few with sprites only in another form     | `spriteFolder`        |
+| `e`  | Evolutions, as pairs of number and stone types. Written by `npm run fetch-evolutions` | `evolutions` |
 
 Type index order: 0 Normal, 1 Fighting, 2 Flying, 3 Poison, 4 Ground, 5 Rock, 6 Bug, 7 Ghost, 8 Steel, 9 Fire, 10 Water, 11 Grass, 12 Electric, 13 Psychic, 14 Ice, 15 Dragon, 16 Dark, 17 Fairy.
 
@@ -169,7 +193,7 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 | Poison   | Bomba Lodo              | Lob         | Lands after a delay and leaves a poison puddle                | Swamp       |
 | Ground   | Tierra Viva             | Fissure     | A line of bursts that runs forward and staggers               | Canyon      |
 | Rock     | Lanzarrocas             | Projectile  | Slow and strong, breaks obstacles, splits into shards         | Cave        |
-| Bug      | Chupavidas              | Projectile  | A stinger that goes out and comes back, heals on each hit     | Thicket     |
+| Bug      | Chupavidas              | Projectile  | A slow stinger that goes out and comes back, heals a little on each hit | Thicket     |
 | Ghost    | Bola Sombra             | Projectile  | Big and weak, crosses obstacles                               | Crypt       |
 | Steel    | Foco Resplandor         | Beam        | Instant, short, narrow line                                   | Foundry     |
 | Fire     | Ascuas                  | Projectile  | Weak hit, strong burn                                         | Volcano     |
@@ -293,62 +317,54 @@ A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.c
 5. The farthest dead end is the boss. Another dead end is the rest room, which heals the team.
 6. If rooms are missing or the boss touches the start, discard the map and repeat. It takes milliseconds.
 
-Then every combat room gets a template and a type. Types are drawn from a bag: all available types appear once before any repeats. The room is filled with enemies of that type, weighted toward the cap, until the budget or the spots run out. The ally roll (12 % plus luck protection) is made per combat room, at generation time, so the same seed always gives the same allies.
+Then every combat room gets a template and a type. Types are drawn from a bag: all available types appear once before any repeats. The room gets a level by its distance to the start and is filled with enemies of that type at that level. The ally roll (12 % plus luck protection) is made per combat room, at generation time, so the same seed always gives the same allies.
 
-### Difficulty: cap and budget
+### Difficulty: floors and levels
 
-The **cap** limits each enemy's average and the **budget** limits the sum of averages in a room. The game adds enemies, preferring those close to the cap, until the budget is spent. Every floor is one file in `src/content/floors/`; no code assumes how many there are.
+Difficulty comes from levels and behavior, never from hidden multipliers on enemies. Every floor is one file in `src/content/floors/`; no code assumes how many there are.
 
-| Floor | Rooms | Average cap | Budget | Attack cap | Environment | Boss health × | Boss wait × | Boss damage × |
-| ----- | ----- | ----------- | ------ | ---------- | ----------- | ------------- | ----------- | ------------- |
-| 1 | 8 | 30 | 74 | 35 | meadow | 0.4 | 1.2 | 0.55 |
-| 2 | 8 | 35 | 96 | 43 | forest | 0.55 | 1.1 | 0.65 |
-| 3 | 9 | 40 | 126 | 52 | coast | 0.7 | 1.0 | 0.72 |
-| 4 | 9 | 45 | 150 | 62 | cave | 0.82 | 0.95 | 0.8 |
-| 5 | 10 | 50 | 180 | 72 | snow | 0.95 | 0.9 | 0.85 |
-| 6 | 10 | 55 | 212 | 83 | volcano | 1.1 | 0.86 | 0.9 |
-| 7 | 11 | 60 | 246 | 95 | swamp | 1.25 | 0.83 | 0.95 |
-| 8 | 11 | 65 | 282 | 100 | ruins | 1.4 | 0.8 | 1 |
-| 9 | 12 | 70 | 318 | 100 | crypt | 1.55 | 0.77 | 1.05 |
-| 10 | 12 | No cap | 356 | 100 | lair | 1.15 | 0.74 | 1.1 |
-| 10, Arceus | – | – | – | – | – | 1.7 | 0.7 | 1.15 |
+| Floor | Rooms | Enemy levels | Boss level | Bosses | Environment | Boss health × | Boss wait × |
+| ----- | ----- | ------------ | ---------- | ------ | ----------- | ------------- | ----------- |
+| 1 | 8 | 1 to 8 | 10 | 1 | meadow | 5 | 1.2 |
+| 2 | 8 | 10 to 18 | 20 | 1 | forest | 6 | 1.1 |
+| 3 | 9 | 20 to 28 | 30 | 1 | coast | 7 | 1 |
+| 4 | 9 | 30 to 38 | 40 | 1 | cave | 8 | 0.95 |
+| 5 | 10 | 40 to 48 | 50 | 2 | snow | 6 | 0.9 |
+| 6 | 10 | 50 to 58 | 60 | 2 | volcano | 6.5 | 0.86 |
+| 7 | 11 | 60 to 68 | 70 | 2 | swamp | 7 | 0.83 |
+| 8 | 11 | 70 to 78 | 80 | 2 | ruins | 7.5 | 0.8 |
+| 9 | 12 | 80 to 88 | 90 | 2 | crypt | 8 | 0.77 |
+| 10 | 12 | 90 to 98 | 100 | 2 | lair | 9, Arceus 10 | 0.74, Arceus 0.7 |
 
-- **Room rules:** 3 to 12 enemies, at most 8 alive at once: bigger rooms come in waves. Leftover budget gives one enemy more health (gold outline) instead of being wasted.
-- **Roles:** chaser, shooter, tank or support (`core/combat/roles.js`). From floor 3 every wave mixes at least two; a type without variety borrows a guest of another type.
-- **Rhythm:** quiet, normal and intense rooms at 80 %, 100 % and 125 % of the budget, picked from the seed. Two intense rooms are never neighbors.
-- **Fairness:** the attack cap keeps enemy damage growth under 8 % per floor (checked at startup) and no hit takes more than 35 % of a full health bar.
-- **Recovery:** rest room 50 %, boss 30 %, a room cleared without being hit 5 %.
-- **Allies:** 12 % per combat room, plus 4 points for each room without one, back to 12 % when one appears. The streak carries over between floors. One guaranteed ally per boss.
+- **Room level:** rises with the distance to the start, from the floor's first level to its last.
+- **Who appears:** creatures whose average rating is at most 30 + 0.7 × level. Evolved forms from level 20 and final forms from level 40.
+- **How many:** 2.6 + 0.06 × level, times the rhythm, between 2 and 12 and never more than 5 alive at once: the rest come in waves.
+- **Behavior:** enemies warn 400 ms before attacking, pause after it, and only a few attack at the same time (`core/combat/attackTurns.js`).
+- **Roles:** chaser, shooter, tank or support (`core/combat/roles.js`). From level 20 every wave mixes at least two; a type without variety borrows a guest of another type.
+- **Rhythm:** quiet, normal and intense rooms with 80 %, 100 % and 125 % of the enemies, picked from the seed. Two intense rooms are never neighbors.
+- **Fairness:** no hit takes more than 35 % of a full health bar.
+- **Recovery:** rest room 25 %, boss 25 %, a room cleared without being hit 5 %.
+- **Allies:** 12 % per combat room, plus 4 points for each room without one, back to 12 % when one appears. The streak carries over between floors. One guaranteed ally per floor boss, also when there are two.
 
-Of the 90 usable legendaries, 57 can be bosses on floors 1 to 7 and 9 (stat sum 534 to 659), four Normal ones on floor 8 (the copy pattern) and 22 on floor 10 (660 or more), where Arceus is always the last fight. The eight floors that share a pool take the first eight of a seeded shuffle, weakest first, so they never repeat. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.
-
-"Types available" counts the types that have at least three non-legendary Pokémon under the cap, so rooms do not repeat too much.
-
-| Pokémon in play      | Floor 1 | Floor 2 | Floor 3 | Floor 4 | Floor 5 |
-| -------------------- | ------- | ------- | ------- | ------- | ------- |
-| Kanto only           | 8       | 11      | 13      | 14      | 16      |
-| Up to Johto          | 10      | 14      | 16      | 18      | 18      |
-| Up to Hoenn          | 15      | 18      | 18      | 18      | 18      |
-| All (1025)           | 18      | 18      | 18      | 18      | 18      |
-
-- On Kanto floor 1 you get Normal, Flying, Poison, Ground, Bug, Water, Grass and Psychic. Fire stays at the door with two.
-- **Kanto has no Dark Pokémon and only two Steel ones**, so those types have no room of their own until you add more generations.
+Of the 90 usable legendaries, 57 can be bosses on floors 1 to 9 (stat sum 534 to 659), four Normal ones on floor 8 (the copy pattern) and 22 on floor 10 (660 or more), next to Arceus. The shared pool is dealt from a seeded shuffle, weakest first, so no boss repeats in a run. Two bosses that fight together never share a type. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.
 
 ### Bosses
 
 With 90 usable legendaries you will not program 90 fights. Each **type** has a set of four boss patterns, three from the start and a fourth that only appears in phase 2, and each boss also uses a big version of its type's move. A dual-type boss uses both sets and both moves. The patterns are data (`src/content/bossPatterns/{type}.json`) built from 21 **formations** in `core/combat/boss/formations`: the formation decides where and when, the data decides numbers, color and effect.
 
-- **Every floor ends in a legendary.** Floor 10 has two fights in the same room, one after the other: a random legendary and then Arceus (`finalBoss` in the floor file). The exit only opens after the last one.
-- Boss health is a normal enemy's × 15 times the floor's multiplier, and its waits shrink with the floor's wait multiplier. Boss damage uses the floor's `boss.damageMultiplier` and never takes more than 35 % of a full health bar.
+- **Every floor ends in legendaries**, one on floors 1 to 4 and two at once from floor 5. On floor 10 one of them is always Arceus (`finalBoss` in the floor file). The exit opens when all have fallen.
+- A boss uses the same formulas as everybody at the floor's boss level. Its health is multiplied by the floor's `healthMultiplier` and its waits by `waitMultiplier`. No hit takes more than 35 % of a full health bar.
+- **Two bosses** share a director (`core/combat/boss/director.js`): they never launch large patterns together, there are 700 ms between launches, and a pattern that would leave no safe spot waits. Each hits at 80 % power. There are no summons in these fights.
+- When one of the two falls, the other heals 10 %, becomes 20 % faster and changes color, with a notice. Each boss has its own health bar.
 - Every pattern attack marks the floor at least 500 ms before it hits with a soft fill and no outline, and the marked area is exactly the damaged area. Moves, from bosses and enemies alike, show only the charge animation. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
 - Some areas **linger**: lava, ice tracks, acid and puddles stay on the floor for a few seconds and hurt or slow whoever steps on them.
 - At half health: 1 s pause, attacks cleared, the boss can't be hurt, a red tint and an aura. Then phase 2.
 - The boss never uses the same attack twice in a row, except Normal, which only copies.
 - Slow works at half strength on bosses (movement and wait between attacks). Stun, paralysis, stagger and push don't work.
 - Pattern files hold the base rhythm. `balance.boss.attackSlowdown` stretches it in play: warnings, gaps and dashes last longer, and rings and shots travel slower (× 1.15 in phase 1, × 1.25 in phase 2).
-- The boss summons two wild Pokémon of the floor (of its type if possible) 4 s into the fight and then every 10 s times the floor's wait multiplier, up to five alive. They have 70 % health and attack less often than room enemies. They flee when the boss falls.
+- A boss that fights alone summons two wild Pokémon of the floor (of its type if possible) 4 s into the fight and then every 10 s times the floor's wait multiplier, up to five alive. They flee when the boss falls.
 - Entrance: letterbox bars, the boss in silhouette, then a banner in its type color with a shake. Doors that lead to a boss glow red until it falls.
-- On victory: slow motion with bursts, a victory banner, the team heals 30 %, one guaranteed ally with the usual rarity roll, and the exit hole opens with a pulsing glow. After the last floor, the win screen. If the team falls, slow motion and a defeat banner first.
+- On victory: slow motion with bursts, a victory banner, the team heals 25 %, one guaranteed ally with the usual rarity roll, and the exit hole opens with a pulsing glow. After the last floor, the win screen. If the team falls, slow motion and a defeat banner first.
 
 | Type | Pattern 1 | Pattern 2 | Pattern 3 | Phase 2 only |
 | ---- | --------- | --------- | --------- | ------------ |
@@ -391,7 +407,7 @@ With 90 usable legendaries you will not program 90 fights. Each **type** has a s
 
 Normal has one entry, `copy`: in phase 1 it copies your leader's main move and follows your switches, and in phase 2 it changes type every 5 s and uses that type's patterns.
 
-Which legendaries can be bosses on each floor comes from their stat sum (table above). Each boss is one file in `src/content/bosses`, generated by `npm run make-bosses`, with its floors and optional per-phase overrides of wait and speed.
+Which legendaries can be bosses on each floor comes from their stat sum (see above). Each boss is one file in `src/content/bosses`, generated by `npm run make-bosses`, with its floors and optional per-phase overrides of wait and speed.
 
 ## Sprites and tilesets
 
@@ -457,6 +473,8 @@ src/content/pieces/
   rock-cluster.json  pond-small.json  grove.json ...   obstacle pieces
 src/content/environments/
   meadow.json  cave.json ...   name and tileset of each environment
+src/content/stones/
+  fire-stone.json ...          name, type and image of each stone
 public/assets/
   pokemon/
     0001/
@@ -466,6 +484,8 @@ public/assets/
       portrait-credits.txt
   tilesets/
     meadow.png  forest.png  cave.png ...   one per environment
+  stones/
+    fire-stone.png ...         one per type, from npm run fetch-stones
   audio/
     sfx/  music/
   fonts/
@@ -482,6 +502,7 @@ public/assets/
 | Stats, types and names  | `pokemon.json` of the pack, taken from [PokeAPI](https://pokeapi.co)                               | Credit the source                              | `src/content/pokemon.json`           |
 | Spanish cross-check     | [WikiDex](https://www.wikidex.net), base stats table                                               | CC BY-SA text; images are not free             | Only for cross-checking              |
 | Tilesets                | The seven of the pack, plus eleven color variants                                                  | Yours                                          | `public/assets/tilesets/`            |
+| Stones and evolutions   | Item sprites and species table of [PokeAPI](https://pokeapi.co), with `fetch-stones` and `fetch-evolutions` | Nintendo and Game Freak; personal use only | `public/assets/stones/`, `pokemon.json` |
 | Rooms                   | The eight of the pack, and yours in [Tiled](https://www.mapeditor.org)                             | Yours                                          | `src/content/rooms/`                 |
 | Sound effects           | [jsfxr](https://sfxr.me): generate, tweak and export to WAV                                        | Free use                                       | `public/assets/audio/sfx/`           |
 | Music                   | [CC0 collection on OpenGameArt](https://opengameart.org/content/cc0-retro-music), for example [8-Bit Battle Loop](https://opengameart.org/content/8-bit-battle-loop) | CC0, check each track | `public/assets/audio/music/`         |
@@ -495,7 +516,7 @@ The resource pack (`recursos-mazmon.zip`, delivered earlier in the chat) holds `
 | The game           | [Phaser 4](https://phaser.io), Vite, zod, ESLint and Prettier                                                        | 1          |
 | Rooms              | [Tiled](https://www.mapeditor.org)                                                                                   | 6          |
 | Pixel touch-ups    | [Aseprite](https://www.aseprite.org), paid, or [LibreSprite](https://libresprite.github.io), free                    | 6          |
-| Accounts           | [Supabase](https://supabase.com), `@supabase/supabase-js` and [Google Cloud](https://console.cloud.google.com)       | 11         |
+| Accounts           | [Supabase](https://supabase.com), `@supabase/supabase-js` and [Google Cloud](https://console.cloud.google.com)       | 15         |
 | Publishing         | [GitHub](https://github.com) and [Vercel](https://vercel.com)                                                        | 1, private |
 
 ## Phaser and JavaScript, just enough
@@ -575,7 +596,7 @@ src/
     pokemon.json  types/  bosses/  floors/
     balance.js  registry.js  schemas.js
   game/
-    scenes/     Boot  Menu  Wiki  Dungeon  Hud  Account  GameOver
+    scenes/     Boot  Menu  Wiki  Dungeon  Hud  Bag  Evolution  Account  GameOver
     actors/     Actor.js  behaviors/
     attacks/    projectile  stream  lob  dash  fissure  shadowStep  wave  beam
     rooms/      roomLoader.js  doors.js  terrain.js  navigator.js
@@ -594,7 +615,7 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 2. **Randomness has a seed and channels.** Separate generators for map, encounters, boss and allies. With the same seed you can repeat an exact bug. `Math.random` is forbidden.
 3. **Attack shapes and effects are separate.** Water is "stream + push". Combining them differently needs no new code.
 4. **An actor is composed, not inherited.** Player, enemy and boss are the same `Actor` with a different brain: keyboard, chase, keep distance or boss pattern.
-5. **Numbers live in `balance.js`.** Odds, caps, budgets, multipliers and the generation limit, together in a single file.
+5. **Numbers live in `balance.js`.** Odds, formulas, limits, multipliers and the generation limit, together in a single file.
 6. **The game never waits for the network.** It writes locally and `sync.js` uploads changes when it can.
 
 ### The life of a shot
@@ -617,6 +638,7 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 | A room                            | A Tiled structure in `content/rooms`, pieces in `content/pieces` | Code                                             |
 | An environment                    | A 40-piece sheet and a file in `content/environments`    | The maps and the code                            |
 | A boss                            | A file in `content/bosses`                               | Combat                                           |
+| A stone                           | A file in `content/stones`, then `npm run fetch-stones`  | The bag, the wiki and evolution                  |
 | A berry or item                   | `content/items` and, if new, an effect                   | Attacks, enemies and rooms                       |
 | Another server instead of Supabase | `platform/cloud.js`                                     | Everything else                                  |
 
@@ -721,7 +743,7 @@ The game is a static site: Vercel builds it on each `git push` and you need no s
 2. In Vercel, create a project and import the repository.
 3. Check that it detects Vite: command `npm run build` and folder `dist`.
 4. Turn on Vercel Authentication for production and previews. Friends enter with a shareable link. The free plan gives [one per account](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/sharable-links): give everybody the same one.
-5. In phase 14, add the two environment variables and redeploy.
+5. In phase 15, add the two environment variables and redeploy.
 6. In Supabase, set the production address as the site URL. Test Google sign-in there, because every preview has another address.
 7. From then on each branch has its own preview and `main` is production.
 
@@ -915,7 +937,7 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 5. Boss room: doors close, 2 s intro with the name that any key skips, big health bar with a mark at 50 %.
 6. The ten formations and the eighteen type patterns, two phases each.
 7. Phase change at 50 %: pause, cleanup, invulnerable, visible change.
-8. Victory: slow motion, heal 30 %, guaranteed ally, exit. After floor 5, the win screen.
+8. Victory: slow motion, heal 25 %, guaranteed ally, exit. After floor 5, the win screen.
 9. Statuses on bosses: half slow, no stun, no push.
 10. Test room: any boss on any floor, start in phase 2, immortal player.
 11. Wiki tab "Jefes" with the patterns.
@@ -984,7 +1006,7 @@ Rules: core never imports Phaser or content, a new structure, piece or environme
 
 #### 12B. Ten floors and difficulty
 
-1. Ten floors in `src/content/floors/` (see [Difficulty: cap and budget](#difficulty-cap-and-budget)).
+1. Ten floors in `src/content/floors/` (see [Difficulty: floors and levels](#difficulty-floors-and-levels)), with cap and budget until phase 14.
 2. 3 to 12 enemies per room, 8 alive at most, waves, leftover budget as a reinforced enemy.
 3. Combat roles; mixed waves from floor 3.
 4. Quiet, normal and intense rooms; never two intense neighbors.
@@ -1029,7 +1051,36 @@ Rules: the result is saved before the animation starts, so closing or reloading 
 
 **Done when:** a friend spends a coin without reading anything, understands what happened, and the result survives a reload in the middle of the animation.
 
-### Phase 14. Accounts
+### Phase 14. Levels, double bosses and evolution
+
+**Goal:** the team grows during the run, and stones make it evolve.
+
+#### 14A. Levels, balance and double bosses
+
+1. One set of formulas by level for every creature in `core/combat/stats.js` (see [From rating to gameplay](#from-rating-to-gameplay)).
+2. Enemies are easier only through behavior: warnings, pauses and a limit of attackers at once.
+3. Experience, cap and catching up in `core/run/experience.js` (see [Levels and experience](#levels-and-experience)). **Key check:** a cleared floor gives exactly its share.
+4. Room levels, evolved and final forms by level, 5 enemies alive at most.
+5. Allies join at the level of their room.
+6. Level tag above every creature, "MÁX" in the team panel, experience bars and level-up feedback.
+7. A boss on every floor and two at once from floor 5, with the director and the survivor. **Key check:** two bosses never share a type, and none repeats in a run.
+8. `npm run balance-table` prints the tables; `npm run simulate` only compares one change with another, because a person dodges far better than the simulator.
+9. Save version 5: collection, coins and stats are kept, and an unfinished run from before levels is closed with a message.
+
+**Done when:** a full run feels fair from level 1 to 100 and every defeat has a clear cause.
+
+#### 14B. Stones, evolution and wiki
+
+1. Evolution data in `pokemon.json` and 18 stones in `content/stones` (see [Stones and evolution](#stones-and-evolution)).
+2. Stone drops, run bag, bag screen, comparison and confirmation.
+3. Skippable evolution animation, saved before it starts. The new form joins the collection.
+4. Wiki: evolution line with stones, _Piedras_ tab and stats by level with a slider.
+5. Stone icon in the team panel and the ally card.
+6. Statistics: highest level, evolutions, stones found and most evolved.
+
+**Done when:** a stone, an evolution and a reload in the middle of the animation all leave the run right.
+
+### Phase 15. Accounts
 
 **Goal:** a collection and a run that follow you across devices.
 
@@ -1042,7 +1093,7 @@ Rules: the result is saved before the animation starts, so closing or reloading 
 
 **Done when:** you start on the PC and continue in another browser.
 
-### Phase 15. Launch
+### Phase 16. Launch
 
 **Goal:** your friends playing it for real.
 
@@ -1059,7 +1110,7 @@ In this order, which goes from less to more work:
 
 1. **Berries:** healing and short upgrades dropped by enemies.
 2. **Equippable items:** one per Pokémon, with effects connected to the combat announcements.
-3. **Evolution stones and a daily challenge** with the same seed for everybody.
+3. **A daily challenge** with the same seed for everybody.
 4. **More dungeons**, each with its own floors and legendaries.
 
 ## Skills

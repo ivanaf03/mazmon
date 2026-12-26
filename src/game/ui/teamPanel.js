@@ -1,14 +1,19 @@
+import { stoneKeyFor } from '../assets/stones.js';
+import { fitText } from './fitText.js';
 import { fillTemplate } from './format.js';
-import { COLORS, FILLS, TEXT_STYLES } from './theme.js';
+import { COLORS, DURATIONS, FILLS, TEXT_STYLES } from './theme.js';
 import { typeFillOf } from './typeChip.js';
 
-const SLOT = { width: 52, height: 55, gap: 1 };
+const SLOT = { width: 68, height: 56, gap: 1 };
 const PORTRAIT = { size: 24, scale: 0.6, inset: 2, top: 2 };
 const INFO_X = 28;
-const ROWS = { key: 12, name: 25, health: 36, bar: 50, stripes: 4 };
-const BAR = { width: 48, height: 3 };
-const STRIPE = { width: 11, height: 3 };
-const NAME_WIDTH = 48;
+const ROWS = { key: 12, name: 24, health: 34, bar: 49, experience: 53, stripes: 4 };
+const BAR = { width: 64, height: 3 };
+const EXPERIENCE_HEIGHT = 2;
+const STONE = { x: 21, y: 8, scale: 0.5 };
+const LEVEL_BLINK = { alpha: 0.2, repeat: 3 };
+const STRIPE = { width: 18, height: 3 };
+const NAME_WIDTH = 66;
 const MAX_TYPES = 2;
 const FRAME = { alpha: 0.75, lineWidth: 1 };
 const DEFEATED = FILLS.team.defeated;
@@ -42,19 +47,18 @@ function createSlot(scene, x, y) {
       .rectangle(left, y + ROWS.bar, BAR.width, BAR.height, FILLS.barTrack)
       .setOrigin(0),
     bar: scene.add.rectangle(left, y + ROWS.bar, BAR.width, BAR.height, FILLS.barFill).setOrigin(0),
+    experience: scene.add
+      .rectangle(left, y + ROWS.experience, BAR.width, EXPERIENCE_HEIGHT, FILLS.lantern.core)
+      .setOrigin(0),
     name: scene.add.text(left, y + ROWS.name, '', TEXT_STYLES.body),
+    level: scene.add.text(infoX, y + ROWS.key, '', TEXT_STYLES.chip),
+    stone: scene.add
+      .image(x + STONE.x, y + STONE.y, EMPTY_TEXTURE)
+      .setOrigin(0.5)
+      .setScale(STONE.scale),
     key: scene.add.text(left, y + ROWS.key, '', TEXT_STYLES.chip),
   };
-  return { parts, stripes, pokemonId: null };
-}
-
-const ELLIPSIS = '.';
-
-function fitText(label, value, maxWidth) {
-  label.setText(value);
-  for (let length = value.length - 1; label.width > maxWidth && length > 0; length -= 1) {
-    label.setText(`${value.slice(0, length)}${ELLIPSIS}`);
-  }
+  return { parts, stripes, pokemonId: null, shownLevel: null };
 }
 
 function setSlotVisible(slot, visible) {
@@ -68,6 +72,11 @@ function paintStripes(slot, pokemon, typeChart) {
     stripe.setVisible(Boolean(type));
     if (type) stripe.setFillStyle(typeFillOf(typeChart, type));
   });
+}
+
+function paintStone({ stone }, stoneType) {
+  stone.setVisible(stoneType !== null);
+  if (stoneType !== null) stone.setTexture(stoneKeyFor(stoneType));
 }
 
 function paintDefeated(slot, defeated) {
@@ -94,12 +103,33 @@ export function createTeamPanel(scene, config) {
     });
   }
 
+  function blinkLevel({ level }) {
+    scene.tweens.killTweensOf(level);
+    scene.tweens.add({
+      targets: level,
+      alpha: { from: LEVEL_BLINK.alpha, to: FULL },
+      duration: DURATIONS.fast,
+      repeat: LEVEL_BLINK.repeat,
+    });
+  }
+
+  function drawLevel(slot, member, isSameCreature) {
+    const { level, experience } = slot.parts;
+    level
+      .setText(member.isMaxLevel ? text.maxLevel : fillTemplate(text.slotLevel, member))
+      .setColor(member.isMaxLevel ? COLORS.highlight : COLORS.text);
+    experience.setScale(member.experience, 1);
+    if (isSameCreature && member.level > slot.shownLevel) blinkLevel(slot.parts);
+    slot.shownLevel = member.level;
+  }
+
   function drawMember(slot, member, index) {
     const pokemon = pokedex.getPokemon(member.pokemonId);
     const isLeader = index === view.leader;
     const { frame, key, health, bar, name } = slot.parts;
+    const isSameCreature = slot.pokemonId === pokemon.id;
     setSlotVisible(slot, true);
-    if (slot.pokemonId !== pokemon.id) {
+    if (!isSameCreature) {
       slot.pokemonId = pokemon.id;
       showPortrait(slot, pokemon);
     }
@@ -110,6 +140,8 @@ export function createTeamPanel(scene, config) {
     health.setText(fillTemplate(text.slotHealth, member));
     bar.setScale(member.max > 0 ? member.current / member.max : 0, 1);
     fitText(name, pokemon.name, NAME_WIDTH);
+    drawLevel(slot, member, isSameCreature);
+    paintStone(slot.parts, member.stoneType);
     paintStripes(slot, pokemon, pokedex.typeChart);
     paintDefeated(slot, member.defeated);
   }

@@ -1,14 +1,12 @@
 {
   "id": 6,
   "rooms": 10,
-  "enemyCap": 55,
-  "budget": 212,
-  "damageCap": 83,
+  "levels": { "first": 50, "last": 58, "boss": 60 },
   "environment": "volcano",
   "boss": {
-    "healthMultiplier": 1.1,
-    "waitMultiplier": 0.86,
-    "damageMultiplier": 0.9
+    "count": 2,
+    "healthMultiplier": 6.5,
+    "waitMultiplier": 0.86
   },
   "news": ["strongerBoss"]
 }

@@ -42,7 +42,7 @@ export function createStatusTextures(scene, colors) {
   }
 }
 
-export function createStatusIcons(scene, { spacing, offsetY }) {
+export function createStatusIcons(scene, { spacing, gap }) {
   const images = new Map(
     STATUS_IDS.map((statusId) => [
       statusId,
@@ -61,7 +61,7 @@ export function createStatusIcons(scene, { spacing, offsetY }) {
     shown.forEach((statusId, index) => {
       images
         .get(statusId)
-        .setPosition(startX + index * spacing, actor.y - offsetY)
+        .setPosition(startX + index * spacing, actor.headY() - gap)
         .setVisible(true);
     });
   }

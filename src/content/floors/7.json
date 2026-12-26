@@ -1,14 +1,12 @@
 {
   "id": 7,
   "rooms": 11,
-  "enemyCap": 60,
-  "budget": 246,
-  "damageCap": 95,
+  "levels": { "first": 60, "last": 68, "boss": 70 },
   "environment": "swamp",
   "boss": {
-    "healthMultiplier": 1.25,
-    "waitMultiplier": 0.83,
-    "damageMultiplier": 0.95
+    "count": 2,
+    "healthMultiplier": 7,
+    "waitMultiplier": 0.83
   },
   "news": ["moreHazards"]
 }

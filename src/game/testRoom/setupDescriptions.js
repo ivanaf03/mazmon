@@ -43,10 +43,10 @@ export function createSetupDescriptions({ pokedex, text, roomLayout }) {
       .join(DOOR_SEPARATOR);
   }
 
-  function boss(setup) {
-    if (setup.bossId === null) return roomText.noBoss;
-    const entry = pokedex.getPokemon(setup.bossId);
-    const { floors } = pokedex.getBoss(setup.bossId);
+  function boss(bossId) {
+    if (bossId === null) return roomText.noBoss;
+    const entry = pokedex.getPokemon(bossId);
+    const { floors } = pokedex.getBoss(bossId);
     return fillTemplate(roomText.bossDescription, {
       number: entry.id,
       name: entry.name,

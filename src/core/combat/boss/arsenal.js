@@ -15,7 +15,12 @@ function patternsIn(patternSet, phase) {
   return patternSet.patterns.filter((pattern) => pattern.phases[phase]);
 }
 
-export function bossAttackList(patternSets, phase, weights) {
+function isLargePattern(pattern, phase, largeFormations) {
+  if (isCopyPattern(pattern)) return pattern.phases[phase].source === COPY_SOURCES.cycle;
+  return largeFormations.includes(pattern.formation);
+}
+
+export function bossAttackList(patternSets, phase, { attackWeights: weights, pair }) {
   return patternSets.flatMap((patternSet) => {
     const { type } = patternSet;
     const available = patternsIn(patternSet, phase);
@@ -26,8 +31,15 @@ export function bossAttackList(patternSets, phase, weights) {
       pattern,
       weight: weights.pattern / available.length,
       repeats: isCopyPattern(pattern),
+      isLarge: isLargePattern(pattern, phase, pair.largeFormations),
     }));
-    const move = { id: `${type}:move`, kind: ATTACK_KINDS.move, type, weight: weights.move };
+    const move = {
+      id: `${type}:move`,
+      kind: ATTACK_KINDS.move,
+      type,
+      weight: weights.move,
+      isLarge: false,
+    };
     return [...patterns, move];
   });
 }
@@ -62,7 +74,7 @@ function preparePattern({ type, pattern }, phase, context) {
     });
     const plan = planAttack(pattern, {
       phase,
-      slowdown: context.rules.attackSlowdown[phase],
+      slowdown: context.slowdown,
       situation: context.situation,
     });
     return { plan, attack, followsLeader: false };

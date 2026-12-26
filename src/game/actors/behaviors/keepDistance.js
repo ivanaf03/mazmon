@@ -1,8 +1,7 @@
 import { angleBetween, directionBetween } from '../../../core/movement/direction.js';
 import { feetOf } from '../../rooms/navigator.js';
+import { STILL, atPace } from './pace.js';
 import { createReachCheck } from './reach.js';
-
-const STILL = Object.freeze({ x: 0, y: 0 });
 
 function spacingMove(actor, target, distance, { preferred, tolerance }) {
   const toward = directionBetween(actor, target);
@@ -14,14 +13,18 @@ function spacingMove(actor, target, distance, { preferred, tolerance }) {
 export function keepDistance(target, plan, spacing) {
   const checkReach = createReachCheck(target, plan);
   const [primaryRule] = plan.rules;
+
+  function moveOf(actor, distance) {
+    if (plan.navigator.hasClearShot(actor, target, primaryRule))
+      return spacingMove(actor, target, distance, spacing);
+    return plan.navigator.moveToward(feetOf(actor), feetOf(target), actor.movementMode);
+  }
+
   return {
     decide(actor) {
       const { distance, attacks } = checkReach(actor);
-      const hasClearShot = plan.navigator.hasClearShot(actor, target, primaryRule);
       return {
-        move: hasClearShot
-          ? spacingMove(actor, target, distance, spacing)
-          : plan.navigator.moveToward(feetOf(actor), feetOf(target), actor.movementMode),
+        move: atPace(moveOf(actor, distance), spacing.walkPace),
         faceAngle: angleBetween(actor, target),
         aim: target,
         attacks,

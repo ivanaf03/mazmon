@@ -1,6 +1,6 @@
 import { roomFrameOf } from '../rooms/roomFrame.js';
 import { drawMinimap, minimapSize } from './minimap.js';
-import { DURATIONS, HUD_BADGE, TEXT_STYLES } from './theme.js';
+import { DURATIONS, FILLS, HUD_BADGE, SPACING, TEXT_STYLES } from './theme.js';
 
 const TOP_RIGHT = [1, 0];
 const LABEL_HEIGHT = 14;
@@ -24,23 +24,36 @@ export function coinAnchor(layout, grid) {
 }
 
 export function createFloorBadge(scene, layout) {
-  const label = scene.add.text(0, 0, '', TEXT_STYLES.chip).setOrigin(...TOP_RIGHT);
+  const plate = scene.add
+    .rectangle(0, 0, 1, 1, FILLS.plate.color, FILLS.plate.alpha)
+    .setOrigin(...TOP_RIGHT);
+  const label = scene.add.text(0, 0, '', TEXT_STYLES.body).setOrigin(...TOP_RIGHT);
   const minimap = scene.add.graphics();
-  const coins = scene.add.text(0, 0, '', TEXT_STYLES.chip).setOrigin(...TOP_RIGHT);
-  const parts = [label, minimap, coins];
+  const coins = scene.add.text(0, 0, '', TEXT_STYLES.body).setOrigin(...TOP_RIGHT);
+  const parts = [plate, label, minimap, coins];
   let covered = false;
+  let minimapWidth = 0;
+
+  function fitPlate() {
+    const width = Math.max(label.width, minimapWidth, coins.width) + SPACING.small * 2;
+    plate.setPosition(label.x + SPACING.small, label.y);
+    plate.setSize(width, coins.y + coins.height - label.y);
+  }
 
   function draw(room, title) {
     const area = floorBadgeArea(layout, room.grid);
     const right = area.x + area.width;
     label.setPosition(right, area.y).setText(title);
     const size = minimapSize(room.grid);
+    minimapWidth = size.width;
     drawMinimap(minimap, room, { x: right - size.width, y: area.y + LABEL_HEIGHT });
     coins.setPosition(right, area.y + area.height + COIN_OFFSET);
+    fitPlate();
   }
 
   function showCoins(text) {
     coins.setText(text);
+    fitPlate();
   }
 
   function setCovered(next) {

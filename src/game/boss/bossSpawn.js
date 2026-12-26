@@ -2,11 +2,9 @@ import { adaptStatusForBoss, createBossCombatant } from '../../core/combat/boss/
 import { namedSpawnPosition } from '../rooms/placement.js';
 import { nobodyDashes } from '../combat/roomSpawns.js';
 import { spawnFighter } from '../combat/spawn.js';
-import { arenaOf, pointAwayFrom, shiftArena } from '../../core/combat/boss/arena.js';
+import { arenaOf, clampToArena, pointAwayFrom, shiftArena } from '../../core/combat/boss/arena.js';
 import { distanceBetween } from '../../core/combat/geometry.js';
 import { bossBehavior } from './bossBehavior.js';
-
-const BOSS_COOLDOWN_MULTIPLIER = 1;
 
 function startingHealth(combatant, { startInSecondPhase, threshold }) {
   if (!startInSecondPhase) return combatant;
@@ -14,17 +12,24 @@ function startingHealth(combatant, { startInSecondPhase, threshold }) {
   return { ...combatant, health: { ...combatant.health, current } };
 }
 
-function spawnPoint({ balance, room, layout, player, roll }) {
-  const { teleport, arenaMargin } = balance.boss;
+function sharedPoint({ balance, room, layout, player, roll }, arena) {
+  const { playerDistance, attempts } = balance.boss.teleport;
   const { x, y } = player.actor;
   const usual = namedSpawnPosition(room, {
     name: layout.spawnNames.boss,
     feet: balance.actor.feet,
   });
-  if (distanceBetween(usual, { x, y }) >= teleport.playerDistance) return usual;
+  if (distanceBetween(usual, { x, y }) >= playerDistance) return usual;
+  return pointAwayFrom({ avoid: { x, y }, minimumDistance: playerDistance, arena, attempts }, roll);
+}
+
+function seatedPoint(context) {
+  const { balance, room, seat } = context;
+  const { arenaMargin, pair } = balance.boss;
   const arena = shiftArena(arenaOf(room.model, arenaMargin), room.toWorld({ x: 0, y: 0 }));
-  const { playerDistance: minimumDistance, attempts } = teleport;
-  return pointAwayFrom({ avoid: { x, y }, minimumDistance, arena, attempts }, roll);
+  const { x, y } = sharedPoint(context, arena);
+  const fromMiddle = seat.index - (seat.count - 1) / 2;
+  return clampToArena({ x: x + fromMiddle * 2 * pair.spawnOffset, y }, arena);
 }
 
 function bossSpec(opponent, context) {
@@ -32,10 +37,10 @@ function bossSpec(opponent, context) {
   const rules = balance.boss;
   return {
     pokemon: opponent.pokemon,
+    level: opponent.level,
     team: 'enemy',
-    position: spawnPoint(context),
+    position: seatedPoint(context),
     behaviorFor: () => bossBehavior(player.actor, rules.roam),
-    cooldownMultiplier: BOSS_COOLDOWN_MULTIPLIER,
     knockback: null,
     aimsLive: false,
     warns: false,
@@ -46,22 +51,19 @@ function bossSpec(opponent, context) {
 }
 
 export function spawnBoss(scene, context) {
-  const { opponent, balance, pokedex, fighters, looks, room, player, onContact } = context;
+  const { opponent, balance, fighters, room, player, onContact } = context;
+  const { pokemon, level, tuning } = opponent;
   const boss = spawnFighter(scene, bossSpec(opponent, context), {
-    balance,
-    pokedex,
-    fighters,
-    looks,
+    ...context,
     hazard: room.hazard,
   });
-  const combatant = createBossCombatant(opponent.pokemon, {
-    healthMultiplier: opponent.tuning.healthMultiplier,
-    formulas: balance.formulas,
-    boss: balance.boss,
-  });
-  const startInSecondPhase = Boolean(opponent.startInSecondPhase);
+  const combatant = createBossCombatant(
+    pokemon,
+    { level, healthMultiplier: tuning.healthMultiplier },
+    balance.formulas,
+  );
   boss.combatant = startingHealth(combatant, {
-    startInSecondPhase,
+    startInSecondPhase: Boolean(opponent.startInSecondPhase),
     threshold: balance.boss.phaseThreshold,
   });
   boss.actor.setCollideWorldBounds(true).setPushable(false);

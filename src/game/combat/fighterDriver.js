@@ -1,6 +1,6 @@
+import { createAttackTurns } from '../../core/combat/attackTurns.js';
 import { isStunned, speedMultiplierOf } from '../../core/combat/effects/statuses.js';
-
-const ENEMY_TEAM = 'enemy';
+import { distanceBetween } from '../../core/combat/geometry.js';
 
 function speedOf(fighter) {
   const { speed, statuses } = fighter.combatant;
@@ -8,30 +8,54 @@ function speedOf(fighter) {
   return speed * speedMultiplierOf(statuses);
 }
 
-export function createFighterDriver({ controller, clock, wakeMs }) {
+export function createFighterDriver({ controller, clock, enemyRules, leader }) {
+  const turns = createAttackTurns(enemyRules.turns);
   let awakeAt = null;
   const isAwake = () => awakeAt !== null && clock.now() >= awakeAt;
 
-  function drive(fighter, { now, delta }) {
-    const intent = fighter.actor.act(now, speedOf(fighter), delta);
-    if (fighter.aimsLive) fighter.aim = intent.aim;
-    const resting = fighter.team === ENEMY_TEAM && !isAwake();
-    intent.attacks.forEach((wanted, slotIndex) => {
-      if (wanted && !resting) controller.request(fighter, slotIndex, intent.aim, now);
+  function contenderOf(fighter) {
+    return {
+      id: fighter.id,
+      distance: distanceBetween(fighter.actor, leader().actor),
+      isBusy: Boolean(fighter.warning),
+    };
+  }
+
+  function shareTurns(fighters, now) {
+    const contenders = isAwake() ? fighters.filter(({ alive, warns }) => alive && warns) : [];
+    turns.update(contenders.map(contenderOf), now);
+  }
+
+  function mayAttack(fighter) {
+    return !fighter.warns || turns.has(fighter.id);
+  }
+
+  function attack(fighter, { attacks, aim }, now) {
+    const wasWarning = Boolean(fighter.warning);
+    attacks.forEach((wanted, slotIndex) => {
+      if (wanted && mayAttack(fighter)) controller.request(fighter, slotIndex, aim, now);
     });
     controller.update(fighter, now);
+    if (wasWarning && !fighter.warning) turns.finish(fighter.id, now);
+  }
+
+  function drive(fighter, { now, delta }) {
+    fighter.actor.charging = mayAttack(fighter);
+    const intent = fighter.actor.act(now, speedOf(fighter), delta);
+    if (fighter.aimsLive) fighter.aim = intent.aim;
+    attack(fighter, intent, now);
     if (!fighter.alive) return;
-    fighter.icons.update(fighter.actor, fighter.combatant.statuses);
-    fighter.healthBar.update(fighter.actor, fighter.combatant.health);
+    fighter.overhead.update(fighter.actor, fighter.combatant, leader().combatant.level);
   }
 
   return {
     isAwake,
     wake() {
-      awakeAt ??= clock.now() + wakeMs;
+      awakeAt ??= clock.now() + enemyRules.wakeMs;
     },
     update(fighters, delta) {
       const now = clock.now();
+      shareTurns(fighters, now);
       for (const fighter of fighters) {
         if (fighter.alive) drive(fighter, { now, delta });
       }

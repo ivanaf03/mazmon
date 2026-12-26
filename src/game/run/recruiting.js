@@ -48,12 +48,13 @@ export function createRecruiting(scene, context) {
 
   function open() {
     if (!encounter.isNear(squad.fighter.actor)) return;
-    const member = newMember(pokemon, balance.formulas);
+    const member = newMember(pokemon, flow.roomLevel(), balance.formulas);
     scene.scene.pause();
     scene.scene.launch(RECRUIT_CARD_SCENE, {
       pokemonId: pokemon.id,
-      newcomerHealth: member.health,
+      newcomer: member,
       team: squad.team(),
+      bag: flow.bag(),
       returnTo: scene.scene.key,
       onClose: (decision) => decide(decision, member),
     });

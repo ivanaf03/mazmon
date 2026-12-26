@@ -6,7 +6,7 @@ argument-hint: [boss or type]
 
 Boss requested: $ARGUMENTS
 
-Design reference: `docs/guide.md`, "Bosses" and "Difficulty: cap and budget".
+Design reference: `docs/guide.md`, "Bosses" and "Difficulty: floors and levels".
 
 ## Model
 
@@ -16,13 +16,15 @@ Design reference: `docs/guide.md`, "Bosses" and "Difficulty: cap and budget".
 - `linger` in the settings of a pattern leaves its areas on the floor for a while (lava, ice, acid). Only some formations accept it: see the schema.
 - Every type also gives the boss a scaled version of the type's move (`balance.boss.move`), announced only by the charge animation, like enemy moves. A boss's attacks are its types' patterns plus its types' moves.
 - A boss is one file in `src/content/bosses`: `pokemonId`, `floors` and optional per-phase `waitMs` and `moveSpeedRatio`. `npm run make-bosses` writes or updates the `floors` of every file from the tiers in `balance.boss.floorTiers` (type and stat sum). Floors that share a pool take a seeded shuffle without repeats, weakest first. The Pokémon's own record never holds boss attacks.
-- Every floor ends in a legendary, picked by `core/dungeon/finale.js` from the seed. A floor file with `finalBoss` adds a second fight in the same room after the first: floor 10 is a random legendary and then Arceus. The fight uses the scene's `boss` channel.
-- Health: normal enemy × 15 × the floor's `boss.healthMultiplier`; waits × `boss.waitMultiplier`; damage × `boss.damageMultiplier`, with no other floor bonus, and never more than 35 % of a health bar per hit.
+- Every floor ends in `boss.count` legendaries, drafted for the whole run by `core/dungeon/finale.js` from the seed: one on floors 1 to 4, two at once on floors 5 to 10. No boss repeats in a run and two that fight together never share a type. `finalBoss` in a floor file fixes one of them: floor 10 is a random legendary with Arceus. The fight uses the scene's `boss` channel.
+- Stats: the same formulas as every creature (`core/combat/stats.js`) at the floor's `levels.boss`. Health × the floor's `boss.healthMultiplier`, waits × `boss.waitMultiplier`, and never more than 35 % of a health bar per hit.
+- Two bosses: `core/combat/boss/director.js` decides who may launch. Formations in `balance.boss.pair.largeFormations` never overlap, launches are `launchGapMs` apart, and a pattern that leaves no safe spot waits. Each hits at `pair.powerScale`. When one falls the other heals `survivor.healRatio`, moves and attacks × `survivor.speedMultiplier` and changes color.
 
 ## What to touch
 
 - New boss with existing types: only a file in `content/bosses`.
 - Retune a type: only its file in `content/bossPatterns`.
+- New large formation: add its id to `balance.boss.pair.largeFormations` so two bosses never launch it together.
 - New formation: a file in `core/combat/boss/formations` with `plan` and `isEscapable`, its settings in `bossFormationSchema.js`, registered in `formations/index.js`. Ask before adding one.
 
 ## Requirements
@@ -34,14 +36,14 @@ Design reference: `docs/guide.md`, "Bosses" and "Difficulty: cap and budget".
 - Never the same attack twice in a row (`balance.boss.maxRepeats`), except the Normal copy.
 - Timed effects update with `delta` and are cleaned up when the boss or the team falls.
 - Slow at half strength on bosses, no stun, paralysis, stagger or push. Boss patterns never use stun, paralyze, stagger or chain on the player.
-- The boss summons `balance.boss.summons.count` (2) wild Pokémon next to itself after `firstDelayMs` (4 s) and then every `intervalMs` (10 s) × the floor's `boss.waitMultiplier`, up to `maxAlive` (5). They use the summons' own `healthMultiplier` and `cooldownMultiplier`, weaker than room enemies. The pool comes from `core/combat/boss/summons.js`: the floor's enemies that share a type with the boss, or any of them. Summons flee when the boss falls.
+- A boss that fights alone summons `balance.boss.summons.count` (2) wild Pokémon next to itself after `firstDelayMs` (4 s) and then every `intervalMs` (10 s) × the floor's `boss.waitMultiplier`, up to `maxAlive` (5). They have the level of the floor's rooms and give no experience. The pool comes from `core/combat/boss/summons.js`: the floor's enemies that share a type with the boss, or any of them. Summons flee when the boss falls.
 - Entrance (`game/boss/bossIntro.js`): letterbox bars, the boss as a silhouette, then a banner in the type color with a shake and a flash. Phase 2 shows a rage notice.
-- On defeat: slow motion with bursts around the boss, a victory banner, heal the team 30 %, one guaranteed ally with the usual rarity roll, the exit hole opens. If the team falls, slow motion and a defeat banner before the end screen.
+- On defeat: slow motion with bursts around the boss, a victory banner, heal the team 25 %, one guaranteed ally with the usual rarity roll, the exit hole opens. If the team falls, slow motion and a defeat banner before the end screen.
 
 ## Check
 
 1. The fight can be lost and the cause is always readable.
 2. No boss attack appears in a recruited legendary's move list.
 3. Health, waits and damage on every floor follow the floor files and `balance.boss`.
-4. Try it in the test room: any boss, any floor, phase 2, immortal player.
+4. Try it in the test room: any boss, a second one, any floor and level, phase 2, immortal player.
 5. Run `npm run lint`.

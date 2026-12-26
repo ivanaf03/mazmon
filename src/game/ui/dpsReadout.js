@@ -9,7 +9,7 @@ const TOP_RIGHT = [1, 0];
 export function createDpsReadout(scene, { events, position, template, windowMs }) {
   let meter = createDpsMeter(windowMs);
   const label = scene.add
-    .text(position.x, position.y, '', TEXT_STYLES.chip)
+    .text(position.x, position.y, '', TEXT_STYLES.plate)
     .setOrigin(...TOP_RIGHT)
     .setDepth(HUD_DEPTH);
 

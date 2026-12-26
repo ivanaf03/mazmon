@@ -8,12 +8,14 @@ import { goTo } from '../ui/sceneTransition.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 import { showCreaturesTab } from '../stats/creaturesTab.js';
+import { showProgressTab } from '../stats/progressTab.js';
 import { showHistoryTab } from '../stats/historyTab.js';
 import { showSummaryTab } from '../stats/summaryTab.js';
 import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 
 const TABS = [
   { key: 'summary', show: showSummaryTab },
+  { key: 'progress', show: showProgressTab },
   { key: 'creatures', show: showCreaturesTab },
   { key: 'history', show: showHistoryTab },
 ];

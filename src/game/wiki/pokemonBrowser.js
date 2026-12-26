@@ -12,7 +12,9 @@ export const BROWSER_LAYOUT = Object.freeze({
   grid: { x: 4, y: 50, columns: 6, rows: 5, cellSize: 44 },
   detail: { x: 276, y: 50, width: 200, height: 194 },
 });
+const SPACE = ' ';
 const ARROW_PREFIX = 'Arrow';
+const LEVEL_STEP = { small: 1, large: 10 };
 
 function isArrow(event) {
   return event?.key?.startsWith(ARROW_PREFIX) ?? false;
@@ -28,6 +30,9 @@ export function createPokemonBrowser(scene, config) {
     typeChart: pokedex.typeChart,
     chances: createChanceTable(pokedex.allPokemon(), balance.recruit.rarityWeights),
     isKnown,
+    formulas: balance.formulas,
+    maxLevel: config.maxLevel,
+    onEvolution: config.onEvolution,
     loadOptions: { typeChart: pokedex.typeChart, fallbackSize: balance.actor.fallbackSpriteSize },
   });
   const grid = createWikiGrid(scene, {
@@ -60,13 +65,18 @@ export function createPokemonBrowser(scene, config) {
   const navigate = (delta) => (event) => {
     if (!filterBar.isTyping() || isArrow(event)) grid.moveSelection(delta);
   };
+  const changeLevel = (direction) => (event) =>
+    detail.changeLevel(direction * (event?.shiftKey ? LEVEL_STEP.small : LEVEL_STEP.large));
   const stopNavigation = listenNavigation(scene.input.keyboard, {
+    pageUp: changeLevel(1),
+    pageDown: changeLevel(-1),
     up: navigate(-columns),
     down: navigate(columns),
     left: navigate(-1),
     right: navigate(1),
-    confirm: () => {
-      if (selected) config.onConfirm?.(selected);
+    confirm: (event) => {
+      const isTypingSpace = filterBar.isTyping() && event?.key === SPACE;
+      if (selected && !isTypingSpace) config.onConfirm?.(selected);
     },
   });
   const onWheel = (pointer, currentlyOver, deltaX, deltaY) => grid.scrollBy(Math.sign(deltaY));

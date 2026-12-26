@@ -21,7 +21,7 @@ export function createHealthBar(scene, { config, team }) {
 
   function update(actor, health) {
     const x = Math.round(actor.x - width / 2);
-    const y = Math.round(actor.y - config.offsetY);
+    const y = Math.round(actor.headY() - config.gap);
     const ratio = health.max > 0 ? health.current / health.max : 0;
     track.setPosition(x, y).setVisible(true);
     fill

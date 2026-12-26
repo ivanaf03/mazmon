@@ -7,6 +7,11 @@ export const SOUND_EVENTS = Object.freeze({
   bossWarning: 'bossWarning',
   victory: 'victory',
   defeat: 'defeat',
+  levelUp: 'levelUp',
+  stoneFound: 'stoneFound',
+  evolutionStart: 'evolutionStart',
+  evolutionPulse: 'evolutionPulse',
+  evolutionDone: 'evolutionDone',
 });
 
 export const MUSIC_TRACKS = Object.freeze({ menu: 'menu', boss: 'boss' });

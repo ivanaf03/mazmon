@@ -5,6 +5,7 @@ import { goTo } from '../ui/sceneTransition.js';
 import { BROWSER_LAYOUT, createPokemonBrowser } from '../wiki/pokemonBrowser.js';
 import { addWikiTabs } from '../wiki/tabs.js';
 import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
+import { WIKI_EVOLUTION_SCENE } from './WikiEvolution.js';
 
 const WIKI_BROWSER_LAYOUT = {
   ...BROWSER_LAYOUT,
@@ -16,15 +17,25 @@ export class Wiki extends Phaser.Scene {
     super('Wiki');
   }
 
+  init(data) {
+    this.pokemonId = data?.pokemonId ?? null;
+  }
+
   create() {
     const text = this.registry.get('text');
     const pokedex = this.registry.get('pokedex');
     const collection = this.registry.get('collection');
     addWikiTabs(this, { ...WIKI_LAYOUT.tabs, text, current: 'pokemon' });
+    const balance = this.registry.get('balance');
+    const openEvolution = (pokemon) => goTo(this, WIKI_EVOLUTION_SCENE, { pokemonId: pokemon.id });
     const browser = createPokemonBrowser(this, {
       text,
       pokedex,
-      balance: this.registry.get('balance'),
+      balance,
+      maxLevel: balance.experience.maxLevel,
+      initialId: this.pokemonId,
+      onConfirm: openEvolution,
+      onEvolution: openEvolution,
       entries: pokedex.allPokemon(),
       isKnown: (pokemon) => has(collection, pokemon.id),
       layout: WIKI_BROWSER_LAYOUT,

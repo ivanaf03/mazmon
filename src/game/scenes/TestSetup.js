@@ -13,11 +13,11 @@ import { TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
 const LAYOUT = {
-  titleY: 18,
-  startY: 236,
+  titleY: 16,
+  startY: 242,
   startWidth: 120,
   helpY: 266,
-  panel: { x: 6, y: 36, width: 468, height: 186 },
+  panel: { x: 6, y: 28, width: 468, height: 202 },
   back: { x: 4, y: 2, origin: [0, 0] },
 };
 const PICKER_SCENE = 'PokemonPicker';
@@ -63,6 +63,7 @@ export class TestSetup extends Phaser.Scene {
     return setupRowDefinitions({
       text: this.text.testRoom,
       maxEnemies: this.balance.testRoom.maxEnemies,
+      maxLevel: this.balance.experience.maxLevel,
       choices: setupChoices(pokedex),
       describe: createSetupDescriptions({
         pokedex,

@@ -11,9 +11,20 @@ const NAVIGATION_KEYS = {
   nextTab: ['TAB'],
   interact: ['E'],
   help: ['H'],
+  bag: ['TAB'],
+  pageUp: ['PAGE_UP'],
+  pageDown: ['PAGE_DOWN'],
 };
 
-const SINGLE_PRESS_INTENTS = new Set(['confirm', 'back', 'restart', 'nextTab', 'interact', 'help']);
+const SINGLE_PRESS_INTENTS = new Set([
+  'confirm',
+  'back',
+  'restart',
+  'nextTab',
+  'interact',
+  'help',
+  'bag',
+]);
 
 const SLOT_KEYS = [
   ['ONE', 'NUMPAD_ONE'],

@@ -54,8 +54,7 @@ export function splitIntoWaves(enemies, { roleOf, waveCount }) {
   const counts = countRoles(enemies, roleOf);
   const order = (pokemon) => -counts.get(roleOf(pokemon));
   const sorted = [...enemies].sort(
-    (first, second) =>
-      order(first) - order(second) || roleOf(first).localeCompare(roleOf(second)),
+    (first, second) => order(first) - order(second) || roleOf(first).localeCompare(roleOf(second)),
   );
   const waves = Array.from({ length: waveCount }, () => []);
   sorted.forEach((pokemon, index) => waves[index % waveCount].push(pokemon));
