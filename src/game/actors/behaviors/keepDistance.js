@@ -21,7 +21,7 @@ export function keepDistance(target, plan, spacing) {
       return {
         move: hasClearShot
           ? spacingMove(actor, target, distance, spacing)
-          : plan.navigator.moveToward(feetOf(actor), feetOf(target)),
+          : plan.navigator.moveToward(feetOf(actor), feetOf(target), actor.movementMode),
         faceAngle: angleBetween(actor, target),
         aim: target,
         attacks,

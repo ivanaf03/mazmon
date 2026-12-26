@@ -1,46 +1,189 @@
 {
   "type": "fire",
-  "name": "Onda ígnea",
-  "formation": "ring",
-  "power": 13,
-  "effects": [
+  "name": "Infierno",
+  "patterns": [
     {
-      "id": "burn",
-      "durationMs": 3000,
-      "tickMs": 500,
-      "power": 2
-    }
-  ],
-  "description": {
-    "first": "Un anillo de fuego crece desde el jefe con una sola abertura. Quema.",
-    "second": "Dos anillos seguidos con la abertura en sitios distintos."
-  },
-  "phases": {
-    "first": {
-      "waves": 2,
-      "intervalMs": 1500,
-      "warnMs": 800,
-      "count": 1,
-      "spacingMs": 0,
-      "speed": 110,
-      "thickness": 18,
-      "innerRadius": 16,
-      "maxRadius": 220,
-      "gapDegrees": 50,
-      "gapShiftDegrees": 0
+      "id": "wave",
+      "name": "Onda ígnea",
+      "description": "Anillos de fuego con una sola abertura. Queman.",
+      "formation": "ring",
+      "power": 12,
+      "effects": [
+        {
+          "id": "burn",
+          "durationMs": 3000,
+          "tickMs": 600,
+          "power": 3
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1500,
+          "warnMs": 750,
+          "count": 1,
+          "spacingMs": 0,
+          "speed": 115,
+          "thickness": 18,
+          "innerRadius": 16,
+          "maxRadius": 240,
+          "gapDegrees": 50,
+          "gapShiftDegrees": 0
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 1700,
+          "warnMs": 650,
+          "count": 3,
+          "spacingMs": 520,
+          "speed": 125,
+          "thickness": 18,
+          "innerRadius": 16,
+          "maxRadius": 260,
+          "gapDegrees": 50,
+          "gapShiftDegrees": 38
+        }
+      }
     },
-    "second": {
-      "waves": 2,
-      "intervalMs": 1500,
-      "warnMs": 700,
-      "count": 2,
-      "spacingMs": 550,
-      "speed": 120,
-      "thickness": 18,
-      "innerRadius": 16,
-      "maxRadius": 220,
-      "gapDegrees": 50,
-      "gapShiftDegrees": 35
+    {
+      "id": "lava",
+      "name": "Charcos de lava",
+      "description": "Charcos de lava que se quedan en el suelo y queman a quien los pisa.",
+      "formation": "scatter",
+      "power": 11,
+      "effects": [
+        {
+          "id": "burn",
+          "durationMs": 2000,
+          "tickMs": 600,
+          "power": 3
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1100,
+          "warnMs": 850,
+          "layout": "random",
+          "count": 6,
+          "radius": 26,
+          "linger": {
+            "durationMs": 4000,
+            "tickMs": 500,
+            "power": 3,
+            "effects": [
+              {
+                "id": "burn",
+                "durationMs": 1500,
+                "tickMs": 600,
+                "power": 3
+              }
+            ]
+          }
+        },
+        "second": {
+          "waves": 3,
+          "intervalMs": 850,
+          "warnMs": 700,
+          "layout": "random",
+          "count": 7,
+          "radius": 28,
+          "linger": {
+            "durationMs": 5000,
+            "tickMs": 500,
+            "power": 3,
+            "effects": [
+              {
+                "id": "burn",
+                "durationMs": 1800,
+                "tickMs": 600,
+                "power": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "meteors",
+      "name": "Lluvia de meteoros",
+      "description": "Meteoros que caen donde estás y dejan brasas.",
+      "formation": "trail",
+      "power": 12,
+      "effects": [
+        {
+          "id": "burn",
+          "durationMs": 2000,
+          "tickMs": 600,
+          "power": 3
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 6,
+          "intervalMs": 480,
+          "warnMs": 750,
+          "radius": 24,
+          "linger": {
+            "durationMs": 1200,
+            "tickMs": 400,
+            "power": 2,
+            "effects": []
+          }
+        },
+        "second": {
+          "waves": 11,
+          "intervalMs": 330,
+          "warnMs": 600,
+          "radius": 24,
+          "linger": {
+            "durationMs": 1500,
+            "tickMs": 400,
+            "power": 2,
+            "effects": []
+          }
+        }
+      }
+    },
+    {
+      "id": "charge",
+      "name": "Embestida ardiente",
+      "description": "Carga hacia ti y deja un rastro de fuego que corta la sala.",
+      "formation": "dash",
+      "power": 14,
+      "effects": [
+        {
+          "id": "burn",
+          "durationMs": 2000,
+          "tickMs": 600,
+          "power": 3
+        }
+      ],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 4,
+          "intervalMs": 900,
+          "warnMs": 650,
+          "width": 30,
+          "impactRadius": 36,
+          "maxLength": 320,
+          "dashMs": 220,
+          "linger": {
+            "durationMs": 3200,
+            "tickMs": 500,
+            "power": 3,
+            "effects": [
+              {
+                "id": "burn",
+                "durationMs": 1500,
+                "tickMs": 600,
+                "power": 3
+              }
+            ]
+          }
+        }
+      }
     }
-  }
+  ]
 }

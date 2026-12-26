@@ -2,5 +2,6 @@
   "id": "garden",
   "name": "Jardín",
   "tileset": "tilesets/garden.png",
-  "music": "meadow"
+  "music": "meadow",
+  "hazard": "water"
 }

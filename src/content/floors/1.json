@@ -2,9 +2,13 @@
   "id": 1,
   "rooms": 8,
   "enemyCap": 30,
-  "budget": 80,
+  "budget": 74,
   "damageCap": 35,
   "environment": "meadow",
-  "finale": "guardian",
-  "news": ["guardian"]
+  "boss": {
+    "healthMultiplier": 0.4,
+    "waitMultiplier": 1.2,
+    "damageMultiplier": 0.55
+  },
+  "news": ["boss", "crossing"]
 }

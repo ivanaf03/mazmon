@@ -3,10 +3,24 @@
   "name": "Pistola Agua",
   "type": "water",
   "shape": "stream",
-  "power": 3,
-  "cooldownMs": 650,
-  "range": 140,
+  "power": 2.2,
+  "cooldownMs": 1100,
+  "range": 215,
   "obstacles": "block",
-  "effects": [{ "id": "push", "speed": 90, "durationMs": 80 }],
-  "settings": { "speed": 300, "radius": 2, "droplets": 6, "durationMs": 300 }
+  "impact": 0.08,
+  "expectedHits": 13,
+  "effects": [
+    {
+      "id": "push",
+      "speed": 60,
+      "durationMs": 20
+    }
+  ],
+  "settings": {
+    "speed": 300,
+    "radius": 2,
+    "spreadDegrees": 12,
+    "droplets": 16,
+    "durationMs": 850
+  }
 }

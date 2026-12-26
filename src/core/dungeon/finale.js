@@ -1,6 +1,5 @@
-import { pickWeighted, shuffle } from '../random/pick.js';
+import { shuffle } from '../random/pick.js';
 import { createRandom } from '../random/rng.js';
-import { averageRating } from './rating.js';
 
 const BOSS_CHANNEL = 'bosses';
 
@@ -8,9 +7,9 @@ function statSumOf(pokemon) {
   return Object.values(pokemon.base).reduce((sum, value) => sum + value, 0);
 }
 
-export function pickBoss({ seed, floor, bosses, pokemonOf }) {
+export function pickBoss({ seed, floor, bosses, pokemonOf, finalBossId = null }) {
   const pool = bosses
-    .filter((boss) => boss.floors.includes(floor))
+    .filter((boss) => boss.floors.includes(floor) && boss.pokemonId !== finalBossId)
     .sort((first, second) => first.pokemonId - second.pokemonId);
   const sharing = [...new Set(pool.flatMap((boss) => boss.floors))].sort((a, b) => a - b);
   const roll = createRandom(seed).channel(`${BOSS_CHANNEL}/${sharing.join('-')}`);
@@ -21,25 +20,4 @@ export function pickBoss({ seed, floor, bosses, pokemonOf }) {
         statSumOf(pokemonOf(first.pokemonId)) - statSumOf(pokemonOf(second.pokemonId)),
     );
   return order[sharing.indexOf(floor)].pokemonId;
-}
-
-function strongest(candidates, share) {
-  const sorted = [...candidates].sort(
-    (first, second) => averageRating(second) - averageRating(first),
-  );
-  return sorted.slice(0, Math.max(1, Math.ceil(sorted.length * share)));
-}
-
-export function pickGuardian(candidates, rules, roll) {
-  const guardian = pickWeighted(strongest(candidates, rules.topShare), () => 1, roll);
-  const kin = candidates.filter(
-    (pokemon) =>
-      pokemon !== guardian && pokemon.types.some((type) => guardian.types.includes(type)),
-  );
-  const helperPool = kin.length > 0 ? kin : candidates;
-  const helpers = Array.from(
-    { length: rules.helpers },
-    () => pickWeighted(helperPool, () => 1, roll).id,
-  );
-  return { pokemonId: guardian.id, type: guardian.types[0], helpers };
 }

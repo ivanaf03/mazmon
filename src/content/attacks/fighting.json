@@ -1,12 +1,20 @@
 {
-  "id": "karateChop",
-  "name": "Golpe Kárate",
+  "id": "machPunch",
+  "name": "Ultrapuño",
   "type": "fighting",
-  "shape": "melee",
-  "power": 22,
-  "cooldownMs": 600,
-  "range": 30,
+  "shape": "dash",
+  "power": 19,
+  "cooldownMs": 700,
+  "range": 84,
   "obstacles": "block",
-  "effects": [{ "id": "stun", "durationMs": 350 }],
-  "settings": { "arcDegrees": 110 }
+  "effects": [
+    {
+      "id": "stun",
+      "durationMs": 300
+    }
+  ],
+  "settings": {
+    "radius": 18,
+    "durationMs": 170
+  }
 }

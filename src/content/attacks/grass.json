@@ -3,9 +3,16 @@
   "name": "Hoja Afilada",
   "type": "grass",
   "shape": "projectile",
-  "power": 5,
-  "cooldownMs": 480,
+  "power": 3.9,
+  "cooldownMs": 570,
   "range": 210,
   "obstacles": "block",
-  "settings": { "speed": 240, "radius": 3, "count": 3, "spreadDegrees": 24 }
+  "impact": 0.35,
+  "expectedHits": 3.6,
+  "settings": {
+    "speed": 240,
+    "radius": 3,
+    "count": 5,
+    "spreadDegrees": 44
+  }
 }

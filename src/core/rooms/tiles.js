@@ -1,4 +1,7 @@
+import { MOVEMENT_MODES } from '../movement/movementMode.js';
+
 export const EMPTY_PIECE = -1;
+const PASS_RULE = 'pass';
 
 export function isInside(room, x, y) {
   return x >= 0 && y >= 0 && x < room.width && y < room.height;
@@ -17,17 +20,26 @@ export function isSolid(room, layer, x, y) {
   return propertiesAt(room, layer, x, y).collides === true;
 }
 
-export function isWalkable(room, x, y) {
+function isPerimeter({ rules: { interior } }, x, y) {
+  return x < interior.left || x > interior.right || y < interior.top || y > interior.bottom;
+}
+
+const BLOCKING_LAYERS = {
+  [MOVEMENT_MODES.ground]: ({ rules }) => rules.tileLayers,
+  [MOVEMENT_MODES.swim]: ({ rules }) => rules.attackLayers,
+  [MOVEMENT_MODES.phase]: ({ rules }, x, y) =>
+    isPerimeter({ rules }, x, y) ? rules.tileLayers : [],
+};
+
+export function isWalkable(room, x, y, mode = MOVEMENT_MODES.ground) {
   if (!isInside(room, x, y)) return false;
-  return room.rules.tileLayers.every((layer) => !isSolid(room, layer, x, y));
+  return BLOCKING_LAYERS[mode](room, x, y).every((layer) => !isSolid(room, layer, x, y));
 }
 
 export function stopsAttack(room, x, y, rule) {
   if (!isInside(room, x, y)) return true;
-  const { attackLayers, outerLayer } = room.rules;
-  return attackLayers.some(
-    (layer) => isSolid(room, layer, x, y) && (layer === outerLayer || rule !== 'pass'),
-  );
+  if (rule === PASS_RULE && !isPerimeter(room, x, y)) return false;
+  return room.rules.attackLayers.some((layer) => isSolid(room, layer, x, y));
 }
 
 export function isOuterSolid(room, x, y) {

@@ -2,9 +2,13 @@
   "id": 5,
   "rooms": 10,
   "enemyCap": 50,
-  "budget": 205,
+  "budget": 180,
   "damageCap": 72,
   "environment": "snow",
-  "finale": "guardian",
+  "boss": {
+    "healthMultiplier": 0.95,
+    "waitMultiplier": 0.9,
+    "damageMultiplier": 0.85
+  },
   "news": ["tighterRooms"]
 }

@@ -47,7 +47,11 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius }) {
         });
     },
     shots(graphics, entry) {
-      const marks = { ...entry.area, length: visuals.shotMarkLength, innerRadius: hurtRadius };
+      const marks = {
+        launches: entry.area,
+        length: visuals.shotMarkLength,
+        innerRadius: hurtRadius,
+      };
       drawShotMarks(graphics, marks, {
         color: entry.color,
         alpha: visuals.outlineAlpha,
@@ -96,8 +100,8 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius }) {
     zone: (area, color, durationMs) => show(MARK_KINDS.zone, { area, color, durationMs }),
     wave: (ring, color, { motion, durationMs }) =>
       show(MARK_KINDS.wave, { area: ring, color, durationMs, motion }),
-    shots: (origin, angles, { color, durationMs }) =>
-      show(MARK_KINDS.shots, { area: { origin, angles }, color, durationMs }),
+    shots: (launches, { color, durationMs }) =>
+      show(MARK_KINDS.shots, { area: launches, color, durationMs }),
     update,
     clear: () => entries.filter((entry) => entry.remainingMs > 0).forEach(hide),
   };

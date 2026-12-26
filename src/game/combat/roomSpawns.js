@@ -7,8 +7,8 @@ import { spawnFighter } from './spawn.js';
 const UNSCALED = 1;
 
 function fighterContext(context) {
-  const { balance, pokedex, fighters, looks } = context;
-  return { balance, pokedex, fighters, looks };
+  const { balance, pokedex, fighters, looks, room } = context;
+  return { balance, pokedex, fighters, looks, hazard: room.hazard };
 }
 
 function spawnPlayer(scene, context) {
@@ -50,18 +50,22 @@ export function enemySpec(context, { position, entry }, target) {
   };
 }
 
+export function nobodyDashes(first, second) {
+  return !first.dashing && !second.dashing;
+}
+
 export function connectEnemies(scene, context, { enemies, player }) {
   const { room } = context;
   const enemyActors = scene.add.group(enemies.map((fighter) => fighter.actor));
   enemies.forEach((fighter) => fighter.actor.setCollideWorldBounds(true));
   room.collideWith(enemyActors);
   scene.physics.add.collider(enemyActors);
-  scene.physics.add.collider(player.actor, enemyActors, (playerActor, enemyActor) =>
+  const onContact = (playerActor, enemyActor) =>
     context.onContact(
       context.fighters.get(enemyActor.fighterId),
       context.fighters.get(playerActor.fighterId),
-    ),
-  );
+    );
+  scene.physics.add.collider(player.actor, enemyActors, onContact, nobodyDashes);
   return enemyActors;
 }
 

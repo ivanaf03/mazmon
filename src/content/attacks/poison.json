@@ -2,14 +2,19 @@
   "id": "sludgeBomb",
   "name": "Bomba Lodo",
   "type": "poison",
-  "shape": "area",
-  "power": 10,
-  "cooldownMs": 900,
+  "shape": "lob",
+  "power": 7,
+  "cooldownMs": 950,
   "range": 190,
   "obstacles": "block",
   "settings": {
-    "origin": "target",
-    "radius": 22,
-    "zone": { "durationMs": 2000, "tickMs": 500, "power": 3 }
+    "radius": 28,
+    "flightMs": 450,
+    "arcHeight": 30,
+    "zone": {
+      "durationMs": 2400,
+      "tickMs": 400,
+      "power": 3
+    }
   }
 }

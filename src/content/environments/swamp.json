@@ -2,5 +2,6 @@
   "id": "swamp",
   "name": "Ciénaga",
   "tileset": "tilesets/swamp.png",
-  "music": "forest"
+  "music": "forest",
+  "hazard": "water"
 }

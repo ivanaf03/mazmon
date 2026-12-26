@@ -1,39 +1,149 @@
 {
   "type": "poison",
   "name": "Lodo tóxico",
-  "formation": "scatter",
-  "power": 10,
-  "effects": [],
-  "description": {
-    "first": "Charcos de lodo que estallan y siguen haciendo daño unos segundos.",
-    "second": "Más charcos y duran más: el suelo libre se va reduciendo."
-  },
-  "phases": {
-    "first": {
-      "waves": 2,
-      "intervalMs": 1100,
-      "warnMs": 850,
-      "layout": "random",
-      "count": 6,
-      "radius": 26,
-      "linger": {
-        "durationMs": 2500,
-        "tickMs": 500,
-        "power": 4
+  "patterns": [
+    {
+      "id": "sludge",
+      "name": "Charcos de lodo",
+      "description": "Charcos que estallan y siguen envenenando el suelo unos segundos.",
+      "formation": "scatter",
+      "power": 10,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1100,
+          "warnMs": 850,
+          "layout": "random",
+          "count": 6,
+          "radius": 26,
+          "linger": {
+            "durationMs": 3000,
+            "tickMs": 500,
+            "power": 4,
+            "effects": []
+          }
+        },
+        "second": {
+          "waves": 3,
+          "intervalMs": 850,
+          "warnMs": 700,
+          "layout": "random",
+          "count": 7,
+          "radius": 28,
+          "linger": {
+            "durationMs": 3600,
+            "tickMs": 500,
+            "power": 4,
+            "effects": []
+          }
+        }
       }
     },
-    "second": {
-      "waves": 3,
-      "intervalMs": 900,
-      "warnMs": 750,
-      "layout": "random",
-      "count": 7,
-      "radius": 28,
-      "linger": {
-        "durationMs": 3000,
-        "tickMs": 500,
-        "power": 4
+    {
+      "id": "rivers",
+      "name": "Ríos de ácido",
+      "description": "Ríos de ácido avanzan desde el jefe y se quedan en el suelo.",
+      "formation": "creep",
+      "power": 10,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 1000,
+          "warnMs": 650,
+          "lines": 3,
+          "length": 11,
+          "stepMs": 90,
+          "spacing": 26,
+          "radius": 18,
+          "spreadDegrees": 70,
+          "linger": {
+            "durationMs": 2600,
+            "tickMs": 500,
+            "power": 4,
+            "effects": []
+          }
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 1500,
+          "warnMs": 600,
+          "lines": 5,
+          "length": 12,
+          "stepMs": 75,
+          "spacing": 26,
+          "radius": 18,
+          "spreadDegrees": 360,
+          "linger": {
+            "durationMs": 3000,
+            "tickMs": 500,
+            "power": 4,
+            "effects": []
+          }
+        }
+      }
+    },
+    {
+      "id": "rain",
+      "name": "Lluvia corrosiva",
+      "description": "Gotas que caen sobre ti y dejan charcos: no vuelvas por donde has venido.",
+      "formation": "trail",
+      "power": 9,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 6,
+          "intervalMs": 480,
+          "warnMs": 700,
+          "radius": 20,
+          "linger": {
+            "durationMs": 2400,
+            "tickMs": 500,
+            "power": 3,
+            "effects": []
+          }
+        },
+        "second": {
+          "waves": 10,
+          "intervalMs": 360,
+          "warnMs": 600,
+          "radius": 20,
+          "linger": {
+            "durationMs": 3000,
+            "tickMs": 500,
+            "power": 3,
+            "effects": []
+          }
+        }
+      }
+    },
+    {
+      "id": "cloud",
+      "name": "Nube asfixiante",
+      "description": "Una nube se cierra a tu alrededor. Quédate en el centro limpio.",
+      "formation": "implosion",
+      "power": 11,
+      "effects": [],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 1,
+          "intervalMs": 4000,
+          "warnMs": 650,
+          "rings": 4,
+          "thickness": 30,
+          "safeRadius": 34,
+          "stepMs": 320,
+          "collapses": false,
+          "linger": {
+            "durationMs": 2200,
+            "tickMs": 500,
+            "power": 4,
+            "effects": []
+          }
+        }
       }
     }
-  }
+  ]
 }

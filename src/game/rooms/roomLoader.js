@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { assembleRoom } from '../../core/rooms/assembly.js';
 import { readTemplate } from '../../core/rooms/template.js';
-import { withPieces } from '../../core/rooms/tiles.js';
+import { isWalkable, withPieces } from '../../core/rooms/tiles.js';
 import { dressRoom } from './roomArt.js';
 import { roomFrameOf } from './roomFrame.js';
 import { applyPieces } from './tileChanges.js';
@@ -48,6 +48,10 @@ function applyAssembly(layers, tileset, changes) {
   );
 }
 
+function blocksActor(model, actor, tile) {
+  return !isWalkable(model, tile.x, tile.y, actor.movementMode);
+}
+
 export function createRoom(scene, { room, environment, layout, build, art }) {
   const keys = keysFor(room, environment);
   const map = scene.make.tilemap({ key: keys.map });
@@ -65,6 +69,7 @@ export function createRoom(scene, { room, environment, layout, build, art }) {
 
   const handle = {
     tones: null,
+    hazard: environment.hazard,
     get model() {
       return model;
     },
@@ -80,7 +85,8 @@ export function createRoom(scene, { room, environment, layout, build, art }) {
     },
     collideWith(target) {
       Object.values(layers).forEach((layer) => {
-        colliders.push(scene.physics.add.collider(target, layer));
+        const stops = (actor, tile) => blocksActor(model, actor, tile);
+        colliders.push(scene.physics.add.collider(target, layer, null, stops));
       });
     },
     destroy() {

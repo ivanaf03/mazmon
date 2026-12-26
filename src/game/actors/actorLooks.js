@@ -11,6 +11,7 @@ const OUTLINE_OFFSETS = [
 ];
 const BEHIND = 0.01;
 const ABOVE_FLOOR_SHADOWS = 1;
+const FULL_TURN = Math.PI * 2;
 
 function createOutlines(scene, actor, color) {
   return OUTLINE_OFFSETS.map(() =>
@@ -40,15 +41,26 @@ function dressActor(scene, actor, { config, outlineColor }) {
     .setDepth(ROOM_DEPTHS.shadows + ABOVE_FLOOR_SHADOWS);
   const feel = createMotionFeel(scene, actor, config);
   const saved = { x: 0, y: 0 };
+  const { hover } = config.motion;
+  let hovering = false;
+
+  function lift() {
+    if (!hovering) return 0;
+    const phase = (scene.time.now % hover.periodMs) / hover.periodMs;
+    return hover.height + Math.sin(phase * FULL_TURN) * hover.amplitude;
+  }
 
   function beforeRender() {
     saved.x = actor.x;
     saved.y = actor.y;
-    actor.setPosition(Math.round(actor.x), Math.round(actor.y));
+    const groundY = Math.round(actor.feetY());
+    actor.setPosition(Math.round(actor.x), Math.round(actor.y - lift()));
     const breath = feel.breath(scene.time.now);
-    actor.setScale(feel.pose.scaleX / breath, feel.pose.scaleY * breath).setRotation(feel.pose.tilt);
+    actor
+      .setScale(feel.pose.scaleX / breath, feel.pose.scaleY * breath)
+      .setRotation(feel.pose.tilt);
     outlines.forEach((outline, index) => syncOutline(outline, actor, OUTLINE_OFFSETS[index]));
-    shadow.setPosition(actor.x, actor.feetY()).setVisible(actor.visible);
+    shadow.setPosition(actor.x, groundY).setVisible(actor.visible);
   }
 
   function afterRender() {
@@ -63,6 +75,9 @@ function dressActor(scene, actor, { config, outlineColor }) {
     beforeRender,
     afterRender,
     placeAt,
+    setHovering(value) {
+      hovering = value;
+    },
     follow: feel.follow,
     react: feel.react,
     fall: feel.fall,

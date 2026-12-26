@@ -7,7 +7,6 @@ import {
   brokenTilesOf,
   clearRoom,
   countBoss,
-  countGuardian,
   claimCoin,
   hasCoinFrom,
   countDamage,
@@ -49,11 +48,10 @@ const FLOOR_INTRO_SCENE = 'FloorIntro';
 const OUTCOME_SOUNDS = { victory: SOUND_EVENTS.victory, defeat: SOUND_EVENTS.defeat };
 
 const FULL_PERCENT = 100;
-const FINALE_CLASSES = [ROOM_CLASSES.boss, ROOM_CLASSES.guardian];
 
 function finaleSides(plan, run, planned) {
   return Object.entries(planned.doors)
-    .filter(([, cell]) => FINALE_CLASSES.includes(roomOf(plan, cell).roomClass))
+    .filter(([, cell]) => roomOf(plan, cell).roomClass === ROOM_CLASSES.boss)
     .filter(([, cell]) => !isCleared(run, cell))
     .map(([side]) => side);
 }
@@ -93,7 +91,7 @@ export function createRunFlow(scene, context) {
   const brokenKeys = brokenTilesOf(run, cell);
   if (brokenKeys.length > 0)
     room.change(room.model.rules.breakableLayer, removalFromKeys(room.model, brokenKeys));
-  const exit = FINALE_CLASSES.includes(roomClass) ? placeExit(scene, room, layout) : null;
+  const exit = roomClass === ROOM_CLASSES.boss ? placeExit(scene, room, layout) : null;
   markFinaleDoors(scene, { room, layout, sides: finaleSides(plan, run, visit.planned) });
   if (!scene.scene.isActive(HUD_SCENE)) scene.scene.launch(HUD_SCENE);
   if (roomClass === ROOM_CLASSES.rest) rest();
@@ -134,7 +132,7 @@ export function createRunFlow(scene, context) {
   }
 
   function enter(squad) {
-    if (visit.enemies.length === 0 && !visit.boss) run = clearRoom(run, cell);
+    if (visit.enemies.length === 0 && visit.bosses.length === 0) run = clearRoom(run, cell);
     if (isCleared(run, cell)) exit?.show();
     saveRun();
     publishRoom();
@@ -215,9 +213,6 @@ export function createRunFlow(scene, context) {
     },
     countBoss: () => {
       run = countBoss(run);
-    },
-    countGuardian: () => {
-      run = countGuardian(run);
     },
     claimCoin: () => {
       if (hasCoinFrom(run, cell)) return false;

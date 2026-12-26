@@ -1,46 +1,172 @@
 {
   "type": "bug",
-  "name": "Enjambre",
-  "formation": "volley",
-  "power": 9,
-  "effects": [
+  "name": "Colmena",
+  "patterns": [
     {
-      "id": "heal",
-      "ratio": 0.5
-    }
-  ],
-  "description": {
-    "first": "Abanicos de insectos con un solo hueco. El jefe se cura con cada golpe.",
-    "second": "Cuatro abanicos más anchos y seguidos."
-  },
-  "phases": {
-    "first": {
-      "waves": 2,
-      "intervalMs": 1100,
-      "warnMs": 750,
-      "count": 13,
-      "spreadDegrees": 150,
-      "gapDegrees": 36,
-      "passesObstacles": false,
-      "shot": {
-        "speed": 120,
-        "radius": 4,
-        "range": 300
+      "id": "swarm",
+      "name": "Enjambre",
+      "description": "Abanicos de insectos con un hueco. El jefe se cura con cada golpe.",
+      "formation": "volley",
+      "power": 9,
+      "effects": [
+        {
+          "id": "heal",
+          "ratio": 0.5
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 900,
+          "warnMs": 700,
+          "count": 15,
+          "spreadDegrees": 160,
+          "gapDegrees": 36,
+          "passesObstacles": false,
+          "shot": {
+            "speed": 125,
+            "radius": 4,
+            "range": 320
+          }
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 640,
+          "warnMs": 580,
+          "count": 19,
+          "spreadDegrees": 200,
+          "gapDegrees": 34,
+          "passesObstacles": false,
+          "shot": {
+            "speed": 135,
+            "radius": 4,
+            "range": 320
+          }
+        }
       }
     },
-    "second": {
-      "waves": 4,
-      "intervalMs": 750,
-      "warnMs": 600,
-      "count": 15,
-      "spreadDegrees": 170,
-      "gapDegrees": 34,
-      "passesObstacles": false,
-      "shot": {
-        "speed": 125,
-        "radius": 4,
-        "range": 300
+    {
+      "id": "silk",
+      "name": "Redes de seda",
+      "description": "Teje redes por la sala. Pegan y apenas te dejan andar.",
+      "formation": "roamers",
+      "power": 9,
+      "effects": [
+        {
+          "id": "slow",
+          "durationMs": 1200,
+          "speedMultiplier": 0.6
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 5,
+          "intervalMs": 500,
+          "warnMs": 800,
+          "count": 4,
+          "radius": 26,
+          "stride": 60,
+          "homes": false,
+          "linger": {
+            "durationMs": 3500,
+            "tickMs": 300,
+            "power": 0,
+            "effects": [
+              {
+                "id": "slow",
+                "durationMs": 500,
+                "speedMultiplier": 0.5
+              }
+            ]
+          }
+        },
+        "second": {
+          "waves": 8,
+          "intervalMs": 420,
+          "warnMs": 650,
+          "count": 5,
+          "radius": 28,
+          "stride": 60,
+          "homes": false,
+          "linger": {
+            "durationMs": 4000,
+            "tickMs": 300,
+            "power": 0,
+            "effects": [
+              {
+                "id": "slow",
+                "durationMs": 500,
+                "speedMultiplier": 0.45
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "sting",
+      "name": "Aguijonazo",
+      "description": "Aparece a tu lado y pica en abanico.",
+      "formation": "ambush",
+      "power": 14,
+      "effects": [
+        {
+          "id": "heal",
+          "ratio": 0.5
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1500,
+          "warnMs": 720,
+          "landingRadius": 20,
+          "distance": 60,
+          "slashRange": 72,
+          "slashDegrees": 100
+        },
+        "second": {
+          "waves": 4,
+          "intervalMs": 1150,
+          "warnMs": 560,
+          "landingRadius": 20,
+          "distance": 60,
+          "slashRange": 58,
+          "slashDegrees": 120
+        }
+      }
+    },
+    {
+      "id": "cocoon",
+      "name": "Capullo",
+      "description": "Se encierra en un capullo y dispara. Rómpelo o saldrá curado.",
+      "formation": "cocoon",
+      "power": 9,
+      "effects": [
+        {
+          "id": "slow",
+          "durationMs": 1000,
+          "speedMultiplier": 0.75
+        }
+      ],
+      "phases": {
+        "first": null,
+        "second": {
+          "warnMs": 700,
+          "holdMs": 6000,
+          "shellRatio": 0.06,
+          "healRatio": 0.08,
+          "arms": 9,
+          "turnDegrees": 17,
+          "volleys": 10,
+          "volleyGapMs": 560,
+          "shot": {
+            "speed": 110,
+            "radius": 4,
+            "range": 320
+          }
+        }
       }
     }
-  }
+  ]
 }

@@ -6,7 +6,7 @@ import { loadDungeonContent } from './dungeon/content.js';
 const DEFAULT_SEED = '1';
 const DEFAULT_FLOOR = 1;
 const EMPTY_CELL = '.';
-const CELL_MARKS = { start: 'S', combat: 'C', rest: 'R', guardian: 'G', boss: 'B' };
+const CELL_MARKS = { start: 'S', combat: 'C', rest: 'R', boss: 'B' };
 
 function drawGrid(plan) {
   const marks = new Map(plan.rooms.map((room) => [room.cell, CELL_MARKS[room.roomClass]]));
@@ -29,9 +29,7 @@ function describeRoom(room, namesById) {
 }
 
 function finaleOf(plan, namesById) {
-  if (plan.boss !== null) return `boss ${namesById.get(plan.boss)}`;
-  const helpers = plan.guardian.helpers.map((id) => namesById.get(id)).join(', ');
-  return `guardian ${namesById.get(plan.guardian.pokemonId)} with ${helpers}`;
+  return `bosses ${plan.bosses.map((id) => namesById.get(id)).join(', ')}`;
 }
 
 const content = loadDungeonContent();

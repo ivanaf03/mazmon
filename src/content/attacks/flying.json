@@ -3,9 +3,21 @@
   "name": "Tornado",
   "type": "flying",
   "shape": "projectile",
-  "power": 8,
-  "cooldownMs": 320,
-  "range": 250,
-  "obstacles": "block",
-  "settings": { "speed": 230, "radius": 4, "pierce": 2 }
+  "power": 4.8,
+  "cooldownMs": 640,
+  "range": 190,
+  "obstacles": "pass",
+  "impact": 0.3,
+  "expectedHits": 2.5,
+  "settings": {
+    "speed": 130,
+    "radius": 5,
+    "endRadius": 14,
+    "pierce": 20,
+    "rehitMs": 260,
+    "pull": {
+      "radius": 46,
+      "speed": 55
+    }
+  }
 }

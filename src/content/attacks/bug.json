@@ -2,11 +2,23 @@
   "id": "leechLife",
   "name": "Chupavidas",
   "type": "bug",
-  "shape": "melee",
-  "power": 14,
-  "cooldownMs": 450,
-  "range": 30,
+  "shape": "projectile",
+  "power": 9,
+  "cooldownMs": 760,
+  "range": 150,
   "obstacles": "block",
-  "effects": [{ "id": "heal", "ratio": 0.3 }],
-  "settings": { "arcDegrees": 90 }
+  "impact": 0.7,
+  "expectedHits": 2,
+  "effects": [
+    {
+      "id": "heal",
+      "ratio": 0.22
+    }
+  ],
+  "settings": {
+    "speed": 300,
+    "radius": 4,
+    "pierce": 20,
+    "returns": true
+  }
 }

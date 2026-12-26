@@ -1,19 +1,22 @@
 {
   "type": "normal",
   "name": "Copia",
-  "formation": "copy",
-  "power": 12,
-  "effects": [],
-  "description": {
-    "first": "Copia el ataque principal de tu líder. Si cambias de Pokémon, copia al nuevo.",
-    "second": "Cambia de tipo cada 5 s y usa el patrón de ese tipo."
-  },
-  "phases": {
-    "first": {
-      "source": "leader"
-    },
-    "second": {
-      "source": "cycle"
+  "patterns": [
+    {
+      "id": "copy",
+      "name": "Copia",
+      "description": "Primero copia el ataque de tu líder. Después cambia de tipo cada 5 s y usa sus patrones.",
+      "formation": "copy",
+      "power": 12,
+      "effects": [],
+      "phases": {
+        "first": {
+          "source": "leader"
+        },
+        "second": {
+          "source": "cycle"
+        }
+      }
     }
-  }
+  ]
 }

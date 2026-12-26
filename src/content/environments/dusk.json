@@ -2,5 +2,6 @@
   "id": "dusk",
   "name": "Ocaso",
   "tileset": "tilesets/dusk.png",
-  "music": "shadow"
+  "music": "shadow",
+  "hazard": "pit"
 }

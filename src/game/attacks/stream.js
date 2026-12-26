@@ -1,19 +1,20 @@
+import Phaser from 'phaser';
 import { angleBetween } from '../../core/movement/direction.js';
 
-const STRAIGHT_FLIGHT = { pierce: 0, homingTurnRate: 0 };
+const CENTERED = 0.5;
 
-function dropletSettings(attack) {
-  const { speed, radius } = attack.settings;
-  return { ...STRAIGHT_FLIGHT, speed, radius };
+function dropletAngle(kit, { fighter, attack }) {
+  const spread = Phaser.Math.DegToRad(attack.settings.spreadDegrees);
+  return angleBetween(fighter.actor, fighter.aim) + (kit.roll() - CENTERED) * spread;
 }
 
-function emitDue(droplets, emission) {
+function emitDue(kit, droplets, emission) {
   const { fighter, attack } = emission;
   const { droplets: total, durationMs } = attack.settings;
   const intervalMs = durationMs / total;
   while (emission.emitted < total && emission.elapsedMs >= emission.emitted * intervalMs) {
     if (!fighter.alive) break;
-    droplets.launch(fighter, attack, angleBetween(fighter.actor, fighter.aim), emission.settings);
+    droplets.launch(fighter, attack, { angle: dropletAngle(kit, emission) });
     emission.emitted += 1;
   }
   emission.active = fighter.alive && emission.emitted < total;
@@ -28,22 +29,20 @@ export function createStreamShape(kit) {
     perform(fighter, attack) {
       const emission = emissions.find((candidate) => !candidate.active);
       if (!emission) return;
-      const settings = dropletSettings(attack);
       Object.assign(emission, {
         active: true,
         fighter,
         attack,
-        settings,
         emitted: 0,
         elapsedMs: 0,
       });
-      emitDue(droplets, emission);
+      emitDue(kit, droplets, emission);
     },
     update(delta) {
       for (const emission of emissions) {
         if (!emission.active) continue;
         emission.elapsedMs += delta;
-        emitDue(droplets, emission);
+        emitDue(kit, droplets, emission);
       }
       droplets.update(delta);
     },

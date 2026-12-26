@@ -2,9 +2,13 @@
   "id": 9,
   "rooms": 12,
   "enemyCap": 70,
-  "budget": 345,
+  "budget": 318,
   "damageCap": 100,
   "environment": "crypt",
-  "finale": "guardian",
+  "boss": {
+    "healthMultiplier": 1.55,
+    "waitMultiplier": 0.77,
+    "damageMultiplier": 1.05
+  },
   "news": ["bigWaves"]
 }

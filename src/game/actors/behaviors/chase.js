@@ -7,7 +7,7 @@ export function chase(target, plan) {
   return {
     decide(actor) {
       return {
-        move: plan.navigator.moveToward(feetOf(actor), feetOf(target)),
+        move: plan.navigator.moveToward(feetOf(actor), feetOf(target), actor.movementMode),
         faceAngle: angleBetween(actor, target),
         aim: target,
         attacks: checkReach(actor).attacks,

@@ -2,11 +2,14 @@
   "id": "nightSlash",
   "name": "Tajo Umbrío",
   "type": "dark",
-  "shape": "melee",
-  "power": 12,
-  "cooldownMs": 400,
-  "range": 30,
-  "obstacles": "block",
+  "shape": "shadowStep",
+  "power": 12.5,
+  "cooldownMs": 620,
+  "range": 90,
+  "obstacles": "pass",
   "critChance": 0.35,
-  "settings": { "arcDegrees": 120 }
+  "settings": {
+    "slashRange": 36,
+    "arcDegrees": 150
+  }
 }

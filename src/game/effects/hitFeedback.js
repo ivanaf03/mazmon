@@ -14,22 +14,23 @@ export function createHitFeedback(scene, { config, effects, now }) {
     if (target.shakesCamera) shakeCamera(scene, config.shakeMs, config.shakeIntensity);
   }
 
-  function showStrike(target, { damage, origin, color }) {
+  function recoil(target, origin, { scale, impact }) {
+    if (impact < config.minimumRecoilImpact) return;
+    if (target.knockback)
+      target.actor.knockBack(origin, scaledKnockback(target.knockback, scale * impact), now());
+    shakeIfPlayer(target);
+  }
+
+  function showStrike(target, { damage, origin, color, impact }) {
     const style = {
       ...config.matchups[damage.matchup],
       flashColor: FEEDBACK_COLORS.matchups[damage.matchup],
     };
     target.actor.flash(style);
-    if (target.knockback)
-      target.actor.knockBack(
-        origin,
-        scaledKnockback(target.knockback, style.knockbackScale),
-        now(),
-      );
+    recoil(target, origin, { scale: style.knockbackScale, impact });
     sparks(target.actor, { count: style.sparks, color });
     if (damage.critical)
       sparks(target.actor, { count: config.critical.sparks, color: FEEDBACK_COLORS.critical });
-    shakeIfPlayer(target);
   }
 
   function showContact(target, source) {

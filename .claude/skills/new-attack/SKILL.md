@@ -6,18 +6,20 @@ argument-hint: [move name]
 
 Attack requested: $ARGUMENTS
 
-The move table (type, move, shape, effect, environment) and the rules are in `docs/guide.md`, "Types and moves". The six shapes are projectile, stream, cone, melee, area and beam.
+The move table (type, move, shape, effect, environment) and the rules are in `docs/guide.md`, "Types and moves". The eight shapes are projectile, stream, lob, dash, fissure, shadowStep, wave and beam.
 
 ## First, classify
 
 - Shape and effect already exist: only a data file in `src/content/attacks/{type}.json`, validated by `src/content/attackSchema.js`. Do not touch code.
 - New effect: a file in `src/core/combat/effects` that declares its event (`fire`, `hit`, `hurt`, `kill`) and returns outcomes as plain data. Register it in `handlers.js`, add its fields to the effect union in `attackSchema.js` and, if its outcome is new, a handler in `src/game/combat/outcomes.js`.
-- New shape: a file in `src/game/attacks`. First ask whether combining the six current shapes is enough.
+- New shape: a file in `src/game/attacks`. First ask whether combining the eight current shapes is enough.
 - Boss attack: use `new-boss`. It lives in `src/content/bosses`, never in the Pokémon's record.
 
 ## Requirements
 
-- Every attack declares `obstacles`: `block` (stops at the first obstacle), `pass` (goes through obstacles) or `break` (removes the obstacle it hits, all four tiles of a large one, and stops). `break` is only valid for projectile, stream and beam. Melee, cone and area with `block` only hit foes with a clear line from their origin. Outer walls stop every attack, and water, lava and pits stop none.
+- Every attack declares `obstacles`: `block` (stops at the first obstacle), `pass` (goes through obstacles) or `break` (removes the obstacle it hits, all four tiles of a large one, and stops). `break` is only valid for projectile, stream and beam. Dash, lob, fissure and wave with `block` never hit through a solid obstacle. Outer walls stop every attack, and water, lava and pits stop none.
+- `impact` (0 to 1) scales the invulnerability a hit gives. Lower it when one use lands several small hits. `expectedHits` is how many hits of one use normally land: `dps-table`, the simulator and the boss version of the move read it.
+- Only Psychic homes (`homingTurnRate`). Each type keeps its own way of attacking: do not give two types the same one.
 - The same attack works for the player and for enemies.
 - Enemies wait `balance.enemy.warningMs` before attacking and only show the charge animation: no outline of the attack is drawn.
 - Power, cooldown and duration are data in `content`, with balance values in `balance.js`.

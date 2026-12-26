@@ -88,10 +88,10 @@ export function strokeArea(graphics, area, { color, alpha, lineWidth }) {
 
 export function drawShotMarks(
   graphics,
-  { origin, angles, length, innerRadius },
+  { launches, length, innerRadius },
   { color, alpha, lineWidth },
 ) {
-  const marks = angles.map((angle) => [
+  const marks = launches.map(({ origin, angle }) => [
     pointAt(origin, angle, innerRadius),
     pointAt(origin, angle, innerRadius + length),
   ]);

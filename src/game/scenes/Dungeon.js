@@ -6,13 +6,12 @@ import { createTeam } from '../../core/run/team.js';
 import { createInput, listenNavigation, listenSlotKeys } from '../../platform/input.js';
 import { createActorLooks } from '../actors/actorLooks.js';
 import { MUSIC_TRACKS, SOUND_EVENTS } from '../audio/soundEvents.js';
-import { createBossEncounter } from '../boss/bossEncounter.js';
+import { createBossSequence } from '../boss/bossSequence.js';
 import { createDungeonCombat } from '../combat/dungeonCombat.js';
 import { createFighterDriver } from '../combat/fighterDriver.js';
 import { spawnRoomFighters } from '../combat/roomSpawns.js';
 import { createWaveDirector } from '../combat/waveDirector.js';
 import { createEffectKit } from '../effects/effectKit.js';
-import { createGuardianEncounter } from '../guardian/guardianEncounter.js';
 import { watchDoors } from '../rooms/doorWatch.js';
 import { createNavigator, feetOf } from '../rooms/navigator.js';
 import { createRoom } from '../rooms/roomLoader.js';
@@ -63,8 +62,7 @@ export class Dungeon extends Phaser.Scene {
     this.dpsReadout = null;
     this.flow = null;
     this.recruiting = null;
-    this.bossEncounter = null;
-    this.guardianEncounter = null;
+    this.bosses = null;
     this.hints = null;
     this.badgeWatch = null;
     this.intro = false;
@@ -112,8 +110,7 @@ export class Dungeon extends Phaser.Scene {
     this.createLooks();
     this.createCombat();
     this.spawnFighters();
-    this.startBossEncounter();
-    this.startGuardianEncounter();
+    this.startBosses();
     this.createDoors();
     this.createInterface();
     this.flow?.enter(this.squad);
@@ -123,11 +120,7 @@ export class Dungeon extends Phaser.Scene {
     this.audio.playMusic(roomTrack(this.visit, MUSIC_TRACKS.boss));
     if (this.flow) this.startRunExtras();
     fadeInThenUnlock(this, this.balance.dungeon.transitionFadeMs);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.guardianEncounter?.end();
-      this.bossEncounter?.end();
-      this.combat.destroy();
-    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.combat.destroy());
   }
 
   get player() {
@@ -196,8 +189,7 @@ export class Dungeon extends Phaser.Scene {
     this.navigator.update(delta, feetOf(this.player.actor));
     this.attacks.update(delta);
     this.combat.update(delta);
-    this.bossEncounter?.update(delta);
-    this.guardianEncounter?.update();
+    this.bosses?.update(delta);
     this.driver.update(this.fighters.living(), delta);
     this.dpsReadout?.update(time);
     this.recruiting?.update(this.player.actor);
@@ -254,6 +246,8 @@ export class Dungeon extends Phaser.Scene {
       pokedex,
       balance,
       fighters,
+      hazard: this.room.hazard,
+      settle: this.terrain.settle,
       immortal: this.testRoom?.immortalPlayer ?? false,
     });
     this.squad.take(player);
@@ -265,49 +259,32 @@ export class Dungeon extends Phaser.Scene {
     });
   }
 
-  playIntro(encounter) {
-    this.intro = true;
-    encounter.start(() => {
-      this.intro = false;
+  startBosses() {
+    if (this.visit.bosses.length === 0) return;
+    this.bosses = createBossSequence(this, {
+      opponents: this.visit.bosses,
+      balance: this.balance,
+      pokedex: this.pokedex,
+      text: this.text,
+      fighters: this.fighters,
+      looks: this.looks,
+      effects: this.effects,
+      combat: this.combat,
+      attacks: this.attacks,
+      squad: this.squad,
+      room: this.room,
+      layout: this.roomLayout,
+      terrain: this.terrain,
+      roll: this.random.channel(BOSS_CHANNEL),
+      now: () => this.clock.now(),
+      audio: this.audio,
+      spawnContext: this.spawnContext,
+      onIntro: (playing) => {
+        this.intro = playing;
+        if (playing) this.player.actor.setVelocity(0, 0);
+      },
     });
-    return encounter;
-  }
-
-  startGuardianEncounter() {
-    if (!this.visit.guardian) return;
-    this.guardianEncounter = this.playIntro(
-      createGuardianEncounter(this, {
-        ...this.spawnContext,
-        squad: this.squad,
-        text: this.text,
-        audio: this.audio,
-      }),
-    );
-  }
-
-  startBossEncounter() {
-    if (!this.visit.boss) return;
-    this.bossEncounter = this.playIntro(
-      createBossEncounter(this, {
-        visit: this.visit,
-        balance: this.balance,
-        pokedex: this.pokedex,
-        text: this.text,
-        fighters: this.fighters,
-        looks: this.looks,
-        effects: this.effects,
-        combat: this.combat,
-        attacks: this.attacks,
-        squad: this.squad,
-        room: this.room,
-        layout: this.roomLayout,
-        terrain: this.terrain,
-        roll: this.random.channel(BOSS_CHANNEL),
-        now: () => this.clock.now(),
-        audio: this.audio,
-        spawnContext: this.spawnContext,
-      }),
-    );
+    this.bosses.startNext();
   }
 
   createDoors() {
@@ -368,12 +345,13 @@ export class Dungeon extends Phaser.Scene {
   }
 
   onDefeat(fighter) {
+    if (fighter.isDecoy) {
+      this.vanish(fighter);
+      return;
+    }
     const isLeader = fighter === this.player;
     if (isLeader && this.squad.sendNextIn(this.clock.now())) return;
-    this.effects.defeat(fighter.actor, this.colorOf(fighter.combatant.types[0]));
-    fighter.actor.defeat();
-    fighter.icons.hide();
-    fighter.healthBar.hide();
+    this.vanish(fighter);
     if (isLeader) {
       this.onPlayerDefeat();
       return;
@@ -384,11 +362,14 @@ export class Dungeon extends Phaser.Scene {
       this.onBossDefeat();
       return;
     }
-    if (fighter === this.guardianEncounter?.guardian) {
-      this.flow?.countGuardian();
-      this.guardianEncounter.defeat();
-    }
     this.onEnemyDefeat();
+  }
+
+  vanish(fighter) {
+    this.effects.defeat(fighter.actor, this.colorOf(fighter.combatant.types[0]));
+    fighter.actor.defeat();
+    fighter.icons.hide();
+    fighter.healthBar.hide();
   }
 
   onEnemyDefeat() {
@@ -403,19 +384,18 @@ export class Dungeon extends Phaser.Scene {
 
   onBossDefeat() {
     if (this.flow) grantCoins(this, { saves: this.saves, amount: this.balance.coins.coinsPerBoss });
-    this.audio.playMusic(this.visit.environment.music);
-    this.bossEncounter.defeat(() => {
+    if (!this.bosses.hasMore()) this.audio.playMusic(this.visit.environment.music);
+    this.bosses.defeatCurrent(() => {
       if (this.fighters.team(ENEMY_TEAM).length === 0) this.emitCleared();
     });
   }
 
   onPlayerDefeat() {
-    this.guardianEncounter?.end();
-    if (this.bossEncounter?.isFighting()) {
-      this.bossEncounter.triumph(() => this.closeDefeat());
+    if (this.bosses?.isFighting()) {
+      this.bosses.triumph(() => this.closeDefeat());
       return;
     }
-    this.bossEncounter?.end();
+    this.bosses?.end();
     this.closeDefeat();
   }
 

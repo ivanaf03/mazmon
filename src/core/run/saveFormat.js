@@ -60,7 +60,6 @@ const runSchema = z.object({
     defeated: count,
     recruited: count,
     bosses: count,
-    guardians: count,
     damageDealt: amount,
     damageTaken: amount,
   }),
@@ -96,7 +95,6 @@ const playerStatsSchema = z.object({
   defeated: count,
   recruited: count,
   bosses: count,
-  guardians: count,
   damageDealt: amount,
   damageTaken: amount,
   creatureUses: usesSchema,
@@ -120,8 +118,8 @@ function addRunCounters(saved) {
   };
 }
 
-function addGuardianStats(collection) {
-  return { ...collection, stats: { ...collection.stats, guardians: 0 } };
+function keepStats(collection) {
+  return collection;
 }
 
 function seedFromCollection(collection) {
@@ -144,7 +142,7 @@ function addReadabilitySettings(settings) {
 
 function closeFiveFloorRun(saved) {
   const { run } = saved;
-  return { legacyRun: { ...run, stats: { ...run.stats, guardians: 0 } } };
+  return { legacyRun: run };
 }
 
 function addCoinCells(saved) {
@@ -165,7 +163,7 @@ const FORMATS = {
         obtained: z.array(pokemonId),
       }),
     }),
-    migrations: [addPlayerStats, addGuardianStats, addWalletAndCapsule],
+    migrations: [addPlayerStats, keepStats, addWalletAndCapsule],
   },
   [SAVE_KINDS.run]: {
     version: 4,

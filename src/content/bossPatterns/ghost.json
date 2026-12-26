@@ -1,25 +1,130 @@
 {
   "type": "ghost",
   "name": "Pesadilla",
-  "formation": "trail",
-  "power": 12,
-  "effects": [],
-  "description": {
-    "first": "Círculos de sombra caen donde estás una y otra vez: no te pares.",
-    "second": "Más sombras y más seguidas."
-  },
-  "phases": {
-    "first": {
-      "waves": 5,
-      "intervalMs": 550,
-      "warnMs": 800,
-      "radius": 22
+  "patterns": [
+    {
+      "id": "shadows",
+      "name": "Sombras",
+      "description": "Sombras que caen donde estás una y otra vez: no te pares.",
+      "formation": "trail",
+      "power": 12,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 7,
+          "intervalMs": 460,
+          "warnMs": 700,
+          "radius": 24
+        },
+        "second": {
+          "waves": 13,
+          "intervalMs": 310,
+          "warnMs": 560,
+          "radius": 26
+        }
+      }
     },
-    "second": {
-      "waves": 8,
-      "intervalMs": 420,
-      "warnMs": 650,
-      "radius": 24
+    {
+      "id": "clones",
+      "name": "Falsos clones",
+      "description": "Aparece entre copias falsas que también disparan. Un golpe deshace las copias.",
+      "formation": "clones",
+      "power": 10,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 3500,
+          "warnMs": 800,
+          "decoys": 2,
+          "distance": 100,
+          "landingRadius": 20,
+          "arms": 6,
+          "turnDegrees": 20,
+          "volleys": 4,
+          "volleyGapMs": 600,
+          "shot": {
+            "speed": 110,
+            "radius": 4,
+            "range": 300
+          }
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 3900,
+          "warnMs": 700,
+          "decoys": 3,
+          "distance": 105,
+          "landingRadius": 20,
+          "arms": 7,
+          "turnDegrees": 17,
+          "volleys": 4,
+          "volleyGapMs": 560,
+          "shot": {
+            "speed": 120,
+            "radius": 4,
+            "range": 320
+          }
+        }
+      }
+    },
+    {
+      "id": "hands",
+      "name": "Manos del más allá",
+      "description": "Manos que salen del suelo y avanzan hacia ti desde el jefe.",
+      "formation": "creep",
+      "power": 12,
+      "effects": [
+        {
+          "id": "slow",
+          "durationMs": 900,
+          "speedMultiplier": 0.7
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 750,
+          "warnMs": 600,
+          "lines": 1,
+          "length": 16,
+          "stepMs": 70,
+          "spacing": 24,
+          "radius": 20,
+          "spreadDegrees": 0
+        },
+        "second": {
+          "waves": 4,
+          "intervalMs": 700,
+          "warnMs": 560,
+          "lines": 3,
+          "length": 16,
+          "stepMs": 60,
+          "spacing": 24,
+          "radius": 20,
+          "spreadDegrees": 80
+        }
+      }
+    },
+    {
+      "id": "haunt",
+      "name": "Acecho",
+      "description": "Desaparece y aparece a tu espalda varias veces seguidas.",
+      "formation": "ambush",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 5,
+          "intervalMs": 1080,
+          "warnMs": 540,
+          "landingRadius": 20,
+          "distance": 58,
+          "slashRange": 56,
+          "slashDegrees": 130
+        }
+      }
     }
-  }
+  ]
 }

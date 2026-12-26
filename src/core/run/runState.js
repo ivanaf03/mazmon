@@ -25,7 +25,7 @@ export function createRun({ seed, startCell, team }) {
     team,
     roster: team.members.map((member) => member.pokemonId),
     rolls: {},
-    stats: { defeated: 0, recruited: 0, bosses: 0, guardians: 0, damageDealt: 0, damageTaken: 0 },
+    stats: { defeated: 0, recruited: 0, bosses: 0, damageDealt: 0, damageTaken: 0 },
     elapsedMs: 0,
   };
 }
@@ -51,10 +51,6 @@ export function countRecruit(run, pokemonId) {
 
 export function countBoss(run) {
   return addToStats(run, { bosses: 1 });
-}
-
-export function countGuardian(run) {
-  return addToStats(run, { guardians: 1 });
 }
 
 export function countDamage(run, { dealt = 0, taken = 0 }) {

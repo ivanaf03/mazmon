@@ -36,7 +36,7 @@ export function speedMultiplierOf(statuses) {
 }
 
 export function isStunned(statuses) {
-  return Boolean(statuses.stun);
+  return Boolean(statuses.stun ?? statuses.paralyze);
 }
 
 export function incomingDamageModifiers(statuses) {

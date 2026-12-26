@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
 import { knockbackVelocity } from '../../core/combat/knockback.js';
-import { angleToFacing } from '../../core/movement/direction.js';
+import { MOVEMENT_MODES } from '../../core/movement/movementMode.js';
+import { angleToFacing, directionBetween } from '../../core/movement/direction.js';
 import { spriteDataFor } from '../assets/pokemonSprites.js';
 import { animationKey, resolveAction, totalDuration } from './animations.js';
 
 const MS_PER_SECOND = 1000;
+const NO_DRIFT = Object.freeze({ x: 0, y: 0 });
 
 export class Actor extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, { x, y, textureKey, behavior, feet, motion, looks, outlineColor = null }) {
@@ -17,6 +19,9 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
     this.topSpeed = 0;
     this.stunnedUntil = 0;
     this.baseTint = null;
+    this.movementMode = MOVEMENT_MODES.ground;
+    this.dashing = false;
+    this.drift = NO_DRIFT;
     this.body.setSize(feet.width, feet.height, false);
     this.become(textureKey);
     this.look = looks.dress(this, outlineColor);
@@ -48,6 +53,20 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
     this.body.setOffset((this.width - width) / 2, this.height / 2 + belowCenter - height / 2);
   }
 
+  setMovementMode(mode) {
+    this.movementMode = mode;
+    this.look.setHovering(mode === MOVEMENT_MODES.phase);
+  }
+
+  setDashing(dashing) {
+    this.dashing = dashing;
+  }
+
+  driftToward(point, speed) {
+    const direction = directionBetween(this, point);
+    this.drift = { x: direction.x * speed, y: direction.y * speed };
+  }
+
   act(now, speed, delta) {
     const intent = this.behavior.decide(this);
     if (now >= this.stunnedUntil) this.steer(intent.move, speed, delta);
@@ -63,7 +82,12 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
     const rampMs = moving ? this.motion.accelerationMs : this.motion.brakingMs;
     const maxChange = (this.topSpeed * delta) / rampMs;
     const { velocity } = this.body;
-    const change = { x: move.x * speed - velocity.x, y: move.y * speed - velocity.y };
+    const { drift } = this;
+    this.drift = NO_DRIFT;
+    const change = {
+      x: move.x * speed + drift.x - velocity.x,
+      y: move.y * speed + drift.y - velocity.y,
+    };
     const length = Math.hypot(change.x, change.y);
     const step = length <= maxChange ? 1 : maxChange / length;
     this.setVelocity(velocity.x + change.x * step, velocity.y + change.y * step);

@@ -2,5 +2,6 @@
   "id": "canyon",
   "name": "Cañón",
   "tileset": "tilesets/canyon.png",
-  "music": "cave"
+  "music": "cave",
+  "hazard": "pit"
 }

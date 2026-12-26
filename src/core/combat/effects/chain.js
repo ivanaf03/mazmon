@@ -3,7 +3,6 @@ import { COMBAT_EVENTS } from '../events.js';
 export const chain = {
   on: COMBAT_EVENTS.hit,
   apply(effect, hit) {
-    if (hit.chained) return [];
     return [
       {
         kind: 'chain',

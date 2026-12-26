@@ -1,10 +1,12 @@
-import { distanceBetween, pointAt, rotateToward } from '../../core/combat/geometry.js';
-import { angleBetween } from '../../core/movement/direction.js';
+import { distanceBetween, pointAt } from '../../core/combat/geometry.js';
 import { DEPTHS, FILLS } from '../ui/theme.js';
+import { fanAngles } from './fan.js';
+import { setVelocity, steerShot } from './flight.js';
 import { outlineShape } from './outline.js';
 
 const ABOVE_ACTORS_DEPTH = DEPTHS.projectiles;
 const MS_PER_SECOND = 1000;
+const BLOCK_RULE = 'block';
 const PLACEHOLDER_RADIUS = 1;
 const PLACEHOLDER_COLOR = FILLS.placeholder;
 
@@ -23,43 +25,16 @@ function createShot(scene, pool) {
     fighter: null,
     attack: null,
     settings: null,
+    radius: 0,
+    returning: false,
     angle: 0,
     traveled: 0,
     launchTile: null,
     sinceTrail: 0,
-    hitIds: new Set(),
+    hits: new Map(),
   };
   releaseShot(shot);
   return shot;
-}
-
-function setVelocity(shot) {
-  const { angle, settings } = shot.flight;
-  shot.body.setVelocity(Math.cos(angle) * settings.speed, Math.sin(angle) * settings.speed);
-}
-
-function nearestFoe(kit, shot) {
-  let nearest = null;
-  let nearestDistance = Infinity;
-  for (const foe of kit.foesOf(shot.flight.fighter)) {
-    if (!foe.alive || shot.flight.hitIds.has(foe.id)) continue;
-    const distance = distanceBetween(shot, foe.actor);
-    if (distance < nearestDistance) {
-      nearest = foe;
-      nearestDistance = distance;
-    }
-  }
-  return nearest;
-}
-
-function steer(kit, shot, delta) {
-  const { settings } = shot.flight;
-  if (settings.homingTurnRate === 0) return;
-  const target = nearestFoe(kit, shot);
-  if (!target) return;
-  const maxTurn = (settings.homingTurnRate * delta) / MS_PER_SECOND;
-  shot.flight.angle = rotateToward(shot.flight.angle, angleBetween(shot, target.actor), maxTurn);
-  setVelocity(shot);
 }
 
 function colorOf(kit, shot) {
@@ -79,18 +54,24 @@ function leaveTrail(kit, shot, delta) {
   kit.effects.trail({ x: shot.x, y: shot.y }, colorOf(kit, shot));
 }
 
+function canHit({ flight }, foe, now) {
+  if (!foe.alive) return false;
+  const lastHit = flight.hits.get(foe.id);
+  if (lastHit === undefined) return true;
+  return flight.settings.rehitMs !== undefined && now - lastHit >= flight.settings.rehitMs;
+}
+
 function checkHits(kit, shot) {
   const { flight } = shot;
-  const reach = kit.hurtRadius + flight.settings.radius;
+  const now = kit.now();
   for (const foe of kit.foesOf(flight.fighter)) {
-    if (!foe.alive || flight.hitIds.has(foe.id)) continue;
-    if (distanceBetween(shot, foe.actor) > reach) continue;
-    flight.hitIds.add(foe.id);
+    if (!canHit(shot, foe, now)) continue;
+    if (distanceBetween(shot, foe.actor) > kit.hurtRadius + flight.radius) continue;
+    flight.hits.set(foe.id, now);
     kit.strike(flight.fighter, foe, flight.attack, { x: shot.x, y: shot.y });
-    if (flight.hitIds.size > flight.settings.pierce) {
-      impact(kit, shot, kit.effectRules.burst.count);
-      return;
-    }
+    if (flight.hits.size <= flight.settings.pierce) continue;
+    impact(kit, shot, kit.effectRules.burst.count);
+    return;
   }
 }
 
@@ -100,6 +81,7 @@ function isSameTile(first, second) {
 
 function hitsTerrain(kit, shot) {
   const { flight } = shot;
+  if (flight.returning) return false;
   const tile = kit.terrain.tileAt(shot);
   if (isSameTile(flight.launchTile, tile)) return false;
   flight.launchTile = null;
@@ -109,64 +91,128 @@ function hitsTerrain(kit, shot) {
   return true;
 }
 
+function turnBack({ flight }) {
+  flight.returning = true;
+  flight.hits.clear();
+}
+
+function isHome(kit, shot) {
+  const { returning, fighter } = shot.flight;
+  if (!returning) return false;
+  return !fighter.alive || distanceBetween(shot, fighter.actor) <= kit.hurtRadius;
+}
+
+function endFlight(kit, shot, sparks) {
+  if (shot.flight.settings.returns && !shot.flight.returning) {
+    turnBack(shot);
+    return;
+  }
+  impact(kit, shot, sparks);
+}
+
 function advance(kit, shot, delta) {
   const { flight } = shot;
   flight.traveled += (flight.settings.speed * delta) / MS_PER_SECOND;
-  if (flight.traveled >= flight.attack.range) {
-    impact(kit, shot, kit.effectRules.burst.fizzle);
-    return;
-  }
-  if (hitsTerrain(kit, shot)) {
-    impact(kit, shot, kit.effectRules.burst.count);
-    return;
-  }
-  leaveTrail(kit, shot, delta);
-  steer(kit, shot, delta);
   checkHits(kit, shot);
+  if (!shot.active) return;
+  if (isHome(kit, shot)) {
+    releaseShot(shot);
+    return;
+  }
+  const { burst } = kit.effectRules;
+  if (!flight.returning && flight.traveled >= flight.attack.range)
+    endFlight(kit, shot, burst.fizzle);
+  else if (hitsTerrain(kit, shot)) endFlight(kit, shot, burst.count);
+  if (!shot.active) return;
+  leaveTrail(kit, shot, delta);
+  steerShot(kit, shot, delta);
+}
+
+function shardAttack(attack) {
+  const { shards } = attack.settings;
+  return {
+    ...attack,
+    power: attack.power * shards.powerRatio,
+    impact: attack.impact * shards.powerRatio,
+    range: shards.range,
+    obstacles: BLOCK_RULE,
+    settings: { speed: shards.speed, radius: shards.radius, pierce: 0 },
+  };
 }
 
 export function createProjectiles(kit, size) {
   const { scene } = kit;
   const pool = scene.physics.add.group({ maxSize: size });
   for (let index = 0; index < size; index += 1) createShot(scene, pool);
+  const activeShots = () => pool.getChildren().filter((shot) => shot.active);
 
-  function launch(fighter, attack, angle, settings) {
+  function dress(shot, attack, position) {
+    const { radius } = attack.settings;
+    outlineShape(shot.setRadius(radius).setFillStyle(kit.colorOf(attack.type)));
+    shot.body.enable = true;
+    shot.body.setCircle(radius);
+    shot.body.reset(position.x, position.y);
+    shot.setActive(true).setVisible(true);
+  }
+
+  function launch(fighter, attack, { angle, origin = fighter.actor }) {
     const shot = pool.getFirstDead(false);
-    if (!shot) return;
-    const launchTile = kit.terrain.tileAt(fighter.actor);
+    if (!shot) return null;
+    const { settings } = attack;
     Object.assign(shot.flight, {
       fighter,
       attack,
       angle,
       settings,
+      radius: settings.radius,
       traveled: 0,
-      launchTile,
+      launchTile: kit.terrain.tileAt(origin),
       sinceTrail: 0,
+      returning: false,
     });
-    shot.flight.hitIds.clear();
-    outlineShape(shot.setRadius(settings.radius).setFillStyle(kit.colorOf(attack.type)));
-    shot.body.enable = true;
-    shot.body.setCircle(settings.radius);
-    shot.body.reset(fighter.actor.x, fighter.actor.y);
-    shot.setActive(true).setVisible(true);
+    shot.flight.hits.clear();
+    dress(shot, attack, origin);
     setVelocity(shot);
-    kit.effects.flash(pointAt(fighter.actor, angle, kit.hurtRadius), {
+    kit.effects.flash(pointAt(origin, angle, kit.hurtRadius), {
       color: kit.colorOf(attack.type),
       radius: kit.effectRules.flash.radius,
     });
+    return shot;
+  }
+
+  function burstIntoShards({ fighter, attack, angle, origin, struckIds }) {
+    const shards = shardAttack(attack);
+    const backwards = angle + Math.PI;
+    for (const shardAngle of fanAngles(backwards, attack.settings.shards)) {
+      const shard = launch(fighter, shards, { angle: shardAngle, origin });
+      struckIds.forEach((id) => shard?.flight.hits.set(id, kit.now()));
+    }
   }
 
   function update(delta) {
-    for (const shot of pool.getChildren()) {
-      if (shot.active) advance(kit, shot, delta);
+    const shattered = [];
+    for (const shot of activeShots()) {
+      advance(kit, shot, delta);
+      const { fighter, attack, angle, settings, hits } = shot.flight;
+      if (shot.active || !settings.shards || !fighter.alive) continue;
+      const origin = { x: shot.x, y: shot.y };
+      shattered.push({ fighter, attack, angle, origin, struckIds: [...hits.keys()] });
     }
+    shattered.forEach(burstIntoShards);
+  }
+
+  function erase(fighter, center, radius) {
+    activeShots()
+      .filter(({ flight }) => flight.fighter.team !== fighter.team && !flight.fighter.isBoss)
+      .filter((shot) => distanceBetween(center, shot) <= radius)
+      .forEach((shot) => impact(kit, shot, kit.effectRules.burst.fizzle));
   }
 
   function releaseFrom(fighter) {
-    for (const shot of pool.getChildren()) {
-      if (shot.active && shot.flight.fighter === fighter) releaseShot(shot);
-    }
+    activeShots()
+      .filter((shot) => shot.flight.fighter === fighter)
+      .forEach(releaseShot);
   }
 
-  return { launch, update, releaseFrom };
+  return { launch, update, erase, releaseFrom };
 }

@@ -6,8 +6,8 @@ import { showLoadingScreen } from '../ui/loadingScreen.js';
 import { floorPokemon, floorTracks, roomTrack } from './roomVisit.js';
 
 function testPokemon(visit) {
-  const boss = visit.boss ? [visit.boss.pokemon, ...visit.boss.summons] : [];
-  return [...new Set([visit.player, ...visit.enemies, ...boss])];
+  const bosses = visit.bosses.flatMap(({ pokemon, summons }) => [pokemon, ...summons]);
+  return [...new Set([visit.player, ...visit.enemies, ...bosses])];
 }
 
 function showFloorLoading(scene, { floor, text }) {

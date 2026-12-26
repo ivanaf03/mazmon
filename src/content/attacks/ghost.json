@@ -3,9 +3,14 @@
   "name": "Bola Sombra",
   "type": "ghost",
   "shape": "projectile",
-  "power": 11,
-  "cooldownMs": 380,
-  "range": 250,
+  "power": 9,
+  "cooldownMs": 430,
+  "range": 230,
   "obstacles": "pass",
-  "settings": { "speed": 195, "radius": 4 }
+  "impact": 0.7,
+  "settings": {
+    "speed": 170,
+    "radius": 9,
+    "pierce": 1
+  }
 }

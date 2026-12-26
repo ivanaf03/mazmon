@@ -2,5 +2,6 @@
   "id": "crypt",
   "name": "Cripta",
   "tileset": "tilesets/crypt.png",
-  "music": "shadow"
+  "music": "shadow",
+  "hazard": "pit"
 }

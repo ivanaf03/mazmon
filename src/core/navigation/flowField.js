@@ -30,9 +30,9 @@ function canStep(field, from, offset) {
   return isOpen(field, from.x + offset.x, from.y) && isOpen(field, from.x, from.y + offset.y);
 }
 
-function walkableCells(room) {
+function walkableCells(room, mode) {
   return Array.from({ length: room.width * room.height }, (unused, index) =>
-    isWalkable(room, index % room.width, Math.floor(index / room.width)),
+    isWalkable(room, index % room.width, Math.floor(index / room.width), mode),
   );
 }
 
@@ -52,11 +52,11 @@ function fillDistances(field, target) {
   }
 }
 
-export function createFlowField(room, target) {
+export function createFlowField(room, target, mode) {
   const field = {
     width: room.width,
     height: room.height,
-    walkable: walkableCells(room),
+    walkable: walkableCells(room, mode),
     distances: Array.from({ length: room.width * room.height }, () => Infinity),
   };
   if (target.x >= 0 && target.y >= 0 && target.x < room.width && target.y < room.height) {

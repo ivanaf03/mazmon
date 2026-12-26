@@ -3,13 +3,13 @@ import {
   bossAttackList,
   copyableTypes,
   cyclesType,
-  isCopyPattern,
   prepareAttack,
 } from '../../core/combat/boss/arsenal.js';
 import { bossPhaseRules, slowestSpeedOf } from '../../core/combat/boss/bossStats.js';
 import { distanceBetween } from '../../core/combat/geometry.js';
 import { speedMultiplierOf } from '../../core/combat/effects/statuses.js';
 import {
+  BOSS_PHASES,
   BRAIN_COMMANDS,
   createBossBrain,
   defeatBrain,
@@ -17,12 +17,9 @@ import {
   startFight,
   stepBrain,
 } from '../../core/combat/bossBrain.js';
-import { pickOne } from '../../core/random/pick.js';
 import { feetOf } from '../rooms/navigator.js';
-import { createBossBar } from '../ui/bossBar.js';
-import { createPhaseVisuals } from './phaseVisuals.js';
-import { createPlanRunner } from './planRunner.js';
-import { createTelegraphs } from './telegraphs.js';
+import { createBossRig } from './bossRig.js';
+import { createTypeCycle } from './typeCycle.js';
 
 const MS_PER_SECOND = 1000;
 const ROOM_ORIGIN = Object.freeze({ x: 0, y: 0 });
@@ -31,9 +28,13 @@ function positionOf(actor) {
   return { x: actor.x, y: actor.y };
 }
 
-function brainRulesFor(pokemon, { rules, phases }) {
+function brainRulesFor(patternSets, { rules, phases }) {
+  const attacks = Object.values(BOSS_PHASES).map((phase) => [
+    phase,
+    bossAttackList(patternSets, phase, rules.attackWeights),
+  ]);
   return {
-    attacks: bossAttackList(pokemon.types, rules.attackWeights),
+    attacks: Object.fromEntries(attacks),
     maxRepeats: rules.maxRepeats,
     openingWaitMs: rules.openingWaitMs,
     phaseThreshold: rules.phaseThreshold,
@@ -51,43 +52,21 @@ function arenasOf(room, margin) {
 }
 
 export function createBossFight(scene, context) {
-  const {
-    boss,
-    pokemon,
-    bossData,
-    squad,
-    fighters,
-    combat,
-    attacks,
-    balance,
-    pokedex,
-    room,
-    terrain,
-    roll,
-    colorOf,
-  } = context;
+  const { boss, pokemon, bossData, squad, balance, pokedex, room, terrain, roll, colorOf } =
+    context;
   const rules = balance.boss;
   const hurtRadius = balance.actor.hurtRadius;
   const phases = bossPhaseRules(rules.phases, bossData.phases, context.waitMultiplier);
-  const brainRules = brainRulesFor(pokemon, { rules, phases });
-  const patterns = pokemon.types.map(pokedex.bossPatternForType);
-  const cycleChoices = copyableTypes(pokedex.allBossPatterns());
+  const patternSets = pokemon.types.map(pokedex.bossPatternsForType);
+  const brainRules = brainRulesFor(patternSets, { rules, phases });
+  const damageMultiplier = rules.damageMultiplier * context.damageMultiplier;
   const { arena, field } = arenasOf(room, rules.arenaMargin);
   const reachSpeed = slowestSpeedOf(balance.formulas, rules.slowestSpeedRating);
-  const telegraphs = createTelegraphs(scene, {
-    visuals: rules.visuals,
-    lineWidth: balance.attackVisuals.lineWidth,
-    hurtRadius,
-  });
-  const bar = createBossBar(scene, { name: pokemon.name, markRatio: rules.phaseThreshold });
-  const visuals = createPhaseVisuals(scene, { boss, visuals: rules.visuals });
   const state = {
     brain: createBossBrain(),
     prepared: null,
     entry: null,
     leaderId: null,
-    cycleType: null,
-    cycleMs: 0,
     over: false,
   };
 
@@ -97,7 +76,7 @@ export function createBossFight(scene, context) {
       player: positionOf(squad.fighter.actor),
       arena,
       field,
-      hazards: runner.hazards(),
+      hazards: rig.hazards(),
       roll,
       hurtRadius,
       reach: (ms) => (reachSpeed * ms) / MS_PER_SECOND,
@@ -106,16 +85,18 @@ export function createBossFight(scene, context) {
     };
   }
 
-  const runner = createPlanRunner({
-    telegraphs,
-    attacks,
-    combat,
-    boss,
-    foes: () => fighters.foesOf(boss),
-    hurtRadius,
-    colorOf,
-    now: context.now,
-    live,
+  const rig = createBossRig(scene, { ...context, damageMultiplier, live });
+  const { runner, bar, visuals } = rig;
+
+  const cycle = createTypeCycle({
+    patternSets,
+    choices: copyableTypes(pokedex.allBossPatterns()),
+    cycleMs: rules.copy.cycleMs,
+    roll,
+    onChange(type, types) {
+      boss.combatant = { ...boss.combatant, types };
+      visuals.showType(colorOf(type));
+    },
   });
 
   function leaderType() {
@@ -126,11 +107,12 @@ export function createBossFight(scene, context) {
     const situation = live();
     const prepared = prepareAttack(entry, state.brain.phase, {
       rules,
-      patternFor: pokedex.bossPatternForType,
+      damageMultiplier,
+      patternsFor: pokedex.bossPatternsForType,
       moveFor: pokedex.attackForType,
       situation,
       leaderType: leaderType(),
-      cycleType: state.cycleType,
+      cycleType: cycle.current(),
     });
     Object.assign(state, { entry, prepared, leaderId: squad.fighter.combatant.pokemonId });
     boss.actor.behavior.hold();
@@ -145,24 +127,17 @@ export function createBossFight(scene, context) {
       propose: () => randomPointIn(field, roll),
       isValid: (point) =>
         distanceBetween(point, player) >= rules.roam.playerDistance &&
-        terrain.hasWalkingLine(from, point),
+        terrain.hasWalkingLine(from, point, boss.actor.movementMode),
       fallback: null,
     });
     boss.actor.behavior.roamTo(destination, phases[state.brain.phase].moveSpeedRatio);
   }
 
-  function clearBattlefield() {
-    runner.cancel();
-    runner.clearZones();
-    telegraphs.clear();
-    attacks.clearFrom(boss);
-  }
-
   const COMMANDS = {
     [BRAIN_COMMANDS.attack]: ({ attackId }) =>
-      launch(brainRules.attacks.find((entry) => entry.id === attackId)),
+      launch(brainRules.attacks[state.brain.phase].find((entry) => entry.id === attackId)),
     [BRAIN_COMMANDS.phaseChange]: () => {
-      clearBattlefield();
+      rig.clear();
       boss.actor.behavior.hold();
       boss.shielded = true;
       visuals.enterSecondPhase();
@@ -170,35 +145,18 @@ export function createBossFight(scene, context) {
     },
     [BRAIN_COMMANDS.phaseReady]: () => {
       boss.shielded = false;
-      if (cyclesType(patterns, state.brain.phase)) cycleType();
+      if (cyclesType(patternSets, state.brain.phase)) cycle.next();
       roam();
     },
   };
-
-  function cycleType() {
-    const choices = cycleChoices.filter((type) => type !== state.cycleType);
-    state.cycleType = pickOne(choices, roll);
-    state.cycleMs = 0;
-    const copiedTypes = patterns.map((pattern) =>
-      isCopyPattern(pattern) ? state.cycleType : pattern.type,
-    );
-    boss.combatant = { ...boss.combatant, types: [...new Set(copiedTypes)] };
-    visuals.showType(colorOf(state.cycleType));
-  }
 
   function followLeaderSwitch() {
     const leaderId = squad.fighter.combatant.pokemonId;
     if (leaderId === state.leaderId || !state.prepared?.followsLeader || !runner.isRunning())
       return;
     runner.cancel();
-    telegraphs.clear();
+    rig.clearMarks();
     launch(state.entry);
-  }
-
-  function advanceCycle(delta) {
-    if (state.cycleType === null) return;
-    state.cycleMs += delta;
-    if (state.cycleMs >= rules.copy.cycleMs) cycleType();
   }
 
   function think(delta) {
@@ -216,7 +174,7 @@ export function createBossFight(scene, context) {
 
   function update(delta) {
     if (state.over) return;
-    telegraphs.update(delta);
+    rig.updateMarks(delta);
     const finished = runner.update(delta);
     if (state.over) return;
     if (finished) {
@@ -224,10 +182,10 @@ export function createBossFight(scene, context) {
       roam();
     }
     followLeaderSwitch();
-    advanceCycle(delta);
+    cycle.advance(delta);
     think(delta);
     visuals.update();
-    const typeColor = state.cycleType === null ? null : colorOf(state.cycleType);
+    const typeColor = cycle.current() === null ? null : colorOf(cycle.current());
     bar.update({
       health: boss.combatant.health,
       phase: state.brain.phase,
@@ -240,9 +198,7 @@ export function createBossFight(scene, context) {
     if (state.over) return;
     state.over = true;
     state.brain = defeatBrain(state.brain);
-    clearBattlefield();
-    bar.destroy();
-    visuals.destroy();
+    rig.destroy();
   }
 
   return {

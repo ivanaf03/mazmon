@@ -11,7 +11,7 @@ import {
   incomingDamageModifiers,
   outgoingDamageModifiers,
 } from '../../core/combat/effects/statuses.js';
-import { cappedHit } from '../../core/combat/health.js';
+import { cappedHit, isInvulnerable } from '../../core/combat/health.js';
 import { COMBAT_EVENTS, createCombatEvents } from '../../core/combat/events.js';
 import { createOutcomeHandlers } from './outcomes.js';
 
@@ -37,6 +37,10 @@ function fairAmount(target, amount, rules) {
   return cappedHit(amount, target.combatant.health, rules.maxHitRatio);
 }
 
+function absorbed(target, { amount }) {
+  return target.shell ? target.shell.absorb(amount) : amount;
+}
+
 export function createCombatSystem(context) {
   const { fighters, feedback, onDefeat, now } = context;
   const events = createCombatEvents();
@@ -57,11 +61,20 @@ export function createCombatSystem(context) {
     if (!canBeHurt(target)) return;
     const raw = damageFor(attacker, target, attack, context);
     const damage = { ...raw, amount: fairAmount(target, raw.amount, context.rules) };
-    const result = hitCombatant(target.combatant, damage.amount, now());
-    if (!result.landed) return;
+    const { impact } = attack;
+    if (isInvulnerable(target.combatant.health, now())) return;
+    const amount = absorbed(target, damage);
+    const result = hitCombatant(target.combatant, { amount, impact }, now());
     target.combatant = result.combatant;
-    feedback.showStrike(target, { damage, origin, color: context.colorOf(attack.type) });
-    events.emit(COMBAT_EVENTS.hit, { attacker, target, attack, damage, origin, chained: false });
+    feedback.showStrike(target, { damage, origin, impact, color: context.colorOf(attack.type) });
+    events.emit(COMBAT_EVENTS.hit, {
+      attacker,
+      target,
+      attack,
+      damage,
+      origin,
+      roll: context.roll,
+    });
     afterDamage(attacker, target, damage);
   }
 
@@ -69,7 +82,7 @@ export function createCombatSystem(context) {
     if (!attacker.alive || !canBeHurt(target)) return;
     const raw = contactDamage(power, attacker.combatant.attack, context.rules.formulas);
     const amount = fairAmount(target, raw, context.rules);
-    const result = hitCombatant(target.combatant, amount, now());
+    const result = hitCombatant(target.combatant, { amount }, now());
     if (!result.landed) return;
     target.combatant = result.combatant;
     feedback.showContact(target, attacker.actor);
@@ -79,7 +92,8 @@ export function createCombatSystem(context) {
   function hurt(attacker, target, rawAmount) {
     if (!canBeHurt(target)) return;
     const amount = fairAmount(target, rawAmount, context.rules);
-    target.combatant = hurtCombatant(target.combatant, amount);
+    const landed = absorbed(target, { amount });
+    target.combatant = hurtCombatant(target.combatant, landed);
     feedback.showTick(target);
     afterDamage(attacker, target, { amount });
   }
@@ -95,7 +109,12 @@ export function createCombatSystem(context) {
     }
   }
 
-  const system = { events, strike, touch, hurt, update };
+  function afflict(target, effects) {
+    if (!canBeHurt(target)) return;
+    effects.forEach((effect) => outcomes.applyStatus({ targetId: target.id, effect }));
+  }
+
+  const system = { events, strike, touch, hurt, afflict, update };
   const outcomes = createOutcomeHandlers({ ...context, combat: system, now });
   const disconnect = connectEffects(events, EFFECT_HANDLERS, (outcome) =>
     outcomes[outcome.kind](outcome),

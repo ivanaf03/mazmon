@@ -1,37 +1,143 @@
 {
   "type": "fairy",
   "name": "Fuerza lunar",
-  "formation": "scatter",
-  "power": 12,
-  "effects": [
+  "patterns": [
     {
-      "id": "weaken",
-      "durationMs": 3000,
-      "damageMultiplier": 0.75
-    }
-  ],
-  "description": {
-    "first": "Un círculo de pétalos alrededor del jefe, con uno que falta. Debilitan.",
-    "second": "Más pétalos, más lejos, y giran en cada golpe."
-  },
-  "phases": {
-    "first": {
-      "waves": 2,
-      "intervalMs": 1100,
-      "warnMs": 850,
-      "layout": "petals",
-      "count": 8,
-      "radius": 22,
-      "distance": 64
+      "id": "petals",
+      "name": "Corona de pétalos",
+      "description": "Un círculo de pétalos alrededor del jefe con uno que falta. Debilitan.",
+      "formation": "scatter",
+      "power": 12,
+      "effects": [
+        {
+          "id": "weaken",
+          "durationMs": 3000,
+          "damageMultiplier": 0.75
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 850,
+          "warnMs": 800,
+          "layout": "petals",
+          "count": 9,
+          "radius": 26,
+          "distance": 70
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 620,
+          "warnMs": 640,
+          "layout": "petals",
+          "count": 11,
+          "radius": 28,
+          "distance": 84
+        }
+      }
     },
-    "second": {
-      "waves": 3,
-      "intervalMs": 800,
-      "warnMs": 700,
-      "layout": "petals",
-      "count": 10,
-      "radius": 26,
-      "distance": 72
+    {
+      "id": "moons",
+      "name": "Lunas crecientes",
+      "description": "Anillos de luz de luna que se abren por un lado distinto cada vez.",
+      "formation": "ring",
+      "power": 12,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1700,
+          "warnMs": 750,
+          "count": 2,
+          "spacingMs": 600,
+          "speed": 115,
+          "thickness": 14,
+          "innerRadius": 18,
+          "maxRadius": 260,
+          "gapDegrees": 56,
+          "gapShiftDegrees": 40
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 2300,
+          "warnMs": 620,
+          "count": 4,
+          "spacingMs": 460,
+          "speed": 130,
+          "thickness": 14,
+          "innerRadius": 18,
+          "maxRadius": 280,
+          "gapDegrees": 54,
+          "gapShiftDegrees": 40
+        }
+      }
+    },
+    {
+      "id": "stars",
+      "name": "Polvo de estrellas",
+      "description": "Una espiral de estrellas de seis puntas que no deja de girar.",
+      "formation": "spiral",
+      "power": 10,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 1000,
+          "warnMs": 800,
+          "landingRadius": 22,
+          "arms": 6,
+          "volleys": 10,
+          "volleyGapMs": 230,
+          "turnDegrees": 11,
+          "shot": {
+            "speed": 90,
+            "radius": 4,
+            "range": 300
+          }
+        },
+        "second": {
+          "waves": 1,
+          "intervalMs": 1000,
+          "warnMs": 650,
+          "landingRadius": 22,
+          "arms": 6,
+          "volleys": 20,
+          "volleyGapMs": 170,
+          "turnDegrees": 13,
+          "shot": {
+            "speed": 100,
+            "radius": 4,
+            "range": 320
+          }
+        }
+      }
+    },
+    {
+      "id": "embrace",
+      "name": "Abrazo de pétalos",
+      "description": "Los pétalos se cierran sobre ti y florecen en el centro.",
+      "formation": "implosion",
+      "power": 13,
+      "effects": [
+        {
+          "id": "weaken",
+          "durationMs": 3000,
+          "damageMultiplier": 0.7
+        }
+      ],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 3,
+          "intervalMs": 2500,
+          "warnMs": 620,
+          "rings": 4,
+          "thickness": 26,
+          "safeRadius": 36,
+          "stepMs": 250,
+          "collapses": true
+        }
+      }
     }
-  }
+  ]
 }

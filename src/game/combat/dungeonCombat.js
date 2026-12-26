@@ -30,6 +30,8 @@ export function createDungeonCombat(scene, setup) {
     hurtRadius: balance.actor.hurtRadius,
     terrain,
     colorOf,
+    now,
+    roll,
     foesOf: (fighter) => fighters.foesOf(fighter),
     strike: (...hit) => parts.combat.strike(...hit),
     hurt: (...hurt) => parts.combat.hurt(...hurt),

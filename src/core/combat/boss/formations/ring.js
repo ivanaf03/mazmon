@@ -4,19 +4,22 @@ import { STEP_KINDS, canReachGap, degreesToRadians, gapToward } from './waves.js
 const MS_PER_SECOND = 1000;
 const COIN_FLIP = 0.5;
 
-function travelMs({ innerRadius, maxRadius, speed }) {
+export function travelMs({ innerRadius, maxRadius, speed }) {
   return ((maxRadius - innerRadius) / speed) * MS_PER_SECOND;
 }
 
-function waveStep(live, settings, gapAngle) {
-  const ring = {
+export function ringAround(center, settings, gapAngle) {
+  return {
     kind: AREA_KINDS.ring,
-    center: { ...live.boss },
+    center: { ...center },
     innerRadius: settings.innerRadius,
     outerRadius: settings.maxRadius,
     gapAngle,
     gapHalfAngle: degreesToRadians(settings.gapDegrees) / 2,
   };
+}
+
+export function waveStep(settings, ring) {
   return {
     kind: STEP_KINDS.wave,
     warnMs: settings.warnMs,
@@ -43,7 +46,7 @@ function ringSteps(settings, wave) {
               live.roll,
             )
           : memory.gapAngle + direction * shift;
-      return waveStep(live, settings, memory.gapAngle);
+      return waveStep(settings, ringAround(live.boss, settings, memory.gapAngle));
     },
   }));
 }

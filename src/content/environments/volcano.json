@@ -2,5 +2,6 @@
   "id": "volcano",
   "name": "Volcán",
   "tileset": "tilesets/volcano.png",
-  "music": "heat"
+  "music": "heat",
+  "hazard": "lava"
 }

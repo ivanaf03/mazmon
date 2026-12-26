@@ -48,7 +48,9 @@ function isBanned(attackId, history, maxRepeats) {
 }
 
 export function chooseAttack(attacks, history, { maxRepeats, roll }) {
-  const allowed = attacks.filter((attack) => !isBanned(attack.id, history, maxRepeats));
+  const allowed = attacks.filter(
+    (attack) => attack.repeats || !isBanned(attack.id, history, maxRepeats),
+  );
   const candidates = allowed.length > 0 ? allowed : attacks;
   return pickWeighted(candidates, (attack) => attack.weight, roll).id;
 }
@@ -78,7 +80,7 @@ function tickPhaseChange(brain, delta, rules) {
 function tickWait(brain, { delta, pace, roll }, rules) {
   const timerMs = brain.timerMs - delta * pace;
   if (timerMs > 0) return { brain: { ...brain, timerMs }, command: NO_COMMAND };
-  const attackId = chooseAttack(rules.attacks, brain.history, {
+  const attackId = chooseAttack(rules.attacks[brain.phase], brain.history, {
     maxRepeats: rules.maxRepeats,
     roll,
   });

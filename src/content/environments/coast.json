@@ -2,5 +2,6 @@
   "id": "coast",
   "name": "Costa",
   "tileset": "tilesets/coast.png",
-  "music": "meadow"
+  "music": "meadow",
+  "hazard": "water"
 }

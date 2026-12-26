@@ -1,5 +1,6 @@
 import { createCombatant, tuneCombatant } from '../../core/combat/combatant.js';
 import { movesFor } from '../../core/combat/moveset.js';
+import { movementModeOf } from '../../core/movement/movementMode.js';
 import { Actor } from '../actors/Actor.js';
 import { textureKeyFor } from '../assets/pokemonSprites.js';
 import { createHealthBar } from '../effects/healthBar.js';
@@ -41,6 +42,7 @@ export function spawnFighter(scene, spec, context) {
     looks,
     outlineColor: isElite ? FILLS.eliteOutline : null,
   });
+  actor.setMovementMode(movementModeOf(pokemon.types, context.hazard));
   return fighters.add({
     ...traits,
     actor,

@@ -1,29 +1,123 @@
 {
   "type": "dragon",
-  "name": "Furia dragón",
-  "formation": "cone",
-  "power": 15,
-  "effects": [],
-  "description": {
-    "first": "Tres conos de fuego de dragón; uno apunta hacia ti.",
-    "second": "Cuatro conos más largos, tres veces seguidas."
-  },
-  "phases": {
-    "first": {
-      "waves": 2,
-      "intervalMs": 1100,
-      "warnMs": 850,
-      "count": 3,
-      "angleDegrees": 40,
-      "range": 190
+  "name": "Dragón ancestral",
+  "patterns": [
+    {
+      "id": "fury",
+      "name": "Furia dragón",
+      "description": "Conos de fuego de dragón; uno apunta siempre hacia ti.",
+      "formation": "cone",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 900,
+          "warnMs": 750,
+          "count": 3,
+          "angleDegrees": 36,
+          "range": 210
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 650,
+          "warnMs": 650,
+          "count": 4,
+          "angleDegrees": 36,
+          "range": 210
+        }
+      }
     },
-    "second": {
-      "waves": 3,
-      "intervalMs": 800,
-      "warnMs": 700,
-      "count": 4,
-      "angleDegrees": 44,
-      "range": 200
+    {
+      "id": "breath",
+      "name": "Aliento giratorio",
+      "description": "Un chorro de fuego barre la sala en círculo. Ponte detrás.",
+      "formation": "cone",
+      "power": 13,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 12,
+          "intervalMs": 210,
+          "warnMs": 850,
+          "count": 1,
+          "angleDegrees": 42,
+          "range": 250,
+          "turnDegrees": 20
+        },
+        "second": {
+          "waves": 18,
+          "intervalMs": 170,
+          "warnMs": 700,
+          "count": 2,
+          "angleDegrees": 34,
+          "range": 250,
+          "turnDegrees": 14
+        }
+      }
+    },
+    {
+      "id": "meteor",
+      "name": "Cometa draco",
+      "description": "Cometas por toda la sala que dejan el suelo ardiendo.",
+      "formation": "scatter",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 900,
+          "warnMs": 850,
+          "layout": "random",
+          "count": 7,
+          "radius": 28,
+          "linger": {
+            "durationMs": 1800,
+            "tickMs": 450,
+            "power": 4,
+            "effects": []
+          }
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 650,
+          "warnMs": 700,
+          "layout": "random",
+          "count": 8,
+          "radius": 30,
+          "linger": {
+            "durationMs": 2200,
+            "tickMs": 450,
+            "power": 4,
+            "effects": []
+          }
+        }
+      }
+    },
+    {
+      "id": "flight",
+      "name": "Vuelo rasante",
+      "description": "Cruza la sala volando sobre ti y desgarra: recibes más daño.",
+      "formation": "slashes",
+      "power": 15,
+      "effects": [
+        {
+          "id": "rend",
+          "durationMs": 3000,
+          "damageTakenMultiplier": 1.2
+        }
+      ],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 7,
+          "intervalMs": 520,
+          "warnMs": 560,
+          "count": 1,
+          "width": 40,
+          "diveMs": 240
+        }
+      }
     }
-  }
+  ]
 }

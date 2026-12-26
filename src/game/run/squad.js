@@ -7,6 +7,7 @@ import {
   sendNextIn,
   switchTo,
 } from '../../core/run/team.js';
+import { movementModeOf } from '../../core/movement/movementMode.js';
 import { textureKeyFor } from '../assets/pokemonSprites.js';
 import { combatantFor, slotsFor } from '../combat/spawn.js';
 
@@ -41,7 +42,7 @@ function bodyOf(fighter) {
 }
 
 export function createSquad(initialTeam, context) {
-  const { pokedex, balance, fighters, immortal = false } = context;
+  const { pokedex, balance, fighters, hazard, settle, immortal = false } = context;
   let team = initialTeam;
   let fighter = null;
   let version = 0;
@@ -69,6 +70,8 @@ export function createSquad(initialTeam, context) {
     const body = bodyOf(fighter);
     fighters.remove(fighter);
     body.actor.become(textureKeyFor(pokemon.id));
+    body.actor.setMovementMode(movementModeOf(pokemon.types, hazard));
+    settle(body.actor);
     fighter = fighters.add({
       ...traits,
       ...body,

@@ -1,3 +1,4 @@
+import { pickOne } from '../../random/pick.js';
 import { bossMoveAttack, bossPatternAttack } from './bossStats.js';
 import { COPY_FORMATION, planAttack } from './formations/index.js';
 import { planMove } from './formations/move.js';
@@ -6,23 +7,37 @@ export const ATTACK_KINDS = Object.freeze({ pattern: 'pattern', move: 'move' });
 
 const COPY_SOURCES = Object.freeze({ leader: 'leader', cycle: 'cycle' });
 
-export function bossAttackList(types, weights) {
-  return types.flatMap((type) =>
-    Object.values(ATTACK_KINDS).map((kind) => ({
-      id: `${type}:${kind}`,
-      kind,
-      type,
-      weight: weights[kind],
-    })),
-  );
-}
-
 export function isCopyPattern(pattern) {
   return pattern.formation === COPY_FORMATION;
 }
 
-export function copyableTypes(patterns) {
-  return patterns.filter((pattern) => !isCopyPattern(pattern)).map((pattern) => pattern.type);
+function patternsIn(patternSet, phase) {
+  return patternSet.patterns.filter((pattern) => pattern.phases[phase]);
+}
+
+export function bossAttackList(patternSets, phase, weights) {
+  return patternSets.flatMap((patternSet) => {
+    const { type } = patternSet;
+    const available = patternsIn(patternSet, phase);
+    const patterns = available.map((pattern) => ({
+      id: `${type}:${pattern.id}`,
+      kind: ATTACK_KINDS.pattern,
+      type,
+      pattern,
+      weight: weights.pattern / available.length,
+      repeats: isCopyPattern(pattern),
+    }));
+    const move = { id: `${type}:move`, kind: ATTACK_KINDS.move, type, weight: weights.move };
+    return [...patterns, move];
+  });
+}
+
+export function copiesPatterns(patternSet) {
+  return patternSet.patterns.some(isCopyPattern);
+}
+
+export function copyableTypes(patternSets) {
+  return patternSets.filter((patternSet) => !copiesPatterns(patternSet)).map(({ type }) => type);
 }
 
 function prepareMove(type, phase, context) {
@@ -32,32 +47,38 @@ function prepareMove(type, phase, context) {
     repeat: move.repeat[phase],
     repeatGapMs: move.repeatGapMs,
   });
-  const attack = bossMoveAttack(context.moveFor(type), context.rules);
+  const attack = bossMoveAttack(context.moveFor(type), {
+    move,
+    damageMultiplier: context.damageMultiplier,
+  });
   return { plan, attack, followsLeader: false };
 }
 
-function preparePattern(type, phase, context) {
-  const pattern = context.patternFor(type);
+function preparePattern({ type, pattern }, phase, context) {
   if (!isCopyPattern(pattern)) {
     const attack = bossPatternAttack(pattern, {
       type,
-      damageMultiplier: context.rules.damageMultiplier,
+      damageMultiplier: context.damageMultiplier,
     });
     return { plan: planAttack(pattern, phase, context.situation), attack, followsLeader: false };
   }
   if (pattern.phases[phase].source === COPY_SOURCES.leader) {
     return { ...prepareMove(context.leaderType, phase, context), followsLeader: true };
   }
-  return preparePattern(context.cycleType, phase, context);
+  const { cycleType, patternsFor, situation } = context;
+  const copied = pickOne(patternsIn(patternsFor(cycleType), phase), situation.roll);
+  return preparePattern({ type: cycleType, pattern: copied }, phase, context);
 }
 
 export function prepareAttack(entry, phase, context) {
   if (entry.kind === ATTACK_KINDS.move) return prepareMove(entry.type, phase, context);
-  return preparePattern(entry.type, phase, context);
+  return preparePattern(entry, phase, context);
 }
 
-export function cyclesType(patterns, phase) {
-  return patterns.some(
-    (pattern) => isCopyPattern(pattern) && pattern.phases[phase].source === COPY_SOURCES.cycle,
-  );
+export function cyclesType(patternSets, phase) {
+  return patternSets
+    .flatMap((patternSet) => patternsIn(patternSet, phase))
+    .some(
+      (pattern) => isCopyPattern(pattern) && pattern.phases[phase].source === COPY_SOURCES.cycle,
+    );
 }

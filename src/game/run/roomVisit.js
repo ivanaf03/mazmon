@@ -1,4 +1,4 @@
-import { allyIdsOf, bossIdOf, enemyIdsOf, roomOf } from '../../core/dungeon/floorPlan.js';
+import { allyIdsOf, enemyIdsOf, roomOf } from '../../core/dungeon/floorPlan.js';
 import { summonPool } from '../../core/combat/boss/summons.js';
 import { ROOM_CLASSES } from '../../core/dungeon/layout.js';
 import { sidesFromNeighbors } from '../../core/rooms/doors.js';
@@ -25,36 +25,31 @@ function firstEnemyType(pokedex, encounter) {
 function environmentOf(pokedex, plan, planned) {
   if (planned.encounter)
     return pokedex.environmentForType(firstEnemyType(pokedex, planned.encounter));
-  if (planned.roomClass === ROOM_CLASSES.guardian && plan.guardian) {
-    return pokedex.environmentForType(plan.guardian.type);
-  }
   return pokedex.getEnvironment(plan.environment);
 }
 
-function bossTuning(pokedex, floor) {
-  const level = pokedex.allFloors().find((candidate) => candidate.id === floor);
-  return level?.boss ?? { healthMultiplier: UNSCALED, waitMultiplier: UNSCALED };
+function bossTuning(pokedex, { floor, pokemonId }) {
+  const { boss, finalBoss } = pokedex.allFloors()[floor - 1];
+  return finalBoss?.pokemonId === pokemonId ? finalBoss : boss;
 }
 
-function bossOf({ pokedex, balance }, { plan, run, planned }) {
-  if (planned.roomClass !== ROOM_CLASSES.boss || isCleared(run, planned.cell)) return null;
-  const pokemon = pokedex.getPokemon(bossIdOf(plan));
-  const floorEnemies = enemyIdsOf(plan).map((id) => pokedex.getPokemon(id));
+function opponentOf({ pokedex, balance }, { pokemonId, floor, helpers, startInSecondPhase }) {
+  const pokemon = pokedex.getPokemon(pokemonId);
   return {
     pokemon,
-    data: pokedex.getBoss(pokemon.id),
-    floor: run.floor,
-    tuning: bossTuning(pokedex, run.floor),
-    summons: summonPool(pokemon, floorEnemies, balance.boss.summons.poolSize),
+    data: pokedex.getBoss(pokemonId),
+    tuning: bossTuning(pokedex, { floor, pokemonId }),
+    startInSecondPhase,
+    summons: summonPool(pokemon, helpers, balance.boss.summons.poolSize),
   };
 }
 
-function guardianOf(pokedex, { plan, run, planned }) {
-  if (planned.roomClass !== ROOM_CLASSES.guardian || isCleared(run, planned.cell)) return null;
-  return {
-    pokemon: pokedex.getPokemon(plan.guardian.pokemonId),
-    helpers: plan.guardian.helpers.map((id) => pokedex.getPokemon(id)),
-  };
+function bossesOf(context, { plan, run, planned }) {
+  if (planned.roomClass !== ROOM_CLASSES.boss || isCleared(run, planned.cell)) return [];
+  const helpers = enemyIdsOf(plan).map((id) => context.pokedex.getPokemon(id));
+  return plan.bosses.map((pokemonId) =>
+    opponentOf(context, { pokemonId, floor: run.floor, helpers, startInSecondPhase: false }),
+  );
 }
 
 function wavesOf(pokedex, { run, planned }) {
@@ -67,9 +62,8 @@ function wavesOf(pokedex, { run, planned }) {
   );
 }
 
-function allEnemies(waves, guardian) {
-  const fromWaves = waves.flat().map((entry) => entry.pokemon);
-  return guardian ? [...fromWaves, guardian.pokemon, ...guardian.helpers] : fromWaves;
+function allEnemies(waves) {
+  return waves.flat().map((entry) => entry.pokemon);
 }
 
 export function runVisit(context, { plan, run }) {
@@ -77,40 +71,40 @@ export function runVisit(context, { plan, run }) {
   const planned = roomOf(plan, run.currentRoom);
   const situation = { plan, run, planned };
   const waves = wavesOf(pokedex, situation);
-  const guardian = guardianOf(pokedex, situation);
   return {
-    boss: bossOf(context, situation),
-    guardian,
+    bosses: bossesOf(context, situation),
     planned,
     room: templateOf(pokedex, planned),
     environment: environmentOf(pokedex, plan, planned),
     sides: sidesFromNeighbors(sideNames(layout), planned.doors),
     player: pokedex.getPokemon(leaderOf(run.team).pokemonId),
     waves,
-    enemies: allEnemies(waves, guardian),
+    enemies: allEnemies(waves),
     damageCap: pokedex.allFloors()[run.floor - 1].damageCap,
     build: runRoomBuild(context, { seed: run.seed, floor: run.floor, cell: planned.cell }),
   };
 }
 
-function testBossOf({ pokedex, balance }, setup) {
-  if (setup.bossId === null) return null;
-  const pokemon = pokedex.getPokemon(setup.bossId);
-  const kin = pokemon.types.flatMap((type) => pokedex.pokemonOfType(type));
-  return {
-    pokemon,
-    data: pokedex.getBoss(pokemon.id),
-    floor: setup.bossFloor,
-    tuning: bossTuning(pokedex, setup.bossFloor),
-    startInSecondPhase: setup.secondPhase,
-    summons: summonPool(pokemon, kin, balance.boss.summons.poolSize),
-  };
+function testBossesOf(context, { bossId, bossFloor, secondPhase }) {
+  if (bossId === null) return [];
+  const { pokedex } = context;
+  const { types } = pokedex.getPokemon(bossId);
+  const helpers = types.flatMap((type) => pokedex.pokemonOfType(type));
+  return [
+    opponentOf(context, {
+      pokemonId: bossId,
+      floor: bossFloor,
+      helpers,
+      startInSecondPhase: secondPhase,
+    }),
+  ];
 }
 
 export function testVisit(context, setup, roll) {
   const { pokedex, layout } = context;
   const enemy = pokedex.getPokemon(setup.enemyId);
-  const boss = testBossOf(context, setup);
+  const bosses = testBossesOf(context, setup);
+  const [boss = null] = bosses;
   const [bossRoom] = pokedex.roomsOfClass(ROOM_CLASSES.boss);
   const placeSetup = boss ? { ...setup, enemyId: boss.pokemon.id, roomId: bossRoom.id } : setup;
   const wave = Array.from({ length: setup.enemyCount }, () => ({
@@ -121,11 +115,10 @@ export function testVisit(context, setup, roll) {
   return {
     ...choosePlace({ pokedex, layout, setup: placeSetup }, roll),
     planned: null,
-    boss,
-    guardian: null,
+    bosses,
     player: pokedex.getPokemon(setup.playerId),
     waves,
-    enemies: allEnemies(waves, null),
+    enemies: allEnemies(waves),
     damageCap: NO_DAMAGE_CAP,
     build: testRoomBuild(context, Math.floor(roll() * SEED_RANGE)),
   };
@@ -133,8 +126,7 @@ export function testVisit(context, setup, roll) {
 
 export function floorPokemon(pokedex, { plan, run }) {
   const teamIds = run.team.members.map((member) => member.pokemonId);
-  const bossIds = plan.boss === null ? [] : [bossIdOf(plan)];
-  const ids = new Set([...teamIds, ...enemyIdsOf(plan), ...allyIdsOf(plan), ...bossIds]);
+  const ids = new Set([...teamIds, ...enemyIdsOf(plan), ...allyIdsOf(plan), ...plan.bosses]);
   return [...ids].map((id) => pokedex.getPokemon(id));
 }
 
@@ -144,7 +136,7 @@ export function floorTracks(pokedex, plan, bossTrack) {
 }
 
 export function roomTrack(visit, bossTrack) {
-  return visit.boss || visit.guardian ? bossTrack : visit.environment.music;
+  return visit.bosses.length > 0 ? bossTrack : visit.environment.music;
 }
 
 export function roomNameOf(planned, { typeChart, text }) {

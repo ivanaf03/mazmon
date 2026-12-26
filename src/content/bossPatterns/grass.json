@@ -1,32 +1,137 @@
 {
   "type": "grass",
-  "name": "Bosque",
-  "formation": "scatter",
-  "power": 12,
-  "effects": [
+  "name": "Bosque vivo",
+  "patterns": [
     {
-      "id": "heal",
-      "ratio": 0.5
-    }
-  ],
-  "description": {
-    "first": "Brotan raíces en casillas alternas, como un tablero. El jefe se cura con cada golpe.",
-    "second": "El tablero cambia cuatro veces seguidas: muévete a la casilla libre cada vez."
-  },
-  "phases": {
-    "first": {
-      "waves": 2,
-      "intervalMs": 1100,
-      "warnMs": 900,
-      "layout": "grid",
-      "radius": 24
+      "id": "board",
+      "name": "Tablero de raíces",
+      "description": "Brotan raíces en casillas alternas. El jefe se cura si te golpea.",
+      "formation": "scatter",
+      "power": 12,
+      "effects": [
+        {
+          "id": "heal",
+          "ratio": 0.5
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 950,
+          "warnMs": 850,
+          "layout": "grid",
+          "radius": 24
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 700,
+          "warnMs": 650,
+          "layout": "grid",
+          "radius": 24
+        }
+      }
     },
-    "second": {
-      "waves": 4,
-      "intervalMs": 800,
-      "warnMs": 700,
-      "layout": "grid",
-      "radius": 24
+    {
+      "id": "roots",
+      "name": "Raíces rastreras",
+      "description": "Raíces que corren por el suelo hacia ti y te frenan.",
+      "formation": "creep",
+      "power": 11,
+      "effects": [
+        {
+          "id": "slow",
+          "durationMs": 1000,
+          "speedMultiplier": 0.75
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1100,
+          "warnMs": 650,
+          "lines": 3,
+          "length": 12,
+          "stepMs": 80,
+          "spacing": 26,
+          "radius": 18,
+          "spreadDegrees": 60
+        },
+        "second": {
+          "waves": 3,
+          "intervalMs": 850,
+          "warnMs": 550,
+          "lines": 5,
+          "length": 13,
+          "stepMs": 65,
+          "spacing": 26,
+          "radius": 18,
+          "spreadDegrees": 100
+        }
+      }
+    },
+    {
+      "id": "leaves",
+      "name": "Vendaval de hojas",
+      "description": "Abanicos de hojas con un hueco que cambia de sitio.",
+      "formation": "volley",
+      "power": 9,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 800,
+          "warnMs": 750,
+          "count": 15,
+          "spreadDegrees": 150,
+          "gapDegrees": 36,
+          "passesObstacles": false,
+          "shot": {
+            "speed": 130,
+            "radius": 4,
+            "range": 320
+          }
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 600,
+          "warnMs": 600,
+          "count": 21,
+          "spreadDegrees": 200,
+          "gapDegrees": 34,
+          "passesObstacles": false,
+          "shot": {
+            "speed": 140,
+            "radius": 4,
+            "range": 320
+          }
+        }
+      }
+    },
+    {
+      "id": "cage",
+      "name": "Jaula de espinas",
+      "description": "Las espinas se cierran y al final brota el centro. Sal en el último momento.",
+      "formation": "implosion",
+      "power": 13,
+      "effects": [
+        {
+          "id": "heal",
+          "ratio": 0.5
+        }
+      ],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 2,
+          "intervalMs": 3000,
+          "warnMs": 650,
+          "rings": 4,
+          "thickness": 26,
+          "safeRadius": 36,
+          "stepMs": 300,
+          "collapses": true
+        }
+      }
     }
-  }
+  ]
 }

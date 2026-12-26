@@ -115,7 +115,7 @@ function bossLookups({ bossesById, patternsByType }) {
     getBoss: (pokemonId) => lookupOrThrow(bossesById, pokemonId, 'boss for Pokémon'),
     bossesOnFloor: (floor) => bosses.filter((boss) => boss.floors.includes(floor)),
     allBossPatterns: () => patterns,
-    bossPatternForType: (type) => lookupOrThrow(patternsByType, type, 'boss pattern for type'),
+    bossPatternsForType: (type) => lookupOrThrow(patternsByType, type, 'boss patterns for type'),
   };
 }
 

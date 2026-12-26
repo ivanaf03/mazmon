@@ -1,47 +1,131 @@
 {
   "type": "psychic",
-  "name": "Psicoespiral",
-  "formation": "spiral",
-  "power": 11,
-  "effects": [],
-  "description": {
-    "first": "Se teletransporta a la marca y dispara en espiral mientras gira.",
-    "second": "Dos espirales con más brazos, y estallan zonas por la sala."
-  },
-  "phases": {
-    "first": {
-      "waves": 1,
-      "intervalMs": 1000,
-      "warnMs": 800,
-      "landingRadius": 22,
-      "arms": 4,
-      "volleys": 10,
-      "volleyGapMs": 160,
-      "turnDegrees": 14,
-      "shot": {
-        "speed": 95,
-        "radius": 4,
-        "range": 260
+  "name": "Mente retorcida",
+  "patterns": [
+    {
+      "id": "spiral",
+      "name": "Psicoespiral",
+      "description": "Se teletransporta y dispara en espiral mientras gira.",
+      "formation": "spiral",
+      "power": 11,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 1000,
+          "warnMs": 800,
+          "landingRadius": 22,
+          "arms": 4,
+          "volleys": 12,
+          "volleyGapMs": 150,
+          "turnDegrees": 14,
+          "shot": {
+            "speed": 95,
+            "radius": 4,
+            "range": 280
+          }
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 2600,
+          "warnMs": 650,
+          "landingRadius": 24,
+          "arms": 5,
+          "volleys": 13,
+          "volleyGapMs": 140,
+          "turnDegrees": 12,
+          "shot": {
+            "speed": 105,
+            "radius": 4,
+            "range": 280
+          },
+          "burst": {
+            "count": 4,
+            "radius": 22
+          }
+        }
       }
     },
-    "second": {
-      "waves": 2,
-      "intervalMs": 2600,
-      "warnMs": 650,
-      "landingRadius": 24,
-      "arms": 5,
-      "volleys": 12,
-      "volleyGapMs": 140,
-      "turnDegrees": 12,
-      "shot": {
-        "speed": 100,
-        "radius": 4,
-        "range": 260
-      },
-      "burst": {
-        "count": 4,
-        "radius": 22
+    {
+      "id": "halos",
+      "name": "Halos mentales",
+      "description": "Anillos que crecen con una abertura que va girando.",
+      "formation": "ring",
+      "power": 12,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 2600,
+          "warnMs": 750,
+          "count": 2,
+          "spacingMs": 650,
+          "speed": 115,
+          "thickness": 14,
+          "innerRadius": 18,
+          "maxRadius": 260,
+          "gapDegrees": 52,
+          "gapShiftDegrees": 40
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 2600,
+          "warnMs": 650,
+          "count": 3,
+          "spacingMs": 520,
+          "speed": 125,
+          "thickness": 14,
+          "innerRadius": 18,
+          "maxRadius": 280,
+          "gapDegrees": 50,
+          "gapShiftDegrees": 45
+        }
+      }
+    },
+    {
+      "id": "mirror",
+      "name": "Espejo",
+      "description": "Tu reflejo estalla en los cuatro lados de la sala a la vez que tú.",
+      "formation": "scatter",
+      "power": 13,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 4,
+          "intervalMs": 600,
+          "warnMs": 800,
+          "layout": "mirror",
+          "radius": 30
+        },
+        "second": {
+          "waves": 7,
+          "intervalMs": 430,
+          "warnMs": 700,
+          "layout": "mirror",
+          "radius": 30
+        }
+      }
+    },
+    {
+      "id": "satellites",
+      "name": "Satélites",
+      "description": "Dos coronas de esferas giran en sentidos contrarios. Baila entre ellas.",
+      "formation": "orbit",
+      "power": 12,
+      "effects": [],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 12,
+          "intervalMs": 320,
+          "warnMs": 700,
+          "rings": 2,
+          "count": 5,
+          "radius": 20,
+          "distance": 62,
+          "turnDegrees": 16
+        }
       }
     }
-  }
+  ]
 }

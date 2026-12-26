@@ -17,7 +17,6 @@ export function createPlayerStats() {
     defeated: 0,
     recruited: 0,
     bosses: 0,
-    guardians: 0,
     damageDealt: 0,
     damageTaken: 0,
     creatureUses: {},
@@ -76,7 +75,6 @@ export function recordRun(stats, summary) {
     defeated: stats.defeated + counts.defeated,
     recruited: stats.recruited + counts.recruited,
     bosses: stats.bosses + counts.bosses,
-    guardians: stats.guardians + counts.guardians,
     damageDealt: stats.damageDealt + counts.damageDealt,
     damageTaken: stats.damageTaken + counts.damageTaken,
     creatureUses: countOnce(

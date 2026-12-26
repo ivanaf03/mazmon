@@ -1,37 +1,124 @@
 {
   "type": "flying",
-  "name": "Vendaval",
-  "formation": "bands",
-  "power": 11,
-  "effects": [
+  "name": "Señor del viento",
+  "patterns": [
     {
-      "id": "push",
-      "speed": 160,
-      "durationMs": 150
-    }
-  ],
-  "description": {
-    "first": "Ráfagas en filas horizontales que empujan.",
-    "second": "Las ráfagas alternan filas y columnas."
-  },
-  "phases": {
-    "first": {
-      "waves": 2,
-      "intervalMs": 1100,
-      "warnMs": 850,
-      "orientation": "horizontal",
-      "width": 24,
-      "period": 72,
-      "shift": 0
+      "id": "gusts",
+      "name": "Vendaval",
+      "description": "Ráfagas en filas y columnas que empujan.",
+      "formation": "bands",
+      "power": 11,
+      "effects": [
+        {
+          "id": "push",
+          "speed": 160,
+          "durationMs": 150
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 900,
+          "warnMs": 800,
+          "orientation": "alternate",
+          "width": 26,
+          "period": 74,
+          "shift": 0
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 650,
+          "warnMs": 600,
+          "orientation": "alternate",
+          "width": 28,
+          "period": 70,
+          "shift": 0
+        }
+      }
     },
-    "second": {
-      "waves": 4,
-      "intervalMs": 750,
-      "warnMs": 650,
-      "orientation": "alternate",
-      "width": 24,
-      "period": 72,
-      "shift": 0
+    {
+      "id": "dives",
+      "name": "Picados",
+      "description": "Sale de la sala y la cruza en picado por donde estás, una y otra vez.",
+      "formation": "slashes",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 850,
+          "warnMs": 700,
+          "count": 1,
+          "width": 34,
+          "diveMs": 320
+        },
+        "second": {
+          "waves": 6,
+          "intervalMs": 560,
+          "warnMs": 550,
+          "count": 1,
+          "width": 36,
+          "diveMs": 260
+        }
+      }
+    },
+    {
+      "id": "tornadoes",
+      "name": "Tornados",
+      "description": "Tornados que vagan por la sala y empujan.",
+      "formation": "roamers",
+      "power": 11,
+      "effects": [
+        {
+          "id": "push",
+          "speed": 190,
+          "durationMs": 150
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 10,
+          "intervalMs": 350,
+          "warnMs": 700,
+          "count": 4,
+          "radius": 26,
+          "stride": 30,
+          "homes": false
+        },
+        "second": {
+          "waves": 16,
+          "intervalMs": 290,
+          "warnMs": 600,
+          "count": 6,
+          "radius": 26,
+          "stride": 32,
+          "homes": false
+        }
+      }
+    },
+    {
+      "id": "feathers",
+      "name": "Lluvia de plumas",
+      "description": "Una cortina de plumas cruza la sala. Busca el hueco.",
+      "formation": "curtain",
+      "power": 10,
+      "effects": [],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 6,
+          "intervalMs": 620,
+          "warnMs": 600,
+          "spacing": 20,
+          "gapWidth": 56,
+          "gapDrift": 60,
+          "shot": {
+            "speed": 150,
+            "radius": 4,
+            "range": 560
+          }
+        }
+      }
     }
-  }
+  ]
 }

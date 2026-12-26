@@ -2,5 +2,6 @@
   "id": "ruins",
   "name": "Ruinas",
   "tileset": "tilesets/ruins.png",
-  "music": "cave"
+  "music": "cave",
+  "hazard": "water"
 }
