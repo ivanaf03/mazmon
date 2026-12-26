@@ -73,6 +73,7 @@ export const AMBIENT_LOOPS = {
   guardianPulse: 1200,
   evolutionGlow: 1200,
   mapPulse: 1000,
+  speedLine: 900,
 };
 
 export const DEPTHS = {

@@ -393,7 +393,7 @@ export class Dungeon extends Phaser.Scene {
       layout: this.roomLayout,
       terrain: this.terrain,
       roll: this.random.channel(BOSS_CHANNEL),
-      banterRoll: this.random.channel(BANTER_CHANNEL),
+      speechRoll: this.random.channel(BANTER_CHANNEL),
       now: () => this.clock.now(),
       audio: this.audio,
       spawnContext: this.spawnContext,

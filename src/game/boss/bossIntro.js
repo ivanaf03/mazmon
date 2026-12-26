@@ -24,14 +24,17 @@ function openLetterbox(scene, hint) {
   slide(scene, { targets: top, offset: LETTERBOX_HEIGHT, duration: DURATIONS.slow });
   slide(scene, { targets: [bottom, label], offset: -LETTERBOX_HEIGHT, duration: DURATIONS.slow });
   return {
-    close() {
+    close(onClosed) {
       scene.tweens.killTweensOf(parts);
       slide(scene, { targets: top, offset: -LETTERBOX_HEIGHT, duration: DURATIONS.medium });
       slide(scene, {
         targets: [bottom, label],
         offset: LETTERBOX_HEIGHT,
         duration: DURATIONS.medium,
-        onComplete: () => parts.forEach((part) => part.destroy()),
+        onComplete: () => {
+          parts.forEach((part) => part.destroy());
+          onClosed();
+        },
       });
     },
   };
@@ -63,8 +66,7 @@ export function playBossIntro(scene, config) {
     revealTimer.remove();
     reveal();
     banner.close();
-    letterbox.close();
-    onDone();
+    letterbox.close(onDone);
   }
 
   const revealTimer = scene.time.delayedCall(DURATIONS.slow, reveal);

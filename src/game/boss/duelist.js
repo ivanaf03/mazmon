@@ -27,7 +27,6 @@ export function createDuelist(scene, context) {
   const colorOf = createTypeColors(pokedex.typeChart);
   const accent = colorOf(pokemon.types[0]);
   const boss = spawnDuelist(scene, context);
-  const announce = (template) => showNotice(scene, fillTemplate(template, { name: pokemon.name }));
   const fight = createBossFight(scene, {
     ...context,
     boss,
@@ -36,10 +35,7 @@ export function createDuelist(scene, context) {
     waitMultiplier: tuning.waitMultiplier,
     damageMultiplier: isPaired ? powerScale * pair.powerScale : powerScale,
     colorOf,
-    onSecondPhase() {
-      announce(text.boss.rage);
-      context.onRage(boss);
-    },
+    onSecondPhase: context.onRage,
   });
 
   return {
@@ -52,6 +48,7 @@ export function createDuelist(scene, context) {
       color: accent,
     },
     pokemon,
+    data,
     accent,
     begin: fight.begin,
     isFighting: () => boss.alive && !fight.isOver(),
@@ -66,7 +63,7 @@ export function createDuelist(scene, context) {
       boss.combatant = healCombatant(boss.combatant, amount);
       effects.heal(boss.actor);
       fight.enrage(pair.survivor.speedMultiplier);
-      announce(text.boss.survivor);
+      showNotice(scene, fillTemplate(text.boss.survivor, { name: pokemon.name }));
     },
     end: fight.end,
   };

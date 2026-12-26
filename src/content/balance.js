@@ -402,7 +402,6 @@ export const balance = {
   },
   banter: {
     gapMs: 7000,
-    introGapMs: 3500,
     chances: { hurt: 0.2, hit: 0.6 },
     weakRatio: 0.2,
     hold: { baseMs: 1400, perCharacterMs: 45 },
@@ -420,6 +419,7 @@ export const balance = {
     attackWeights: { pattern: 5, move: 1 },
     maxRepeats: 1,
     introMs: 2000,
+    cinematic: { perCharacterMs: 28 },
     openingWaitMs: 1000,
     phaseThreshold: 0.5,
     phaseChangeMs: 1000,
