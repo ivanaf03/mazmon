@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { HUD_SCENE } from './runFlow.js';
+import { HUD_SCENE } from './hudReport.js';
 
 export const PAUSE_SCENE = 'Pause';
 

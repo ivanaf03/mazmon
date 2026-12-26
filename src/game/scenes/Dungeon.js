@@ -25,6 +25,7 @@ import { grantCoins } from '../run/coinDrop.js';
 import { createExperienceFlow } from '../run/experienceFlow.js';
 import { createFirstRunHints } from '../run/firstRunHints.js';
 import { openPause, pauseOnBlur } from '../run/pauseControl.js';
+import { HUD_KEYS } from '../run/hudReport.js';
 import { createRecruiting } from '../run/recruiting.js';
 import { loadRoomAssets } from '../run/roomAssets.js';
 import { roomNameOf, roomTrack, runVisit, testVisit } from '../run/roomVisit.js';
@@ -32,6 +33,7 @@ import { RUN_CLOCK_KEY, createRunClock } from '../run/runClock.js';
 import { RUN_OUTCOMES, closeRun, createRunFlow } from '../run/runFlow.js';
 import { createStoneDrop } from '../run/stoneDrop.js';
 import { createSquad, newMember } from '../run/squad.js';
+import { createWaveWatch } from '../run/waveWatch.js';
 import { addBackControl } from '../ui/backControl.js';
 import { floorBadgeArea } from '../ui/floorBadge.js';
 import { HINT_IDS } from '../ui/hints.js';
@@ -74,6 +76,7 @@ export class Dungeon extends Phaser.Scene {
     this.stoneDrop = null;
     this.bagAccess = null;
     this.badgeWatch = null;
+    this.waveWatch = null;
     this.intro = false;
     this.speedScale = NORMAL_SPEED;
     this.locked = true;
@@ -151,6 +154,7 @@ export class Dungeon extends Phaser.Scene {
       text: this.text,
       saves: this.saves,
       audio: this.audio,
+      now: () => this.clock.now(),
       progress: () => ({
         team: this.squad.team(),
         rolls: this.random.states(),
@@ -201,6 +205,12 @@ export class Dungeon extends Phaser.Scene {
       area: floorBadgeArea(this.roomLayout, this.session.plan.grid),
       fighters: this.fighters,
     });
+    this.waveWatch = createWaveWatch(this, {
+      waves: this.waves,
+      fighters: this.fighters,
+      isCleared: this.flow.isCleared,
+    });
+    if (this.session.newFloor) this.showMap(false);
   }
 
   update(time, rawDelta) {
@@ -217,10 +227,12 @@ export class Dungeon extends Phaser.Scene {
     this.recruiting?.update(this.player.actor);
     this.stoneDrop?.update(this.player.actor);
     this.badgeWatch?.update();
+    this.waveWatch?.update();
     this.hints?.observe(this.controls.read(this.cameras.main), {
       teamSize: this.squad.memberCount(),
       isBossFight: this.bosses?.isFighting() ?? false,
       hasStones: this.flow !== null && stoneTypesIn(this.flow.bag()).length > 0,
+      isRoomCleared: this.flow?.isCleared() ?? false,
     });
     if (this.player.alive) this.flow?.update(this.squad);
   }
@@ -312,7 +324,9 @@ export class Dungeon extends Phaser.Scene {
       spawnContext: this.spawnContext,
       onIntro: (playing) => {
         this.intro = playing;
-        if (playing) this.player.actor.setVelocity(0, 0);
+        if (!playing) return;
+        this.player.actor.setVelocity(0, 0);
+        this.showMap(false);
       },
     });
     this.bosses.start();
@@ -362,6 +376,16 @@ export class Dungeon extends Phaser.Scene {
     openBag(this, this.bagAccess);
   }
 
+  showMap(isOpen) {
+    this.registry.set(HUD_KEYS.mapOpen, isOpen);
+  }
+
+  toggleMap() {
+    if (!this.flow) return;
+    this.hints?.done(HINT_IDS.map);
+    this.showMap(!this.registry.get(HUD_KEYS.mapOpen));
+  }
+
   createRecruiting() {
     return createRecruiting(this, {
       flow: this.flow,
@@ -398,6 +422,7 @@ export class Dungeon extends Phaser.Scene {
     const stopInteract = listenNavigation(this.input.keyboard, {
       interact: whenFree(() => this.recruiting?.open()),
       bag: whenFree(() => this.openBag()),
+      map: whenFree(() => this.toggleMap()),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       stopSlots();

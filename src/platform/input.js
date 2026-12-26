@@ -12,6 +12,7 @@ const NAVIGATION_KEYS = {
   interact: ['E'],
   help: ['H'],
   bag: ['TAB'],
+  map: ['M'],
   pageUp: ['PAGE_UP'],
   pageDown: ['PAGE_DOWN'],
 };
@@ -24,6 +25,7 @@ const SINGLE_PRESS_INTENTS = new Set([
   'interact',
   'help',
   'bag',
+  'map',
 ]);
 
 const SLOT_KEYS = [

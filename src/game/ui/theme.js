@@ -19,6 +19,12 @@ export const SIDE_PANEL_WIDTH = 72;
 
 export const HUD_BADGE = { inset: 4, minimumWidth: 60, coveredAlpha: 0.25 };
 
+export const HUD_STRIP = { height: 12, textY: 4 };
+
+export const HUD_DEPTHS = { map: -1, glint: 1, card: 2 };
+
+export const HEALTH_LEVELS = { warning: 0.5, danger: 0.25 };
+
 export const SPACING = {
   hairline: 1,
   tiny: 2,
@@ -60,6 +66,8 @@ export const AMBIENT_LOOPS = {
   machineGlow: 1500,
   exitPulse: 1000,
   finaleDoorPulse: 1400,
+  evolutionGlow: 1200,
+  mapPulse: 1000,
 };
 
 export const DEPTHS = {
@@ -131,11 +139,22 @@ export const FILLS = {
   },
   plate: { color: 0x0b0908, alpha: 0.8 },
   bossIntro: { band: 0x0b0908, accent: 0xd85a45 },
+  health: { good: 0x8cc66a, warning: 0xf09a3c, danger: 0xd85a45, trail: 0xfff1d6 },
   minimap: {
-    current: 0xffe3b0,
-    visited: 0xa8957d,
-    seen: 0x4a3d33,
-    icons: { boss: 0xd85a45, rest: 0x8cc66a },
+    states: { current: 0xffe3b0, combat: 0xff8a75, cleared: 0xa8957d, unexplored: 0x4a3d33 },
+    markers: {
+      boss: 0xd85a45,
+      exit: 0xffffff,
+      rest: 0x8cc66a,
+      stone: 0x4fd6c8,
+      ally: 0xff8ad0,
+    },
+  },
+  map: {
+    veil: { color: 0x050403, alpha: 0.45 },
+    roomAlpha: 0.85,
+    link: 0xa8957d,
+    rooms: { current: 0x5a4526, combat: 0x5a2a20, cleared: 0x3a2c20, unexplored: 0x17120f },
   },
   matchups: {
     effective: 0x5fb34a,
