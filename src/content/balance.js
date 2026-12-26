@@ -112,11 +112,17 @@ export const balance = {
     benchShare: 0.7,
     catchUp: { levelGap: 5, multiplier: 1.5 },
   },
-  stones: {
-    chance: 0.15,
-    stoneTeamBias: 0,
+  stones: { stoneTeamBias: 0 },
+  revives: { healthRatio: 0.5 },
+  rewards: {
+    weights: { item: 35, stone: 30, ally: 25, revive: 10 },
+    fixed: {
+      guardian: ['stone', 'item'],
+      boss: ['ally', 'item'],
+      stone: ['stone'],
+      ally: ['ally'],
+    },
   },
-  revives: { chance: 0.025, healthRatio: 0.5 },
   itemDrop: { scale: 0.6, distance: 30, pickupDistance: 14 },
   typeMultipliers: {
     effective: 1.5,
@@ -194,8 +200,6 @@ export const balance = {
     replacementInvulnerabilityMs: 1000,
   },
   recruit: {
-    chance: 0.12,
-    chanceStep: 0.04,
     surprise: { chance: 0.05, floorsAhead: 2 },
     legendaryFromFloor: 6,
     interactDistance: 28,

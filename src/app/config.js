@@ -30,6 +30,7 @@ import { Wiki } from '../game/scenes/Wiki.js';
 import { WikiBiomes } from '../game/scenes/WikiBiomes.js';
 import { WikiBosses } from '../game/scenes/WikiBosses.js';
 import { WikiEvolution } from '../game/scenes/WikiEvolution.js';
+import { WikiItems } from '../game/scenes/WikiItems.js';
 import { WikiMoves } from '../game/scenes/WikiMoves.js';
 import { WikiStones } from '../game/scenes/WikiStones.js';
 import { WikiTypes } from '../game/scenes/WikiTypes.js';
@@ -69,6 +70,12 @@ function assertTraitsDescribed() {
     throw new Error(`text.js wiki.moves.traits: missing ${undescribed.join(', ')}`);
 }
 
+function assertHeldEffectsDescribed() {
+  const ids = pokedex.allHeldItems().flatMap(({ effects }) => effects.map(({ id }) => id));
+  const missing = [...new Set(ids)].filter((id) => !text.heldEffects[id]);
+  if (missing.length > 0) throw new Error(`text.js heldEffects: missing ${missing.join(', ')}`);
+}
+
 function assertFloorNewsDescribed() {
   const keys = pokedex.allFloors().flatMap((floor) => floor.news);
   const missing = [...new Set(keys)].filter((key) => !text.floorIntro.news[key]);
@@ -90,6 +97,7 @@ export function createGameConfig() {
   assertEffectsHandled();
   assertTraitsDescribed();
   assertBossPatternsFair();
+  assertHeldEffectsDescribed();
   assertFloorNewsDescribed();
   assertSoundsListed();
   assertCapsuleEffectsListed();
@@ -116,6 +124,7 @@ export function createGameConfig() {
       WikiMoves,
       WikiBiomes,
       WikiBosses,
+      WikiItems,
       WikiStones,
       WikiEvolution,
       TeamSelect,

@@ -1,0 +1,9 @@
+{
+  "id": "life-orb",
+  "name": "Vidasfera",
+  "image": "items/life-orb.png",
+  "effects": [
+    { "id": "power", "multiplier": 1.3 },
+    { "id": "recoil", "healthRatio": 0.01, "restMs": 1000 }
+  ]
+}

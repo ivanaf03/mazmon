@@ -1,5 +1,7 @@
+import { REWARD_KINDS } from '../dungeon/rewards.js';
 import { addProgressStats, createPlayerStats } from '../stats/playerStats.js';
 
+const OLD_REVIVE_ID = 'revive';
 const NO_PROGRESS = Object.freeze({ highestLevel: 0, evolutions: 0, stones: 0 });
 
 function addPlayerStats(collection) {
@@ -64,6 +66,32 @@ function addReviveDrops(saved) {
   return { ...saved, run: { ...saved.run, reviveDrops: [] } };
 }
 
+function mergeDrops({ stoneDrops, reviveDrops }) {
+  const drops = Object.entries(stoneDrops).map(([cell, id]) => [
+    cell,
+    [{ kind: REWARD_KINDS.stone, id }],
+  ]);
+  const merged = Object.fromEntries(drops);
+  for (const cell of reviveDrops)
+    merged[cell] = [...(merged[cell] ?? []), { kind: REWARD_KINDS.revive, id: OLD_REVIVE_ID }];
+  return merged;
+}
+
+function addHeldItems(saved) {
+  if (saved.legacyRun) return saved;
+  const { stoneDrops, reviveDrops, ...run } = saved.run;
+  const members = run.team.members.map((member) => ({ ...member, heldItem: null }));
+  return {
+    ...saved,
+    run: {
+      ...run,
+      team: { ...run.team, members },
+      drops: mergeDrops({ stoneDrops, reviveDrops }),
+      alliesDecided: [...new Set([...run.alliesDecided, ...run.cleared])],
+    },
+  };
+}
+
 function addReadabilitySettings(settings) {
   return { ...settings, reducedEffects: false, largerText: false, highContrast: false };
 }
@@ -77,6 +105,7 @@ export const MIGRATIONS = Object.freeze({
     closeRunWithoutLevels,
     closeRunWithOldRooms,
     addReviveDrops,
+    addHeldItems,
   ],
   settings: [addReadabilitySettings],
   hints: [],

@@ -1,3 +1,9 @@
+export const MATCHUPS = Object.freeze({
+  effective: 'effective',
+  neutral: 'neutral',
+  resisted: 'resisted',
+});
+
 function countShared(typeList, defenderTypes) {
   return defenderTypes.filter((type) => typeList.includes(type)).length;
 }
@@ -8,7 +14,7 @@ export function matchupOf(chart, attackType, defenderTypes) {
 
   const strengths = countShared(matchup.strongAgainst, defenderTypes);
   const weaknesses = countShared(matchup.weakAgainst, defenderTypes);
-  if (strengths > weaknesses) return 'effective';
-  if (strengths < weaknesses) return 'resisted';
-  return 'neutral';
+  if (strengths > weaknesses) return MATCHUPS.effective;
+  if (strengths < weaknesses) return MATCHUPS.resisted;
+  return MATCHUPS.neutral;
 }

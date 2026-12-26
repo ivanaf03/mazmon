@@ -1,0 +1,64 @@
+import Phaser from 'phaser';
+import { REWARD_KINDS, rewardChance } from '../../core/dungeon/rewards.js';
+import { listenNavigation } from '../../platform/input.js';
+import { itemKeyFor } from '../assets/items.js';
+import { addBackControl } from '../ui/backControl.js';
+import { createItemGrid } from '../ui/itemGrid.js';
+import { createPanel } from '../ui/kit/panel.js';
+import { goTo } from '../ui/sceneTransition.js';
+import { createItemPanel } from '../wiki/itemPanel.js';
+import { addWikiTabs } from '../wiki/tabs.js';
+import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
+
+const NO_CAPTION = '';
+const LAYOUT = {
+  grid: { x: 4, y: 22, columns: 5, visibleRows: 7, cell: { width: 33, height: 33, gap: 2 } },
+  frame: { x: 186, y: 22, width: 290, height: 244 },
+  panel: { x: 193, y: 28, width: 276 },
+};
+
+export class WikiItems extends Phaser.Scene {
+  constructor() {
+    super('WikiItems');
+  }
+
+  create() {
+    const text = this.registry.get('text');
+    const pokedex = this.registry.get('pokedex');
+    const { rewards, revives } = this.registry.get('balance');
+    const usable = pokedex.allItems().filter(({ effects }) => effects === undefined);
+    const items = [...pokedex.allHeldItems(), ...usable];
+    addWikiTabs(this, { ...WIKI_LAYOUT.tabs, text, current: 'items' });
+    addBackControl(this, {
+      ...WIKI_LAYOUT.back,
+      label: text.back,
+      onBack: () => goTo(this, 'Menu'),
+    });
+    createPanel(this, LAYOUT.frame);
+    const panel = createItemPanel(this, {
+      ...LAYOUT.panel,
+      text,
+      typeChart: pokedex.typeChart,
+      itemChance: rewardChance(REWARD_KINDS.item, rewards),
+      reviveChance: rewardChance(REWARD_KINDS.revive, rewards),
+      reviveRatio: revives.healthRatio,
+    });
+    const grid = createItemGrid(this, {
+      ...LAYOUT.grid,
+      items: items.map(({ id }) => ({ textureKey: itemKeyFor(id), caption: NO_CAPTION })),
+      onFocus: (index) => panel.show(items[index]),
+    });
+    grid.focus(0);
+    this.listenKeys(grid);
+  }
+
+  listenKeys(grid) {
+    const stopNavigation = listenNavigation(this.input.keyboard, {
+      up: () => grid.move(0, -1),
+      down: () => grid.move(0, 1),
+      left: () => grid.move(-1, 0),
+      right: () => grid.move(1, 0),
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "choice-scarf",
+  "name": "Pañuelo Elegido",
+  "image": "items/choice-scarf.png",
+  "effects": [
+    { "id": "speed", "multiplier": 1.2 }
+  ]
+}

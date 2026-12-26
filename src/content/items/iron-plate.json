@@ -1,0 +1,8 @@
+{
+  "id": "iron-plate",
+  "name": "Tabla Acero",
+  "image": "items/iron-plate.png",
+  "effects": [
+    { "id": "typePower", "type": "steel", "multiplier": 1.2 }
+  ]
+}

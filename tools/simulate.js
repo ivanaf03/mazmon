@@ -121,9 +121,8 @@ function visitRoom(team, room, context) {
   return true;
 }
 
-function playFloor(team, { seed, floor, totals, luck }) {
-  const plan = generateFloorPlan({ seed, floor, ...content, allyMisses: luck.misses });
-  luck.misses = plan.allyMissesAfter;
+function playFloor(team, { seed, floor, totals }) {
+  const plan = generateFloorPlan({ seed, floor, ...content });
   totals.reached += 1;
   const survived = visitOrder(plan).every((room) => visitRoom(team, room, { floor, plan, totals }));
   if (!survived) totals.deaths += 1;
@@ -138,10 +137,7 @@ function emptyTotals() {
 function playRun(seed, floorTotals) {
   const roll = createRandom(seed).channel(STARTER_CHANNEL);
   const team = [model.creature(pokemonById.get(pickOne(balance.collection.starterIds, roll)), 1)];
-  const luck = { misses: 0 };
-  return floorTotals.every((totals, index) =>
-    playFloor(team, { seed, floor: index + 1, totals, luck }),
-  );
+  return floorTotals.every((totals, index) => playFloor(team, { seed, floor: index + 1, totals }));
 }
 
 function report(floorTotals, runs, victories) {

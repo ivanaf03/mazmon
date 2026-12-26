@@ -1,0 +1,8 @@
+{
+  "id": "kings-rock",
+  "name": "Roca del Rey",
+  "image": "items/kings-rock.png",
+  "effects": [
+    { "id": "stunOnHit", "chance": 0.15, "durationMs": 600, "restMs": 500 }
+  ]
+}

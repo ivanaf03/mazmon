@@ -1,0 +1,8 @@
+{
+  "id": "quick-claw",
+  "name": "Garra Rápida",
+  "image": "items/quick-claw.png",
+  "effects": [
+    { "id": "cooldown", "multiplier": 0.85 }
+  ]
+}

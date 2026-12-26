@@ -1,0 +1,8 @@
+{
+  "id": "air-balloon",
+  "name": "Globo Helio",
+  "image": "items/air-balloon.png",
+  "effects": [
+    { "id": "shield" }
+  ]
+}

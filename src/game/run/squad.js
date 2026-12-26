@@ -1,8 +1,12 @@
 import { relevelCombatant } from '../../core/combat/combatant.js';
+import { cooldownMultiplier } from '../../core/combat/held/heldEffects.js';
+import { createHeldMemory, createHeldState } from '../../core/combat/held/heldState.js';
 import { maxHealthAt } from '../../core/combat/stats.js';
 import { shareExperience } from '../../core/run/experience.js';
+import { createHeldLookup } from '../../core/run/heldItems.js';
 import {
   createMember,
+  healLiving,
   isDefeated,
   leaderOf,
   replace,
@@ -15,7 +19,8 @@ import { combatantFor, slotsFor } from '../combat/spawn.js';
 
 const PLAYER_TEAM = 'player';
 const READY_NOW = 0;
-const IMMORTAL_MINIMUM_HEALTH = 1;
+const STANDING_MINIMUM_HEALTH = 1;
+const NO_MINIMUM_HEALTH = 0;
 
 export function newMember(pokemon, level, formulas) {
   return createMember(pokemon.id, {
@@ -35,10 +40,10 @@ export function playerTraits(balance) {
   };
 }
 
-function memberOf(fighter, { experience }) {
+function memberOf(fighter, { experience, heldItem }) {
   const { pokemonId, level, health, statuses } = fighter.combatant;
   const cooldowns = fighter.slots.map((slot) => slot.readyAt);
-  return { pokemonId, level, experience, health, statuses, cooldowns };
+  return { pokemonId, level, experience, health, statuses, cooldowns, heldItem };
 }
 
 function bodyOf({ actor, aim, overhead }) {
@@ -47,6 +52,8 @@ function bodyOf({ actor, aim, overhead }) {
 
 export function createSquad(initialTeam, context) {
   const { pokedex, balance, fighters, hazard, settle, immortal = false } = context;
+  const { effectsOf, healingOf } = createHeldLookup(pokedex.getItem);
+  const heldMemories = new Map();
   let team = initialTeam;
   let fighter = null;
   let version = 0;
@@ -55,13 +62,29 @@ export function createSquad(initialTeam, context) {
     team = replace(team, team.leader, memberOf(fighter, leaderOf(team)));
   }
 
-  function healthOf(member) {
-    return immortal ? { ...member.health, minimum: IMMORTAL_MINIMUM_HEALTH } : member.health;
+  function healthOf(member, held) {
+    const minimum = immortal || held.has('endure') ? STANDING_MINIMUM_HEALTH : NO_MINIMUM_HEALTH;
+    return { ...member.health, minimum };
+  }
+
+  function memoryOf(index) {
+    if (!heldMemories.has(index)) heldMemories.set(index, createHeldMemory());
+    return heldMemories.get(index);
+  }
+
+  function heldOf(pokemon, member) {
+    return createHeldState({
+      effects: effectsOf(member),
+      canEvolve: pokemon.evolutions.length > 0,
+      memory: memoryOf(team.leader),
+    });
   }
 
   function slotsOf(pokemon, member) {
+    const pace = cooldownMultiplier(effectsOf(member));
     return slotsFor(pokemon, context).map((slot, index) => ({
       ...slot,
+      cooldownMs: Math.round(slot.cooldownMs * pace),
       readyAt: member.cooldowns[index] ?? READY_NOW,
     }));
   }
@@ -69,6 +92,7 @@ export function createSquad(initialTeam, context) {
   function mountLeader() {
     const member = leaderOf(team);
     const pokemon = pokedex.getPokemon(member.pokemonId);
+    const held = heldOf(pokemon, member);
     const traits = playerTraits(balance);
     const fresh = combatantFor(pokemon, { ...traits, level: member.level }, balance.formulas);
     const body = bodyOf(fighter);
@@ -79,8 +103,10 @@ export function createSquad(initialTeam, context) {
     fighter = fighters.add({
       ...traits,
       ...body,
-      combatant: { ...fresh, health: healthOf(member), statuses: member.statuses },
+      combatant: { ...fresh, health: healthOf(member, held), statuses: member.statuses },
       slots: slotsOf(pokemon, member),
+      held,
+      immortal,
     });
     version += 1;
   }
@@ -121,12 +147,16 @@ export function createSquad(initialTeam, context) {
       team = change(team);
       mountLeader();
     },
+    heal(ratio) {
+      this.apply((current) => healLiving(current, ratio, healingOf));
+    },
     gainExperience(amount, { floorLevel, cap }) {
       sync();
       const shared = shareExperience(team, amount, {
         floorLevel,
         cap,
         rules: balance.experience,
+        effectsOf,
         maxHealthOf: (pokemonId, level) =>
           maxHealthAt(pokedex.getPokemon(pokemonId).stats.health, level, balance.formulas),
       });

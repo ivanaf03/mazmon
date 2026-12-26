@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { fitText } from './fitText.js';
 import { fillTemplate } from './format.js';
+import { describeEffects } from './itemText.js';
 import { drawPanel } from './kit/panel.js';
 import { COLORS, DURATIONS, FILLS, HUD_DEPTHS, SPACING, TEXT_STYLES } from './theme.js';
 import { createTypeChip, typeFillOf } from './typeChip.js';
@@ -68,6 +69,10 @@ export function createMemberCard(scene, { x, pokedex, text }) {
     ...TEXT_STYLES.success,
     wordWrap: { width: CARD.width - CARD.padding * 2 },
   });
+  const held = scene.add.text(CARD.padding, 0, '', {
+    ...TEXT_STYLES.body,
+    wordWrap: { width: CARD.width - CARD.padding * 2 },
+  });
   const chips = Array.from({ length: MAX_TYPES }, (unused, index) =>
     createTypeChip(scene, {
       x: CARD.padding + index * (CHIP.width + CHIP.gap),
@@ -93,6 +98,7 @@ export function createMemberCard(scene, { x, pokedex, text }) {
       ...chips.flatMap(({ box, text: label }) => [box, label]),
       ...statRows.flatMap(({ parts }) => parts),
       ...moveRows.flatMap(({ parts }) => parts),
+      held,
       stone,
     ])
     .setDepth(HUD_DEPTHS.card)
@@ -117,6 +123,15 @@ export function createMemberCard(scene, { x, pokedex, text }) {
     STAT_IDS.forEach((stat, index) => statRows[index].show(values[stat], pokemon.stats[stat]));
   }
 
+  function drawHeld({ heldItem }, y) {
+    held.setY(y).setVisible(heldItem !== null);
+    if (heldItem === null) return y;
+    const item = pokedex.getItem(heldItem);
+    const title = fillTemplate(text.run.holds, { name: item.name });
+    held.setText(`${title}\n${describeEffects(item, { text, typeChart })}`);
+    return y + held.height;
+  }
+
   function drawStone({ stoneType }, y) {
     stone.setY(y).setVisible(stoneType !== null);
     if (stoneType === null) return;
@@ -133,7 +148,8 @@ export function createMemberCard(scene, { x, pokedex, text }) {
     const pokemon = pokedex.getPokemon(member.pokemonId);
     const movesBottom = ROWS.moves + pokemon.types.length * CARD.rowHeight;
     const stoneHeight = member.stoneType === null ? 0 : STONE_HEIGHT;
-    const height = movesBottom + stoneHeight + CARD.padding;
+    const heldBottom = drawHeld(member, movesBottom);
+    const height = heldBottom + stoneHeight + CARD.padding;
     container.setY(Phaser.Math.Clamp(subject.y, 0, SCREEN.height - height - SPACING.tiny));
     drawPanel(panel.clear(), { x: 0, y: 0, width: CARD.width, height });
     fitText(name, pokemon.name, NAME_WIDTH);
@@ -142,7 +158,7 @@ export function createMemberCard(scene, { x, pokedex, text }) {
       .setColor(member.isMaxLevel ? COLORS.highlight : COLORS.text);
     drawTypes(pokemon);
     drawStats(member, pokemon);
-    drawStone(member, movesBottom);
+    drawStone(member, heldBottom);
   }
 
   function reveal() {

@@ -1,0 +1,8 @@
+{
+  "id": "mind-plate",
+  "name": "Tabla Mental",
+  "image": "items/mind-plate.png",
+  "effects": [
+    { "id": "typePower", "type": "psychic", "multiplier": 1.2 }
+  ]
+}

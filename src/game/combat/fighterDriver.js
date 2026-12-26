@@ -1,11 +1,12 @@
 import { createAttackTurns } from '../../core/combat/attackTurns.js';
 import { isStunned, speedMultiplierOf } from '../../core/combat/effects/statuses.js';
+import { fighterEffects, speedMultiplier } from '../../core/combat/held/heldEffects.js';
 import { distanceBetween } from '../../core/combat/geometry.js';
 
 function speedOf(fighter) {
   const { speed, statuses } = fighter.combatant;
   if (fighter.warning || isStunned(statuses)) return 0;
-  return speed * speedMultiplierOf(statuses);
+  return speed * speedMultiplierOf(statuses) * speedMultiplier(fighterEffects(fighter));
 }
 
 export function createFighterDriver({ controller, clock, enemyRules, leader }) {

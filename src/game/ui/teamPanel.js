@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { itemKeyFor } from '../assets/items.js';
 import { stoneKeyFor } from '../assets/stones.js';
 import { fitText } from './fitText.js';
 import { fillTemplate } from './format.js';
@@ -16,6 +17,7 @@ const ROWS = { key: 12, name: 24, health: 34, bar: 49, experience: 53, stripes: 
 const LARGER_ROWS = { ...ROWS, key: 10, name: 21, health: 31 };
 const EXPERIENCE = { width: 64, height: 2 };
 const STONE = { x: 21, y: 8, scale: 0.5 };
+const HELD = { x: 60, y: 18, scale: 0.5 };
 const LEVEL_BLINK = { alpha: 0.2, repeat: 3 };
 const STRIPE = { width: 18, height: 3 };
 const NAME_WIDTH = 66;
@@ -68,6 +70,10 @@ function createSlot(scene, { x, y, healthTemplate }) {
       .image(x + STONE.x, y + STONE.y, EMPTY_TEXTURE)
       .setOrigin(0.5)
       .setScale(STONE.scale),
+    held: scene.add
+      .image(x + HELD.x, y + HELD.y, EMPTY_TEXTURE)
+      .setOrigin(0.5)
+      .setScale(HELD.scale),
     key: scene.add.text(left, y + rows.key, '', TEXT_STYLES.chip),
   };
   return { parts, stripes, glow, pokemonId: null, shownLevel: null };
@@ -95,6 +101,11 @@ function paintStone({ parts: { stone }, glow }, stoneType, typeChart) {
   stone.setVisible(stoneType !== null);
   glow.show(stoneType === null ? null : typeFillOf(typeChart, stoneType));
   if (stoneType !== null) stone.setTexture(stoneKeyFor(stoneType));
+}
+
+function paintHeld({ parts: { held } }, heldItem) {
+  held.setVisible(heldItem !== null);
+  if (heldItem !== null) held.setTexture(itemKeyFor(heldItem));
 }
 
 function paintDefeated(slot, defeated) {
@@ -172,6 +183,7 @@ export function createTeamPanel(scene, config) {
     fitText(name, pokemon.name, NAME_WIDTH);
     drawLevel(slot, member, isSameCreature);
     paintStone(slot, member.stoneType, pokedex.typeChart);
+    paintHeld(slot, member.heldItem);
     paintStripes(slot, pokemon, pokedex.typeChart);
     paintDefeated(slot, member.defeated);
   }

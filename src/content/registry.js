@@ -1,18 +1,11 @@
 import { attackSchema } from './attackSchema.js';
 import { readBossPatterns, readBosses } from './bosses.js';
 import { attachEvolutions } from './evolutions.js';
+import { REQUIRED_ITEM_IDS, itemSchema } from './itemSchema.js';
 import { readPieces } from './pieces.js';
 import { readEnvironments, readFloors, readRooms } from './places.js';
 import { SEPARATOR, addUnique, deepFreeze, readFolder, validate } from './readFiles.js';
-import {
-  ITEM_IDS,
-  TYPE_IDS,
-  itemSchema,
-  pokemonSchema,
-  spriteSchema,
-  stoneSchema,
-  typeSchema,
-} from './schemas.js';
+import { TYPE_IDS, pokemonSchema, spriteSchema, stoneSchema, typeSchema } from './schemas.js';
 
 const POKEMON_FILE = 'pokemon.json';
 const SPRITES_FOLDER = 'sprites/';
@@ -20,6 +13,7 @@ const TYPES_FOLDER = 'types/';
 const ATTACKS_FOLDER = 'attacks/';
 const STONES_FOLDER = 'stones/';
 const ITEMS_FOLDER = 'items/';
+const TYPE_BOOST = 'typePower';
 const NO_ENTRIES = Object.freeze([]);
 
 function pokemonLocation(record, index) {
@@ -86,9 +80,16 @@ function readOnePerType(files, { folder, schema, label }, errors) {
 
 function readItems(files, errors) {
   const itemsById = readFolder(files, ITEMS_FOLDER, itemSchema, errors);
-  const missing = ITEM_IDS.filter((id) => !itemsById.has(id));
+  const missing = REQUIRED_ITEM_IDS.filter((id) => !itemsById.has(id));
   missing.forEach((id) => errors.push(`items${SEPARATOR}${id}: Missing item`));
   return new Map([...itemsById].map(([id, entry]) => [id, entry.value]));
+}
+
+function orderedHeldItems(items) {
+  const held = items.filter(({ effects }) => effects !== undefined);
+  const boostedType = ({ effects }) => effects.find(({ id }) => id === TYPE_BOOST)?.type;
+  const ofType = (type) => held.filter((item) => boostedType(item) === type);
+  return [...held.filter((item) => !boostedType(item)), ...TYPE_IDS.flatMap(ofType)];
 }
 
 function groupBy(list, keysOf) {
@@ -146,6 +147,7 @@ function createLookups(content) {
   const attacks = deepFreeze([...attacksByType.values()]);
   const stones = deepFreeze(TYPE_IDS.map((type) => stonesByType.get(type)));
   const items = deepFreeze([...itemsById.values()]);
+  const heldItems = deepFreeze(orderedHeldItems(items));
   const byType = groupBy(all, (pokemon) => pokemon.types);
   const byRarity = groupBy(all, (pokemon) => [pokemon.rarity]);
 
@@ -160,6 +162,7 @@ function createLookups(content) {
     allStones: () => stones,
     stoneForType: (type) => lookupOrThrow(stonesByType, type, 'stone for type'),
     allItems: () => items,
+    allHeldItems: () => heldItems,
     getItem: (id) => lookupOrThrow(itemsById, id, 'item'),
     ...placeLookups(content),
     ...bossLookups(content),

@@ -1,14 +1,16 @@
 import Phaser from 'phaser';
+import { fitText } from '../ui/fitText.js';
 import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
 import { COLORS, FILLS, TEXT_STYLES } from '../ui/theme.js';
 
 const LAYOUT = {
-  firstRowY: 38,
+  firstRowY: 34,
   rowSpacing: 12,
   markerX: 14,
   labelX: 24,
   previousX: 132,
   valueX: 146,
+  valueWidth: 304,
   nextX: 462,
 };
 const MARKER = { width: 4, height: 6 };
@@ -18,7 +20,7 @@ const SINGLE_STEP = 1;
 function createValue(scene, { definition, y, onPick }) {
   if (!definition.pick) {
     const text = scene.add.text(LAYOUT.valueX, y, '', TEXT_STYLES.body).setOrigin(...LEFT_MIDDLE);
-    return { setLabel: (label) => text.setText(label) };
+    return { setLabel: (label) => fitText(text, label, LAYOUT.valueWidth) };
   }
   return createButton(scene, {
     x: LAYOUT.valueX,

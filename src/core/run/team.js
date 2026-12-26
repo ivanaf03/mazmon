@@ -2,6 +2,7 @@ import { NO_STATUSES } from '../combat/effects/statuses.js';
 import { createHealth, healHealth, isDead, takeDamage } from '../combat/health.js';
 
 const NOBODY = -1;
+const NO_BOOST = () => 1;
 
 export function createMember(pokemonId, { level, maxHealth }) {
   return {
@@ -11,6 +12,7 @@ export function createMember(pokemonId, { level, maxHealth }) {
     health: createHealth(maxHealth),
     statuses: NO_STATUSES,
     cooldowns: [],
+    heldItem: null,
   };
 }
 
@@ -67,9 +69,10 @@ export function revive(team, index, ratio) {
   });
 }
 
-export function healLiving(team, ratio) {
+export function healLiving(team, ratio, boostOf = NO_BOOST) {
   return team.members.reduce(
-    (healed, member, index) => heal(healed, index, Math.round(member.health.max * ratio)),
+    (healed, member, index) =>
+      heal(healed, index, Math.round(member.health.max * ratio * boostOf(member))),
     team,
   );
 }

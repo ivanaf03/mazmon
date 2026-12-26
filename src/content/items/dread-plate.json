@@ -1,0 +1,8 @@
+{
+  "id": "dread-plate",
+  "name": "Tabla Oscura",
+  "image": "items/dread-plate.png",
+  "effects": [
+    { "id": "typePower", "type": "dark", "multiplier": 1.2 }
+  ]
+}

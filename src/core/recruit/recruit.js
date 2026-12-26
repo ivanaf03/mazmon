@@ -38,13 +38,5 @@ export function createAllyRoller({ pool, floor, floors }, rules) {
   const pickUsual = pickerFor(strengthOf(floor));
   const pickSurprise = pickerFor(strengthOf(floor + surprise.floorsAhead));
 
-  function rollGuaranteedAlly(roll) {
-    return roll() < surprise.chance ? pickSurprise(roll) : pickUsual(roll);
-  }
-
-  function rollAlly(roll, chance) {
-    return roll() < chance ? rollGuaranteedAlly(roll) : null;
-  }
-
-  return { rollAlly, rollGuaranteedAlly };
+  return (roll) => (roll() < surprise.chance ? pickSurprise(roll) : pickUsual(roll));
 }

@@ -1,4 +1,5 @@
-import { addStatus, healCombatant } from '../../core/combat/combatant.js';
+import { addStatus, healCombatant, wearCombatant } from '../../core/combat/combatant.js';
+import { fighterEffects, healingMultiplier } from '../../core/combat/held/heldEffects.js';
 import { mitigatedDamage, unmitigatedDamage } from '../../core/combat/damage.js';
 import { chainPath } from '../../core/combat/effects/chainPath.js';
 import { drawBeam } from '../attacks/drawing.js';
@@ -63,8 +64,17 @@ export function createOutcomeHandlers(context) {
     heal({ targetId, amount }) {
       const target = livingFighter(fighters, targetId);
       if (!target) return;
-      target.combatant = healCombatant(target.combatant, amount);
+      const boosted = Math.round(amount * healingMultiplier(fighterEffects(target)));
+      target.combatant = healCombatant(target.combatant, boosted);
       effects.heal(target.actor);
+    },
+    wear({ targetId, amount }) {
+      const target = livingFighter(fighters, targetId);
+      if (target) target.combatant = wearCombatant(target.combatant, amount);
+    },
+    retaliate({ attackerId, targetId, amount }) {
+      const target = livingFighter(fighters, targetId);
+      if (target) combat.hurt(fighters.get(attackerId), target, amount);
     },
     push({ targetId, origin, speed, durationMs }) {
       const target = livingFighter(fighters, targetId);

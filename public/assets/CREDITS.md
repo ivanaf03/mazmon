@@ -70,6 +70,45 @@ The 18 images in `stones/` are item sprites from the Pokémon games, © Nintendo
 Same source, rights and command as the stones. Personal use only:
 
 - `items/revive.png`: Revivir.
+- `items/air-balloon.png`: Globo Helio.
+- `items/assault-vest.png`: Chaleco Asalto.
+- `items/big-root.png`: Raíz Grande.
+- `items/black-sludge.png`: Lodo Negro.
+- `items/choice-band.png`: Cinta Elegida.
+- `items/choice-scarf.png`: Pañuelo Elegido.
+- `items/draco-plate.png`: Tabla Draco.
+- `items/dread-plate.png`: Tabla Oscura.
+- `items/earth-plate.png`: Tabla Terrax.
+- `items/eviolite.png`: Mineral Evol.
+- `items/exp-share.png`: Repartir Exp.
+- `items/expert-belt.png`: Cinta Experto.
+- `items/fist-plate.png`: Tabla Fuerte.
+- `items/flame-plate.png`: Tabla Llama.
+- `items/focus-sash.png`: Banda Focus.
+- `items/icicle-plate.png`: Tabla Helada.
+- `items/insect-plate.png`: Tabla Bicho.
+- `items/iron-plate.png`: Tabla Acero.
+- `items/kings-rock.png`: Roca del Rey.
+- `items/leftovers.png`: Restos.
+- `items/life-orb.png`: Vidasfera.
+- `items/lucky-egg.png`: Huevo Suerte.
+- `items/meadow-plate.png`: Tabla Pradal.
+- `items/mind-plate.png`: Tabla Mental.
+- `items/muscle-band.png`: Cinta Fuerte.
+- `items/pixie-plate.png`: Tabla Duende.
+- `items/quick-claw.png`: Garra Rápida.
+- `items/rocky-helmet.png`: Casco Dentado.
+- `items/safety-goggles.png`: Gafa Protectora.
+- `items/scope-lens.png`: Periscopio.
+- `items/shell-bell.png`: Campana Concha.
+- `items/silk-scarf.png`: Pañuelo de Seda.
+- `items/sky-plate.png`: Tabla Cielo.
+- `items/splash-plate.png`: Tabla Linfa.
+- `items/spooky-plate.png`: Tabla Terror.
+- `items/stone-plate.png`: Tabla Pétrea.
+- `items/toxic-plate.png`: Tabla Tóxica.
+- `items/weakness-policy.png`: Seguro Debilidad.
+- `items/zap-plate.png`: Tabla Trueno.
 
 ## Logo and favicon
 

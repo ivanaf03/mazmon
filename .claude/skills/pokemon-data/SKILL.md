@@ -51,7 +51,7 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 
 - `npm run fetch-evolutions` rewrites `e` in `pokemon.json` from the PokeAPI species table. Each target asks for a stone of any type of the form that evolves. Evolutions to Pokémon that are not in the file are left out.
 - Each stone is a file in `src/content/stones` with `id` (the PokeAPI item name), Spanish `name`, `type` and `image`. There is exactly one per type; the registry fails at startup otherwise.
-- Items that are not stones are files in `src/content/items` with `id`, `name` and `image`. Each `id` is listed in `ITEM_IDS` in `schemas.js`.
+- Items that are not stones are files in `src/content/items` with `id` (the PokeAPI item name), Spanish `name`, `image` and, if a Pokémon can hold it, `effects`. `itemSchema.js` lists the effects. Only use sprites of 30 x 30: some newer items are 64 x 64 and do not fit.
 - `npm run fetch-stones` downloads the sprites of both to `public/assets/stones/` and `public/assets/items/`. Record new ones in `public/assets/CREDITS.md`.
 
 ## New generations

@@ -1,6 +1,6 @@
 import { roomOf } from '../dungeon/floorPlan.js';
 import { ROOM_CLASSES } from '../dungeon/layout.js';
-import { hasReviveAt, isAllyDecided, isCleared, stoneAt } from './runState.js';
+import { dropsAt, isAllyDecided, isCleared } from './runState.js';
 
 export const MAP_STATES = Object.freeze({
   current: 'current',
@@ -35,8 +35,7 @@ function markersOf(run, { cell, roomClass, ally }) {
     [MAP_MARKERS.guardian]: awaits(ROOM_CLASSES.guardian),
     [MAP_MARKERS.exit]: isFinale && cleared,
     [MAP_MARKERS.rest]: roomClass === ROOM_CLASSES.rest && !run.restUsed,
-    [MAP_MARKERS.item]:
-      awaits(ROOM_CLASSES.stone) || stoneAt(run, cell) !== null || hasReviveAt(run, cell),
+    [MAP_MARKERS.item]: awaits(ROOM_CLASSES.stone) || dropsAt(run, cell).length > 0,
     [MAP_MARKERS.ally]:
       awaits(ROOM_CLASSES.ally) || (cleared && ally !== null && !isAllyDecided(run, cell)),
   };

@@ -246,7 +246,9 @@ export const FEEDBACK_COLORS = {
     paralyze: 0xfff07a,
     weaken: 0xee99ac,
     rend: 0x9a7cf0,
+    rage: 0xff8a75,
   },
+  held: 0xffd27a,
   stagger: 0xd8b070,
   healthBar: { track: 0x15151f, player: 0x7ec850, enemy: 0xd04040 },
   numbers: {

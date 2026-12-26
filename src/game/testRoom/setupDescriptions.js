@@ -1,6 +1,7 @@
 import { DOOR_STATES, sidesFromMask } from '../../core/rooms/doors.js';
 import { sideNames } from '../rooms/place.js';
 import { fillTemplate } from '../ui/format.js';
+import { describeEffects } from '../ui/itemText.js';
 
 const DOOR_SEPARATOR = ' ';
 const MOVE_SEPARATOR = ' / ';
@@ -17,6 +18,13 @@ export function createSetupDescriptions({ pokedex, text, roomLayout }) {
       name: entry.name,
       moves: moves.join(MOVE_SEPARATOR),
     });
+  }
+
+  function heldItem(itemId) {
+    if (itemId === null) return roomText.noHeldItem;
+    const item = pokedex.getItem(itemId);
+    const effect = describeEffects(item, { text, typeChart: pokedex.typeChart });
+    return fillTemplate(roomText.heldItemDescription, { name: item.name, effect });
   }
 
   function room(setup) {
@@ -56,5 +64,5 @@ export function createSetupDescriptions({ pokedex, text, roomLayout }) {
 
   const flag = (value) => (value ? roomText.yes : roomText.no);
 
-  return { pokemon, room, environment, doors, boss, flag };
+  return { pokemon, heldItem, room, environment, doors, boss, flag };
 }

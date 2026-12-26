@@ -5,29 +5,14 @@ import { encounterPokemonIds, generateEncounters, waveEnemyIds } from './encount
 import { draftBosses } from './finale.js';
 import { ROOM_CLASSES, generateLayout } from './layout.js';
 import { assignRoomLevels, floorProgress, startLevelOf } from './levels.js';
+import { planRewards } from './rewards.js';
 import { assignSpecialRooms } from './specialRooms.js';
 
 const FIGHT_CLASSES = [ROOM_CLASSES.combat, ROOM_CLASSES.guardian];
-const GUARANTEED_ALLY_CLASSES = [ROOM_CLASSES.boss, ROOM_CLASSES.ally];
 const FIXED_CLASSES = [ROOM_CLASSES.start, ROOM_CLASSES.rest, ROOM_CLASSES.boss];
 
 const isFight = ({ roomClass }) => FIGHT_CLASSES.includes(roomClass);
 const isGuardian = ({ roomClass }) => roomClass === ROOM_CLASSES.guardian;
-
-function rollAllies(rooms, { roller, allies, misses }, roll) {
-  const rolled = new Map();
-  let streak = misses;
-  for (const { cell } of rooms.filter(isFight)) {
-    const chance = Math.min(1, allies.chance + streak * allies.chanceStep);
-    const ally = roller.rollAlly(roll, chance);
-    rolled.set(cell, ally);
-    streak = ally === null ? streak + 1 : 0;
-  }
-  rooms
-    .filter(({ roomClass }) => GUARANTEED_ALLY_CLASSES.includes(roomClass))
-    .forEach(({ cell }) => rolled.set(cell, roller.rollGuaranteedAlly(roll)));
-  return { rolled, streak };
-}
 
 function neighborLookup(rooms) {
   const doorsByCell = new Map(rooms.map((room) => [room.cell, Object.values(room.doors)]));
@@ -49,7 +34,7 @@ function shareExperience(encounters, { bossCount, startLevel, bossLevel, guardia
 
 export function generateFloorPlan(context) {
   const { seed, floor, floors, rules, pool, templates, environments } = context;
-  const { allies, allyMisses, roleOf } = context;
+  const { allies, rewards, roleOf } = context;
   const settings = floors[floor - 1];
   const random = floorRandom(seed, floor);
   const layout = generateLayout({ ...rules.layout, roomCount: settings.rooms }, random.map);
@@ -78,9 +63,9 @@ export function generateFloorPlan(context) {
     random.encounters,
   );
   const byCell = new Map(encounters.map((encounter) => [encounter.cell, encounter]));
-  const allyRolls = rollAllies(
+  const rewardsByCell = planRewards(
     rooms,
-    { roller: createAllyRoller({ pool, floor, floors }, allies), allies, misses: allyMisses },
+    { rules: rewards, rollAlly: createAllyRoller({ pool, floor, floors }, allies) },
     random.allies,
   );
   const bosses = draftBosses(context)[floor - 1];
@@ -98,13 +83,12 @@ export function generateFloorPlan(context) {
     experience: shareExperience(encounters, progress, context.experience),
     grid: layout.grid,
     startCell: layout.startCell,
-    allyMissesAfter: allyRolls.streak,
     bosses,
     rooms: rooms.map((room) => ({
       ...room,
       level: roomLevels.get(room.cell) ?? settings.levels.boss,
       encounter: byCell.get(room.cell) ?? null,
-      ally: allyRolls.rolled.get(room.cell) ?? null,
+      ...rewardsByCell.get(room.cell),
     })),
   };
 }

@@ -1,0 +1,8 @@
+{
+  "id": "shell-bell",
+  "name": "Campana Concha",
+  "image": "items/shell-bell.png",
+  "effects": [
+    { "id": "healOnHit", "amount": 1, "restMs": 1000 }
+  ]
+}

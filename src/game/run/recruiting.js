@@ -37,8 +37,16 @@ export function createRecruiting(scene, context) {
     });
   }
 
+  function joinedNotice(returned) {
+    const { name } = pokemon;
+    if (returned === null) return fillTemplate(text.run.joined, { name });
+    return fillTemplate(text.run.joinedReturning, { name, item: pokedex.getItem(returned).name });
+  }
+
   function join(member, replaceIndex) {
     const maxSize = balance.team.maxSize;
+    const returned = squad.team().members[replaceIndex]?.heldItem ?? null;
+    flow.returnItem(returned);
     squad.apply((team) =>
       replaceIndex === null
         ? addMember(team, member, maxSize)
@@ -47,7 +55,7 @@ export function createRecruiting(scene, context) {
     const collection = addToCollection(scene.registry.get(COLLECTION_KEY), pokemon.id);
     scene.registry.set(COLLECTION_KEY, collection);
     saves.save(SAVE_KINDS.collection, collection);
-    showNotice(scene, fillTemplate(text.run.joined, { name: pokemon.name }));
+    showNotice(scene, joinedNotice(returned));
   }
 
   function decide(decision, member) {

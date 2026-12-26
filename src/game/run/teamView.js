@@ -15,6 +15,7 @@ function memberView(member, { bag, cap, pokedex, balance }) {
     isMaxLevel,
     experience: isMaxLevel ? 1 : experienceRatio(member, balance.experience),
     stats: statsAt(pokemon, member.level, balance.formulas),
+    heldItem: member.heldItem,
     stoneType: usableStoneFor(member, pokemon, bag),
   };
 }

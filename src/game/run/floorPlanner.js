@@ -28,7 +28,7 @@ export function createFloorPlanner({ pokedex, balance, layout }) {
   const isPlayable = (run) =>
     run.floor <= floors.length &&
     run.team.members.every((member) => knownIds.has(member.pokemonId));
-  const planFor = (seed, floor, allyMisses) =>
+  const planFor = (seed, floor) =>
     generateFloorPlan({
       seed,
       floor,
@@ -39,7 +39,7 @@ export function createFloorPlanner({ pokedex, balance, layout }) {
       templates,
       environments,
       allies: balance.recruit,
-      allyMisses,
+      rewards: balance.rewards,
       roleOf,
       bosses: pokedex.allBosses(),
       pokemonOf: pokedex.getPokemon,
@@ -50,7 +50,7 @@ export function createFloorPlanner({ pokedex, balance, layout }) {
     floorCount: floors.length,
     isLastFloor: (run) => run.floor >= floors.length,
     startRun(seed, team) {
-      const plan = planFor(seed, 1, 0);
+      const plan = planFor(seed, 1);
       return {
         run: createRun({ seed, startCell: plan.startCell, team }),
         plan,
@@ -59,14 +59,12 @@ export function createFloorPlanner({ pokedex, balance, layout }) {
       };
     },
     advance(run) {
-      const allyMisses = planFor(run.seed, run.floor, run.allyMisses).allyMissesAfter;
-      const plan = planFor(run.seed, run.floor + 1, allyMisses);
-      const next = nextFloor(run, { startCell: plan.startCell, allyMisses });
-      return { run: next, plan, entrySide: null, newFloor: true };
+      const plan = planFor(run.seed, run.floor + 1);
+      return { run: nextFloor(run, plan.startCell), plan, entrySide: null, newFloor: true };
     },
     resume({ run, entrySide }) {
       if (!isPlayable(run)) return null;
-      const plan = planFor(run.seed, run.floor, run.allyMisses);
+      const plan = planFor(run.seed, run.floor);
       if (!roomOf(plan, run.currentRoom)) return null;
       return { run, plan, entrySide, newFloor: true };
     },
