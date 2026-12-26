@@ -25,7 +25,9 @@ The move table (type, move, shape, effect, environment) and the rules are in `do
 - Power, cooldown and duration are data in `content`, with balance values in `balance.js`.
 - An effect's duration updates with `delta` and dies with the actor.
 - Damage goes through the damage function in `core/combat`, with the soft type advantage: x1.5 effective, x0.67 resisted, no immunities, no stacking.
-- A single-type Pokémon only has the left-click move, which recharges 20 % faster. Two types: first on left click, second on right click.
+- A single-type Pokémon only has the left-click move, which recharges 20 % faster. Two types: first on left click, second on right click, with a shared cooldown: using one makes both wait.
+- `settings.exclusive` (projectile and lob) allows one active use at a time. Bosses ignore it.
+- Any attack used inside a solid obstacle fizzles and spends its cooldown, except for bosses.
 - Recruited legendaries only have the moves of their types.
 
 ## Check

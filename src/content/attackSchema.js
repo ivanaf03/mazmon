@@ -60,6 +60,7 @@ const projectileSettings = z.strictObject({
   count: count.default(1),
   homingTurnRate: z.number().min(0).default(0),
   returns: z.boolean().default(false),
+  exclusive: z.boolean().default(false),
   rehitMs: milliseconds.optional(),
   pull: pullSettings.optional(),
   shards: shardSettings.optional(),
@@ -81,6 +82,7 @@ const lobSettings = z.strictObject({
   radius: positive,
   flightMs: milliseconds,
   arcHeight: positive,
+  exclusive: z.boolean().default(false),
   zone: zoneSettings,
 });
 

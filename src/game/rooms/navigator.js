@@ -43,5 +43,10 @@ export function createNavigator(room, terrain, { refreshMs }) {
     return stepAlongField(from, mode);
   }
 
-  return { update, moveToward, hasClearShot: terrain.hasClearShot };
+  return {
+    update,
+    moveToward,
+    hasClearShot: terrain.hasClearShot,
+    isInsideWall: terrain.isInsideWall,
+  };
 }

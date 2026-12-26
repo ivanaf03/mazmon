@@ -6,7 +6,7 @@
   "power": 4.8,
   "cooldownMs": 640,
   "range": 190,
-  "obstacles": "pass",
+  "obstacles": "block",
   "impact": 0.3,
   "expectedHits": 2.5,
   "settings": {

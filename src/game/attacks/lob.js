@@ -48,6 +48,8 @@ export function createLobShape(kit) {
       const from = positionOf(fighter);
       casts.start({ fighter, attack, from, center: clampToRange(from, aim, attack.range) });
     },
+    isActive: (fighter, attack) =>
+      casts.isActive(fighter, attack) || kit.zones.isActive(fighter, attack),
     update: casts.update,
     clearFrom: casts.clearFrom,
   };

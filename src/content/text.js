@@ -192,7 +192,7 @@ export const text = {
     rooms: '{rooms} salas.',
     news: {
       boss: 'Cada piso termina con un Pokémon legendario.',
-      crossing: 'Volador y Fantasma cruzan todo; Agua, el agua; Fuego, la lava.',
+      crossing: 'Volador cruza los obstáculos; Agua, el agua; Fuego, la lava.',
       lastPattern: 'Los jefes guardan su peor ataque para la segunda fase.',
       mixedWaves: 'Cada oleada mezcla al menos dos roles de combate.',
       hazards: 'Aparecen más charcos, lava y fosos.',
@@ -364,7 +364,8 @@ export const text = {
       range: 'Alcance: {range} casillas',
       effects: 'Efectos:',
       noEffects: 'Sin efecto adicional',
-      singleType: 'Un Pokémon de un solo tipo lo recarga un {percent} más rápido.',
+      singleType:
+        'Con un solo tipo recarga un {percent} más rápido. Con dos, ambos ataques comparten la recarga.',
       shapes: {
         projectile: 'Proyectil',
         stream: 'Chorro',
@@ -384,7 +385,8 @@ export const text = {
         nova: '{count} proyectiles en círculo a tu alrededor',
         flame: 'Lanza {droplets} llamaradas en {durationMs} s',
         grows: 'Crece mientras avanza',
-        returns: 'Va y vuelve: golpea en los dos sentidos',
+        returns: 'Vuelve al tocar a un enemigo y golpea otra vez',
+        exclusive: 'No puedes lanzar otro hasta que desaparezca',
         pull: 'Atrae a los enemigos cercanos',
         shards: 'Al romperse suelta {count} esquirlas',
         lob: 'Tarda {flightMs} s en caer donde apuntas',

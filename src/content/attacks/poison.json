@@ -8,7 +8,8 @@
   "range": 190,
   "obstacles": "block",
   "settings": {
-    "radius": 28,
+    "radius": 22,
+    "exclusive": true,
     "flightMs": 450,
     "arcHeight": 30,
     "zone": {

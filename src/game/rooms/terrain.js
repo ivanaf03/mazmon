@@ -5,6 +5,7 @@ import { nearestWalkable } from '../../core/rooms/reach.js';
 import { centerOf, isOuterSolid, isWalkable, stopsAttack, tileOf } from '../../core/rooms/tiles.js';
 
 const BREAK_RULE = 'break';
+const BLOCK_RULE = 'block';
 
 const IGNORE_BREAK = () => {};
 
@@ -32,6 +33,11 @@ export function createTerrain(room, onBreak = IGNORE_BREAK) {
   function attackStopAt(tile, rule) {
     if (!stopsAttack(room.model, tile.x, tile.y, rule)) return null;
     return { breaks: breaksAt(tile, rule) };
+  }
+
+  function isInsideWall(point) {
+    const tile = localTile(point);
+    return stopsAttack(room.model, tile.x, tile.y, BLOCK_RULE);
   }
 
   function clipLine(from, to, rule) {
@@ -80,6 +86,7 @@ export function createTerrain(room, onBreak = IGNORE_BREAK) {
     tileAt: localTile,
     attackStopAt,
     breakAt,
+    isInsideWall,
     clipLine,
     hasClearShot: (from, to, rule) =>
       hasLineOfSight(room.model, room.toLocal(from), room.toLocal(to), rule),

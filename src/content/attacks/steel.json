@@ -4,8 +4,8 @@
   "type": "steel",
   "shape": "beam",
   "power": 13,
-  "cooldownMs": 740,
-  "range": 96,
+  "cooldownMs": 900,
+  "range": 150,
   "obstacles": "block",
   "impact": 0.4,
   "settings": {

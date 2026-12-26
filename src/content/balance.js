@@ -121,6 +121,7 @@ export const balance = {
     tolerance: 0.25,
     slowSpeed: 150,
     shortRange: 96,
+    engageDistance: 75,
   },
   testRoom: {
     roomProgress: 0.5,

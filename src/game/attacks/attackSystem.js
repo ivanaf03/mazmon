@@ -31,6 +31,13 @@ export function createAttackSystem(scene, options) {
   const { pools } = options.visuals;
   const kit = { scene, ...options, flashes: createFlashes(scene, pools.flashes) };
   const shotPools = [];
+  kit.isSmothered = ({ actor, isBoss }) =>
+    !isBoss && options.terrain.isInsideWall({ x: actor.x, y: actor.feetY() });
+  kit.fizzle = ({ actor }, attack) =>
+    options.effects.burst(
+      { x: actor.x, y: actor.y },
+      { color: options.colorOf(attack.type), count: options.effectRules.burst.fizzle },
+    );
   kit.createProjectiles = (size) => {
     const projectiles = createProjectiles(kit, size);
     shotPools.push(projectiles);
@@ -41,6 +48,15 @@ export function createAttackSystem(scene, options) {
   const shapes = createShapes(kit);
   const updatingShapes = Object.values(shapes).filter((shape) => shape.update);
   const clearingShapes = Object.values(shapes).filter((shape) => shape.clearFrom);
+
+  function isAvailable(fighter, attack) {
+    return !attack.settings.exclusive || !shapes[attack.shape].isActive(fighter, attack);
+  }
+
+  function perform(fighter, attack, aim) {
+    if (kit.isSmothered(fighter)) kit.fizzle(fighter, attack);
+    else shapes[attack.shape].perform(fighter, attack, aim);
+  }
 
   function update(delta) {
     kit.flashes.update(delta);
@@ -56,7 +72,8 @@ export function createAttackSystem(scene, options) {
   return {
     flashes: kit.flashes,
     animationFor: (attack) => shapes[attack.shape].animation,
-    perform: (fighter, attack, aim) => shapes[attack.shape].perform(fighter, attack, aim),
+    isAvailable,
+    perform,
     shoot: (fighter, attack, launches) => shapes.projectile.shoot(fighter, attack, launches),
     update,
     clearFrom,
