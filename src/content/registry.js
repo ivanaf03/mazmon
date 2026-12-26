@@ -1,14 +1,16 @@
 import { attackSchema } from './attackSchema.js';
 import { readBossPatterns, readBosses } from './bosses.js';
+import { attachEvolutions } from './evolutions.js';
 import { readPieces } from './pieces.js';
 import { readEnvironments, readFloors, readRooms } from './places.js';
 import { SEPARATOR, addUnique, deepFreeze, readFolder, validate } from './readFiles.js';
-import { TYPE_IDS, pokemonSchema, spriteSchema, typeSchema } from './schemas.js';
+import { TYPE_IDS, pokemonSchema, spriteSchema, stoneSchema, typeSchema } from './schemas.js';
 
 const POKEMON_FILE = 'pokemon.json';
 const SPRITES_FOLDER = 'sprites/';
 const TYPES_FOLDER = 'types/';
 const ATTACKS_FOLDER = 'attacks/';
+const STONES_FOLDER = 'stones/';
 const NO_ENTRIES = Object.freeze([]);
 
 function pokemonLocation(record, index) {
@@ -25,7 +27,11 @@ function readPokemon(files, errors) {
     const pokemon = validate(pokemonSchema, record, location, errors);
     if (pokemon) addUnique(byId, { value: { ...pokemon, sprite: null }, location }, errors);
   });
-  return new Map([...byId].map(([id, entry]) => [id, entry.value]));
+  const pokemonById = new Map([...byId].map(([id, entry]) => [id, entry.value]));
+  attachEvolutions(pokemonById, ({ id }, problem) =>
+    errors.push(`${POKEMON_FILE}${SEPARATOR}id ${id}${SEPARATOR}e: ${problem}`),
+  );
+  return pokemonById;
 }
 
 function attachSprites(files, pokemonById, errors) {
@@ -55,19 +61,18 @@ function typeChartOf(typesById) {
   return Object.fromEntries(present.map((id) => [id, typesById.get(id).value]));
 }
 
-function readAttacks(files, errors) {
-  const attacksByType = new Map();
-  const attacksById = readFolder(files, ATTACKS_FOLDER, attackSchema, errors);
-  for (const { value, location } of attacksById.values()) {
-    if (attacksByType.has(value.type)) {
-      errors.push(`${location}${SEPARATOR}type: Type ${value.type} already has an attack`);
+function readOnePerType(files, { folder, schema, label }, errors) {
+  const byType = new Map();
+  for (const { value, location } of readFolder(files, folder, schema, errors).values()) {
+    if (byType.has(value.type)) {
+      errors.push(`${location}${SEPARATOR}type: Type ${value.type} already has ${label}`);
       continue;
     }
-    attacksByType.set(value.type, value);
+    byType.set(value.type, value);
   }
-  const missing = TYPE_IDS.filter((type) => !attacksByType.has(type));
-  missing.forEach((type) => errors.push(`attacks${SEPARATOR}${type}: Missing attack`));
-  return attacksByType;
+  const missing = TYPE_IDS.filter((type) => !byType.has(type));
+  missing.forEach((type) => errors.push(`${folder}${type}: Missing ${label}`));
+  return byType;
 }
 
 function groupBy(list, keysOf) {
@@ -120,9 +125,10 @@ function bossLookups({ bossesById, patternsByType }) {
 }
 
 function createLookups(content) {
-  const { pokemonById, typeChart, attacksByType } = content;
+  const { pokemonById, typeChart, attacksByType, stonesByType } = content;
   const all = deepFreeze([...pokemonById.values()]);
   const attacks = deepFreeze([...attacksByType.values()]);
+  const stones = deepFreeze(TYPE_IDS.map((type) => stonesByType.get(type)));
   const byType = groupBy(all, (pokemon) => pokemon.types);
   const byRarity = groupBy(all, (pokemon) => [pokemon.rarity]);
 
@@ -134,6 +140,8 @@ function createLookups(content) {
     pokemonOfRarity: (rarity) => byRarity.get(rarity) ?? NO_ENTRIES,
     allAttacks: () => attacks,
     attackForType: (type) => lookupOrThrow(attacksByType, type, 'attack for type'),
+    allStones: () => stones,
+    stoneForType: (type) => lookupOrThrow(stonesByType, type, 'stone for type'),
     ...placeLookups(content),
     ...bossLookups(content),
   });
@@ -144,7 +152,16 @@ export function buildRegistry(files) {
   const pokemonById = readPokemon(files, errors);
   attachSprites(files, pokemonById, errors);
   const typesById = readTypes(files, errors);
-  const attacksByType = readAttacks(files, errors);
+  const attacksByType = readOnePerType(
+    files,
+    { folder: ATTACKS_FOLDER, schema: attackSchema, label: 'an attack' },
+    errors,
+  );
+  const stonesByType = readOnePerType(
+    files,
+    { folder: STONES_FOLDER, schema: stoneSchema, label: 'a stone' },
+    errors,
+  );
   const environmentsById = readEnvironments(files, typesById, errors);
   const rooms = readRooms(files, errors);
   const pieces = readPieces(files, errors);
@@ -159,6 +176,7 @@ export function buildRegistry(files) {
     pokemonById,
     typeChart,
     attacksByType,
+    stonesByType,
     environmentsById,
     rooms,
     floors,
@@ -174,6 +192,7 @@ const contentFiles = import.meta.glob(
     './sprites/*.json',
     './types/*.json',
     './attacks/*.json',
+    './stones/*.json',
     './environments/*.json',
     './rooms/*.json',
     './pieces/*.json',

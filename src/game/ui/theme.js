@@ -15,7 +15,7 @@ export const FONT_SIZES = {
   display: '48px',
 };
 
-export const SIDE_PANEL_WIDTH = 56;
+export const SIDE_PANEL_WIDTH = 72;
 
 export const HUD_BADGE = { inset: 4, minimumWidth: 60, coveredAlpha: 0.25 };
 
@@ -65,18 +65,22 @@ export const AMBIENT_LOOPS = {
 export const DEPTHS = {
   lowEffects: -15,
   effects: 900,
-  healthBars: 950,
   projectiles: 1000,
-  numbers: 1050,
   warnings: 1150,
+  healthBars: 1160,
+  numbers: 1170,
+  interface: 1200,
+  notices: 1250,
 };
 
 export const COLORS = {
+  plate: 'rgba(11, 9, 8, 0.8)',
   text: '#f3e6cc',
   muted: '#b9a78f',
   highlight: '#ffb54d',
   disabled: '#9c8c78',
   danger: '#ff8a75',
+  dangerousLevel: '#ff5c4a',
   success: '#a6dd8a',
   info: '#8fc7ea',
   ink: '#1b1209',
@@ -108,13 +112,12 @@ export const FILLS = {
   exitGlow: 0xffb54d,
   finaleDoor: 0xd85a45,
   placeholder: 0xffffff,
-  eliteOutline: 0xffb54d,
   coin: 0xffd84a,
   statusBackdrop: 0x17120f,
   secondPhaseAura: 0xfff1d6,
   silk: 0xf3e6cc,
   lantern: { core: 0xffd27a, glow: 0xff9a3c },
-  dim: { color: 0x050403, alpha: 0.7, strongAlpha: 0.85 },
+  dim: { color: 0x050403, alpha: 0.7, strongAlpha: 0.85, curtainAlpha: 0.96 },
   team: {
     defeated: { tint: 0x5a4f45, alpha: 0.5 },
     cooldown: { color: 0x050403, alpha: 0.6 },
@@ -126,6 +129,7 @@ export const FILLS = {
     shielded: 0xf3e6cc,
     mark: 0xffffff,
   },
+  plate: { color: 0x0b0908, alpha: 0.8 },
   bossIntro: { band: 0x0b0908, accent: 0xd85a45 },
   minimap: {
     current: 0xffe3b0,
@@ -153,6 +157,7 @@ export const TEXT_STYLES = {
   success: { ...baseText, color: COLORS.success },
   ink: { ...baseText, color: COLORS.ink },
   chip: { ...baseText, stroke: COLORS.outline, strokeThickness: 2 },
+  plate: { ...baseText, backgroundColor: COLORS.plate, padding: { x: SPACING.small, y: 0 } },
 };
 
 export const CAPSULE_ART = {
@@ -231,6 +236,7 @@ export const FEEDBACK_COLORS = {
     taken: '#ff5050',
   },
   phaseTint: 0xff9a9a,
+  survivorTint: 0xffc24d,
 };
 
 export const ROOM_SHADOW = { color: 0x0b0908, alpha: 0.3 };

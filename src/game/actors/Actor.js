@@ -2,14 +2,14 @@ import Phaser from 'phaser';
 import { knockbackVelocity } from '../../core/combat/knockback.js';
 import { MOVEMENT_MODES } from '../../core/movement/movementMode.js';
 import { angleToFacing, directionBetween } from '../../core/movement/direction.js';
-import { spriteDataFor } from '../assets/pokemonSprites.js';
+import { headOffsetFor, spriteDataFor } from '../assets/pokemonSprites.js';
 import { animationKey, resolveAction, totalDuration } from './animations.js';
 
 const MS_PER_SECOND = 1000;
 const NO_DRIFT = Object.freeze({ x: 0, y: 0 });
 
 export class Actor extends Phaser.Physics.Arcade.Sprite {
-  constructor(scene, { x, y, textureKey, behavior, feet, motion, looks, outlineColor = null }) {
+  constructor(scene, { x, y, textureKey, behavior, feet, motion, looks }) {
     super(scene, x, y, textureKey);
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -21,18 +21,24 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
     this.baseTint = null;
     this.movementMode = MOVEMENT_MODES.ground;
     this.dashing = false;
+    this.charging = true;
     this.drift = NO_DRIFT;
     this.body.setSize(feet.width, feet.height, false);
     this.become(textureKey);
-    this.look = looks.dress(this, outlineColor);
+    this.look = looks.dress(this);
   }
 
   feetY() {
     return this.y + this.feet.belowCenter;
   }
 
+  headY() {
+    return this.y - this.headOffset - this.look.rise();
+  }
+
   become(textureKey) {
     this.textureKey = textureKey;
+    this.headOffset = headOffsetFor(this.scene, textureKey);
     this.spriteData = spriteDataFor(this.scene, textureKey);
     this.oneShot = { action: null, until: 0 };
     this.facing = { row: 0, flipX: false };

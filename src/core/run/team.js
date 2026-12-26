@@ -3,8 +3,15 @@ import { createHealth, healHealth, isDead, takeDamage } from '../combat/health.j
 
 const NOBODY = -1;
 
-export function createMember(pokemonId, maxHealth) {
-  return { pokemonId, health: createHealth(maxHealth), statuses: NO_STATUSES, cooldowns: [] };
+export function createMember(pokemonId, { level, maxHealth }) {
+  return {
+    pokemonId,
+    level,
+    experience: 0,
+    health: createHealth(maxHealth),
+    statuses: NO_STATUSES,
+    cooldowns: [],
+  };
 }
 
 export function createTeam(member) {

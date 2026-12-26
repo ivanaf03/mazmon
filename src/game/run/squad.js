@@ -1,4 +1,6 @@
-import { playerMaxHealth } from '../../core/combat/derivedStats.js';
+import { relevelCombatant } from '../../core/combat/combatant.js';
+import { maxHealthAt } from '../../core/combat/stats.js';
+import { shareExperience } from '../../core/run/experience.js';
 import {
   createMember,
   isDefeated,
@@ -12,12 +14,14 @@ import { textureKeyFor } from '../assets/pokemonSprites.js';
 import { combatantFor, slotsFor } from '../combat/spawn.js';
 
 const PLAYER_TEAM = 'player';
-export const PLAYER_COOLDOWN_MULTIPLIER = 1;
 const READY_NOW = 0;
 const IMMORTAL_MINIMUM_HEALTH = 1;
 
-export function newMember(pokemon, formulas) {
-  return createMember(pokemon.id, playerMaxHealth(pokemon.stats.health, formulas));
+export function newMember(pokemon, level, formulas) {
+  return createMember(pokemon.id, {
+    level,
+    maxHealth: maxHealthAt(pokemon.stats.health, level, formulas),
+  });
 }
 
 export function playerTraits(balance) {
@@ -31,14 +35,14 @@ export function playerTraits(balance) {
   };
 }
 
-function memberOf(fighter) {
-  const { pokemonId, health, statuses } = fighter.combatant;
-  return { pokemonId, health, statuses, cooldowns: fighter.slots.map((slot) => slot.readyAt) };
+function memberOf(fighter, { experience }) {
+  const { pokemonId, level, health, statuses } = fighter.combatant;
+  const cooldowns = fighter.slots.map((slot) => slot.readyAt);
+  return { pokemonId, level, experience, health, statuses, cooldowns };
 }
 
-function bodyOf(fighter) {
-  const { actor, aim, icons, healthBar } = fighter;
-  return { actor, aim, icons, healthBar };
+function bodyOf({ actor, aim, overhead }) {
+  return { actor, aim, overhead };
 }
 
 export function createSquad(initialTeam, context) {
@@ -48,7 +52,7 @@ export function createSquad(initialTeam, context) {
   let version = 0;
 
   function sync() {
-    team = replace(team, team.leader, memberOf(fighter));
+    team = replace(team, team.leader, memberOf(fighter, leaderOf(team)));
   }
 
   function healthOf(member) {
@@ -56,7 +60,7 @@ export function createSquad(initialTeam, context) {
   }
 
   function slotsOf(pokemon, member) {
-    return slotsFor(pokemon, PLAYER_COOLDOWN_MULTIPLIER, context).map((slot, index) => ({
+    return slotsFor(pokemon, context).map((slot, index) => ({
       ...slot,
       readyAt: member.cooldowns[index] ?? READY_NOW,
     }));
@@ -66,7 +70,7 @@ export function createSquad(initialTeam, context) {
     const member = leaderOf(team);
     const pokemon = pokedex.getPokemon(member.pokemonId);
     const traits = playerTraits(balance);
-    const fresh = combatantFor(pokemon, traits, balance.formulas);
+    const fresh = combatantFor(pokemon, { ...traits, level: member.level }, balance.formulas);
     const body = bodyOf(fighter);
     fighters.remove(fighter);
     body.actor.become(textureKeyFor(pokemon.id));
@@ -88,6 +92,13 @@ export function createSquad(initialTeam, context) {
     return true;
   }
 
+  function relevelLeader() {
+    const { pokemonId, level } = leaderOf(team);
+    if (fighter.combatant.level === level) return;
+    const pokemon = pokedex.getPokemon(pokemonId);
+    fighter.combatant = relevelCombatant(fighter.combatant, { pokemon, level }, balance.formulas);
+  }
+
   return {
     get fighter() {
       return fighter;
@@ -96,6 +107,7 @@ export function createSquad(initialTeam, context) {
       return version;
     },
     memberCount: () => team.members.length,
+    leaderIndex: () => team.leader,
     take(spawned) {
       fighter = spawned;
       mountLeader();
@@ -108,6 +120,20 @@ export function createSquad(initialTeam, context) {
       sync();
       team = change(team);
       mountLeader();
+    },
+    gainExperience(amount, { floorLevel, cap }) {
+      sync();
+      const shared = shareExperience(team, amount, {
+        floorLevel,
+        cap,
+        rules: balance.experience,
+        maxHealthOf: (pokemonId, level) =>
+          maxHealthAt(pokedex.getPokemon(pokemonId).stats.health, level, balance.formulas),
+      });
+      team = shared.team;
+      relevelLeader();
+      version += 1;
+      return shared.levelUps;
     },
     switchTo(index, now) {
       sync();

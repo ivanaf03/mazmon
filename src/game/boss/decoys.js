@@ -3,7 +3,6 @@ import { spawnFighter } from '../combat/spawn.js';
 import { bossBehavior } from './bossBehavior.js';
 
 const DECOY_HEALTH = 1;
-const UNSCALED_COOLDOWN = 1;
 
 export function createDecoys(scene, context) {
   const { boss, pokemon, squad, spawnContext, effects, colorOf } = context;
@@ -18,7 +17,7 @@ export function createDecoys(scene, context) {
       team: boss.team,
       position,
       behaviorFor: () => bossBehavior(squad.fighter.actor, roam),
-      cooldownMultiplier: UNSCALED_COOLDOWN,
+      level: boss.combatant.level,
       knockback: null,
       aimsLive: false,
       warns: false,
@@ -32,11 +31,11 @@ export function createDecoys(scene, context) {
       ...spawnContext,
       hazard: spawnContext.room.hazard,
     });
-    const { healthBar } = decoy;
+    const { overhead } = decoy;
     decoy.combatant = { ...decoy.combatant, health: createHealth(DECOY_HEALTH) };
-    decoy.healthBar = {
-      ...healthBar,
-      update: (actor) => healthBar.update(actor, boss.combatant.health),
+    decoy.overhead = {
+      ...overhead,
+      update: (actor, own, leaderLevel) => overhead.update(actor, boss.combatant, leaderLevel),
     };
     decoy.actor.setBaseTint(boss.actor.baseTint);
     decoy.actor.setImmovable(true);
@@ -47,8 +46,7 @@ export function createDecoys(scene, context) {
     spawnContext.fighters.remove(decoy);
     effects.puff(decoy.actor, { color });
     decoy.actor.defeat();
-    decoy.icons.hide();
-    decoy.healthBar.hide();
+    decoy.overhead.hide();
   }
 
   function clear() {

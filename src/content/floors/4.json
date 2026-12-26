@@ -1,14 +1,12 @@
 {
   "id": 4,
   "rooms": 9,
-  "enemyCap": 45,
-  "budget": 150,
-  "damageCap": 62,
+  "levels": { "first": 30, "last": 38, "boss": 40 },
   "environment": "cave",
   "boss": {
-    "healthMultiplier": 0.82,
-    "waitMultiplier": 0.95,
-    "damageMultiplier": 0.8
+    "count": 1,
+    "healthMultiplier": 8,
+    "waitMultiplier": 0.95
   },
   "news": ["hazards"]
 }

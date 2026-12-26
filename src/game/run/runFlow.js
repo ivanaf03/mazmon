@@ -13,15 +13,19 @@ import {
   countDefeat,
   countRecruit,
   decideAlly,
+  dropStone,
   enterRoom,
   isAllyDecided,
   isCleared,
   recordBroken,
+  recordEvolution,
   recordProgress,
+  stoneAt,
+  takeStone,
   useRest,
 } from '../../core/run/runState.js';
+import { rollStone } from '../../core/run/stones.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
-import { isMemberDefeated } from '../../core/run/team.js';
 import { RUN_RESULTS } from '../../core/stats/playerStats.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { placeExit } from '../rooms/exitMarker.js';
@@ -31,6 +35,7 @@ import { lockAndFadeOut } from '../rooms/transition.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
 import { recordRunEnd } from './runRecord.js';
+import { teamView } from './teamView.js';
 
 export const HUD_SCENE = 'Hud';
 export const HUD_KEYS = Object.freeze({
@@ -65,22 +70,9 @@ function isSameTile(first, second) {
   return Boolean(first && second) && first.x === second.x && first.y === second.y;
 }
 
-function teamView(team, cooldownMs) {
-  return {
-    leader: team.leader,
-    switchReadyAt: team.switchReadyAt,
-    switchCooldownMs: cooldownMs,
-    members: team.members.map((member) => ({
-      pokemonId: member.pokemonId,
-      current: member.health.current,
-      max: member.health.max,
-      defeated: isMemberDefeated(member),
-    })),
-  };
-}
-
 export function createRunFlow(scene, context) {
   const { session, visit, room, planner, layout, balance, text, saves, audio } = context;
+  const { pokedex } = context;
   const { plan } = session;
   const { cell, roomClass } = visit.planned;
   const fadeMs = balance.dungeon.transitionFadeMs;
@@ -116,11 +108,15 @@ export function createRunFlow(scene, context) {
     });
   }
 
+  function viewOf(team) {
+    return teamView(team, { bag: run.bag, cap: plan.levels.boss, pokedex, balance });
+  }
+
   function reportTeam(squad) {
     const health = squad.fighter.combatant.health.current;
     if (squad.version === reported.version && health === reported.health) return;
     reported = { version: squad.version, health };
-    scene.registry.set(HUD_KEYS.team, teamView(squad.team(), balance.team.switchCooldownMs));
+    scene.registry.set(HUD_KEYS.team, viewOf(squad.team()));
   }
 
   function saveRun() {
@@ -129,6 +125,26 @@ export function createRunFlow(scene, context) {
 
   function captureProgress() {
     run = recordProgress(run, context.progress());
+  }
+
+  function saveProgress() {
+    captureProgress();
+    saveRun();
+  }
+
+  function rollRoomStone() {
+    if (!visit.planned.encounter) return;
+    const type = rollStone(
+      {
+        seed: run.seed,
+        floor: run.floor,
+        cell,
+        types: pokedex.allStones().map((stone) => stone.type),
+        team: run.team.members.map((member) => pokedex.getPokemon(member.pokemonId)),
+      },
+      balance.stones,
+    );
+    if (type !== null) run = dropStone(run, cell, type);
   }
 
   function enter(squad) {
@@ -205,8 +221,19 @@ export function createRunFlow(scene, context) {
     decideAlly: (recruited) => {
       run = decideAlly(run, cell);
       if (recruited) run = countRecruit(run, visit.planned.ally);
-      captureProgress();
-      saveRun();
+      saveProgress();
+    },
+    roomLevel: () => visit.planned.level,
+    bag: () => run.bag,
+    pendingStone: () => stoneAt(run, cell),
+    takeStone: () => {
+      run = takeStone(run, cell);
+      reported = { version: null, health: null };
+      saveProgress();
+    },
+    recordEvolution: (evolution) => {
+      run = recordEvolution(run, evolution);
+      saveProgress();
     },
     countDefeat: () => {
       run = countDefeat(run);
@@ -217,8 +244,7 @@ export function createRunFlow(scene, context) {
     claimCoin: () => {
       if (hasCoinFrom(run, cell)) return false;
       run = claimCoin(run, cell);
-      captureProgress();
-      saveRun();
+      saveProgress();
       return true;
     },
     countDamage: (targetTeam, amount) => {
@@ -230,6 +256,7 @@ export function createRunFlow(scene, context) {
     onCleared: () => {
       run = clearRoom(run, cell);
       captureProgress();
+      rollRoomStone();
       saveRun();
       exit?.show();
       publishRoom();

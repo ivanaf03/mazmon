@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { RUN_RESULTS, createPlayerStats } from '../stats/playerStats.js';
+import { RUN_RESULTS } from '../stats/playerStats.js';
+import { MIGRATIONS } from './saveMigrations.js';
 
 export const SAVE_KINDS = Object.freeze({
   collection: 'collection',
@@ -29,6 +30,8 @@ const healthSchema = z.object({
 
 const memberSchema = z.object({
   pokemonId,
+  level: z.number().int().positive(),
+  experience: amount,
   health: healthSchema,
   statuses: z.record(z.string(), z.looseObject({})),
   cooldowns: z.array(z.number()),
@@ -56,10 +59,16 @@ const runSchema = z.object({
   roster: z.array(pokemonId).min(1),
   rolls: z.record(z.string(), z.number().int()),
   coinCells: cellList,
+  bag: usesSchema,
+  stoneDrops: z.record(z.string().regex(NUMERIC_KEY), z.string()),
+  evolved: z.array(pokemonId),
   stats: z.object({
     defeated: count,
     recruited: count,
     bosses: count,
+    highestLevel: count,
+    evolutions: count,
+    stones: count,
     damageDealt: amount,
     damageTaken: amount,
   }),
@@ -70,6 +79,7 @@ const legacyRunSchema = z.looseObject({
   seed: z.number().int().min(0).max(UINT32_MAX),
   floor: z.number().int().positive(),
   roster: z.array(pokemonId).min(1),
+  evolved: z.array(pokemonId),
   stats: z.looseObject({}),
   elapsedMs: amount,
 });
@@ -99,60 +109,16 @@ const playerStatsSchema = z.object({
   damageTaken: amount,
   creatureUses: usesSchema,
   typeUses: usesSchema,
+  highestLevel: count,
+  evolutions: count,
+  stones: count,
+  creatureEvolutions: usesSchema,
   history: z.array(historySchema),
 });
 
-function addPlayerStats(collection) {
-  return { ...collection, stats: createPlayerStats() };
-}
-
-function addRunCounters(saved) {
-  const { run } = saved;
-  return {
-    ...saved,
-    run: {
-      ...run,
-      roster: run.team.members.map((member) => member.pokemonId),
-      stats: { ...run.stats, bosses: 0, damageDealt: 0, damageTaken: 0 },
-    },
-  };
-}
-
-function keepStats(collection) {
-  return collection;
-}
-
-function seedFromCollection(collection) {
-  const ids = Object.keys(collection.recruited).map(Number);
-  const total = ids.reduce((sum, id) => sum + id, collection.stats.playTimeMs);
-  return Math.floor(total) >>> 0;
-}
-
-function addWalletAndCapsule(collection) {
-  return {
-    ...collection,
-    wallet: { earned: 0, spent: 0 },
-    capsule: { seed: seedFromCollection(collection), pulls: 0, obtained: [] },
-  };
-}
-
-function addReadabilitySettings(settings) {
-  return { ...settings, reducedEffects: false, largerText: false, highContrast: false };
-}
-
-function closeFiveFloorRun(saved) {
-  const { run } = saved;
-  return { legacyRun: run };
-}
-
-function addCoinCells(saved) {
-  if (saved.legacyRun) return saved;
-  return { ...saved, run: { ...saved.run, coinCells: [] } };
-}
-
 const FORMATS = {
   [SAVE_KINDS.collection]: {
-    version: 4,
+    version: 5,
     schema: z.object({
       recruited: z.record(z.string().regex(NUMERIC_KEY), z.literal(true)),
       stats: playerStatsSchema,
@@ -163,15 +129,15 @@ const FORMATS = {
         obtained: z.array(pokemonId),
       }),
     }),
-    migrations: [addPlayerStats, keepStats, addWalletAndCapsule],
+    migrations: MIGRATIONS.collection,
   },
   [SAVE_KINDS.run]: {
-    version: 4,
+    version: 5,
     schema: z.union([
       z.object({ run: runSchema, entrySide: z.string().nullable() }),
       z.object({ legacyRun: legacyRunSchema }),
     ]),
-    migrations: [addRunCounters, closeFiveFloorRun, addCoinCells],
+    migrations: MIGRATIONS.run,
   },
   [SAVE_KINDS.settings]: {
     version: 2,
@@ -184,12 +150,12 @@ const FORMATS = {
       largerText: z.boolean(),
       highContrast: z.boolean(),
     }),
-    migrations: [addReadabilitySettings],
+    migrations: MIGRATIONS.settings,
   },
   [SAVE_KINDS.hints]: {
     version: 1,
     schema: z.object({ seen: z.array(z.string()) }),
-    migrations: [],
+    migrations: MIGRATIONS.hints,
   },
 };
 

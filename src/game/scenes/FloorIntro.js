@@ -12,7 +12,7 @@ import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
 const LAYOUT = {
-  titleY: 14,
+  titleY: 8,
   environmentY: 48,
   previewY: 64,
   previewScale: 2,
@@ -21,9 +21,9 @@ const LAYOUT = {
   portraitSize: 28,
   portraitGap: 8,
   barHeight: 3,
-  newsTitleY: 168,
-  newsY: 184,
-  lineHeight: 13,
+  newsTitleY: 160,
+  newsY: 175,
+  lineSpacing: -3,
   buttonY: 254,
   buttonWidth: 160,
   panel: { x: 16, y: 40, width: 448, height: 196 },
@@ -120,16 +120,19 @@ export class FloorIntro extends Phaser.Scene {
   }
 
   newsLines(text) {
-    const finale = this.level.finalBoss ? text.finale.double : text.finale.single;
+    const finale = this.level.boss.count > 1 ? text.finale.double : text.finale.single;
     const rooms = fillTemplate(text.rooms, { rooms: this.level.rooms });
-    return [`${rooms} · ${finale}`, ...this.level.news.map((key) => text.news[key])];
+    return [`${rooms} ${finale}`, ...this.level.news.map((key) => text.news[key])];
   }
 
   addNews(text) {
     const left = LAYOUT.panel.x + SPACING.wide;
     this.add.text(left, LAYOUT.newsTitleY, text.next, TEXT_STYLES.accent);
-    this.newsLines(text).forEach((line, index) =>
-      this.add.text(left, LAYOUT.newsY + index * LAYOUT.lineHeight, `· ${line}`, TEXT_STYLES.body),
-    );
+    const news = this.newsLines(text).map((line) => `- ${line}`);
+    this.add.text(left, LAYOUT.newsY, news, {
+      ...TEXT_STYLES.body,
+      lineSpacing: LAYOUT.lineSpacing,
+      wordWrap: { width: LAYOUT.panel.width - SPACING.wide * 2 },
+    });
   }
 }

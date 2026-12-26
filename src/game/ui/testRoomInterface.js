@@ -6,7 +6,7 @@ import { SCREEN } from './viewport.js';
 
 const EDGE_MARGIN = 4;
 const DPS_POSITION = { x: SCREEN.width - EDGE_MARGIN, y: 0 };
-const HELP_POSITION = { x: SCREEN.width - EDGE_MARGIN, y: SCREEN.height, origin: [1, 1] };
+const HELP_POSITION = { x: 3, y: 16 };
 
 export function createTestRoomInterface(scene, { text, events, windowMs }) {
   const dpsReadout = createDpsReadout(scene, {
@@ -15,9 +15,7 @@ export function createTestRoomInterface(scene, { text, events, windowMs }) {
     template: text.dps,
     windowMs,
   });
-  scene.add
-    .text(HELP_POSITION.x, HELP_POSITION.y, text.roomHelp, TEXT_STYLES.muted)
-    .setOrigin(...HELP_POSITION.origin);
+  scene.add.text(HELP_POSITION.x, HELP_POSITION.y, text.roomHelp, TEXT_STYLES.muted);
   const stopListening = listenNavigation(scene.input.keyboard, {
     restart: () => scene.scene.restart(),
   });

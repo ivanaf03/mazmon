@@ -20,7 +20,7 @@ export function createCocoon(scene, { boss, combat, effects, rules }) {
     const { onBroken, color } = state;
     drop();
     effects.defeat(boss.actor, color);
-    combat.afflict(boss, [exposedEffect]);
+    combat.afflict(boss, boss, [exposedEffect]);
     onBroken();
   }
 

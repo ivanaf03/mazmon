@@ -1,14 +1,11 @@
 import { enemyBehavior } from '../actors/behaviors/enemyBehavior.js';
 import { playerControl } from '../actors/behaviors/playerControl.js';
 import { entryPosition, entryTileOf, enemyPositions } from '../rooms/placement.js';
-import { PLAYER_COOLDOWN_MULTIPLIER, playerTraits } from '../run/squad.js';
+import { playerTraits } from '../run/squad.js';
 import { spawnFighter } from './spawn.js';
 
-const UNSCALED = 1;
-
 function fighterContext(context) {
-  const { balance, pokedex, fighters, looks, room } = context;
-  return { balance, pokedex, fighters, looks, hazard: room.hazard };
+  return { ...context, hazard: context.room.hazard };
 }
 
 function spawnPlayer(scene, context) {
@@ -16,6 +13,7 @@ function spawnPlayer(scene, context) {
   const spec = {
     ...playerTraits(balance),
     pokemon: visit.player,
+    level: visit.playerLevel,
     position: entryPosition(room, {
       layout,
       sides: visit.sides,
@@ -23,7 +21,6 @@ function spawnPlayer(scene, context) {
       entrySide,
     }),
     behaviorFor: () => playerControl(controls, camera),
-    cooldownMultiplier: PLAYER_COOLDOWN_MULTIPLIER,
   };
   const player = spawnFighter(scene, spec, fighterContext(context));
   player.actor.setCollideWorldBounds(true);
@@ -31,22 +28,20 @@ function spawnPlayer(scene, context) {
   return player;
 }
 
-export function enemySpec(context, { position, entry }, target) {
+export function enemySpec(context, { position, pokemon, level }, target) {
   const { enemy, actor } = context.balance;
   const config = { ...enemy, hurtRadius: actor.hurtRadius, navigator: context.navigator };
   return {
-    pokemon: entry.pokemon,
+    pokemon,
+    level,
     team: 'enemy',
     position,
     behaviorFor: (slots) => enemyBehavior(target.actor, slots, config),
-    cooldownMultiplier: enemy.cooldownMultiplier,
     immortal: context.immortal,
     knockback: enemy.knockback,
     aimsLive: false,
     warns: true,
     shakesCamera: false,
-    damageCap: context.visit.damageCap,
-    healthMultiplier: entry.healthMultiplier ?? UNSCALED,
   };
 }
 
@@ -74,12 +69,13 @@ export function spawnWave(scene, context, { wave, player, playerTile }) {
   const placement = {
     layout,
     playerTile,
-    roles: wave.map((entry) => roleOf(entry.pokemon)),
+    roles: wave.map(roleOf),
     rules: balance.enemy.placement,
     feet: balance.actor.feet,
   };
   const enemies = enemyPositions(room, placement, roll).map((position, index) => {
-    const spec = enemySpec(context, { position, entry: wave[index] }, player);
+    const { level } = context.visit;
+    const spec = enemySpec(context, { position, pokemon: wave[index], level }, player);
     return spawnFighter(scene, spec, fighterContext(context));
   });
   connectEnemies(scene, context, { enemies, player });

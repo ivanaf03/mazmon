@@ -1,6 +1,6 @@
 # Mazmon
 
-A room-based roguelite in the style of _The Binding of Isaac_, built with JavaScript, Phaser 4 and Vite. You enter a room, the doors close, you defeat everyone and choose where to go next. You start with one Pokémon, recruit more by rarity, and go down ten floors that each end with a legendary boss. Everything you recruit stays in your collection forever, and repeated allies drop coins for the capsule machine.
+A room-based roguelite in the style of _The Binding of Isaac_, built with JavaScript, Phaser 4 and Vite. You enter a room, the doors close, you defeat everyone and choose where to go next. You start with one Pokémon, recruit more by rarity, and level them up and evolve them with stones, and go down ten floors that each end with one or two legendary bosses. Everything you recruit stays in your collection forever, and repeated allies drop coins for the capsule machine.
 
 **Version: Beta 1.0.**
 
@@ -10,7 +10,7 @@ It is a personal fan project, shared only with friends. Pokémon belongs to Nint
 
 | Path                | What it holds                                                                  |
 | ------------------- | ------------------------------------------------------------------------------ |
-| `docs/guide.md`     | The complete design guide: decisions, rules, data, architecture and 14 phases  |
+| `docs/guide.md`     | The complete design guide: decisions, rules, data, architecture and 16 phases  |
 | `.claude/skills/`   | Project skills for Claude Code (listed below)                                  |
 | `CLAUDE.md`         | Short rules Claude Code reads on every session                                 |
 | `src/`              | The game, split into `core`, `content`, `game`, `platform` and `app`           |
@@ -26,7 +26,7 @@ It is a personal fan project, shared only with friends. Pokémon belongs to Nint
 - **Types and moves:** 18 moves built from six attack shapes.
 - **Rooms, floors and bosses:** Tiled structures filled with seeded obstacle pieces, ten procedural floors, bosses and difficulty rules.
 - **Sprites, accounts and deployment:** PMD SpriteCollab, optional Google sign-in with Supabase, and Vercel.
-- **Step by step:** 14 phases, each ending in something you can play or test.
+- **Step by step:** 16 phases, each ending in something you can play or test.
 
 Start there, and work one phase at a time.
 

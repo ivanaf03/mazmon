@@ -1,14 +1,19 @@
 import { areaContains } from '../../core/combat/boss/areas.js';
+import { scalePower } from '../../core/combat/effects/scaleEffect.js';
 
 export function createBossZones({ telegraphs, combat, boss, foes, hurtRadius, damageMultiplier }) {
   let zones = [];
 
+  function scaledPower(power) {
+    return power > 0 ? scalePower(power * damageMultiplier, boss.combatant.growth) : 0;
+  }
+
   function tick({ area, linger }) {
-    const amount = Math.round(linger.power * damageMultiplier);
+    const amount = scaledPower(linger.power);
     for (const foe of foes()) {
       if (!foe.alive || !areaContains(area, foe.actor, hurtRadius)) continue;
       if (amount > 0) combat.hurt(boss, foe, amount);
-      if (foe.alive) combat.afflict(foe, linger.effects);
+      if (foe.alive) combat.afflict(boss, foe, linger.effects);
     }
   }
 

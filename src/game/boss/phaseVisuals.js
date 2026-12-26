@@ -20,6 +20,7 @@ export function createPhaseVisuals(scene, { boss, visuals }) {
       auraSize.alpha,
     )
     .setVisible(false);
+  let isSurvivor = false;
   const pulse = scene.tweens.add({
     targets: aura,
     scale: PULSE_SCALE,
@@ -29,11 +30,21 @@ export function createPhaseVisuals(scene, { boss, visuals }) {
     paused: true,
   });
 
-  function enterSecondPhase() {
-    boss.actor.setBaseTint(FEEDBACK_COLORS.phaseTint);
-    aura.setFillStyle(FEEDBACK_COLORS.phaseTint, auraSize.alpha).setVisible(true);
+  function dressIn(color) {
+    boss.actor.setBaseTint(color);
+    aura.setFillStyle(color, auraSize.alpha).setVisible(true);
     pulse.play();
+  }
+
+  function enterSecondPhase() {
+    if (!isSurvivor) dressIn(FEEDBACK_COLORS.phaseTint);
     shakeCamera(scene, visuals.shakeMs, visuals.shakeIntensity);
+    flashCamera(scene, FLASH_MS);
+  }
+
+  function showSurvivor() {
+    isSurvivor = true;
+    dressIn(FEEDBACK_COLORS.survivorTint);
     flashCamera(scene, FLASH_MS);
   }
 
@@ -52,5 +63,5 @@ export function createPhaseVisuals(scene, { boss, visuals }) {
     aura.destroy();
   }
 
-  return { enterSecondPhase, showType, update, destroy };
+  return { enterSecondPhase, showSurvivor, showType, update, destroy };
 }

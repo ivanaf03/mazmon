@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { MUSIC_TRACKS } from '../audio/soundEvents.js';
+import { queueStones } from '../assets/stones.js';
 import { queueMiniMachine } from '../capsule/capsuleAssets.js';
 import { showLoadingScreen } from '../ui/loadingScreen.js';
 import { FONT, LOGO } from '../ui/theme.js';
@@ -19,6 +20,7 @@ export class Boot extends Phaser.Scene {
     audio.queueEffects(this.load);
     audio.queueMusic(this.load, MUSIC_TRACKS.menu);
     queueMiniMachine(this.load);
+    queueStones(this.load, this.registry.get('pokedex').allStones());
   }
 
   create() {

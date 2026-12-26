@@ -1,8 +1,10 @@
 import { floorRandom } from '../random/rng.js';
 import { createAllyRoller } from '../recruit/recruit.js';
+import { floorExperience } from '../run/experience.js';
 import { encounterEnemyIds, generateEncounters } from './encounters.js';
-import { pickBoss } from './finale.js';
+import { draftBosses } from './finale.js';
 import { ROOM_CLASSES, generateLayout } from './layout.js';
+import { assignRoomLevels, startLevelOf } from './levels.js';
 
 function rollAllies({ combatCells, finaleCell }, { pool, allies, misses }, roll) {
   const roller = createAllyRoller(pool, allies);
@@ -23,35 +25,30 @@ function neighborLookup(rooms) {
   return (cell) => doorsByCell.get(cell) ?? [];
 }
 
-function bossesOf({ seed, floor, bosses, pokemonOf }, { finalBoss }) {
-  const finalBossId = finalBoss?.pokemonId ?? null;
-  const chosen = pickBoss({ seed, floor, bosses, pokemonOf, finalBossId });
-  return finalBossId === null ? [chosen] : [chosen, finalBossId];
-}
-
-function encounterRules(rules, level, floor) {
-  return {
-    ...rules.encounters,
-    floor,
-    enemyCap: level.enemyCap,
-    budget: level.budget,
-  };
+function shareExperience(encounters, { bossCount, startLevel, bossLevel }, rules) {
+  const total = floorExperience({ startLevel, bossLevel }, rules);
+  const enemyLevels = encounters.reduce(
+    (sum, encounter) => sum + encounter.level * encounterEnemyIds(encounter).length,
+    0,
+  );
+  return { perEnemyLevel: total.rooms / enemyLevels, perBoss: total.bosses / bossCount };
 }
 
 export function generateFloorPlan(context) {
-  const { seed, floor, levels, rules, pool, templates, allies, allyMisses, roleOf } = context;
-  const level = levels[floor - 1];
+  const { seed, floor, floors, rules, pool, templates, allies, allyMisses, roleOf } = context;
+  const settings = floors[floor - 1];
   const random = floorRandom(seed, floor);
-  const layout = generateLayout({ ...rules.layout, roomCount: level.rooms }, random.map);
-  const cells = layout.rooms
-    .filter((room) => room.roomClass === ROOM_CLASSES.combat)
-    .map((room) => room.cell);
+  const layout = generateLayout({ ...rules.layout, roomCount: settings.rooms }, random.map);
+  const combatRooms = layout.rooms.filter((room) => room.roomClass === ROOM_CLASSES.combat);
+  const cells = combatRooms.map((room) => room.cell);
+  const roomLevels = assignRoomLevels(combatRooms, settings.levels);
   const encounters = generateEncounters(
     {
       cells,
+      levelOf: (cell) => roomLevels.get(cell),
       pool,
       templates,
-      rules: encounterRules(rules, level, floor),
+      rules: rules.encounters,
       roleOf,
       neighborsOf: neighborLookup(layout.rooms),
     },
@@ -63,16 +60,25 @@ export function generateFloorPlan(context) {
     { pool, allies, misses: allyMisses },
     random.allies,
   );
+  const bosses = draftBosses(context)[floor - 1];
+  const progress = {
+    bossCount: bosses.length,
+    startLevel: startLevelOf(floors, floor),
+    bossLevel: settings.levels.boss,
+  };
   return {
     seed,
     floor,
-    environment: level.environment,
+    environment: settings.environment,
+    levels: settings.levels,
+    experience: shareExperience(encounters, progress, context.experience),
     grid: layout.grid,
     startCell: layout.startCell,
     allyMissesAfter: allyRolls.streak,
-    bosses: bossesOf(context, level),
+    bosses,
     rooms: layout.rooms.map((room) => ({
       ...room,
+      level: roomLevels.get(room.cell) ?? settings.levels.boss,
       encounter: byCell.get(room.cell) ?? null,
       ally: allyRolls.rolled.get(room.cell) ?? null,
     })),

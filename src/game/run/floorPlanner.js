@@ -19,20 +19,21 @@ function createRoleLookup(pokedex, balance) {
 }
 
 export function createFloorPlanner({ pokedex, balance, layout }) {
-  const levels = pokedex.allFloors();
+  const floors = pokedex.allFloors();
   const templates = combatTemplates(pokedex.allRooms(), layout);
   const pool = pokedex.allPokemon();
   const knownIds = new Set(pool.map((pokemon) => pokemon.id));
   const roleOf = createRoleLookup(pokedex, balance);
   const isPlayable = (run) =>
-    run.floor <= levels.length &&
+    run.floor <= floors.length &&
     run.team.members.every((member) => knownIds.has(member.pokemonId));
   const planFor = (seed, floor, allyMisses) =>
     generateFloorPlan({
       seed,
       floor,
-      levels,
+      floors,
       rules: balance.dungeon,
+      experience: balance.experience,
       pool,
       templates,
       allies: balance.recruit,
@@ -44,8 +45,8 @@ export function createFloorPlanner({ pokedex, balance, layout }) {
 
   return {
     roleOf,
-    floorCount: levels.length,
-    isLastFloor: (run) => run.floor >= levels.length,
+    floorCount: floors.length,
+    isLastFloor: (run) => run.floor >= floors.length,
     startRun(seed, team) {
       const plan = planFor(seed, 1, 0);
       return {

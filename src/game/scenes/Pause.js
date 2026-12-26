@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../platform/input.js';
+import { BAG_SCENE } from '../run/bagControl.js';
 import { PAUSE_SCENE } from '../run/pauseControl.js';
 import { HUD_SCENE } from '../run/runFlow.js';
 import { openDialog } from '../ui/kit/dialog.js';
@@ -8,7 +9,7 @@ import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
-const PANEL = { width: 200, height: 130 };
+const PANEL = { width: 200, height: 152 };
 const OPTION = { width: 160, spacing: 22 };
 const TITLE_OFFSET = 18;
 const OPTIONS_OFFSET = 54;
@@ -21,6 +22,7 @@ export class Pause extends Phaser.Scene {
   init(data) {
     this.returnTo = data.returnTo;
     this.onAbandon = data.onAbandon;
+    this.bagAccess = data.bagAccess;
     this.text = this.registry.get('text').pause;
     this.dialogOpen = false;
   }
@@ -39,6 +41,7 @@ export class Pause extends Phaser.Scene {
       width: OPTION.width,
       options: [
         { label: this.text.resume, onPress: () => this.resumeRun() },
+        { label: this.text.bag, disabled: !this.bagAccess, onPress: () => this.openBag() },
         { label: this.text.settings, onPress: () => this.openSettings() },
         { label: this.text.abandon, onPress: () => this.confirmAbandon() },
       ],
@@ -55,6 +58,14 @@ export class Pause extends Phaser.Scene {
     this.scene.resume(this.returnTo);
     this.scene.resume(HUD_SCENE);
     this.scene.stop();
+  }
+
+  openBag() {
+    this.scene.launch(BAG_SCENE, {
+      access: this.bagAccess,
+      onClose: () => this.scene.wake(),
+    });
+    this.scene.sleep();
   }
 
   openSettings() {

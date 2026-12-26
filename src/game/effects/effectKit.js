@@ -1,3 +1,4 @@
+import Phaser from 'phaser';
 import { pointAt } from '../../core/combat/geometry.js';
 import { DEPTHS, EFFECT_LIGHT, FEEDBACK_COLORS } from '../ui/theme.js';
 
@@ -95,6 +96,23 @@ function createDust(scene, { config, reduced }) {
   };
 }
 
+function createThreads(scene, { config, reduced }) {
+  return (center, { color, count, radius, lifeMs }) => {
+    ensurePixelTexture(scene, config.pixelSize);
+    const total = reduced() ? Math.ceil(count / HALF) : count;
+    return scene.add.particles(center.x, center.y, PIXEL_TEXTURE, {
+      emitZone: { type: 'edge', source: new Phaser.Geom.Circle(0, 0, radius), quantity: total },
+      moveToX: 0,
+      moveToY: 0,
+      scale: { start: config.threads.size, end: 1 },
+      alpha: { start: 0, end: 1 },
+      tint: [color, EFFECT_LIGHT.highlight],
+      lifespan: lifeMs,
+      frequency: lifeMs / total,
+    });
+  };
+}
+
 function lightOffset(point) {
   return { x: point.x + EFFECT_LIGHT.offset.x, y: point.y + EFFECT_LIGHT.offset.y };
 }
@@ -159,6 +177,7 @@ export function createEffectKit(scene, { config, roll }) {
     flash,
     burst,
     dust: createDust(scene, { config, reduced }),
+    threads: createThreads(scene, { config, reduced }),
     isReduced: reduced,
     hit: (position, color) => burst(position, { color, count: config.burst.count }),
     defeat(position, color) {

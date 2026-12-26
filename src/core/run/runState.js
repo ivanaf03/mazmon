@@ -1,3 +1,4 @@
+import { EMPTY_BAG, addStone, removeStone } from './bag.js';
 import { healLiving } from './team.js';
 
 function withUnique(list, value) {
@@ -12,8 +13,13 @@ function freshFloor(startCell) {
     broken: {},
     alliesDecided: [],
     coinCells: [],
+    stoneDrops: {},
     restUsed: false,
   };
+}
+
+function highestLevelOf(team) {
+  return Math.max(...team.members.map((member) => member.level));
 }
 
 export function createRun({ seed, startCell, team }) {
@@ -25,13 +31,25 @@ export function createRun({ seed, startCell, team }) {
     team,
     roster: team.members.map((member) => member.pokemonId),
     rolls: {},
-    stats: { defeated: 0, recruited: 0, bosses: 0, damageDealt: 0, damageTaken: 0 },
+    bag: EMPTY_BAG,
+    evolved: [],
+    stats: {
+      defeated: 0,
+      recruited: 0,
+      bosses: 0,
+      damageDealt: 0,
+      damageTaken: 0,
+      highestLevel: highestLevelOf(team),
+      evolutions: 0,
+      stones: 0,
+    },
     elapsedMs: 0,
   };
 }
 
 export function recordProgress(run, { team, rolls, elapsedMs }) {
-  return { ...run, team, rolls, elapsedMs };
+  const highestLevel = Math.max(run.stats.highestLevel, highestLevelOf(team));
+  return { ...run, team, rolls, elapsedMs, stats: { ...run.stats, highestLevel } };
 }
 
 function addToStats(run, changes) {
@@ -92,6 +110,29 @@ export function decideAlly(run, cell) {
 
 export function isAllyDecided(run, cell) {
   return run.alliesDecided.includes(cell);
+}
+
+export function dropStone(run, cell, type) {
+  return { ...run, stoneDrops: { ...run.stoneDrops, [cell]: type } };
+}
+
+export function stoneAt(run, cell) {
+  return run.stoneDrops[cell] ?? null;
+}
+
+export function takeStone(run, cell) {
+  const { [cell]: type, ...stoneDrops } = run.stoneDrops;
+  if (type === undefined) return run;
+  return { ...addToStats(run, { stones: 1 }), stoneDrops, bag: addStone(run.bag, type) };
+}
+
+export function recordEvolution(run, { fromId, toId, stoneType }) {
+  return {
+    ...addToStats(run, { evolutions: 1 }),
+    bag: removeStone(run.bag, stoneType),
+    evolved: [...run.evolved, fromId],
+    roster: withUnique(run.roster, toId),
+  };
 }
 
 export function useRest(run, ratio) {

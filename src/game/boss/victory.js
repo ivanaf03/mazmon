@@ -60,11 +60,11 @@ export function playBossTriumph(scene, { triumph, banner, visuals, onDone }) {
   });
 }
 
-export function victoryBanner({ text, name, ratio, accent }) {
+export function victoryBanner({ text, wording, ratio, accent }) {
   const percent = formatPercent(ratio * FULL_PERCENT, text);
   return {
-    title: fillTemplate(text.boss.victory.title, { name }),
-    subtitle: fillTemplate(text.boss.victory.subtitle, { percent }),
+    title: fillTemplate(wording.victory, { name: wording.name }),
+    subtitle: fillTemplate(text.boss.victorySubtitle, { percent }),
     accent,
   };
 }

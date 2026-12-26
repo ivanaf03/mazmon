@@ -1,14 +1,12 @@
 {
   "id": 3,
   "rooms": 9,
-  "enemyCap": 40,
-  "budget": 126,
-  "damageCap": 52,
+  "levels": { "first": 20, "last": 28, "boss": 30 },
   "environment": "coast",
   "boss": {
-    "healthMultiplier": 0.7,
-    "waitMultiplier": 1.0,
-    "damageMultiplier": 0.72
+    "count": 1,
+    "healthMultiplier": 7,
+    "waitMultiplier": 1
   },
-  "news": ["mixedWaves"]
+  "news": ["evolvedEnemies", "mixedWaves"]
 }

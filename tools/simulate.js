@@ -11,7 +11,9 @@ import {
   loadDungeonContent,
   loadTypeChart,
 } from './dungeon/content.js';
-import { createFightModel, fightRoom, healTeam } from './simulation/fightModel.js';
+import { shareExperience } from '../src/core/run/experience.js';
+import { createFightModel } from './simulation/fightModel.js';
+import { fightRoom, healTeam } from './simulation/fightRoom.js';
 
 const DEFAULT_SEED = '1';
 const STARTER_CHANNEL = 'starter';
@@ -32,31 +34,72 @@ function visitOrder(plan) {
     .sort((first, second) => rank(first) - rank(second));
 }
 
+function bossesOf(floor, plan) {
+  const { boss, finalBoss, levels } = content.floors[floor - 1];
+  return plan.bosses.map((id) => {
+    const tuning = id === finalBoss?.pokemonId ? finalBoss : boss;
+    const isPair = plan.bosses.length > 1;
+    return model.boss(pokemonById.get(id), { ...tuning, level: levels.boss, isPair });
+  });
+}
+
 function foesOf(room, floor, plan) {
-  const level = content.levels[floor - 1];
-  const enemy = (id) => model.enemy(pokemonById.get(id), level.damageCap);
-  if (room.roomClass === ROOM_CLASSES.boss) {
-    const tunings = [level.boss, level.finalBoss];
-    return plan.bosses.map((id, index) => model.boss(pokemonById.get(id), tunings[index]));
-  }
-  return room.encounter ? encounterEnemyIds(room.encounter).map(enemy) : [];
+  if (room.roomClass === ROOM_CLASSES.boss) return bossesOf(floor, plan);
+  if (!room.encounter) return [];
+  const { level } = room.encounter;
+  return encounterEnemyIds(room.encounter).map((id) => model.creature(pokemonById.get(id), level));
+}
+
+function healthOf({ health, maxHealth }) {
+  return { current: health, max: maxHealth };
+}
+
+function memberOf({ pokemon, level, experience, ...rest }) {
+  return { pokemonId: pokemon.id, level, experience: experience ?? 0, health: healthOf(rest) };
+}
+
+function grantExperience(team, leader, amount, plan) {
+  const shared = shareExperience(
+    { members: team.map(memberOf), leader: team.indexOf(leader) },
+    amount,
+    {
+      floorLevel: plan.levels.first,
+      cap: plan.levels.boss,
+      rules: balance.experience,
+      maxHealthOf: (id, level) => model.creature(pokemonById.get(id), level).maxHealth,
+    },
+  );
+  shared.team.members.forEach(({ level, experience, health }, index) => {
+    Object.assign(team[index], {
+      level,
+      experience,
+      health: health.current,
+      maxHealth: health.max,
+    });
+  });
 }
 
 function healAfter(team, room) {
-  if (room.roomClass === ROOM_CLASSES.boss) healTeam(team, balance.boss.victory.healRatio, model);
+  if (room.roomClass === ROOM_CLASSES.boss) healTeam(team, balance.boss.victory.healRatio);
 }
 
 function visitRoom(team, room, context) {
   const { floor, plan, totals } = context;
-  if (room.roomClass === ROOM_CLASSES.rest) healTeam(team, balance.dungeon.restHealRatio, model);
-  const fight = fightRoom(team, foesOf(room, floor, plan), model);
+  if (room.roomClass === ROOM_CLASSES.rest) healTeam(team, balance.dungeon.restHealRatio);
+  const { perBoss, perEnemyLevel } = plan.experience;
+  const fight = fightRoom(team, foesOf(room, floor, plan), {
+    model,
+    maxAlive: balance.dungeon.encounters.enemies.maxAlive,
+    onDefeat: (foe, leader) =>
+      grantExperience(team, leader, foe.isBoss ? perBoss : perEnemyLevel * foe.level, plan),
+  });
   totals.seconds += fight.seconds + balance.simulation.walkSecondsPerRoom;
   totals.damage += fight.damage;
   totals.rooms += 1;
   if (!fight.survived) return false;
   healAfter(team, room);
   if (room.ally !== null && team.length < balance.team.maxSize) {
-    team.push(model.member(pokemonById.get(room.ally)));
+    team.push(model.creature(pokemonById.get(room.ally), room.level));
     totals.allies += 1;
   }
   return true;
@@ -68,16 +111,17 @@ function playFloor(team, { seed, floor, totals, luck }) {
   totals.reached += 1;
   const survived = visitOrder(plan).every((room) => visitRoom(team, room, { floor, plan, totals }));
   if (!survived) totals.deaths += 1;
+  totals.levels += Math.max(...team.map((member) => member.level));
   return survived;
 }
 
 function emptyTotals() {
-  return { reached: 0, deaths: 0, rooms: 0, seconds: 0, damage: 0, allies: 0 };
+  return { reached: 0, deaths: 0, rooms: 0, seconds: 0, damage: 0, allies: 0, levels: 0 };
 }
 
 function playRun(seed, floorTotals) {
   const roll = createRandom(seed).channel(STARTER_CHANNEL);
-  const team = [model.member(pokemonById.get(pickOne(balance.collection.starterIds, roll)))];
+  const team = [model.creature(pokemonById.get(pickOne(balance.collection.starterIds, roll)), 1)];
   const luck = { misses: 0 };
   return floorTotals.every((totals, index) =>
     playFloor(team, { seed, floor: index + 1, totals, luck }),
@@ -94,6 +138,7 @@ function report(floorTotals, runs, victories) {
       'seconds per room': average(totals.seconds, totals.rooms),
       'damage taken': average(totals.damage, totals.reached),
       allies: average(totals.allies, totals.reached),
+      'top level': average(totals.levels, totals.reached),
     })),
   );
   console.log(`Victories: ${victories} of ${runs}`);
@@ -106,7 +151,7 @@ if (!Number.isInteger(runs) || runs < 1 || baseSeed === null) {
   console.error('Usage: npm run simulate -- <runs> <base seed in base 36>');
   process.exit(1);
 }
-const floorTotals = content.levels.map(emptyTotals);
+const floorTotals = content.floors.map(emptyTotals);
 let victories = 0;
 for (let index = 0; index < runs; index += 1) {
   if (playRun((baseSeed + index) >>> 0, floorTotals)) victories += 1;

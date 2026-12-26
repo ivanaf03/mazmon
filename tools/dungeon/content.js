@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { attackSchema } from '../../src/content/attackSchema.js';
 import { balance } from '../../src/content/balance.js';
 import { bossPatternSetSchema, bossSchema } from '../../src/content/bossSchema.js';
+import { attachEvolutions } from '../../src/content/evolutions.js';
 import { roomLayout } from '../../src/content/roomLayout.js';
 import { roomPropertiesOf } from '../../src/content/roomSchema.js';
 import { floorSchema, pokemonSchema } from '../../src/content/schemas.js';
@@ -52,15 +53,19 @@ function roleLookup(attacks) {
 export function loadDungeonContent() {
   const pool = readJson('pokemon.json').map((record) => pokemonSchema.parse(record));
   const pokemonById = new Map(pool.map((pokemon) => [pokemon.id, pokemon]));
-  const levels = readFolder('floors/')
+  attachEvolutions(pokemonById, ({ id }, problem) => {
+    throw new Error(`pokemon.json, id ${id}: ${problem}`);
+  });
+  const floors = readFolder('floors/')
     .map(({ data }) => floorSchema.parse(data))
     .sort((first, second) => first.id - second.id);
   const bosses = readFolder('bosses/').map(({ data }) => bossSchema.parse(data));
   return {
     pool,
-    levels,
+    floors,
     bosses,
     rules: balance.dungeon,
+    experience: balance.experience,
     allies: balance.recruit,
     templates: combatTemplates(readRooms(), roomLayout),
     pokemonOf: (id) => pokemonById.get(id),

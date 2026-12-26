@@ -43,21 +43,24 @@ function bossProblem(boss, { pokemonById, floors }) {
   return unknownFloor ? `floors: No floor ${unknownFloor}` : null;
 }
 
+function hasExclusiveBoss(bosses, floor) {
+  return bosses.some(({ floors }) => floors.length === 1 && floors[0] === floor.id);
+}
+
+function sharedSeatsOf(floor, bosses) {
+  const fixed = (hasExclusiveBoss(bosses, floor) ? 1 : 0) + (floor.finalBoss ? 1 : 0);
+  return Math.max(0, floor.boss.count - fixed);
+}
+
 function checkBossPools(bosses, floors, errors) {
-  for (const floor of floors) {
-    const finalBossId = floor.finalBoss?.pokemonId ?? null;
-    if (finalBossId !== null && !bosses.some((boss) => boss.pokemonId === finalBossId))
-      errors.push(`${BOSSES_FOLDER}: Final boss ${finalBossId} has no boss file`);
-    const pool = bosses.filter(
-      (boss) => boss.floors.includes(floor.id) && boss.pokemonId !== finalBossId,
-    );
-    const sharing = new Set(pool.flatMap((boss) => boss.floors));
-    if (pool.length < Math.max(1, sharing.size)) {
-      errors.push(
-        `${BOSSES_FOLDER}: Floor ${floor.id} needs ${sharing.size} bosses, found ${pool.length}`,
-      );
-    }
+  for (const { finalBoss } of floors) {
+    if (finalBoss && !bosses.some((boss) => boss.pokemonId === finalBoss.pokemonId))
+      errors.push(`${BOSSES_FOLDER}: Final boss ${finalBoss.pokemonId} has no boss file`);
   }
+  const seats = floors.reduce((sum, floor) => sum + sharedSeatsOf(floor, bosses), 0);
+  const shared = bosses.filter((boss) => boss.floors.length > 1).length;
+  if (shared < seats)
+    errors.push(`${BOSSES_FOLDER}: The floors need ${seats} shared bosses, found ${shared}`);
 }
 
 export function readBosses(files, context, errors) {

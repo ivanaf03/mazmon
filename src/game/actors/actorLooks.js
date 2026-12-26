@@ -33,8 +33,8 @@ function syncOutline(outline, actor, [dx, dy]) {
     .setVisible(actor.visible);
 }
 
-function dressActor(scene, actor, { config, outlineColor }) {
-  const outlines = createOutlines(scene, actor, outlineColor ?? config.outlineColor);
+function dressActor(scene, actor, { config }) {
+  const outlines = createOutlines(scene, actor, config.outlineColor);
   const { shadow: shape } = config.motion;
   const shadow = scene.add
     .ellipse(actor.x, actor.y, shape.width, shape.height, ROOM_SHADOW.color, shape.alpha)
@@ -78,6 +78,7 @@ function dressActor(scene, actor, { config, outlineColor }) {
     setHovering(value) {
       hovering = value;
     },
+    rise: () => (hovering ? hover.height : 0),
     follow: feel.follow,
     react: feel.react,
     fall: feel.fall,
@@ -95,8 +96,8 @@ export function createActorLooks(scene, config) {
     scene.events.off(Phaser.Scenes.Events.RENDER, after);
   });
   return {
-    dress(actor, outlineColor) {
-      const look = dressActor(scene, actor, { config, outlineColor });
+    dress(actor) {
+      const look = dressActor(scene, actor, { config });
       looks.push(look);
       return look;
     },

@@ -34,7 +34,7 @@ function createEntry(scene, entry, { x, header, onPress, config }) {
   const frame = createFrame(scene, x, onPress);
   const label = scene.add.text(x, COLUMN.headerY, header, TEXT_STYLES.body).setOrigin(0.5, 0);
   const content = createPokemonColumn(scene, {
-    ...entry,
+    entry,
     typeChart: config.typeChart,
     text: config.text,
     compact: true,

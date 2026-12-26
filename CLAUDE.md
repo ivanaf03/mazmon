@@ -1,6 +1,6 @@
 # Mazmon
 
-Room-based roguelite in the style of Binding of Isaac, in JavaScript, Phaser 4 and Vite. Single player, in the browser, personal project. Current version: Beta 1.0 (phase 12 done). Design reference: `docs/guide.md`. Procedures: `.claude/skills`.
+Room-based roguelite in the style of Binding of Isaac, in JavaScript, Phaser 4 and Vite. Single player, in the browser, personal project. Current version: Beta 1.0 (phase 14 done). Design reference: `docs/guide.md`. Procedures: `.claude/skills`.
 
 ## Layers
 
@@ -39,7 +39,7 @@ Imports go one way, enforced by `eslint.config.js`: app imports all, game import
 
 ## Saving tokens
 
-- `docs/guide.md` is about 900 lines. Never read it whole: grep its headings and read only the current phase (`### Phase N`) and the sections it links.
+- `docs/guide.md` is about 1100 lines. Never read it whole: grep its headings and read only the current phase (`### Phase N`) and the sections it links.
 - Load a skill only when its topic applies to the task.
 - Search with Grep and Glob before reading. Read big files by line range.
 - Do not reread a file you just edited or a file already in the conversation.

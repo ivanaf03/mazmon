@@ -6,8 +6,19 @@ export const RUN_RESULTS = Object.freeze({
 
 export const HISTORY_LIMIT = 20;
 
+const NO_PROGRESS = Object.freeze({
+  highestLevel: 0,
+  evolutions: 0,
+  stones: 0,
+  creatureEvolutions: {},
+});
+
+export function addProgressStats(stats) {
+  return { ...NO_PROGRESS, ...stats };
+}
+
 export function createPlayerStats() {
-  return {
+  return addProgressStats({
     runs: 0,
     wins: 0,
     abandoned: 0,
@@ -22,14 +33,15 @@ export function createPlayerStats() {
     creatureUses: {},
     typeUses: {},
     history: [],
-  };
+  });
+}
+
+function countEach(uses, keys) {
+  return keys.reduce((counted, key) => ({ ...counted, [key]: (counted[key] ?? 0) + 1 }), uses);
 }
 
 function countOnce(uses, keys) {
-  return [...new Set(keys)].reduce(
-    (counted, key) => ({ ...counted, [key]: (counted[key] ?? 0) + 1 }),
-    uses,
-  );
+  return countEach(uses, [...new Set(keys)]);
 }
 
 function fastestWin(stats, summary) {
@@ -59,6 +71,7 @@ export function summarizeRun(run, result, { typesOf, endedAt }) {
     elapsedMs: run.elapsedMs,
     endedAt,
     counts: run.stats,
+    evolved: run.evolved,
     roster: run.roster.map((pokemonId) => ({ pokemonId, types: typesOf(pokemonId) })),
   };
 }
@@ -85,6 +98,10 @@ export function recordRun(stats, summary) {
       stats.typeUses,
       roster.flatMap((member) => member.types),
     ),
+    highestLevel: Math.max(stats.highestLevel, counts.highestLevel),
+    evolutions: stats.evolutions + counts.evolutions,
+    stones: stats.stones + counts.stones,
+    creatureEvolutions: countEach(stats.creatureEvolutions, summary.evolved.map(String)),
     history: [historyEntry(summary), ...stats.history].slice(0, HISTORY_LIMIT),
   };
 }

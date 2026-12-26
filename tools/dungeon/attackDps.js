@@ -1,5 +1,5 @@
 import { balance } from '../../src/content/balance.js';
-import { rawDamage } from '../../src/core/combat/damage.js';
+import { levelGrowth, rawDamage } from '../../src/core/combat/stats.js';
 
 const MS_PER_SECOND = 1000;
 
@@ -20,12 +20,14 @@ function zoneDamagePerUse(attack) {
   return Math.floor(zone.durationMs / zone.tickMs) * zone.power;
 }
 
-export function damagePerUse(attack, attackRating) {
-  const hit = rawDamage(attack.power, attackRating, balance.formulas);
-  return hit * attack.expectedHits * criticalFactor(attack) + zoneDamagePerUse(attack);
+export function damagePerUse(attack, attacker) {
+  const hit = rawDamage(attack.power, attacker, balance.formulas);
+  const zone = zoneDamagePerUse(attack) * levelGrowth(attacker.level, balance.formulas);
+  return hit * attack.expectedHits * criticalFactor(attack) + zone;
 }
 
-export function attackDps(attack, attackRating) {
-  const perUse = damagePerUse(attack, attackRating);
-  return (perUse * MS_PER_SECOND) / attack.cooldownMs + statusDps(attack);
+export function attackDps(attack, attacker) {
+  const perUse = damagePerUse(attack, attacker);
+  const status = statusDps(attack) * levelGrowth(attacker.level, balance.formulas);
+  return (perUse * MS_PER_SECOND) / attack.cooldownMs + status;
 }

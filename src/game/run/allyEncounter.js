@@ -3,11 +3,11 @@ import { distanceBetween } from '../../core/combat/geometry.js';
 import { animationKey, resolveAction } from '../actors/animations.js';
 import { spriteDataFor, textureKeyFor } from '../assets/pokemonSprites.js';
 import { centerPosition } from '../rooms/placement.js';
-import { DURATIONS, TEXT_STYLES } from '../ui/theme.js';
+import { DEPTHS, DURATIONS, TEXT_STYLES } from '../ui/theme.js';
 
 const IDLE_ROW = 0;
 const AURA = { width: 22, height: 8, alpha: 0.45 };
-const PROMPT = { offsetY: 22, depth: 1100 };
+const PROMPT_GAP = 6;
 const ENTRANCE_EASE = 'Back.easeOut';
 const LEAVE_MS = DURATIONS.medium;
 
@@ -48,9 +48,9 @@ export function createAllyEncounter(scene, config) {
     .setDepth(position.y)
     .setVisible(false);
   const prompt = scene.add
-    .text(position.x, position.y - PROMPT.offsetY, promptText, TEXT_STYLES.chip)
-    .setOrigin(0.5, 1)
-    .setDepth(PROMPT.depth)
+    .text(position.x, position.y + feet.belowCenter + PROMPT_GAP, promptText, TEXT_STYLES.plate)
+    .setOrigin(0.5, 0)
+    .setDepth(DEPTHS.interface)
     .setVisible(false);
   let present = false;
 

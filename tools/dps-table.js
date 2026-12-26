@@ -15,7 +15,7 @@ function exemptionOf(attack) {
 function buildRows(attacks) {
   const rows = attacks.map((attack) => ({
     attack,
-    dps: attackDps(attack, balance.dpsCheck.attackRating),
+    dps: attackDps(attack, balance.dpsCheck.attacker),
     exemption: exemptionOf(attack),
   }));
   const average = rows.reduce((sum, row) => sum + row.dps, 0) / rows.length;
@@ -43,7 +43,9 @@ function printTable({ average, limit, rows }) {
     })),
   );
   console.log(`Average ${average.toFixed(DECIMALS)} DPS, limit ${limit.toFixed(DECIMALS)} DPS`);
-  console.log('Attack rating 50, neutral matchup, every hit lands, statuses at full uptime.');
+  console.log(
+    'Attack rating 50 at level 1, neutral matchup, every hit lands, statuses at full uptime.',
+  );
 }
 
 const table = buildRows(loadAttacks());

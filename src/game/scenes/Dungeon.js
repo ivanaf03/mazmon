@@ -2,11 +2,12 @@ import Phaser from 'phaser';
 import { COMBAT_EVENTS } from '../../core/combat/events.js';
 import { createRandom } from '../../core/random/rng.js';
 import { seedFromTime } from '../../core/random/seed.js';
+import { stoneTypesIn } from '../../core/run/bag.js';
 import { createTeam } from '../../core/run/team.js';
 import { createInput, listenNavigation, listenSlotKeys } from '../../platform/input.js';
 import { createActorLooks } from '../actors/actorLooks.js';
 import { MUSIC_TRACKS, SOUND_EVENTS } from '../audio/soundEvents.js';
-import { createBossSequence } from '../boss/bossSequence.js';
+import { createBossEncounter } from '../boss/bossEncounter.js';
 import { createDungeonCombat } from '../combat/dungeonCombat.js';
 import { createFighterDriver } from '../combat/fighterDriver.js';
 import { spawnRoomFighters } from '../combat/roomSpawns.js';
@@ -17,9 +18,11 @@ import { createNavigator, feetOf } from '../rooms/navigator.js';
 import { createRoom } from '../rooms/roomLoader.js';
 import { createTerrain } from '../rooms/terrain.js';
 import { fadeInThenUnlock, lockAndFadeOut } from '../rooms/transition.js';
+import { createBagAccess, openBag } from '../run/bagControl.js';
 import { createBadgeWatch } from '../run/badgeWatch.js';
 import { rewardCleanClear } from '../run/cleanClear.js';
 import { grantCoins } from '../run/coinDrop.js';
+import { createExperienceFlow } from '../run/experienceFlow.js';
 import { createFirstRunHints } from '../run/firstRunHints.js';
 import { openPause, pauseOnBlur } from '../run/pauseControl.js';
 import { createRecruiting } from '../run/recruiting.js';
@@ -27,6 +30,7 @@ import { loadRoomAssets } from '../run/roomAssets.js';
 import { roomNameOf, roomTrack, runVisit, testVisit } from '../run/roomVisit.js';
 import { RUN_CLOCK_KEY, createRunClock } from '../run/runClock.js';
 import { RUN_OUTCOMES, closeRun, createRunFlow } from '../run/runFlow.js';
+import { createStoneDrop } from '../run/stoneDrop.js';
 import { createSquad, newMember } from '../run/squad.js';
 import { addBackControl } from '../ui/backControl.js';
 import { floorBadgeArea } from '../ui/floorBadge.js';
@@ -34,7 +38,7 @@ import { HINT_IDS } from '../ui/hints.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { createTestRoomInterface } from '../ui/testRoomInterface.js';
 
-const BACK_POSITION = { x: 4, y: 0, origin: [0, 0] };
+const BACK_POSITION = { x: 1, y: 0, origin: [0, 0] };
 const COMBAT_CHANNEL = 'combat';
 const ROOM_CHANNEL = 'room';
 const SPAWN_CHANNEL = 'spawns';
@@ -43,6 +47,8 @@ const EFFECTS_CHANNEL = 'effects';
 const GAME_OVER_SCENE = 'GameOver';
 const NORMAL_SPEED = 1;
 const ENEMY_TEAM = 'enemy';
+const STARTING_LEVEL = 1;
+const BAG_KEY = 'TAB';
 
 export class Dungeon extends Phaser.Scene {
   constructor() {
@@ -64,6 +70,9 @@ export class Dungeon extends Phaser.Scene {
     this.recruiting = null;
     this.bosses = null;
     this.hints = null;
+    this.experience = null;
+    this.stoneDrop = null;
+    this.bagAccess = null;
     this.badgeWatch = null;
     this.intro = false;
     this.speedScale = NORMAL_SPEED;
@@ -83,7 +92,10 @@ export class Dungeon extends Phaser.Scene {
     if (data?.run) return data;
     const seed = data.seed ?? this.registry.get('seedOverride') ?? seedFromTime(Date.now());
     const starter = this.pokedex.getPokemon(data.starterId);
-    return this.planner.startRun(seed, createTeam(newMember(starter, this.balance.formulas)));
+    return this.planner.startRun(
+      seed,
+      createTeam(newMember(starter, STARTING_LEVEL, this.balance.formulas)),
+    );
   }
 
   preload() {
@@ -133,6 +145,7 @@ export class Dungeon extends Phaser.Scene {
       visit: this.visit,
       room: this.room,
       planner: this.planner,
+      pokedex: this.pokedex,
       layout: this.roomLayout,
       balance: this.balance,
       text: this.text,
@@ -165,6 +178,15 @@ export class Dungeon extends Phaser.Scene {
 
   startRunExtras() {
     pauseOnBlur(this);
+    this.experience = createExperienceFlow(this, {
+      plan: this.session.plan,
+      squad: this.squad,
+      pokedex: this.pokedex,
+      balance: this.balance,
+      effects: this.effects,
+      audio: this.audio,
+      text: this.text,
+    });
     this.hints = createFirstRunHints(this, { text: this.text.hints, saves: this.saves });
     if (this.visit.waves.length > 0) {
       rewardCleanClear(this, {
@@ -193,8 +215,13 @@ export class Dungeon extends Phaser.Scene {
     this.driver.update(this.fighters.living(), delta);
     this.dpsReadout?.update(time);
     this.recruiting?.update(this.player.actor);
+    this.stoneDrop?.update(this.player.actor);
     this.badgeWatch?.update();
-    this.hints?.observe(this.controls.read(this.cameras.main), this.squad.memberCount());
+    this.hints?.observe(this.controls.read(this.cameras.main), {
+      teamSize: this.squad.memberCount(),
+      isBossFight: this.bosses?.isFighting() ?? false,
+      hasStones: this.flow !== null && stoneTypesIn(this.flow.bag()).length > 0,
+    });
     if (this.player.alive) this.flow?.update(this.squad);
   }
 
@@ -214,7 +241,8 @@ export class Dungeon extends Phaser.Scene {
     this.driver = createFighterDriver({
       controller,
       clock: this.clock,
-      wakeMs: this.balance.enemy.wakeMs,
+      enemyRules: this.balance.enemy,
+      leader: () => this.player,
     });
   }
 
@@ -235,13 +263,16 @@ export class Dungeon extends Phaser.Scene {
       camera: this.cameras.main,
       navigator: this.navigator,
       immortal: this.testRoom?.immortal ?? false,
+      levelText: this.text.run.level,
       roll: this.random.channel(SPAWN_CHANNEL),
       onContact: (enemy, target) => {
         if (this.driver.isAwake()) this.combat.touch(enemy, target, balance.enemy.contactPower);
       },
     };
     const { player } = spawnRoomFighters(this, this.spawnContext);
-    const team = this.flow?.team ?? createTeam(newMember(this.visit.player, balance.formulas));
+    const team =
+      this.flow?.team ??
+      createTeam(newMember(this.visit.player, this.visit.playerLevel, balance.formulas));
     this.squad = createSquad(team, {
       pokedex,
       balance,
@@ -261,7 +292,7 @@ export class Dungeon extends Phaser.Scene {
 
   startBosses() {
     if (this.visit.bosses.length === 0) return;
-    this.bosses = createBossSequence(this, {
+    this.bosses = createBossEncounter(this, {
       opponents: this.visit.bosses,
       balance: this.balance,
       pokedex: this.pokedex,
@@ -284,11 +315,11 @@ export class Dungeon extends Phaser.Scene {
         if (playing) this.player.actor.setVelocity(0, 0);
       },
     });
-    this.bosses.startNext();
+    this.bosses.start();
   }
 
   createDoors() {
-    if (this.flow && this.flow.pendingAlly() !== null) this.recruiting = this.createRecruiting();
+    if (this.flow) this.createRewards();
     watchDoors(this.room, {
       layout: this.roomLayout,
       sides: this.visit.sides,
@@ -299,8 +330,36 @@ export class Dungeon extends Phaser.Scene {
       onCleared: () => {
         this.flow?.onCleared();
         this.recruiting?.onCleared();
+        this.stoneDrop?.onCleared();
       },
     });
+  }
+
+  createRewards() {
+    if (this.flow.pendingAlly() !== null) this.recruiting = this.createRecruiting();
+    this.stoneDrop = createStoneDrop(this, {
+      flow: this.flow,
+      pokedex: this.pokedex,
+      balance: this.balance,
+      room: this.room,
+      terrain: this.terrain,
+      effects: this.effects,
+      audio: this.audio,
+      text: this.text,
+    });
+    this.bagAccess = createBagAccess(this, {
+      flow: this.flow,
+      squad: this.squad,
+      pokedex: this.pokedex,
+      balance: this.balance,
+      saves: this.saves,
+    });
+  }
+
+  openBag() {
+    if (!this.bagAccess) return;
+    this.hints?.done(HINT_IDS.bag);
+    openBag(this, this.bagAccess);
   }
 
   createRecruiting() {
@@ -335,8 +394,10 @@ export class Dungeon extends Phaser.Scene {
       this.input.keyboard,
       whenFree((index) => this.switchLeader(index)),
     );
+    this.input.keyboard.addCapture(BAG_KEY);
     const stopInteract = listenNavigation(this.input.keyboard, {
       interact: whenFree(() => this.recruiting?.open()),
+      bag: whenFree(() => this.openBag()),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       stopSlots();
@@ -357,9 +418,10 @@ export class Dungeon extends Phaser.Scene {
       return;
     }
     this.flow?.countDefeat();
+    this.experience?.onDefeat(fighter);
     if (fighter.isBoss) {
       this.flow?.countBoss();
-      this.onBossDefeat();
+      this.onBossDefeat(fighter);
       return;
     }
     this.onEnemyDefeat();
@@ -368,8 +430,7 @@ export class Dungeon extends Phaser.Scene {
   vanish(fighter) {
     this.effects.defeat(fighter.actor, this.colorOf(fighter.combatant.types[0]));
     fighter.actor.defeat();
-    fighter.icons.hide();
-    fighter.healthBar.hide();
+    fighter.overhead.hide();
   }
 
   onEnemyDefeat() {
@@ -382,10 +443,10 @@ export class Dungeon extends Phaser.Scene {
     this.combat.events.emit(COMBAT_EVENTS.roomCleared, {});
   }
 
-  onBossDefeat() {
+  onBossDefeat(boss) {
     if (this.flow) grantCoins(this, { saves: this.saves, amount: this.balance.coins.coinsPerBoss });
-    if (!this.bosses.hasMore()) this.audio.playMusic(this.visit.environment.music);
-    this.bosses.defeatCurrent(() => {
+    this.bosses.onBossDefeat(boss, () => {
+      this.audio.playMusic(this.visit.environment.music);
       if (this.fighters.team(ENEMY_TEAM).length === 0) this.emitCleared();
     });
   }

@@ -87,6 +87,7 @@ export function createPlanRunner(context) {
       if (planned.atMs > current.elapsedMs) return;
       current.nextIndex += 1;
       const step = planned.build(context.live());
+      if (!context.isFair(step)) continue;
       warnOf(step, current.attack);
       boss.actor.performOnce(CHARGE_ANIMATION, now());
       current.pending.push({ step, hitAtMs: planned.atMs + step.warnMs });
@@ -121,6 +122,12 @@ export function createPlanRunner(context) {
     current.waves = current.waves.filter((wave) => wave.elapsedMs < wave.travelMs);
   }
 
+  function dangerAreas() {
+    if (!current) return [];
+    const warned = current.pending.flatMap(({ step }) => step.areas ?? []);
+    return [...warned, ...current.waves.flatMap(({ step }) => step.areas)];
+  }
+
   function isFinished() {
     const allStarted = current.nextIndex >= current.plan.steps.length;
     const idle = current.pending.length === 0 && current.waves.length === 0;
@@ -152,6 +159,7 @@ export function createPlanRunner(context) {
       beginDueSteps();
     },
     update,
+    dangerAreas,
     isRunning: () => current !== null,
     cancel() {
       current = null;

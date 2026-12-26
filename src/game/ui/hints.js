@@ -1,4 +1,4 @@
-import { TEXT_STYLES } from './theme.js';
+import { DEPTHS, TEXT_STYLES } from './theme.js';
 import { centerOfArea, playAreaOf } from './viewport.js';
 
 export const HINT_IDS = Object.freeze({
@@ -6,13 +6,18 @@ export const HINT_IDS = Object.freeze({
   aim: 'aim',
   attack: 'attack',
   switch: 'switch',
+  bag: 'bag',
 });
 
-const ORDER = [HINT_IDS.move, HINT_IDS.aim, HINT_IDS.attack, HINT_IDS.switch];
-const BOTTOM_MARGIN = 20;
-const HINT_DEPTH = 1200;
+const ORDER = [HINT_IDS.move, HINT_IDS.aim, HINT_IDS.attack, HINT_IDS.switch, HINT_IDS.bag];
+const BOTTOM_MARGIN = 9;
 const AIM_DISTANCE = 24;
 const TEAM_OF_ONE = 1;
+
+const IS_USEFUL = {
+  [HINT_IDS.switch]: ({ teamSize }) => teamSize > TEAM_OF_ONE,
+  [HINT_IDS.bag]: ({ hasStones }) => hasStones,
+};
 
 function aimMoved(start, aim) {
   return Math.hypot(aim.x - start.x, aim.y - start.y) > AIM_DISTANCE;
@@ -23,16 +28,17 @@ export function createHints(scene, { text, seen, onSeen }) {
   let aimStart = null;
   const area = playAreaOf(scene);
   const label = scene.add
-    .text(centerOfArea(area).x, area.y + area.height - BOTTOM_MARGIN, '', TEXT_STYLES.chip)
+    .text(centerOfArea(area).x, area.y + area.height - BOTTOM_MARGIN, '', TEXT_STYLES.plate)
     .setOrigin(0.5)
-    .setDepth(HINT_DEPTH);
+    .setDepth(DEPTHS.interface)
+    .setVisible(false);
 
-  function show(teamSize) {
-    const [current] = pending;
-    const visible =
-      current !== undefined && (current !== HINT_IDS.switch || teamSize > TEAM_OF_ONE);
-    label.setVisible(visible);
-    if (visible) label.setText(text[current]);
+  function show(situation) {
+    const current = situation.isBossFight
+      ? undefined
+      : pending.find((id) => IS_USEFUL[id]?.(situation) ?? true);
+    label.setVisible(current !== undefined);
+    if (current !== undefined) label.setText(text[current]);
   }
 
   function done(id) {
@@ -41,12 +47,12 @@ export function createHints(scene, { text, seen, onSeen }) {
     onSeen(id);
   }
 
-  function observe(intents, teamSize) {
+  function observe(intents, situation) {
     aimStart ??= { x: intents.aim.x, y: intents.aim.y };
     if (intents.move.x !== 0 || intents.move.y !== 0) done(HINT_IDS.move);
     if (aimMoved(aimStart, intents.aim)) done(HINT_IDS.aim);
     if (intents.primary || intents.secondary) done(HINT_IDS.attack);
-    show(teamSize);
+    show(situation);
   }
 
   return { observe, done };

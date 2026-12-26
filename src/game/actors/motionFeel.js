@@ -39,7 +39,8 @@ export function createMotionFeel(scene, actor, { motion, effects, dustColor }) {
   }
 
   function react(action) {
-    if (ANTICIPATING.has(action)) deform(motion.anticipation.amount, motion.anticipation.durationMs);
+    if (ANTICIPATING.has(action))
+      deform(motion.anticipation.amount, motion.anticipation.durationMs);
     if (action === HURT) deform(-motion.recoil.amount, motion.recoil.durationMs);
   }
 

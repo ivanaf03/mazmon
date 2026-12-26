@@ -6,7 +6,7 @@ import { TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 import { COLUMN_HEIGHT, createPokemonColumn } from './pokemonColumn.js';
 
-const PANEL = { width: 200, height: 256 };
+const PANEL = { width: 212, height: 256 };
 const TOP = -PANEL.height / 2;
 const LAYOUT = {
   rarityY: TOP + 4,
@@ -16,22 +16,22 @@ const LAYOUT = {
   buttonsY: TOP + 224,
   buttonsSpacing: 90,
   helpY: TOP + 240,
-  textWidth: 188,
+  textWidth: 204,
 };
 const FRAME_LINE_WIDTH = 1;
 const RARITY_INSET = 2;
 const BUTTON_WIDTH = 80;
-const ATTACK_SEPARATOR = ' · ';
+const ATTACK_SEPARATOR = ', ';
 
 function colorString(color) {
   return Phaser.Display.Color.IntegerToColor(color).rgba;
 }
 
 function createLines(scene, config) {
-  const { pokemon, owned, rarityColor, attackNames, text } = config;
+  const { entry, owned, rarityColor, attackNames, text } = config;
   const centered = (y, label, style) => scene.add.text(0, y, label, style).setOrigin(0.5, 0);
   return [
-    centered(LAYOUT.rarityY, text.rarities[pokemon.rarity], {
+    centered(LAYOUT.rarityY, text.rarities[entry.pokemon.rarity], {
       ...TEXT_STYLES.body,
       color: colorString(rarityColor),
     }),
@@ -50,7 +50,7 @@ function createLines(scene, config) {
 }
 
 export function createCardView(scene, config) {
-  const { pokemon, health, rarityColor, typeChart, text, choices } = config;
+  const { entry, rarityColor, typeChart, text, choices } = config;
   const area = { x: -PANEL.width / 2, y: TOP, width: PANEL.width, height: PANEL.height };
   const panel = drawPanel(scene.add.graphics(), area);
   const rarityFrame = scene.add
@@ -59,7 +59,7 @@ export function createCardView(scene, config) {
   const column = scene.add.container(
     0,
     LAYOUT.columnY,
-    createPokemonColumn(scene, { pokemon, health, typeChart, text }),
+    createPokemonColumn(scene, { entry, typeChart, text }),
   );
   const buttons = choices.map((choice, index) =>
     createButton(scene, {

@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { statsAt } from '../../core/combat/stats.js';
 import { has } from '../../core/run/collection.js';
+import { usableStoneFor } from '../../core/run/evolve.js';
 import { isFull } from '../../core/run/team.js';
 import { listenNavigation, listenSlotKeys } from '../../platform/input.js';
 import { createCardView } from '../recruit/cardView.js';
@@ -60,11 +62,20 @@ export class RecruitCard extends Phaser.Scene {
     });
   }
 
+  entryOf(member) {
+    const pokemon = this.pokedex.getPokemon(member.pokemonId);
+    return {
+      pokemon,
+      member,
+      stats: statsAt(pokemon, member.level, this.balance.formulas),
+      stoneType: usableStoneFor(member, pokemon, this.request.bag),
+    };
+  }
+
   showCard() {
     const { pokemon, text } = this;
     const view = createCardView(this, {
-      pokemon,
-      health: this.request.newcomerHealth,
+      entry: this.entryOf(this.request.newcomer),
       owned: has(this.registry.get('collection'), pokemon.id),
       rarityColor: RARITY_COLORS[pokemon.rarity],
       attackNames: pokemon.types.map((type) => this.pokedex.attackForType(type).name),
@@ -82,11 +93,8 @@ export class RecruitCard extends Phaser.Scene {
   showReplace() {
     const pick = (index) => this.close({ recruit: true, replaceIndex: index });
     const view = createReplaceView(this, {
-      newcomer: { pokemon: this.pokemon, health: this.request.newcomerHealth },
-      members: this.request.team.members.map((member) => ({
-        pokemon: this.pokedex.getPokemon(member.pokemonId),
-        health: member.health,
-      })),
+      newcomer: this.entryOf(this.request.newcomer),
+      members: this.request.team.members.map((member) => this.entryOf(member)),
       typeChart: this.pokedex.typeChart,
       text: this.text,
       onPick: pick,

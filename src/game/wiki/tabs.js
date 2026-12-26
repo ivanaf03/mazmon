@@ -7,6 +7,7 @@ const WIKI_TABS = [
   { key: 'moves', scene: 'WikiMoves' },
   { key: 'biomes', scene: 'WikiBiomes' },
   { key: 'bosses', scene: 'WikiBosses' },
+  { key: 'stones', scene: 'WikiStones' },
 ];
 
 export function addWikiTabs(scene, { x, y, width, text, current }) {
