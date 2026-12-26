@@ -2,5 +2,29 @@
   "pokemonId": 384,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¿Quién molesta? Estaba desayunando meteoritos."
+    ],
+    "hurt": [
+      "He bajado de la capa de ozono para esto.",
+      "Separo a Groudon y Kyogre. Tú eres un recreo."
+    ],
+    "hit": [
+      "Desde arriba parecías más alto."
+    ],
+    "rage": [
+      "Aquí mando yo. Y allí. Y más arriba."
+    ],
+    "weak": [
+      "Me falta un meteorito. Con mucha fibra."
+    ],
+    "defeat": [
+      "Vuelvo a la estratosfera. Menos ruido."
+    ],
+    "triumph": [
+      "Y que no tenga que bajar otra vez."
+    ]
+  }
 }

@@ -23,13 +23,13 @@ import { createRoom } from '../rooms/roomLoader.js';
 import { createTerrain } from '../rooms/terrain.js';
 import { fadeInThenUnlock, lockAndFadeOut } from '../rooms/transition.js';
 import { createBagAccess, openBag } from '../run/bagControl.js';
-import { createBadgeWatch } from '../run/badgeWatch.js';
 import { rewardCleanClear } from '../run/cleanClear.js';
 import { grantCoins } from '../run/coinDrop.js';
 import { createExperienceFlow } from '../run/experienceFlow.js';
 import { createFirstRunHints } from '../run/firstRunHints.js';
 import { openPause, pauseOnBlur } from '../run/pauseControl.js';
 import { HUD_KEYS } from '../run/hudReport.js';
+import { createMinimapWatch } from '../run/minimapWatch.js';
 import { createRecruiting } from '../run/recruiting.js';
 import { loadRoomAssets } from '../run/roomAssets.js';
 import { isPeaceful, roomNameOf, roomTrack, runVisit, testVisit } from '../run/roomVisit.js';
@@ -40,12 +40,14 @@ import { createStoneDrop } from '../run/stoneDrop.js';
 import { createSquad, newMember } from '../run/squad.js';
 import { createWaveWatch } from '../run/waveWatch.js';
 import { addBackControl } from '../ui/backControl.js';
-import { floorBadgeArea } from '../ui/floorBadge.js';
 import { HINT_IDS } from '../ui/hints.js';
+import { usesLargerText } from '../ui/largerText.js';
+import { minimapArea } from '../ui/minimap.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { createTestRoomInterface } from '../ui/testRoomInterface.js';
 
 const BACK_POSITION = { x: 1, y: 0, origin: [0, 0] };
+const LARGER_BACK_POSITION = { ...BACK_POSITION, y: -3 };
 const COMBAT_CHANNEL = 'combat';
 const ROOM_CHANNEL = 'room';
 const SPAWN_CHANNEL = 'spawns';
@@ -53,6 +55,7 @@ const BOSS_CHANNEL = 'boss';
 const EFFECTS_CHANNEL = 'effects';
 const TERRAIN_CHANNEL = 'terrain';
 const TACTICS_CHANNEL = 'tactics';
+const BANTER_CHANNEL = 'banter';
 const GAME_OVER_SCENE = 'GameOver';
 const NORMAL_SPEED = 1;
 const ENEMY_TEAM = 'enemy';
@@ -84,7 +87,7 @@ export class Dungeon extends Phaser.Scene {
     this.experience = null;
     this.itemDrops = [];
     this.bagAccess = null;
-    this.badgeWatch = null;
+    this.minimapWatch = null;
     this.waveWatch = null;
     this.intro = false;
     this.speedScale = NORMAL_SPEED;
@@ -209,8 +212,8 @@ export class Dungeon extends Phaser.Scene {
         text: this.text,
       });
     }
-    this.badgeWatch = createBadgeWatch(this, {
-      area: floorBadgeArea(this.roomLayout, this.session.plan.grid),
+    this.minimapWatch = createMinimapWatch(this, {
+      area: minimapArea(this.roomLayout),
       fighters: this.fighters,
     });
     this.waveWatch = createWaveWatch(this, {
@@ -237,7 +240,7 @@ export class Dungeon extends Phaser.Scene {
     this.dpsReadout?.update(time);
     this.recruiting?.update(this.player.actor);
     this.itemDrops.forEach((drop) => drop.update(this.player.actor));
-    this.badgeWatch?.update();
+    this.minimapWatch?.update();
     this.waveWatch?.update();
     this.hints?.observe(this.controls.read(this.cameras.main), {
       teamSize: this.squad.memberCount(),
@@ -342,7 +345,9 @@ export class Dungeon extends Phaser.Scene {
       effects: this.effects,
       squad: this.squad,
       terrain: this.terrain,
+      combat: this.combat,
       roll: this.random.channel(SPAWN_CHANNEL),
+      banterRoll: this.random.channel(BANTER_CHANNEL),
       now: () => this.clock.now(),
       audio: this.audio,
       colorOf: this.colorOf,
@@ -386,6 +391,7 @@ export class Dungeon extends Phaser.Scene {
       layout: this.roomLayout,
       terrain: this.terrain,
       roll: this.random.channel(BOSS_CHANNEL),
+      banterRoll: this.random.channel(BANTER_CHANNEL),
       now: () => this.clock.now(),
       audio: this.audio,
       spawnContext: this.spawnContext,
@@ -465,8 +471,6 @@ export class Dungeon extends Phaser.Scene {
       saves: this.saves,
       audio: this.audio,
       effects: this.effects,
-      layout: this.roomLayout,
-      grid: this.session.plan.grid,
     });
   }
 
@@ -474,6 +478,11 @@ export class Dungeon extends Phaser.Scene {
     if (!this.squad.switchTo(index, this.clock.now())) return;
     this.audio.play(SOUND_EVENTS.switch);
     this.hints?.done(HINT_IDS.switch);
+  }
+
+  interact() {
+    this.recruiting?.open();
+    this.flow?.confirmExit();
   }
 
   listenTeamKeys() {
@@ -488,7 +497,7 @@ export class Dungeon extends Phaser.Scene {
     );
     this.input.keyboard.addCapture(BAG_KEY);
     const stopInteract = listenNavigation(this.input.keyboard, {
-      interact: whenFree(() => this.recruiting?.open()),
+      interact: whenFree(() => this.interact()),
       bag: whenFree(() => this.openBag()),
       map: whenFree(() => this.toggleMap()),
     });
@@ -564,13 +573,14 @@ export class Dungeon extends Phaser.Scene {
   }
 
   createInterface() {
+    const position = usesLargerText(this) ? LARGER_BACK_POSITION : BACK_POSITION;
     if (!this.testRoom) {
       const onPause = () => openPause(this);
-      addBackControl(this, { ...BACK_POSITION, label: this.text.pause.button, onBack: onPause });
+      addBackControl(this, { ...position, label: this.text.pause.button, onBack: onPause });
       return;
     }
     const onBack = () => goTo(this, 'TestSetup');
-    addBackControl(this, { ...BACK_POSITION, label: this.text.back, onBack });
+    addBackControl(this, { ...position, label: this.text.back, onBack });
     this.dpsReadout = createTestRoomInterface(this, {
       text: this.text.testRoom,
       events: this.combat.events,

@@ -6,6 +6,7 @@ import { centerPosition } from '../rooms/placement.js';
 import { createBossBar } from '../ui/bossBar.js';
 import { fillTemplate } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
+import { createBanter } from './banter.js';
 import { createEnemyGroup, spawnEnemy } from './roomSpawns.js';
 import { createSummons } from './summons.js';
 
@@ -58,6 +59,14 @@ export function createGuardianEncounter(scene, context) {
       },
     ],
   });
+  const banter = createBanter(scene, {
+    speakers: [{ fighter, name, lines: text.run.guardianLines }],
+    events: context.combat.events,
+    rules: balance.banter,
+    roll: context.banterRoll,
+    now: context.now,
+  });
+  banter.introduce();
   audio.play(SOUND_EVENTS.bossWarning);
   showNotice(scene, fillTemplate(text.run.guardianAwaits, { name }));
 

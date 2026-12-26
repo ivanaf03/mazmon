@@ -1,4 +1,5 @@
 import { floorProgress, minimapCells, minimapLinks } from '../../core/run/minimap.js';
+import { totalOf } from '../../core/run/bag.js';
 import { teamView } from './teamView.js';
 
 export const HUD_SCENE = 'Hud';
@@ -10,6 +11,8 @@ export const HUD_KEYS = Object.freeze({
   mapOpen: 'hudMapOpen',
   covered: 'hudCovered',
   coins: 'hudCoins',
+  bag: 'hudBag',
+  notice: 'hudNotice',
 });
 
 const NOTHING_REPORTED = Object.freeze({ version: null, health: null, readyAt: null });
@@ -21,7 +24,6 @@ export function createHudReport(registry, { plan, roomName, pokedex, balance, no
     registry.set(HUD_KEYS.room, {
       floor: run.floor,
       name: roomName,
-      grid: plan.grid,
       cells: minimapCells(plan, run),
       links: minimapLinks(plan, run),
       progress: floorProgress(plan, run),
@@ -31,6 +33,7 @@ export function createHudReport(registry, { plan, roomName, pokedex, balance, no
   function reportTeam(run, squad) {
     const context = { bag: run.bag, cap: plan.levels.boss, pokedex, balance };
     registry.set(HUD_KEYS.team, teamView(squad.team(), context));
+    registry.set(HUD_KEYS.bag, totalOf(run.bag));
   }
 
   function reportMoves({ slots }, readyAt) {

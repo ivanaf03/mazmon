@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Vigilo el ecosistema. Tú eres el desequilibrio."
+    ],
+    "hurt": [
+      "Hay células para dar y repartir.",
+      "Ese era solo un diez por ciento. El del perro."
+    ],
+    "hit": [
+      "Orden restablecido."
+    ],
+    "rage": [
+      "¡Al cien por cien! Bueno, al noventa."
+    ],
+    "weak": [
+      "Se me escapan las células. ¡Volved!"
+    ],
+    "defeat": [
+      "Me reparto por el campo. Buscadme."
+    ],
+    "triumph": [
+      "Ecosistema limpio de plagas."
+    ]
+  }
 }

@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Soy un virus del espacio. Achís."
+    ],
+    "hurt": [
+      "Error en el ADN. Reparando.",
+      "Interesante. Muto por si acaso."
+    ],
+    "hit": [
+      "Muestra terrícola recogida."
+    ],
+    "rage": [
+      "Cambio de forma: modo antipático."
+    ],
+    "weak": [
+      "Mi cristal hace un ruido raro."
+    ],
+    "defeat": [
+      "Me vuelvo a mi meteorito."
+    ],
+    "triumph": [
+      "Planeta: aprobado. Resistencia: suspensa."
+    ]
+  }
 }

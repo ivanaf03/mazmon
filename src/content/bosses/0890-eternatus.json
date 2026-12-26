@@ -2,5 +2,29 @@
   "pokemonId": 890,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Llegué en un meteorito. El aparcamiento, fatal."
+    ],
+    "hurt": [
+      "Tu energía. Mi desayuno.",
+      "Soy casi todo hueso. ¿A qué le das?"
+    ],
+    "hit": [
+      "Absorbo y repito."
+    ],
+    "rage": [
+      "¡Llega la Noche Más Oscura! ¡Traed linterna!"
+    ],
+    "weak": [
+      "Me falta energía. ¿Galar, estás ahí?"
+    ],
+    "defeat": [
+      "Eterno, lo que se dice eterno..."
+    ],
+    "triumph": [
+      "Oscuridad total. Factura cero."
+    ]
+  }
 }

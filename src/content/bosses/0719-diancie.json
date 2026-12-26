@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Princesa, joya y experta en lanzarte ambas."
+    ],
+    "hurt": [
+      "¡Ni se te ocurra rayarme!",
+      "Un diamante es para siempre. Tú, no tanto."
+    ],
+    "hit": [
+      "Toma, un regalo de muchos quilates."
+    ],
+    "rage": [
+      "¡A brillar! ¡Tápate los ojos!"
+    ],
+    "weak": [
+      "Ay, he perdido un quilate."
+    ],
+    "defeat": [
+      "Volveré más pulida."
+    ],
+    "triumph": [
+      "Una dama siempre gana. Y brilla."
+    ]
+  }
 }

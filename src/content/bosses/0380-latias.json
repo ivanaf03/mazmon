@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Mi hermano dice que no hable con extraños."
+    ],
+    "hurt": [
+      "¡Eh! Se lo voy a contar a Latios.",
+      "Noto tus emociones. Vaya enfado tienes."
+    ],
+    "hit": [
+      "¡Perdón! Bueno, no. No mucho."
+    ],
+    "rage": [
+      "Ahora sí que me has visto enfadada."
+    ],
+    "weak": [
+      "¿Y si me hago invisible y ya está?"
+    ],
+    "defeat": [
+      "¡Latiooos! ¡Me han ganado!"
+    ],
+    "triumph": [
+      "¿Amigos? ¿No? Pues hasta luego."
+    ]
+  }
 }

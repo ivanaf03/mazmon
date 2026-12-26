@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Soy medio dragón. Se quedaron sin energía."
+    ],
+    "hurt": [
+      "¿Dónde me das? No hay cuerpo, solo cabeza.",
+      "Los brazos son la boca. No preguntes."
+    ],
+    "hit": [
+      "Ñam. Con los brazos."
+    ],
+    "rage": [
+      "¡Media cabeza, rabia entera!"
+    ],
+    "weak": [
+      "Regigigas, termina la obra, por favor."
+    ],
+    "defeat": [
+      "Me falta el resto. Como siempre."
+    ],
+    "triumph": [
+      "Imagina si me hubieran acabado."
+    ]
+  }
 }

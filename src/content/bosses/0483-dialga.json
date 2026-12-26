@@ -2,5 +2,29 @@
   "pokemonId": 483,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Si mi corazón late, el tiempo corre. No me alteres."
+    ],
+    "hurt": [
+      "Ese golpe caducó hace siglos.",
+      "Pierdes el tiempo. Y es mío."
+    ],
+    "hit": [
+      "Tu hora. Exactamente ahora."
+    ],
+    "rage": [
+      "Cambio de hora: una menos para ti."
+    ],
+    "weak": [
+      "Se me ha parado el segundero."
+    ],
+    "defeat": [
+      "Fin de los tiempos... extra."
+    ],
+    "triumph": [
+      "Eso es ganar con el tiempo."
+    ]
+  }
 }

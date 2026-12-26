@@ -36,7 +36,10 @@ export function createDuelist(scene, context) {
     waitMultiplier: tuning.waitMultiplier,
     damageMultiplier: isPaired ? powerScale * pair.powerScale : powerScale,
     colorOf,
-    onSecondPhase: () => announce(text.boss.rage),
+    onSecondPhase() {
+      announce(text.boss.rage);
+      context.onRage(boss);
+    },
   });
 
   return {

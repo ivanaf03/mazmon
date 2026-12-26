@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "No quiero dar pesadillas. Me salen solas."
+    ],
+    "hurt": [
+      "Eso ni siquiera daba miedo.",
+      "Mal sueño tengas. Sin querer, claro."
+    ],
+    "hit": [
+      "¿Tú también vas a dejar la luz encendida?"
+    ],
+    "rage": [
+      "Ahora empieza la parte de caer al vacío."
+    ],
+    "weak": [
+      "Que alguien me despierte."
+    ],
+    "defeat": [
+      "Todo era un sueño. ¿Verdad?"
+    ],
+    "triumph": [
+      "Despierta. Ah, no, que era real."
+    ]
+  }
 }

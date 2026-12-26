@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¡Hola! ¡Soy el príncipe del mar! ¡Mira mi antena!"
+    ],
+    "hurt": [
+      "¡Jo! ¡Se lo digo al mar!",
+      "¿Cambiamos los corazones y ves cómo duele?"
+    ],
+    "hit": [
+      "¡Splash! ¡Otra vez, otra vez!"
+    ],
+    "rage": [
+      "¡Ahora con burbujas!"
+    ],
+    "weak": [
+      "Quiero volver a mi huevo."
+    ],
+    "defeat": [
+      "Me voy al fondo. ¡Escribidme!"
+    ],
+    "triumph": [
+      "¡Gané! ¿Alguien me da la merienda?"
+    ]
+  }
 }

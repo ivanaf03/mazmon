@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Nado en lava. ¿Tú qué piscina usas?"
+    ],
+    "hurt": [
+      "Qué envidia me da ese golpe. No es verdad.",
+      "Soy un pez chiquitito. Y muy rencoroso."
+    ],
+    "hit": [
+      "¡Glup! Calentito."
+    ],
+    "rage": [
+      "¡Tres mil grados de pura envidia!"
+    ],
+    "weak": [
+      "Quiero tu barra de vida. La quiero ya."
+    ],
+    "defeat": [
+      "¿Por qué ganas tú? ¿Por qué no yo?"
+    ],
+    "triumph": [
+      "Ahora la envidia la tienes tú."
+    ]
+  }
 }

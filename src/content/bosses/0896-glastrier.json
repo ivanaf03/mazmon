@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Relincho. Y luego piso muy fuerte."
+    ],
+    "hurt": [
+      "¿Tienes una zanahoria? Pues entonces no.",
+      "Mis cascos son de hielo. Tu idea, no."
+    ],
+    "hit": [
+      "Coz fría, servida al momento."
+    ],
+    "rage": [
+      "¡Al galope! ¡Fuera de la pista!"
+    ],
+    "weak": [
+      "Calyrex, bájate, que peso mucho."
+    ],
+    "defeat": [
+      "Sin zanahorias no se puede pelear."
+    ],
+    "triumph": [
+      "Terreno arado. Tráeme las zanahorias."
+    ]
+  }
 }

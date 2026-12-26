@@ -13,7 +13,7 @@ function overlaps(area, actor) {
   );
 }
 
-export function createBadgeWatch(scene, { area, fighters }) {
+export function createMinimapWatch(scene, { area, fighters }) {
   let covered = false;
   scene.registry.set(HUD_KEYS.covered, covered);
 

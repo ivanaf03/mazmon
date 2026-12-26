@@ -1,4 +1,4 @@
-import { DEPTHS, TEXT_STYLES } from './theme.js';
+import { DEPTHS, HUD_STRIP, TEXT_STYLES } from './theme.js';
 import { centerOfArea, playAreaOf } from './viewport.js';
 
 export const HINT_IDS = Object.freeze({
@@ -18,7 +18,8 @@ const ORDER = [
   HINT_IDS.bag,
   HINT_IDS.map,
 ];
-const BOTTOM_MARGIN = 9;
+const DOOR_ROW_HEIGHT = 16;
+const BOTTOM_MARGIN = HUD_STRIP.height + DOOR_ROW_HEIGHT + 12;
 const AIM_DISTANCE = 24;
 const TEAM_OF_ONE = 1;
 

@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Admira mis plumas. Tienes tres segundos."
+    ],
+    "hurt": [
+      "¡La cola no! ¡Llevo horas peinándola!",
+      "Me pegas porque soy guapo."
+    ],
+    "hit": [
+      "¿Hueles eso? Es mi perfume. Y es tóxico."
+    ],
+    "rage": [
+      "¡Ahora, el abanico completo!"
+    ],
+    "weak": [
+      "¿Se me ha corrido el maquillaje?"
+    ],
+    "defeat": [
+      "Muero joven y guapísimo."
+    ],
+    "triumph": [
+      "Perder ante alguien tan bello es un honor."
+    ]
+  }
 }

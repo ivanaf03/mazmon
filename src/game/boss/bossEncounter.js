@@ -1,5 +1,7 @@
+import { MOMENTS } from '../../core/combat/banter.js';
 import { createDirector } from '../../core/combat/boss/director.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
+import { createBanter } from '../combat/banter.js';
 import { createSummons } from '../combat/summons.js';
 import { flashCamera, shakeCamera } from '../effects/cameraEffects.js';
 import { fillTemplate } from '../ui/format.js';
@@ -33,8 +35,20 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
       opponent,
       director,
       seat: { index, count: opponents.length },
+      onRage: (boss) => banter.say(boss, MOMENTS.rage),
     }),
   );
+  const banter = createBanter(scene, {
+    speakers: duelists.map(({ boss, pokemon }, index) => ({
+      fighter: boss,
+      name: pokemon.name,
+      lines: opponents[index].data.lines,
+    })),
+    events: context.combat.events,
+    rules: balance.banter,
+    roll: context.banterRoll,
+    now: context.now,
+  });
   const summons = createSummons(scene, {
     ...context,
     rules: rules.summons,
@@ -65,6 +79,7 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
       onDone: () => {
         onIntro(false);
         duelists.forEach((duelist) => duelist.begin());
+        banter.introduce();
       },
     });
   }
@@ -108,7 +123,9 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
       celebrate(fallen, onCleared);
     },
     triumph(onDone) {
+      const [winner] = fighting();
       end();
+      banter.say(winner.boss, MOMENTS.triumph);
       playBossTriumph(scene, {
         triumph: rules.triumph,
         visuals: rules.visuals,

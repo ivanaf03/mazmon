@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Tuerca. Tuerca. Hola. Tuerca."
+    ],
+    "hurt": [
+      "Eso se arregla con más metal.",
+      "¿Has perdido un tornillo? Me lo quedo."
+    ],
+    "hit": [
+      "Puño de hierro. Ingredientes: hierro."
+    ],
+    "rage": [
+      "¡Aprieto las tuercas!"
+    ],
+    "weak": [
+      "Me oxido. Me oxido mucho."
+    ],
+    "defeat": [
+      "Me deshago en Meltan. Son muchos, contadlos."
+    ],
+    "triumph": [
+      "Metal pesado. Muy pesado."
+    ]
+  }
 }

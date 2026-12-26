@@ -2,5 +2,29 @@
   "pokemonId": 646,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Soy una cáscara vacía. Pero con carácter."
+    ],
+    "hurt": [
+      "Ahí no hay nada. Prueba más a la izquierda.",
+      "Me faltan trozos, no te lleves más."
+    ],
+    "hit": [
+      "Te comparto mi frío interior."
+    ],
+    "rage": [
+      "Me falta la verdad y el ideal. Me sobra rabia."
+    ],
+    "weak": [
+      "Cada vez estoy más incompleto."
+    ],
+    "defeat": [
+      "Vacío otra vez. Lo de siempre."
+    ],
+    "triumph": [
+      "Por un momento me sentí casi lleno."
+    ]
+  }
 }

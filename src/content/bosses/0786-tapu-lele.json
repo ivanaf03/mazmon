@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¡Jiji! ¿Jugamos hasta que se rompa algo?"
+    ],
+    "hurt": [
+      "¡Jiji! ¡Hazlo otra vez! ¡No, mejor no!",
+      "Mis escamas curan. Coge demasiadas y verás."
+    ],
+    "hit": [
+      "¡Uy! ¿Eso no se dobla así?"
+    ],
+    "rage": [
+      "¡Ahora jugamos fuerte!"
+    ],
+    "weak": [
+      "Este juego ya no me gusta."
+    ],
+    "defeat": [
+      "Jo. Me voy con mis mariposas."
+    ],
+    "triumph": [
+      "¡Jiji! ¿Ya no te mueves? Qué soso."
+    ]
+  }
 }

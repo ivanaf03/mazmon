@@ -2,5 +2,29 @@
   "pokemonId": 716,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Doy vida eterna. A ti te haré una excepción."
+    ],
+    "hurt": [
+      "Cuidado con los cuernos, que son de fiesta.",
+      "He dormido mil años siendo árbol. Aguanto."
+    ],
+    "hit": [
+      "Rebosas vida. De momento."
+    ],
+    "rage": [
+      "¡Todas las luces encendidas!"
+    ],
+    "weak": [
+      "Creo que voy a echar raíces."
+    ],
+    "defeat": [
+      "Me vuelvo árbol. No me podéis."
+    ],
+    "triumph": [
+      "La vida sigue. La mía."
+    ]
+  }
 }

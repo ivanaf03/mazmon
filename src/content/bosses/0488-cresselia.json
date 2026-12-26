@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Vengo a traer dulces sueños. Tú pareces insomne."
+    ],
+    "hurt": [
+      "Shhh, que hay gente durmiendo.",
+      "Eso no lo habrías soñado."
+    ],
+    "hit": [
+      "Ale, a dormir."
+    ],
+    "rage": [
+      "Luna llena, paciencia vacía."
+    ],
+    "weak": [
+      "Noto que me voy a cuarto menguante."
+    ],
+    "defeat": [
+      "Buenas noches... a mí."
+    ],
+    "triumph": [
+      "Que sueñes con otra estrategia."
+    ]
+  }
 }

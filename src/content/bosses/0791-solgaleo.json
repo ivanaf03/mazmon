@@ -2,5 +2,29 @@
   "pokemonId": 791,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Soy la bestia que devora el sol. Ve sacando gafas."
+    ],
+    "hurt": [
+      "El sol sale por donde yo digo.",
+      "Yo era una nubecita adorable. Ya no."
+    ],
+    "hit": [
+      "¡Buenos días!"
+    ],
+    "rage": [
+      "¡Mediodía en agosto!"
+    ],
+    "weak": [
+      "Atardece demasiado pronto."
+    ],
+    "defeat": [
+      "Se pone el sol. Aplaudid, turistas."
+    ],
+    "triumph": [
+      "Factor cincuenta y aun así te quemas."
+    ]
+  }
 }

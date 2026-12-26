@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Con gracia, elegancia y una espada en la cara."
+    ],
+    "hurt": [
+      "¡La hoja! ¡Me has doblado la hoja!",
+      "Qué postura tan fea para pegar."
+    ],
+    "hit": [
+      "Corte limpio. De nada."
+    ],
+    "rage": [
+      "Ahora sin elegancia ninguna."
+    ],
+    "weak": [
+      "Caeré, pero de perfil."
+    ],
+    "defeat": [
+      "Una reverencia y me retiro."
+    ],
+    "triumph": [
+      "Ni un pelo fuera de su sitio."
+    ]
+  }
 }

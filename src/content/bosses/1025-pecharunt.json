@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¿Un mochi? Está riquísimo. No preguntes."
+    ],
+    "hurt": [
+      "Eres malo. Voy a decírselo a mis abuelos.",
+      "Mi cáscara es dura. Mi corazón, más."
+    ],
+    "hit": [
+      "¿Notas el regusto? Es veneno."
+    ],
+    "rage": [
+      "¡Pues ahora no comparto!"
+    ],
+    "weak": [
+      "¡A mí, mis tres tontos leales!"
+    ],
+    "defeat": [
+      "Yo solo quería que me quisieran."
+    ],
+    "triumph": [
+      "Otro que quería repetir mochi."
+    ]
+  }
 }

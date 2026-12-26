@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Vivo lejos de la gente. ¿Por qué será?"
+    ],
+    "hurt": [
+      "Sigue y te vuelo la montaña.",
+      "Humanos. Siempre tocando la válvula."
+    ],
+    "hit": [
+      "Vapor va."
+    ],
+    "rage": [
+      "¡Presión máxima! ¡Yo avisé!"
+    ],
+    "weak": [
+      "Pierdo agua por las juntas."
+    ],
+    "defeat": [
+      "Me voy a otra montaña. Sin cobertura."
+    ],
+    "triumph": [
+      "Silencio. Por fin."
+    ]
+  }
 }

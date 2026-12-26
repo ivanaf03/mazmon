@@ -1,6 +1,12 @@
 import { DOOR_STATES, doorChanges, doorStates } from '../../core/rooms/doors.js';
 import { centerOf } from '../../core/rooms/tiles.js';
 
+export function doorCenter(room, tiles) {
+  const points = tiles.map((tile) => room.toWorld(centerOf(room.model, tile)));
+  const sum = points.reduce((total, point) => ({ x: total.x + point.x, y: total.y + point.y }));
+  return { x: sum.x / points.length, y: sum.y / points.length };
+}
+
 export function openDoorPositions(room, { layout, sides }) {
   return Object.entries(sides)
     .filter(([, state]) => state !== DOOR_STATES.wall)

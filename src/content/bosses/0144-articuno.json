@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Me aparezco a los perdidos. Tú vienes con mapa y todo."
+    ],
+    "hurt": [
+      "Cuidado con las plumas, que son hielo artesano.",
+      "¿Pegas para entrar en calor?"
+    ],
+    "hit": [
+      "Abrígate, que refresca."
+    ],
+    "rage": [
+      "Se acabó la brisa. Ahora, ventisca."
+    ],
+    "weak": [
+      "Me estoy derritiendo... y no de amor."
+    ],
+    "defeat": [
+      "Me retiro a un pico más alto. Y más caro."
+    ],
+    "triumph": [
+      "Otro explorador para mi colección de polos."
+    ]
+  }
 }

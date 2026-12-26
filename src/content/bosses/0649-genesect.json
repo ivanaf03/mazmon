@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Extinto hace 300 millones de años. Actualizado ayer."
+    ],
+    "hurt": [
+      "Daño registrado. Queja enviada al Equipo Plasma.",
+      "Mi garantía no cubre eso."
+    ],
+    "hit": [
+      "Cañón: funciona correctamente."
+    ],
+    "rage": [
+      "Instalando furia. Noventa y nueve por ciento..."
+    ],
+    "weak": [
+      "Reinicie el fósil, por favor."
+    ],
+    "defeat": [
+      "Apagando. Otra vez extinto."
+    ],
+    "triumph": [
+      "Objetivo eliminado. Puntúe su experiencia."
+    ]
+  }
 }

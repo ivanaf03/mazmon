@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "No mires. Estoy detrás. En tu sombra."
+    ],
+    "hurt": [
+      "¡Me has visto! Qué vergüenza.",
+      "Copio tu técnica. Ahora también fallo yo."
+    ],
+    "hit": [
+      "¡Puño sorpresa!"
+    ],
+    "rage": [
+      "¡Ahora sí me vais a ver todos!"
+    ],
+    "weak": [
+      "Tierra, trágame. O sombra."
+    ],
+    "defeat": [
+      "Me escondo. Haced como si nada."
+    ],
+    "triumph": [
+      "Tu sombra pega mejor que tú."
+    ]
+  }
 }

@@ -1,58 +1,51 @@
 import { MAP_MARKERS, MAP_STATES } from '../../core/run/minimap.js';
-import { PIXEL_ICON_SIZE, drawPixelIcon } from './pixelIcons.js';
-import { FILLS, SPACING, TEXT_STYLES } from './theme.js';
+import { drawMapIcons, drawMapRoom, mapIconsOf } from './mapRoom.js';
+import { SPACING, TEXT_STYLES } from './theme.js';
 
 const ROW_HEIGHT = 13;
-const SWATCH = { width: 9, height: 7 };
-const BORDER_WIDTH = 1;
+const ICON = { width: 11, height: 9 };
+const TEXT_OFFSET_Y = -1;
 
-function drawState(graphics, state, { x, y }) {
-  graphics
-    .fillStyle(FILLS.map.rooms[state])
-    .fillRect(x, y, SWATCH.width, SWATCH.height)
-    .lineStyle(BORDER_WIDTH, FILLS.minimap.states[state])
-    .strokeRect(x, y, SWATCH.width, SWATCH.height);
+function drawState(graphics, state, box) {
+  drawMapRoom(graphics, state, box);
+  drawMapIcons(graphics, mapIconsOf({ state, markers: [] }), box);
 }
 
-function drawMarker(graphics, marker, { x, y }) {
-  drawPixelIcon(graphics, marker, { x, y, color: FILLS.minimap.markers[marker] });
+function drawMarker(graphics, marker, box) {
+  drawMapIcons(graphics, [marker], box);
 }
 
 const ROWS = [
-  { ids: Object.values(MAP_STATES), iconWidth: SWATCH.width, draw: drawState },
-  { ids: Object.values(MAP_MARKERS), iconWidth: PIXEL_ICON_SIZE, draw: drawMarker },
+  { ids: Object.values(MAP_STATES), draw: drawState },
+  { ids: Object.values(MAP_MARKERS), draw: drawMarker },
 ];
 
-function createRow(scene, graphics, { row, centerX, y, names }) {
+function createRow(scene, graphics, { row, middleY, names }) {
   const labels = row.ids.map((id) =>
-    scene.add.text(0, y, names[id], TEXT_STYLES.body).setOrigin(0, 0.5),
+    scene.add.text(0, middleY + TEXT_OFFSET_Y, names[id], TEXT_STYLES.body).setOrigin(0, 0.5),
   );
-  const entryWidth = (label) => row.iconWidth + SPACING.small + label.width;
-  const total = labels.reduce((sum, label) => sum + entryWidth(label) + SPACING.large, 0);
-  let x = Math.round(centerX - (total - SPACING.large) / 2);
+  const entryWidth = (label) => ICON.width + SPACING.small + label.width;
+  const width = labels.reduce(
+    (sum, label) => sum + entryWidth(label) + SPACING.large,
+    -SPACING.large,
+  );
+  let x = -Math.round(width / 2);
   labels.forEach((label, index) => {
-    row.draw(graphics, row.ids[index], { x, y: y - Math.floor(SWATCH.height / 2) });
-    label.setX(x + row.iconWidth + SPACING.small);
+    row.draw(graphics, row.ids[index], { x, y: Math.floor(middleY - ICON.height / 2), ...ICON });
+    label.setX(x + ICON.width + SPACING.small);
     x += entryWidth(label) + SPACING.large;
   });
-  return labels;
+  return { labels, width };
 }
 
-export function createMapLegend(scene, { centerX, bottom, text }) {
-  const plate = scene.add
-    .rectangle(centerX, bottom + ROW_HEIGHT / 2, 1, ROWS.length * ROW_HEIGHT, FILLS.plate.color)
-    .setOrigin(0.5, 1)
-    .setAlpha(FILLS.plate.alpha);
+export function createMapLegend(scene, names) {
   const graphics = scene.add.graphics();
-  const labels = ROWS.flatMap((row, index) =>
-    createRow(scene, graphics, {
-      row,
-      centerX,
-      y: bottom - (ROWS.length - 1 - index) * ROW_HEIGHT,
-      names: text.legend,
-    }),
+  const rows = ROWS.map((row, index) =>
+    createRow(scene, graphics, { row, middleY: (index + 0.5) * ROW_HEIGHT, names }),
   );
-  const halfWidth = Math.max(...labels.map((label) => label.x + label.width - centerX));
-  plate.setSize((halfWidth + SPACING.medium) * 2, plate.height);
-  return [plate, graphics, ...labels];
+  return {
+    container: scene.add.container(0, 0, [graphics, ...rows.flatMap(({ labels }) => labels)]),
+    width: Math.max(...rows.map(({ width }) => width)),
+    height: ROWS.length * ROW_HEIGHT,
+  };
 }

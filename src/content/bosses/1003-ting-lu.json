@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Un cuenco lleno de miedo. ¿Tomas sopa?"
+    ],
+    "hurt": [
+      "Cuidado, que soy cerámica antigua.",
+      "Me enterraron para no oír esto."
+    ],
+    "hit": [
+      "Se ha derramado un poco de miedo."
+    ],
+    "rage": [
+      "¡Se desborda el cuenco!"
+    ],
+    "weak": [
+      "Tengo una grieta. Eso baja mi valor."
+    ],
+    "defeat": [
+      "Volved a enterrarme. Con cuidado: frágil."
+    ],
+    "triumph": [
+      "Uno más al fondo del cuenco."
+    ]
+  }
 }

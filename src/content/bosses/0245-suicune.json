@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Purifico aguas. Tú necesitas un buen aclarado."
+    ],
+    "hurt": [
+      "Cuidado, que salpicas.",
+      "Llevo años huyendo y justo hoy me paro."
+    ],
+    "hit": [
+      "Enjuagar y repetir."
+    ],
+    "rage": [
+      "El viento del norte viene de mal humor."
+    ],
+    "weak": [
+      "Tendría que haber huido en el primer turno."
+    ],
+    "defeat": [
+      "Me voy corriendo. Es mi especialidad."
+    ],
+    "triumph": [
+      "Agua pasada, rival pasado."
+    ]
+  }
 }

@@ -2,5 +2,29 @@
   "pokemonId": 888,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Traigo espada. ¿Tú traes algo?"
+    ],
+    "hurt": [
+      "Para parar golpes ya está mi hermano.",
+      "He dormido siglos. Aún tengo legañas."
+    ],
+    "hit": [
+      "¡Tajo real! Muy real."
+    ],
+    "rage": [
+      "¡Desenvaino en serio!"
+    ],
+    "weak": [
+      "¿Y mi hermano con el escudo?"
+    ],
+    "defeat": [
+      "Vuelvo a dormir al bosque."
+    ],
+    "triumph": [
+      "La espada siempre tiene la última palabra."
+    ]
+  }
 }

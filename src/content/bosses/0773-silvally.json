@@ -2,5 +2,29 @@
   "pokemonId": 773,
   "floors": [
     8
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Me quité el casco. Mira qué melena."
+    ],
+    "hurt": [
+      "¡En la cara no, que acabo de estrenarla!",
+      "Espera, cambio el disco."
+    ],
+    "hit": [
+      "Mordisco con cariño."
+    ],
+    "rage": [
+      "¡Otro disco! ¡Este suena más fuerte!"
+    ],
+    "weak": [
+      "El disco está rayado... rayado... rayado..."
+    ],
+    "defeat": [
+      "Alguien me rascaría la oreja, al menos."
+    ],
+    "triumph": [
+      "Sin casco se gana mejor."
+    ]
+  }
 }

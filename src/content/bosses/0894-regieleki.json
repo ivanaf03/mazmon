@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Hola-qué-tal-vas-a-perder."
+    ],
+    "hurt": [
+      "¿Eso-iba-a-darme? Lento-lento-lento.",
+      "Zumbo-porque-me-toca. Y-porque-quiero."
+    ],
+    "hit": [
+      "Ya-te-he-dado. Dos-veces."
+    ],
+    "rage": [
+      "¡Anillos-fuera! ¡Más-rápido!"
+    ],
+    "weak": [
+      "Se-me... acaba... la... pila."
+    ],
+    "defeat": [
+      "Demasiado... despacio... al... final."
+    ],
+    "triumph": [
+      "Terminado. ¿Qué-hacemos-ahora?"
+    ]
+  }
 }

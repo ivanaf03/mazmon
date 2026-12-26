@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "He derribado castillos. Tú no traes ni foso."
+    ],
+    "hurt": [
+      "¿Eso era un ariete? Qué tierno.",
+      "Mis cicatrices tienen cicatrices."
+    ],
+    "hit": [
+      "Toc, toc. Soy el ariete."
+    ],
+    "rage": [
+      "¡A la carga! ¡Ya frenaré luego!"
+    ],
+    "weak": [
+      "Noto que se me caen los ladrillos."
+    ],
+    "defeat": [
+      "Hasta las murallas caen. Aunque con más ruido."
+    ],
+    "triumph": [
+      "Reformas terminadas."
+    ]
+  }
 }

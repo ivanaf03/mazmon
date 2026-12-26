@@ -2,5 +2,29 @@
   "pokemonId": 643,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Busco la verdad. La verdad: vas a perder."
+    ],
+    "hurt": [
+      "¿De verdad has hecho eso?",
+      "Seamos sinceros: no ha dolido."
+    ],
+    "hit": [
+      "Las verdades queman."
+    ],
+    "rage": [
+      "La pura verdad, al rojo vivo."
+    ],
+    "weak": [
+      "A decir verdad... estoy fatal."
+    ],
+    "defeat": [
+      "Era verdad. Pegas fuerte."
+    ],
+    "triumph": [
+      "Verdad verdadera: he ganado."
+    ]
+  }
 }

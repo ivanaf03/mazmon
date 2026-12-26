@@ -2,5 +2,29 @@
   "pokemonId": 1007,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¡Agias! ¿Traes bocadillo?"
+    ],
+    "hurt": [
+      "¡Agias! ¡Eso no era un bocadillo!",
+      "Soy un dragón, no una moto. Bueno, un poco moto."
+    ],
+    "hit": [
+      "¡Atropello prehistórico!"
+    ],
+    "rage": [
+      "¡Modo combate! ¡Nada de paseos!"
+    ],
+    "weak": [
+      "Me falta un bocadillo. O tres."
+    ],
+    "defeat": [
+      "Agias... con doble de jamón..."
+    ],
+    "triumph": [
+      "¡Agias! ¡Bocadillo de la victoria!"
+    ]
+  }
 }

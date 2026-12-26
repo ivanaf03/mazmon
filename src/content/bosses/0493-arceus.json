@@ -2,5 +2,29 @@
   "pokemonId": 493,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Hice el universo. Tú eres un borrador."
+    ],
+    "hurt": [
+      "Yo diseñé ese golpe. Tenía mejor pinta.",
+      "¿Le pegas a quien inventó tu mano?"
+    ],
+    "hit": [
+      "Tengo mil brazos. Hoy uso cuatro patas."
+    ],
+    "rage": [
+      "Al séptimo día descansé. Hoy no."
+    ],
+    "weak": [
+      "No recuerdo haber creado esta parte."
+    ],
+    "defeat": [
+      "Vale. Mañana hago otro universo. Sin ti."
+    ],
+    "triumph": [
+      "Todo según el plan. Es que es mi plan."
+    ]
+  }
 }

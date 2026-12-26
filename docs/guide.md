@@ -409,9 +409,10 @@ With 90 usable legendaries you will not program 90 fights. Each **type** has a s
 - **Boss tactics** (`core/combat/boss/tactics.js`, numbers in `balance.boss.tactics`): attacks that suit the situation (you are near, far or in a corner) weigh more, and type moves out of reach weigh less. Between attacks it looks for a good distance, avoids corners and keeps away from its partner, and may sidestep a shot, never during an attack. Its type moves aim slightly ahead of you; floor patterns do not.
 - Slow works at half strength on bosses (movement and wait between attacks). Stun, paralysis, stagger and push don't work.
 - Pattern files hold the base rhythm. `balance.boss.attackSlowdown` stretches it in play: warnings, gaps and dashes last longer, and rings and shots travel slower (× 1.15 in phase 1, × 1.25 in phase 2).
+- Bosses talk: each one has 8 jokes about its lore, shown as subtitles over the top wall when it enters, gets hurt, hits you, gets angry, is nearly beaten, falls or wins. Guardians share a generic set. Entrance, anger, low health and endings always speak; the rest waits 7 s between lines, and no line repeats in a fight.
 - Bosses summon two wild Pokémon of the floor (of their type if possible) 4 s into the fight and then every 10 s times the floor's wait multiplier, up to five alive in the room. They flee when the last boss falls. `game/combat/summons.js` serves bosses and guardians.
 - Entrance: letterbox bars, the boss in silhouette, then a banner in its type color with a shake. Doors that lead to a boss glow red until it falls.
-- On victory: slow motion with bursts, a victory banner, the team heals 25 %, one guaranteed ally with the usual rarity roll, and the exit hole opens with a pulsing glow. After the last floor, the win screen. If the team falls, slow motion and a defeat banner first.
+- On victory: slow motion with bursts, a victory banner at the top so it never covers the ally, the team heals 25 %, one guaranteed ally with the usual rarity roll, and the exit hole opens with a pulsing glow. After the last floor, the win screen. If the team falls, slow motion and a defeat banner first.
 
 | Type | Pattern 1 | Pattern 2 | Pattern 3 | Phase 2 only |
 | ---- | --------- | --------- | --------- | ------------ |
@@ -1040,7 +1041,7 @@ Rules: text contrast of at least 4.5 to 1, color is never the only signal, no ch
 #### 12A. Bigger rooms and movement
 
 1. The canvas fills the whole window (`Phaser.Scale.RESIZE`). Each scene's camera zooms its layout (640 × 360 for `Dungeon` and `Hud`, 480 × 270 for menus) by the largest factor that fits, whole or not, and centers it; the strip left over shows the scene's background (`game/ui/viewport.js`).
-2. Team column on the left, 56 px wide. The room takes the rest: 35 × 21 tiles of 16 px, centered. Minimap and floor number float over the top right corner of the room and fade when a creature is under them.
+2. Team column on the left, 56 px wide. The room takes the rest: 35 × 21 tiles of 16 px, centered. The minimap floats over the top right corner of the room only when the room is clear, and fades when a creature is under it.
 3. Room structures of 35 × 21 with three-tile doors centered on each side, 10 to 14 spawn points and 6 to 9 empty slots of 3 × 3, 5 × 3 or 5 × 5 tiles (see [How a room is designed](#how-a-room-is-designed)).
 4. 12 combat structures plus start, rest and boss.
 5. At least 30 obstacle pieces of 3 × 3, 5 × 3 and 5 × 5, tagged cover, block, hazard, breakable or decoration. Mirrored variants count.
@@ -1071,7 +1072,7 @@ Rules: core never imports Phaser or content, a new structure, piece or environme
 #### 12C. Coins, capsule machine and final polish
 
 1. `core/meta/wallet.js`: coins earned, spent and available, saved with the collection (save version 4).
-2. An ally already in the collection drops one coin when it appears, once per room even after reloading (`coinCells` in the run). The coin flies to the counter under the minimap. `coinsPerBoss` in `balance.coins`, at 0.
+2. An ally already in the collection drops one coin when it appears, once per room even after reloading (`coinCells` in the run). The coin flies to the counter in the strip below the room. `coinsPerBoss` in `balance.coins`, at 0.
 3. `core/meta/capsule.js`: one pull costs one coin and uses the ally roller, with its own seed and a saved pull counter, so reloading cannot change a result. A new creature joins the collection and can lead; a repeat gives nothing back. The coin is charged and saved before the animation.
 4. `CapsuleMachine` scene, from the menu: a lantern-lit machine, coin slot, lever, falling capsule, opening and reveal, light and sound by rarity, skippable, with the odds of each rarity. Without coins the lever is disabled and a text explains how to earn them. Stats show coins, pulls and creatures from the machine.
 5. Polish: colors, depths and the three durations (120, 250 and 500 ms) live in `theme.js`; ambient loops (lanterns, drift, tips) are the only longer timings. One effect kit for hits, defeats, healing, statuses, doors and rewards, with the same light offset and pixel size. Every creature breathes when idle, braces before attacking, recoils when hit and shrinks away when defeated, whatever its sprite sheet has. Draw order: warnings, projectiles, numbers, health bars, effects, characters, decoration.
@@ -1135,10 +1136,15 @@ Rules: the result is saved before the animation starts, so closing or reloading 
 #### 14C. HUD
 
 1. The 12 px strip above the room holds the leader's moves (mouse button, type color and recharge), the enemies and wave of the room, and the run time. Nothing walks there, so it never hides the fight.
-2. `M` opens the floor map over the room without pausing. It stays open between rooms and closes when a boss enters or a new floor starts.
-3. `core/run/minimap.js` gives each revealed room a state (here, in combat, cleared, unexplored) and its markers (boss, guardian, exit, unused rest, stone, ally to decide); special rooms show theirs as soon as they are next to a visited one. The minimap and the map share them.
-4. Resting the mouse on a creature of the team opens a card with attack, health, defense, speed, types and moves. It never opens while a mouse button is down.
-5. The health bar turns amber at 50 % and red at 25 %, and leaves a light trail when health drops. The leader's blinks when it is red.
+2. The 12 px strip below the room holds the floor, the room name, the cleared rooms, the `M` and `Tab` keys with their labels, the items in the bag and the coins. A count blinks green when it goes up. In boss and guardian fights the health bar takes its place.
+3. `M` opens the floor map over the room without pausing: a panel that fits the revealed rooms, with the progress, the legend and how to close it. It stays open between rooms and closes when a boss enters or a new floor starts.
+4. The minimap shows the revealed rooms up to two steps from the current one, and hides during combat and while the map is open.
+5. When a room is clear, each door shows the icon of the room behind it, the same one as the map (`rooms/doorSigns.js`).
+6. Stepping on the exit goes down at once, unless an ally or an item is left in the room: then it says so and waits for `E` (`run/exitGate.js`).
+7. Notices are drawn by `Hud`, above the map.
+8. `core/run/minimap.js` gives each revealed room a state (here, in combat, cleared, unexplored) and its markers (boss, guardian, exit, unused rest, stone, ally to decide); special rooms show theirs as soon as they are next to a visited one. The minimap, the map and its legend draw them with `ui/mapRoom.js`; an unexplored room with no marker shows a question mark.
+9. Resting the mouse on a creature of the team opens a card with attack, health, defense, speed, types and moves. It never opens while a mouse button is down.
+10. The health bar turns amber at 50 % and red at 25 %, and leaves a light trail when health drops. The leader's blinks when it is red.
 
 #### 14D. Mixed rooms and guardians
 

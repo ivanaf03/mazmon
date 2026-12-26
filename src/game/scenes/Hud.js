@@ -4,9 +4,10 @@ import { RUN_CLOCK_KEY } from '../run/runClock.js';
 import { HUD_KEYS, HUD_SCENE } from '../run/hudReport.js';
 import { availableCoins } from '../../core/meta/wallet.js';
 import { createAttackBar } from '../ui/attackBar.js';
-import { createFloorBadge } from '../ui/floorBadge.js';
-import { fillTemplate } from '../ui/format.js';
+import { createFloorStrip } from '../ui/floorStrip.js';
 import { createFullMap } from '../ui/fullMap.js';
+import { createMinimap } from '../ui/minimap.js';
+import { drawNotice } from '../ui/notice.js';
 import { createStatusStrip } from '../ui/statusStrip.js';
 import { watchStorageWarning } from '../ui/storageWarning.js';
 import { createTeamPanel } from '../ui/teamPanel.js';
@@ -26,7 +27,8 @@ export class Hud extends Phaser.Scene {
     const balance = this.registry.get('balance');
     const text = this.registry.get('text');
     this.text = text.run;
-    this.badge = createFloorBadge(this, this.registry.get('roomLayout'));
+    this.minimap = createMinimap(this, this.registry.get('roomLayout'));
+    this.floorStrip = createFloorStrip(this, { text: this.text });
     this.portraits = createPortraitLoader(this, pokedex.typeChart);
     this.teamPanel = createTeamPanel(this, {
       x: MARGIN,
@@ -42,12 +44,14 @@ export class Hud extends Phaser.Scene {
     this.follow(HUD_KEYS.room, (value) => this.drawRoom(value));
     this.follow(HUD_KEYS.team, (value) => this.drawTeam(value));
     this.follow(HUD_KEYS.moves, (value) => this.attackBar.draw(value));
+    this.follow(HUD_KEYS.bag, (value) => this.floorStrip.showBag(value));
     this.follow(HUD_KEYS.waves, (value) => this.strip.showWaves(value));
     this.follow(HUD_KEYS.mapOpen, (value) => this.showMap(value));
-    this.listen(HUD_KEYS.covered, (value) => this.badge.setCovered(value));
-    const showCoins = (coins) => this.badge.showCoins(fillTemplate(this.text.coins, { coins }));
-    showCoins(availableCoins(this.registry.get('collection').wallet));
-    this.listen(HUD_KEYS.coins, showCoins);
+    this.listen(HUD_KEYS.covered, (value) => this.minimap.setCovered(value));
+    this.registry.set(HUD_KEYS.notice, null);
+    this.listen(HUD_KEYS.notice, (message) => drawNotice(this, message));
+    this.registry.set(HUD_KEYS.coins, availableCoins(this.registry.get('collection').wallet));
+    this.follow(HUD_KEYS.coins, (value) => this.floorStrip.showCoins(value));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.portraits.stop());
     watchStorageWarning(this, text.storageUnavailable);
   }
@@ -80,15 +84,17 @@ export class Hud extends Phaser.Scene {
     if (team) this.map.showLeader(this.pokedex.getPokemon(team.members[team.leader].pokemonId));
   }
 
-  showMap(isOpen) {
-    this.badge.setMapOpen(isOpen === true);
-    this.map.setOpen(isOpen === true);
+  showMap(value) {
+    const isOpen = value === true;
+    this.minimap.setMapOpen(isOpen);
+    this.floorStrip.setMapOpen(isOpen);
+    this.map.setOpen(isOpen);
   }
 
   drawRoom(room) {
     if (!room) return;
     this.map.draw(room);
-    const floor = fillTemplate(this.text.floor, { floor: room.floor });
-    this.badge.draw(room, fillTemplate(this.text.title, { floor, room: room.name }));
+    this.minimap.draw(room);
+    this.floorStrip.draw(room);
   }
 }

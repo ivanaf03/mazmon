@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Traigo la primavera. Y quemaduras de tercer grado."
+    ],
+    "hurt": [
+      "Un bañito en lava y como nuevo.",
+      "Sopla, sopla, que me avivas."
+    ],
+    "hit": [
+      "¿Muy hecho o al punto?"
+    ],
+    "rage": [
+      "¡Ahora a fuego vivo!"
+    ],
+    "weak": [
+      "Necesito un volcán. Es para un amigo."
+    ],
+    "defeat": [
+      "Me apago... pero con mucho estilo."
+    ],
+    "triumph": [
+      "Que alguien barra esas cenizas."
+    ]
+  }
 }
