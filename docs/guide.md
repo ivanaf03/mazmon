@@ -405,7 +405,7 @@ Difficulty comes from levels, species and behavior, never from hidden multiplier
 - **Roles:** chaser, shooter, tank or support (`core/combat/roles.js`). From level 20 every wave mixes at least two; swaps stay inside the biome's types.
 - **Rhythm:** quiet, normal and intense rooms with 80 %, 100 % and 125 % of the enemies, picked from the seed. Two intense rooms are never neighbors.
 - **Fairness:** no hit takes more than 35 % of the full health bar of a creature of the player's team. Enemies have no such cap.
-- **Guardians:** a room with one strong species of its biome that glows red. It has × 4 health, × 1.4 damage, × 1.3 defense and × 1.1 speed, its own health bar, and resists statuses like a boss. It calls two escorts at the start and more every 8 s, up to three alive; they flee when it falls. It leaves a guaranteed stone and item, and extra experience. Numbers in `balance.dungeon.guardians`.
+- **Guardians:** a room with one strong species of its biome that glows red. It has × 4 health, × 1.4 damage, × 1.3 defense and × 1.1 speed, its own health bar, and resists statuses like a boss. It calls two escorts at the start and more every 12 s, up to two alive; they flee when it falls. It leaves a guaranteed stone and item, and extra experience. Numbers in `balance.dungeon.guardians`.
 - **Recovery:** rest room 25 %, boss 25 %, a room cleared without being hit 5 %.
 - **Allies:** 25 % of combat rooms (see [Room rewards](#room-rewards)). One guaranteed ally per floor boss, also when there are two.
 
@@ -427,7 +427,7 @@ With 90 usable legendaries you will not program 90 fights. Each **type** has a s
 - Slow works at half strength on bosses (movement and wait between attacks). Stun, paralysis, stagger and push don't work.
 - Pattern files hold the base rhythm. `balance.boss.attackSlowdown` stretches it in play: warnings, gaps and dashes last longer, and rings and shots travel slower (× 1.15 in phase 1, × 1.25 in phase 2).
 - Bosses talk: each one has 8 jokes about its lore, shown as subtitles over the top wall when it enters, gets hurt, hits you, gets angry, is nearly beaten, falls or wins. Guardians share a generic set. Entrance, anger, low health and endings always speak; the rest waits 7 s between lines, and no line repeats in a fight.
-- Bosses summon two wild Pokémon of the floor (of their type if possible) 4 s into the fight and then every 10 s times the floor's wait multiplier, up to five alive in the room. They flee when the last boss falls. `game/combat/summons.js` serves bosses and guardians.
+- Bosses summon two wild Pokémon of the floor (of their type if possible) 4 s into the fight and then every 14 s times the floor's wait multiplier, up to three alive in the room. They flee when the last boss falls. `game/combat/summons.js` serves bosses and guardians.
 - Entrance: letterbox bars, the boss in silhouette, then a banner in its type color with a shake. Doors that lead to a boss glow red until it falls.
 - On victory: slow motion with bursts, a victory banner at the top so it never covers the ally, the team heals 25 %, one guaranteed ally with the usual rarity roll, and the exit hole opens with a pulsing glow. After the last floor, the win screen. If the team falls, slow motion and a defeat banner first.
 

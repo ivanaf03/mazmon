@@ -383,9 +383,9 @@ export const balance = {
       multipliers: { health: 4, attack: 1.4, defense: 1.3, speed: 1.1 },
       escorts: {
         firstDelayMs: 0,
-        intervalMs: 8000,
+        intervalMs: 12000,
         count: 2,
-        maxAlive: 3,
+        maxAlive: 2,
         distance: 40,
         playerDistance: 64,
         attempts: 16,
@@ -486,9 +486,9 @@ export const balance = {
     triumph: { slowMotionScale: 0.3, slowMotionMs: 1500 },
     summons: {
       firstDelayMs: 4000,
-      intervalMs: 10000,
+      intervalMs: 14000,
       count: 2,
-      maxAlive: 5,
+      maxAlive: 3,
       poolSize: 6,
       distance: 40,
       playerDistance: 64,
