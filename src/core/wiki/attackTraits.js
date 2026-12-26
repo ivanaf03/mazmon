@@ -1,45 +1,59 @@
+const FULL_CIRCLE = 360;
+const NO_VALUES = () => ({});
+
+const isNova = ({ settings }) => settings.spreadDegrees === FULL_CIRCLE;
+
 const SETTING_TRAITS = [
   {
+    id: 'nova',
+    applies: isNova,
+    values: ({ count }) => ({ count }),
+  },
+  {
     id: 'multiShot',
-    applies: (settings) => settings.count > 1,
+    applies: (attack) => attack.settings.count > 1 && !isNova(attack),
     values: ({ count, spreadDegrees }) => ({ count, spreadDegrees }),
   },
   {
-    id: 'pierce',
-    applies: (settings) => settings.pierce > 0,
-    values: ({ pierce }) => ({ pierce }),
-  },
-  {
-    id: 'homing',
-    applies: (settings) => settings.homingTurnRate > 0,
-    values: () => ({}),
-  },
-  {
     id: 'stream',
-    applies: (settings) => settings.droplets > 0,
+    applies: ({ shape, settings }) => shape === 'stream' && !settings.endRadius,
     values: ({ droplets, durationMs }) => ({ droplets, durationMs }),
   },
   {
-    id: 'areaSelf',
-    applies: (settings) => settings.origin === 'self',
-    values: ({ radius }) => ({ radius }),
+    id: 'flame',
+    applies: ({ shape, settings }) => shape === 'stream' && settings.endRadius > 0,
+    values: ({ droplets, durationMs }) => ({ droplets, durationMs }),
   },
+  { id: 'lob', applies: ({ shape }) => shape === 'lob', values: ({ flightMs }) => ({ flightMs }) },
+  { id: 'dash', applies: ({ shape }) => shape === 'dash', values: NO_VALUES },
+  { id: 'fissure', applies: ({ shape }) => shape === 'fissure', values: NO_VALUES },
+  { id: 'shadowStep', applies: ({ shape }) => shape === 'shadowStep', values: NO_VALUES },
+  { id: 'wave', applies: ({ shape }) => shape === 'wave', values: NO_VALUES },
   {
-    id: 'areaTarget',
-    applies: (settings) => settings.origin === 'target',
-    values: ({ radius }) => ({ radius }),
+    id: 'erasesShots',
+    applies: ({ settings }) => settings.erasesShots === true,
+    values: NO_VALUES,
   },
+  { id: 'grows', applies: ({ settings }) => settings.endRadius > 0, values: NO_VALUES },
+  { id: 'returns', applies: ({ settings }) => settings.returns === true, values: NO_VALUES },
+  { id: 'pull', applies: ({ settings }) => settings.pull !== undefined, values: NO_VALUES },
+  {
+    id: 'shards',
+    applies: ({ settings }) => settings.shards !== undefined,
+    values: ({ shards }) => ({ count: shards.count }),
+  },
+  { id: 'homing', applies: ({ settings }) => settings.homingTurnRate > 0, values: NO_VALUES },
   {
     id: 'zone',
-    applies: (settings) => settings.zone !== undefined,
+    applies: ({ settings }) => settings.zone !== undefined,
     values: ({ zone }) => ({ ...zone }),
   },
 ];
 
-function settingTraits(settings) {
-  return SETTING_TRAITS.filter((trait) => trait.applies(settings)).map((trait) => ({
+function settingTraits(attack) {
+  return SETTING_TRAITS.filter((trait) => trait.applies(attack)).map((trait) => ({
     id: trait.id,
-    values: trait.values(settings),
+    values: trait.values(attack.settings),
   }));
 }
 
@@ -61,7 +75,7 @@ function effectTraits(effects = []) {
 
 export function attackTraits(attack) {
   return [
-    ...settingTraits(attack.settings),
+    ...settingTraits(attack),
     ...obstacleTraits(attack),
     ...criticalTraits(attack),
     ...effectTraits(attack.effects),

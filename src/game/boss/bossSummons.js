@@ -6,7 +6,7 @@ import { connectEnemies, enemySpec } from '../combat/roomSpawns.js';
 import { spawnFighter } from '../combat/spawn.js';
 import { feetOf } from '../rooms/navigator.js';
 
-const SUMMON_SOUND = shapeSound('area');
+const SUMMON_SOUND = shapeSound('fissure');
 const CHARGE_ANIMATION = 'charge';
 const UNSCALED = 1;
 
@@ -35,7 +35,7 @@ export function createBossSummons(scene, context) {
     const position = { x: feet.x, y: feet.y - spawnContext.balance.actor.feet.belowCenter };
     const entry = { pokemon: pickOne(pool, roll), healthMultiplier: UNSCALED };
     const spec = enemySpec(spawnContext, { position, entry }, squad.fighter);
-    const minion = spawnFighter(scene, spec, spawnContext);
+    const minion = spawnFighter(scene, spec, { ...spawnContext, hazard: spawnContext.room.hazard });
     minion.actor.setCollideWorldBounds(true);
     group.add(minion.actor);
     return minion;

@@ -2,5 +2,6 @@
   "id": "lair",
   "name": "Guarida",
   "tileset": "tilesets/lair.png",
-  "music": "shadow"
+  "music": "shadow",
+  "hazard": "lava"
 }

@@ -2,5 +2,6 @@
   "id": "peaks",
   "name": "Cumbres",
   "tileset": "tilesets/peaks.png",
-  "music": "cold"
+  "music": "cold",
+  "hazard": "water"
 }

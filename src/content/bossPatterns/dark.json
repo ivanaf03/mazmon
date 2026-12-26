@@ -1,31 +1,115 @@
 {
   "type": "dark",
   "name": "Golpe bajo",
-  "formation": "ambush",
-  "power": 15,
-  "effects": [],
-  "description": {
-    "first": "Marca dónde va a aparecer, cerca de ti pero nunca encima, y lanza un tajo.",
-    "second": "Lo hace dos veces seguidas."
-  },
-  "phases": {
-    "first": {
-      "waves": 1,
-      "intervalMs": 1000,
-      "warnMs": 750,
-      "landingRadius": 20,
-      "distance": 56,
-      "slashRange": 70,
-      "slashDegrees": 120
+  "patterns": [
+    {
+      "id": "ambush",
+      "name": "Emboscada",
+      "description": "Marca dónde va a aparecer, cerca de ti, y lanza un tajo.",
+      "formation": "ambush",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1450,
+          "warnMs": 700,
+          "landingRadius": 20,
+          "distance": 56,
+          "slashRange": 68,
+          "slashDegrees": 120
+        },
+        "second": {
+          "waves": 4,
+          "intervalMs": 1160,
+          "warnMs": 560,
+          "landingRadius": 20,
+          "distance": 56,
+          "slashRange": 58,
+          "slashDegrees": 130
+        }
+      }
     },
-    "second": {
-      "waves": 2,
-      "intervalMs": 1500,
-      "warnMs": 700,
-      "landingRadius": 20,
-      "distance": 56,
-      "slashRange": 64,
-      "slashDegrees": 130
+    {
+      "id": "claws",
+      "name": "Garras nocturnas",
+      "description": "Tajos en estrella que cortan justo donde estás.",
+      "formation": "slashes",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 4,
+          "intervalMs": 650,
+          "warnMs": 700,
+          "count": 2,
+          "width": 22,
+          "length": 200
+        },
+        "second": {
+          "waves": 7,
+          "intervalMs": 440,
+          "warnMs": 580,
+          "count": 3,
+          "width": 22,
+          "length": 210
+        }
+      }
+    },
+    {
+      "id": "night",
+      "name": "La noche se cierra",
+      "description": "La oscuridad avanza desde los dos lados. Solo queda libre el centro.",
+      "formation": "march",
+      "power": 13,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 3000,
+          "warnMs": 850,
+          "stepMs": 300,
+          "orientation": "alternate",
+          "sides": "both",
+          "width": 34,
+          "safeWidth": 74
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 1400,
+          "warnMs": 700,
+          "stepMs": 220,
+          "orientation": "alternate",
+          "sides": "both",
+          "width": 32,
+          "safeWidth": 60
+        }
+      }
+    },
+    {
+      "id": "daggers",
+      "name": "Lluvia de dagas",
+      "description": "Dagas en todas direcciones que atraviesan los obstáculos.",
+      "formation": "volley",
+      "power": 11,
+      "effects": [],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 6,
+          "intervalMs": 560,
+          "warnMs": 560,
+          "count": 30,
+          "spreadDegrees": 360,
+          "gapDegrees": 38,
+          "passesObstacles": true,
+          "shot": {
+            "speed": 150,
+            "radius": 4,
+            "range": 380
+          }
+        }
+      }
     }
-  }
+  ]
 }

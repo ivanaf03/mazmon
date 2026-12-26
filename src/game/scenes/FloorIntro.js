@@ -120,7 +120,7 @@ export class FloorIntro extends Phaser.Scene {
   }
 
   newsLines(text) {
-    const finale = text.finale[this.level.finale];
+    const finale = this.level.finalBoss ? text.finale.double : text.finale.single;
     const rooms = fillTemplate(text.rooms, { rooms: this.level.rooms });
     return [`${rooms} · ${finale}`, ...this.level.news.map((key) => text.news[key])];
   }

@@ -10,27 +10,29 @@ Design reference: `docs/guide.md`, "Bosses" and "Difficulty: cap and budget".
 
 ## Model
 
-- Each **type** has one boss pattern: `src/content/bossPatterns/{type}.json`, validated by `src/content/bossSchema.js`. It names a formation, its power, effects, Spanish name, wiki description and settings for both phases.
-- Ten **formations** in `src/core/combat/boss/formations` turn settings into timed steps: scatter, bands, spokes, dash, ring, cone, ambush, spiral, trail and volley, plus copy (Normal), which reuses the leader's move or another type's pattern.
+- Each **type** has a set of patterns: `src/content/bossPatterns/{type}.json`, validated by `src/content/bossSchema.js` and `src/content/bossFormationSchema.js`. Four per type, three in both phases and one only in phase 2. Each has a formation, power, effects, Spanish name, wiki description and settings per phase. Normal has a single `copy`.
+- 21 **formations** in `src/core/combat/boss/formations` turn settings into timed steps: scatter, bands, spokes, dash, ring, cone, ambush, spiral, trail, volley, march, leap, ricochet, slashes, implosion, curtain, creep, orbit, roamers, clones and cocoon, plus copy (Normal), which reuses the leader's move or another type's patterns.
+- `linger` in the settings of a pattern leaves its areas on the floor for a while (lava, ice, acid). Only some formations accept it: see the schema.
 - Every type also gives the boss a scaled version of the type's move (`balance.boss.move`), announced only by the charge animation, like enemy moves. A boss's attacks are its types' patterns plus its types' moves.
 - A boss is one file in `src/content/bosses`: `pokemonId`, `floors` and optional per-phase `waitMs` and `moveSpeedRatio`. `npm run make-bosses` writes or updates the `floors` of every file from the tiers in `balance.boss.floorTiers` (type and stat sum). Floors that share a pool take a seeded shuffle without repeats, weakest first. The Pokémon's own record never holds boss attacks.
-- Bosses close even floors and guardians odd ones (`finale` in `src/content/floors/`). The boss is picked by `core/dungeon/finale.js` from the seed. The fight uses the scene's `boss` channel.
-- Health: normal enemy × 15 × the floor's `boss.healthMultiplier`; waits × `boss.waitMultiplier`. Damage: its own multiplier, no floor bonus, and never more than 35 % of a health bar per hit.
+- Every floor ends in a legendary, picked by `core/dungeon/finale.js` from the seed. A floor file with `finalBoss` adds a second fight in the same room after the first: floor 10 is a random legendary and then Arceus. The fight uses the scene's `boss` channel.
+- Health: normal enemy × 15 × the floor's `boss.healthMultiplier`; waits × `boss.waitMultiplier`; damage × `boss.damageMultiplier`, with no other floor bonus, and never more than 35 % of a health bar per hit.
 
 ## What to touch
 
 - New boss with existing types: only a file in `content/bosses`.
 - Retune a type: only its file in `content/bossPatterns`.
-- New formation: a file in `core/combat/boss/formations` with `plan` and `isEscapable`, its settings in `bossSchema.js`, registered in `formations/index.js`. Ask before adding one.
+- New formation: a file in `core/combat/boss/formations` with `plan` and `isEscapable`, its settings in `bossFormationSchema.js`, registered in `formations/index.js`. Ask before adding one.
 
 ## Requirements
 
 - Every pattern step warns at least `balance.boss.minimumWarningMs` (500 ms) with a soft fill and no outline. The marked area is exactly the damaged area: marks and hits share `core/combat/boss/areas.js`.
-- `isEscapable` must hold for both phases: startup fails otherwise, naming the pattern and the phase.
+- `isEscapable` must hold for every phase: startup fails otherwise, naming the pattern and the phase.
+- `isEscapable` receives the settings of each phase that has them. A pattern that only exists in phase 2 has `phases.first: null`.
 - Two phases: below half health, 1 s pause, attacks cleared, boss invulnerable, visible change.
-- Never the same attack three times in a row.
+- Never the same attack twice in a row (`balance.boss.maxRepeats`), except the Normal copy.
 - Timed effects update with `delta` and are cleaned up when the boss or the team falls.
-- Slow at half strength on bosses, no stun, no push.
+- Slow at half strength on bosses, no stun, paralysis, stagger or push. Boss patterns never use stun, paralyze, stagger or chain on the player.
 - Every `balance.boss.summons.intervalMs` (10 s) the boss summons a wild Pokémon next to itself, up to `maxAlive`. The pool comes from `core/combat/boss/summons.js`: the floor's enemies that share a type with the boss, or any of them. Summons flee when the boss falls.
 - Entrance (`game/boss/bossIntro.js`): letterbox bars, the boss as a silhouette, then a banner in the type color with a shake and a flash. Phase 2 shows a rage notice.
 - On defeat: slow motion with bursts around the boss, a victory banner, heal the team 30 %, one guaranteed ally with the usual rarity roll, the exit hole opens. If the team falls, slow motion and a defeat banner before the end screen.
@@ -39,6 +41,6 @@ Design reference: `docs/guide.md`, "Bosses" and "Difficulty: cap and budget".
 
 1. The fight can be lost and the cause is always readable.
 2. No boss attack appears in a recruited legendary's move list.
-3. Health and waits on every boss floor follow the floor files and `balance.boss`.
+3. Health, waits and damage on every floor follow the floor files and `balance.boss`.
 4. Try it in the test room: any boss, any floor, phase 2, immortal player.
 5. Run `npm run lint`.

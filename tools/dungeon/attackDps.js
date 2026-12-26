@@ -2,16 +2,6 @@ import { balance } from '../../src/content/balance.js';
 import { rawDamage } from '../../src/core/combat/damage.js';
 
 const MS_PER_SECOND = 1000;
-const SINGLE_HIT = 1;
-
-const HITS_PER_USE = {
-  projectile: (attack) => attack.settings.count,
-  stream: (attack) => attack.settings.droplets,
-};
-
-function hitsPerUse(attack) {
-  return HITS_PER_USE[attack.shape]?.(attack) ?? SINGLE_HIT;
-}
 
 function criticalFactor(attack) {
   const { chance, multiplier } = balance.combat.critical;
@@ -30,8 +20,12 @@ function zoneDamagePerUse(attack) {
   return Math.floor(zone.durationMs / zone.tickMs) * zone.power;
 }
 
-export function attackDps(attack, attackRating) {
+export function damagePerUse(attack, attackRating) {
   const hit = rawDamage(attack.power, attackRating, balance.formulas);
-  const perUse = hit * hitsPerUse(attack) * criticalFactor(attack) + zoneDamagePerUse(attack);
+  return hit * attack.expectedHits * criticalFactor(attack) + zoneDamagePerUse(attack);
+}
+
+export function attackDps(attack, attackRating) {
+  const perUse = damagePerUse(attack, attackRating);
   return (perUse * MS_PER_SECOND) / attack.cooldownMs + statusDps(attack);
 }

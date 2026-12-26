@@ -1,29 +1,112 @@
 {
   "type": "steel",
-  "name": "Cruz férrea",
-  "formation": "spokes",
-  "power": 14,
-  "effects": [],
-  "description": {
-    "first": "Cuatro rayos en cruz salen del jefe hasta las paredes.",
-    "second": "La cruz gira 45° en cada golpe: alterna entre + y ×."
-  },
-  "phases": {
-    "first": {
-      "waves": 2,
-      "intervalMs": 1200,
-      "warnMs": 850,
-      "count": 4,
-      "width": 16,
-      "turnDegrees": 0
+  "name": "Máquina de guerra",
+  "patterns": [
+    {
+      "id": "cross",
+      "name": "Cruz férrea",
+      "description": "Rayos en cruz que alternan entre + y ×.",
+      "formation": "spokes",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 4,
+          "intervalMs": 850,
+          "warnMs": 750,
+          "count": 4,
+          "width": 18,
+          "turnDegrees": 45
+        },
+        "second": {
+          "waves": 7,
+          "intervalMs": 600,
+          "warnMs": 580,
+          "count": 4,
+          "width": 20,
+          "turnDegrees": 45
+        }
+      }
     },
-    "second": {
-      "waves": 4,
-      "intervalMs": 750,
-      "warnMs": 650,
-      "count": 4,
-      "width": 16,
-      "turnDegrees": 45
+    {
+      "id": "blades",
+      "name": "Cuchillas giratorias",
+      "description": "Dos cuchillas enormes giran alrededor del jefe. Ve por detrás de ellas.",
+      "formation": "spokes",
+      "power": 13,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 16,
+          "intervalMs": 200,
+          "warnMs": 750,
+          "count": 2,
+          "width": 24,
+          "turnDegrees": 12
+        },
+        "second": {
+          "waves": 26,
+          "intervalMs": 160,
+          "warnMs": 650,
+          "count": 2,
+          "width": 26,
+          "turnDegrees": 13
+        }
+      }
+    },
+    {
+      "id": "press",
+      "name": "Prensa",
+      "description": "Dos muros de acero cierran la sala. Quédate en el pasillo central.",
+      "formation": "march",
+      "power": 15,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 3000,
+          "warnMs": 850,
+          "stepMs": 260,
+          "orientation": "alternate",
+          "sides": "both",
+          "width": 30,
+          "safeWidth": 70
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 1500,
+          "warnMs": 700,
+          "stepMs": 210,
+          "orientation": "alternate",
+          "sides": "both",
+          "width": 30,
+          "safeWidth": 58
+        }
+      }
+    },
+    {
+      "id": "cannon",
+      "name": "Batería de cañones",
+      "description": "Salvas de balas desde los cuatro lados con un hueco cada vez.",
+      "formation": "curtain",
+      "power": 12,
+      "effects": [],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 7,
+          "intervalMs": 600,
+          "warnMs": 600,
+          "spacing": 24,
+          "gapWidth": 58,
+          "gapDrift": 62,
+          "shot": {
+            "speed": 170,
+            "radius": 6,
+            "range": 560
+          }
+        }
+      }
     }
-  }
+  ]
 }

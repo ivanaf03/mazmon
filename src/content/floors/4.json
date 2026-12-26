@@ -2,13 +2,13 @@
   "id": 4,
   "rooms": 9,
   "enemyCap": 45,
-  "budget": 170,
+  "budget": 150,
   "damageCap": 62,
   "environment": "cave",
-  "finale": "boss",
   "boss": {
-    "healthMultiplier": 1.25,
-    "waitMultiplier": 0.93
+    "healthMultiplier": 0.82,
+    "waitMultiplier": 0.95,
+    "damageMultiplier": 0.8
   },
   "news": ["hazards"]
 }

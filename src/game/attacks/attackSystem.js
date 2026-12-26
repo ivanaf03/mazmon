@@ -1,19 +1,23 @@
-import { createAreaShape } from './area.js';
 import { createBeamShape } from './beam.js';
-import { createConeShape } from './cone.js';
+import { createDashShape } from './dash.js';
+import { createFissureShape } from './fissure.js';
 import { createFlashes } from './flashes.js';
-import { createMeleeShape } from './melee.js';
+import { createLobShape } from './lob.js';
 import { createProjectileShape } from './projectile.js';
 import { createProjectiles } from './projectiles.js';
+import { createShadowStepShape } from './shadowStep.js';
 import { createStreamShape } from './stream.js';
+import { createWaveShape } from './wave.js';
 import { createZones } from './zones.js';
 
 const SHAPE_FACTORIES = {
   projectile: createProjectileShape,
   stream: createStreamShape,
-  cone: createConeShape,
-  melee: createMeleeShape,
-  area: createAreaShape,
+  lob: createLobShape,
+  dash: createDashShape,
+  fissure: createFissureShape,
+  shadowStep: createShadowStepShape,
+  wave: createWaveShape,
   beam: createBeamShape,
 };
 
@@ -26,7 +30,13 @@ function createShapes(kit) {
 export function createAttackSystem(scene, options) {
   const { pools } = options.visuals;
   const kit = { scene, ...options, flashes: createFlashes(scene, pools.flashes) };
-  kit.createProjectiles = (size) => createProjectiles(kit, size);
+  const shotPools = [];
+  kit.createProjectiles = (size) => {
+    const projectiles = createProjectiles(kit, size);
+    shotPools.push(projectiles);
+    return projectiles;
+  };
+  kit.eraseShots = (...circle) => shotPools.forEach((shots) => shots.erase(...circle));
   kit.zones = createZones(kit, pools.zones);
   const shapes = createShapes(kit);
   const updatingShapes = Object.values(shapes).filter((shape) => shape.update);
@@ -47,7 +57,7 @@ export function createAttackSystem(scene, options) {
     flashes: kit.flashes,
     animationFor: (attack) => shapes[attack.shape].animation,
     perform: (fighter, attack, aim) => shapes[attack.shape].perform(fighter, attack, aim),
-    shoot: (fighter, attack, angles) => shapes.projectile.shoot(fighter, attack, angles),
+    shoot: (fighter, attack, launches) => shapes.projectile.shoot(fighter, attack, launches),
     update,
     clearFrom,
   };

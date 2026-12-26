@@ -51,15 +51,14 @@ export class WikiBosses extends Phaser.Scene {
       ...LAYOUT.panel,
       text,
       typeChart,
-      tileSize: this.registry.get('roomLayout').tileSize,
       attackForType: pokedex.attackForType,
       bossesOfType: bossesByType(pokedex),
     });
     const list = createMoveList(this, {
       ...LAYOUT.list,
-      attacks: Object.keys(typeChart).map(pokedex.bossPatternForType),
+      attacks: Object.keys(typeChart).map(pokedex.bossPatternsForType),
       typeChart,
-      onSelect: (pattern) => panel.show(pattern),
+      onSelect: (patternSet) => panel.show(patternSet),
     });
     const stopNavigation = listenNavigation(this.input.keyboard, {
       up: () => list.move(-1),

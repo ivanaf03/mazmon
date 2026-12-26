@@ -2,11 +2,27 @@
   "id": "dragonBreath",
   "name": "Dragoaliento",
   "type": "dragon",
-  "shape": "cone",
-  "power": 18,
-  "cooldownMs": 500,
-  "range": 40,
+  "shape": "stream",
+  "power": 2.8,
+  "cooldownMs": 850,
+  "range": 130,
   "obstacles": "block",
-  "settings": { "angleDegrees": 80 },
-  "effects": [{ "id": "rend", "durationMs": 2500, "damageTakenMultiplier": 1.2 }]
+  "impact": 0.12,
+  "expectedHits": 7.5,
+  "effects": [
+    {
+      "id": "rend",
+      "durationMs": 2500,
+      "damageTakenMultiplier": 1.2
+    }
+  ],
+  "settings": {
+    "speed": 230,
+    "radius": 3,
+    "endRadius": 8,
+    "spreadDegrees": 30,
+    "pierce": 10,
+    "droplets": 10,
+    "durationMs": 420
+  }
 }

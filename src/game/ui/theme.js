@@ -112,6 +112,7 @@ export const FILLS = {
   coin: 0xffd84a,
   statusBackdrop: 0x17120f,
   secondPhaseAura: 0xfff1d6,
+  silk: 0xf3e6cc,
   lantern: { core: 0xffd27a, glow: 0xff9a3c },
   dim: { color: 0x050403, alpha: 0.7, strongAlpha: 0.85 },
   team: {
@@ -212,7 +213,15 @@ export const FEEDBACK_COLORS = {
   matchups: { effective: 0xffffff, neutral: 0xffffff, resisted: 0x707080 },
   critical: 0xffd84a,
   heal: 0x8cc66a,
-  statuses: { burn: 0xf08030, slow: 0x98d8f8, stun: 0xf8d030, weaken: 0xee99ac, rend: 0x9a7cf0 },
+  statuses: {
+    burn: 0xf08030,
+    slow: 0x98d8f8,
+    stun: 0xf8d030,
+    paralyze: 0xfff07a,
+    weaken: 0xee99ac,
+    rend: 0x9a7cf0,
+  },
+  stagger: 0xd8b070,
   healthBar: { track: 0x15151f, player: 0x7ec850, enemy: 0xd04040 },
   numbers: {
     effective: '#ff9a3c',

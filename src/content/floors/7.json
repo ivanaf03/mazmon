@@ -2,9 +2,13 @@
   "id": 7,
   "rooms": 11,
   "enemyCap": 60,
-  "budget": 275,
+  "budget": 246,
   "damageCap": 95,
   "environment": "swamp",
-  "finale": "guardian",
+  "boss": {
+    "healthMultiplier": 1.25,
+    "waitMultiplier": 0.83,
+    "damageMultiplier": 0.95
+  },
   "news": ["moreHazards"]
 }

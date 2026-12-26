@@ -3,9 +3,12 @@
   "name": "Foco Resplandor",
   "type": "steel",
   "shape": "beam",
-  "power": 16,
-  "cooldownMs": 550,
-  "range": 225,
+  "power": 13,
+  "cooldownMs": 740,
+  "range": 96,
   "obstacles": "block",
-  "settings": { "width": 6 }
+  "impact": 0.4,
+  "settings": {
+    "width": 8
+  }
 }

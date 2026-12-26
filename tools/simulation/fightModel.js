@@ -3,13 +3,13 @@ import { bossMaxHealth } from '../../src/core/combat/boss/bossStats.js';
 import { rawDamage } from '../../src/core/combat/damage.js';
 import { enemyMaxHealth, playerMaxHealth } from '../../src/core/combat/derivedStats.js';
 import { matchupOf } from '../../src/core/combat/effectiveness.js';
-import { attackDps } from '../dungeon/attackDps.js';
+import { attackDps, damagePerUse } from '../dungeon/attackDps.js';
 
 const MS_PER_SECOND = 1000;
 const DEPLETED = 1e-6;
 
-export function createFightModel({ attacks, typeChart }) {
-  const { formulas, typeMultipliers, simulation, enemy, boss, guardian, difficulty } = balance;
+export function createFightModel({ attacks, typeChart, patternSets }) {
+  const { formulas, typeMultipliers, simulation, enemy, boss, difficulty } = balance;
   const attackByType = new Map(attacks.map((attack) => [attack.type, attack]));
   const multiplier = (attackType, defender) =>
     typeMultipliers[matchupOf(typeChart, attackType, defender.types)];
@@ -24,9 +24,8 @@ export function createFightModel({ attacks, typeChart }) {
   function enemyDps(attacker, target, damageCap) {
     const attack = attackByType.get(attacker.types[0]);
     const rating = Math.min(attacker.stats.attack, damageCap);
-    const rawHit = rawDamage(attack.power, rating, formulas);
     const hit = Math.min(
-      rawHit,
+      damagePerUse(attack, rating),
       playerMaxHealth(target.stats.health, formulas) * difficulty.maxHitRatio,
     );
     const cooldownMs = attack.cooldownMs * enemy.cooldownMultiplier;
@@ -35,11 +34,19 @@ export function createFightModel({ attacks, typeChart }) {
     );
   }
 
-  function bossDps(attacker, target) {
-    const hit = rawDamage(boss.move.power * boss.damageMultiplier, attacker.stats.attack, formulas);
-    const perSecond =
-      (hit * multiplier(attacker.types[0], target) * MS_PER_SECOND) / boss.phases.first.waitMs;
-    return perSecond * simulation.exposure;
+  function averagePatternPower(type) {
+    const { patterns } = patternSets.find((patternSet) => patternSet.type === type);
+    return patterns.reduce((sum, pattern) => sum + pattern.power, 0) / patterns.length;
+  }
+
+  function bossDpsWith({ waitMultiplier, damageMultiplier }) {
+    return (attacker, target) => {
+      const [type] = attacker.types;
+      const power = averagePatternPower(type) * boss.damageMultiplier * damageMultiplier;
+      const hit = rawDamage(power, attacker.stats.attack, formulas) * multiplier(type, target);
+      const waitMs = boss.phases.first.waitMs * waitMultiplier;
+      return ((hit * MS_PER_SECOND) / waitMs) * simulation.exposure;
+    };
   }
 
   return {
@@ -50,18 +57,13 @@ export function createFightModel({ attacks, typeChart }) {
       health: enemyMaxHealth(pokemon.stats.health, formulas),
       dps: (attacker, target) => enemyDps(attacker, target, damageCap),
     }),
-    guardian: (pokemon, damageCap) => ({
+    boss: (pokemon, tuning) => ({
       pokemon,
-      health: enemyMaxHealth(pokemon.stats.health, formulas) * guardian.healthMultiplier,
-      dps: (attacker, target) => enemyDps(attacker, target, damageCap),
-    }),
-    boss: (pokemon, healthMultiplier) => ({
-      pokemon,
-      health: bossMaxHealth(pokemon.stats.health, healthMultiplier, {
+      health: bossMaxHealth(pokemon.stats.health, tuning.healthMultiplier, {
         formulas,
         health: boss.health,
       }),
-      dps: bossDps,
+      dps: bossDpsWith(tuning),
     }),
     playerDps,
   };

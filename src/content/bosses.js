@@ -1,4 +1,4 @@
-import { bossPatternSchema, bossSchema } from './bossSchema.js';
+import { bossPatternSetSchema, bossSchema } from './bossSchema.js';
 import { SEPARATOR, filesIn, validate } from './readFiles.js';
 import { TYPE_IDS } from './schemas.js';
 
@@ -16,7 +16,12 @@ function readValid(files, folder, schema, errors) {
 
 export function readBossPatterns(files, errors) {
   const patternsByType = new Map();
-  for (const { value, location } of readValid(files, PATTERNS_FOLDER, bossPatternSchema, errors)) {
+  for (const { value, location } of readValid(
+    files,
+    PATTERNS_FOLDER,
+    bossPatternSetSchema,
+    errors,
+  )) {
     if (patternsByType.has(value.type)) {
       errors.push(`${location}${SEPARATOR}type: Type ${value.type} already has a boss pattern`);
       continue;
@@ -33,14 +38,19 @@ function bossProblem(boss, { pokemonById, floors }) {
   if (!pokemon) return `pokemonId: No Pokémon with id ${boss.pokemonId}`;
   if (pokemon.rarity !== BOSS_RARITY) return `pokemonId: ${pokemon.name} is not legendary`;
   if (pokemon.spriteStatus === MISSING_SPRITES) return `pokemonId: ${pokemon.name} has no sprites`;
-  const bossFloorIds = floors.filter((floor) => floor.boss).map((floor) => floor.id);
-  const unknownFloor = boss.floors.find((floor) => !bossFloorIds.includes(floor));
-  return unknownFloor ? `floors: Floor ${unknownFloor} has no boss` : null;
+  const floorIds = floors.map((floor) => floor.id);
+  const unknownFloor = boss.floors.find((floor) => !floorIds.includes(floor));
+  return unknownFloor ? `floors: No floor ${unknownFloor}` : null;
 }
 
 function checkBossPools(bosses, floors, errors) {
-  for (const floor of floors.filter((candidate) => candidate.boss)) {
-    const pool = bosses.filter((boss) => boss.floors.includes(floor.id));
+  for (const floor of floors) {
+    const finalBossId = floor.finalBoss?.pokemonId ?? null;
+    if (finalBossId !== null && !bosses.some((boss) => boss.pokemonId === finalBossId))
+      errors.push(`${BOSSES_FOLDER}: Final boss ${finalBossId} has no boss file`);
+    const pool = bosses.filter(
+      (boss) => boss.floors.includes(floor.id) && boss.pokemonId !== finalBossId,
+    );
     const sharing = new Set(pool.flatMap((boss) => boss.floors));
     if (pool.length < Math.max(1, sharing.size)) {
       errors.push(

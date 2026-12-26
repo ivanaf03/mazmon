@@ -2,5 +2,6 @@
   "id": "cave",
   "name": "Cueva",
   "tileset": "tilesets/cave.png",
-  "music": "cave"
+  "music": "cave",
+  "hazard": "pit"
 }

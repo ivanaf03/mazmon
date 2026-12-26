@@ -4,7 +4,6 @@ export const ROOM_CLASSES = Object.freeze({
   start: 'start',
   combat: 'combat',
   rest: 'rest',
-  guardian: 'guardian',
   boss: 'boss',
 });
 
@@ -92,10 +91,10 @@ function describeRoom(grid, { cell, distance, roomClass, distances }) {
 }
 
 function describeLayout(grid, plan) {
-  const { start, finale, finaleClass, rest, distances } = plan;
+  const { start, finale, rest, distances } = plan;
   const classes = new Map([
     [start, ROOM_CLASSES.start],
-    [finale, finaleClass],
+    [finale, ROOM_CLASSES.boss],
     [rest, ROOM_CLASSES.rest],
   ]);
   const rooms = [...distances].map(([cell, distance]) =>
@@ -120,7 +119,7 @@ function tryLayout(rules, roll) {
     deadEnds.filter((cell) => cell !== finale),
     roll,
   );
-  return describeLayout(rules.grid, { ...grown, finale, finaleClass: rules.finaleClass, rest });
+  return describeLayout(rules.grid, { ...grown, finale, rest });
 }
 
 export function generateLayout(rules, roll) {

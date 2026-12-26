@@ -17,7 +17,7 @@ function travelMsOf(ring, speed) {
 
 export function createPlanRunner(context) {
   const { telegraphs, attacks, combat, boss, foes, hurtRadius, colorOf, now } = context;
-  const zones = [];
+  const { motion, decoys, cocoon, zones } = context;
   let current = null;
 
   function strikeWhere(contains, attack, origin) {
@@ -26,42 +26,42 @@ export function createPlanRunner(context) {
     }
   }
 
-  function strikeAreas(areas, attack) {
+  function strikeAreas({ areas, linger }, attack) {
     const color = colorOf(attack.type);
     areas.forEach((area) => telegraphs.flash(area, color));
     for (const area of areas)
       strikeWhere((point) => areaContains(area, point, hurtRadius), attack, areaOrigin(area));
+    if (current) zones.leave(areas, linger, color);
   }
 
-  function leaveZones(step, attack) {
-    if (!step.linger) return;
-    for (const area of step.areas) {
-      zones.push({
-        area,
-        attack,
-        remainingMs: step.linger.durationMs,
-        sinceTickMs: 0,
-        linger: step.linger,
-      });
-      telegraphs.zone(area, colorOf(attack.type), step.linger.durationMs);
-    }
+  function standing({ launches }) {
+    return launches.filter(({ decoy }) => decoy === undefined || decoys.isStanding(decoy));
   }
 
   const HITS = {
-    [STEP_KINDS.strike]: (step, attack) => {
-      strikeAreas(step.areas, attack);
-      if (current) leaveZones(step, attack);
-    },
+    [STEP_KINDS.strike]: strikeAreas,
     [STEP_KINDS.teleport]: (step, attack) => {
-      boss.actor.teleport(step.destination);
-      strikeAreas(step.areas, attack);
+      motion.teleport(step.destination);
+      strikeAreas(step, attack);
+    },
+    [STEP_KINDS.clones]: (step, attack) => {
+      motion.teleport(step.destination);
+      decoys.show({ positions: step.decoys, lifeMs: step.lifeMs });
+      strikeAreas(step, attack);
     },
     [STEP_KINDS.dash]: (step, attack) => {
-      boss.actor.lunge(step.destination, step.dashMs, now());
-      strikeAreas(step.areas, attack);
+      motion.lunge(step);
+      strikeAreas(step, attack);
+    },
+    [STEP_KINDS.cocoon]: (step, attack) => {
+      const running = current;
+      const onBroken = () => {
+        running.interrupted = true;
+      };
+      cocoon.raise(step, { color: colorOf(attack.type), onBroken });
     },
     [STEP_KINDS.shots]: (step, attack) =>
-      attacks.shoot(boss, bossShotAttack(attack, step), step.angles),
+      attacks.shoot(boss, bossShotAttack(attack, step), standing(step)),
     [STEP_KINDS.move]: (step, attack) => {
       boss.aim = step.aim;
       attacks.perform(boss, attack, step.aim);
@@ -69,15 +69,15 @@ export function createPlanRunner(context) {
     [STEP_KINDS.wave]: (step, attack) => {
       const travelMs = travelMsOf(step.areas[0], step.speed);
       current.waves.push({ step, attack, elapsedMs: 0, travelMs, hitIds: new Set() });
-      const motion = { speed: step.speed, thickness: step.thickness };
-      telegraphs.wave(step.areas[0], colorOf(attack.type), { motion, durationMs: travelMs });
+      const pace = { speed: step.speed, thickness: step.thickness };
+      telegraphs.wave(step.areas[0], colorOf(attack.type), { motion: pace, durationMs: travelMs });
     },
   };
 
   function warnOf(step, attack) {
     const color = colorOf(attack.type);
     if (step.kind === STEP_KINDS.shots)
-      telegraphs.shots(step.origin, step.angles, { color, durationMs: step.warnMs });
+      telegraphs.shots(standing(step), { color, durationMs: step.warnMs });
     step.areas?.forEach((area) => telegraphs.warn(area, color, step.warnMs));
   }
 
@@ -121,20 +121,6 @@ export function createPlanRunner(context) {
     current.waves = current.waves.filter((wave) => wave.elapsedMs < wave.travelMs);
   }
 
-  function tickZones(delta) {
-    for (const zone of zones) {
-      zone.remainingMs -= delta;
-      zone.sinceTickMs += delta;
-      if (zone.sinceTickMs < zone.linger.tickMs) continue;
-      zone.sinceTickMs -= zone.linger.tickMs;
-      for (const foe of foes()) {
-        if (foe.alive && areaContains(zone.area, foe.actor, hurtRadius))
-          combat.hurt(boss, foe, zone.linger.power);
-      }
-    }
-    zones.splice(0, zones.length, ...zones.filter((zone) => zone.remainingMs > 0));
-  }
-
   function isFinished() {
     const allStarted = current.nextIndex >= current.plan.steps.length;
     const idle = current.pending.length === 0 && current.waves.length === 0;
@@ -142,8 +128,14 @@ export function createPlanRunner(context) {
   }
 
   function update(delta) {
-    tickZones(delta);
+    [zones, motion, decoys, cocoon].forEach((part) => part.update(delta));
     if (!current) return false;
+    if (current.interrupted) {
+      telegraphs.clear();
+      attacks.clearFrom(boss);
+      current = null;
+      return true;
+    }
     current.elapsedMs += delta;
     landDueHits();
     if (!current) return false;
@@ -160,13 +152,12 @@ export function createPlanRunner(context) {
       beginDueSteps();
     },
     update,
-    hazards: () => zones.map((zone) => zone.area),
     isRunning: () => current !== null,
     cancel() {
       current = null;
-    },
-    clearZones() {
-      zones.splice(0, zones.length);
+      motion.stop();
+      decoys.clear();
+      cocoon.drop();
     },
   };
 }

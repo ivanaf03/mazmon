@@ -2,10 +2,12 @@ import { bandArea } from '../areas.js';
 import { SAFE_MARGIN, lastWaveEnd, strikeStep, waveSteps } from './waves.js';
 
 const ORIENTATIONS = { vertical: 'vertical', horizontal: 'horizontal' };
+const GRID = 'grid';
 
-function orientationOf(settings, wave) {
-  if (settings.orientation !== 'alternate') return settings.orientation;
-  return wave % 2 === 0 ? ORIENTATIONS.vertical : ORIENTATIONS.horizontal;
+function orientationsOf(settings, wave) {
+  if (settings.orientation === GRID) return Object.values(ORIENTATIONS);
+  if (settings.orientation !== 'alternate') return [settings.orientation];
+  return [wave % 2 === 0 ? ORIENTATIONS.vertical : ORIENTATIONS.horizontal];
 }
 
 function axisOf(arena, orientation) {
@@ -40,20 +42,24 @@ function plan(settings, situation) {
   const steps = waveSteps(settings, (live, wave) =>
     strikeStep(
       settings.warnMs,
-      bandsAcross(live.arena, {
-        orientation: orientationOf(settings, wave),
-        width: settings.width,
-        period: settings.period,
-        offset: offsetFor(live, wave),
-      }),
+      orientationsOf(settings, wave).flatMap((orientation) =>
+        bandsAcross(live.arena, {
+          orientation,
+          width: settings.width,
+          period: settings.period,
+          offset: offsetFor(live, wave),
+        }),
+      ),
+      settings.linger ?? null,
     ),
   );
   return { steps, durationMs: lastWaveEnd(settings) };
 }
 
-function isEscapable({ width, period, warnMs }, { hurtRadius, reach }) {
+function isEscapable({ orientation, width, period, warnMs }, { hurtRadius, reach }) {
+  const detour = orientation === GRID ? Math.SQRT2 : 1;
   const leavesGap = period - width >= 2 * hurtRadius + SAFE_MARGIN;
-  return leavesGap && width / 2 + hurtRadius <= reach(warnMs);
+  return leavesGap && (width / 2 + hurtRadius) * detour <= reach(warnMs);
 }
 
 export const bands = { plan, isEscapable };

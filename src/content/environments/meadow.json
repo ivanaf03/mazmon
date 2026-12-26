@@ -2,5 +2,6 @@
   "id": "meadow",
   "name": "Pradera",
   "tileset": "tilesets/meadow.png",
-  "music": "meadow"
+  "music": "meadow",
+  "hazard": "water"
 }

@@ -1,37 +1,151 @@
 {
   "type": "water",
-  "name": "Surf",
-  "formation": "bands",
-  "power": 12,
-  "effects": [
+  "name": "Gran marea",
+  "patterns": [
     {
-      "id": "push",
-      "speed": 120,
-      "durationMs": 120
-    }
-  ],
-  "description": {
-    "first": "Olas anchas que avanzan por la sala. Empujan.",
-    "second": "Más olas, más anchas y más rápidas."
-  },
-  "phases": {
-    "first": {
-      "waves": 3,
-      "intervalMs": 900,
-      "warnMs": 850,
-      "orientation": "vertical",
-      "width": 56,
-      "period": 112,
-      "shift": 28
+      "id": "surf",
+      "name": "Surf",
+      "description": "Olas anchas que avanzan por la sala y empujan.",
+      "formation": "bands",
+      "power": 12,
+      "effects": [
+        {
+          "id": "push",
+          "speed": 120,
+          "durationMs": 120
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 4,
+          "intervalMs": 800,
+          "warnMs": 800,
+          "orientation": "vertical",
+          "width": 56,
+          "period": 112,
+          "shift": 30
+        },
+        "second": {
+          "waves": 6,
+          "intervalMs": 620,
+          "warnMs": 620,
+          "orientation": "vertical",
+          "width": 60,
+          "period": 110,
+          "shift": 36
+        }
+      }
     },
-    "second": {
-      "waves": 5,
-      "intervalMs": 700,
-      "warnMs": 650,
-      "orientation": "vertical",
-      "width": 60,
-      "period": 110,
-      "shift": 36
+    {
+      "id": "tsunami",
+      "name": "Tsunami",
+      "description": "Una ola barre toda la sala. Solo se cruza por el hueco.",
+      "formation": "march",
+      "power": 14,
+      "effects": [
+        {
+          "id": "push",
+          "speed": 200,
+          "durationMs": 150
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 3000,
+          "warnMs": 800,
+          "stepMs": 170,
+          "orientation": "alternate",
+          "sides": "one",
+          "width": 38,
+          "gapWidth": 64,
+          "gapDrift": 40
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 2100,
+          "warnMs": 700,
+          "stepMs": 130,
+          "orientation": "alternate",
+          "sides": "one",
+          "width": 38,
+          "gapWidth": 58,
+          "gapDrift": 50
+        }
+      }
+    },
+    {
+      "id": "geysers",
+      "name": "Géiseres",
+      "description": "Chorros a tu alrededor que dejan el suelo encharcado y te frenan.",
+      "formation": "scatter",
+      "power": 12,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 900,
+          "warnMs": 850,
+          "layout": "player",
+          "count": 5,
+          "radius": 24,
+          "distance": 58,
+          "linger": {
+            "durationMs": 1600,
+            "tickMs": 400,
+            "power": 0,
+            "effects": [
+              {
+                "id": "slow",
+                "durationMs": 500,
+                "speedMultiplier": 0.65
+              }
+            ]
+          }
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 700,
+          "warnMs": 700,
+          "layout": "player",
+          "count": 6,
+          "radius": 24,
+          "distance": 66,
+          "linger": {
+            "durationMs": 2200,
+            "tickMs": 400,
+            "power": 0,
+            "effects": [
+              {
+                "id": "slow",
+                "durationMs": 500,
+                "speedMultiplier": 0.6
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "whirlpool",
+      "name": "Remolino",
+      "description": "Un remolino de tres brazos gira alrededor del jefe.",
+      "formation": "orbit",
+      "power": 11,
+      "effects": [],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 14,
+          "intervalMs": 270,
+          "warnMs": 650,
+          "rings": 3,
+          "count": 5,
+          "radius": 20,
+          "distance": 60,
+          "turnDegrees": 13
+        }
+      }
     }
-  }
+  ]
 }

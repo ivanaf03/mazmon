@@ -1,35 +1,132 @@
 {
   "type": "ground",
-  "name": "Fisura",
-  "formation": "spokes",
-  "power": 13,
-  "effects": [
+  "name": "Terremoto",
+  "patterns": [
     {
-      "id": "slow",
-      "durationMs": 1000,
-      "speedMultiplier": 0.8
-    }
-  ],
-  "description": {
-    "first": "Seis grietas se abren desde el jefe. Ralentizan.",
-    "second": "Ocho grietas que giran un poco en cada golpe."
-  },
-  "phases": {
-    "first": {
-      "waves": 2,
-      "intervalMs": 1100,
-      "warnMs": 850,
-      "count": 6,
-      "width": 12,
-      "turnDegrees": 0
+      "id": "cracks",
+      "name": "Fisura",
+      "description": "Grietas que se abren desde el jefe y giran en cada golpe. Frenan.",
+      "formation": "spokes",
+      "power": 13,
+      "effects": [
+        {
+          "id": "slow",
+          "durationMs": 1000,
+          "speedMultiplier": 0.8
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 850,
+          "warnMs": 750,
+          "count": 6,
+          "width": 16,
+          "turnDegrees": 25
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 620,
+          "warnMs": 600,
+          "count": 8,
+          "width": 14,
+          "turnDegrees": 20
+        }
+      }
     },
-    "second": {
-      "waves": 3,
-      "intervalMs": 800,
-      "warnMs": 700,
-      "count": 8,
-      "width": 12,
-      "turnDegrees": 15
+    {
+      "id": "chain",
+      "name": "Grietas en cadena",
+      "description": "El suelo revienta en todas direcciones, golpe a golpe.",
+      "formation": "creep",
+      "power": 12,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1200,
+          "warnMs": 650,
+          "lines": 6,
+          "length": 12,
+          "stepMs": 85,
+          "spacing": 28,
+          "radius": 20,
+          "spreadDegrees": 360
+        },
+        "second": {
+          "waves": 3,
+          "intervalMs": 900,
+          "warnMs": 580,
+          "lines": 8,
+          "length": 13,
+          "stepMs": 70,
+          "spacing": 28,
+          "radius": 20,
+          "spreadDegrees": 360
+        }
+      }
+    },
+    {
+      "id": "burrow",
+      "name": "Excavar",
+      "description": "Se entierra y sale justo debajo de ti con una onda sísmica.",
+      "formation": "leap",
+      "power": 15,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1900,
+          "warnMs": 800,
+          "landingRadius": 36,
+          "innerRadius": 36,
+          "maxRadius": 230,
+          "speed": 120,
+          "thickness": 18,
+          "gapDegrees": 56
+        },
+        "second": {
+          "waves": 4,
+          "intervalMs": 1300,
+          "warnMs": 620,
+          "landingRadius": 36,
+          "innerRadius": 36,
+          "maxRadius": 210,
+          "speed": 140,
+          "thickness": 18,
+          "gapDegrees": 56
+        }
+      }
+    },
+    {
+      "id": "quake",
+      "name": "Seísmo",
+      "description": "Ondas sísmicas seguidas con aberturas que se mueven.",
+      "formation": "ring",
+      "power": 13,
+      "effects": [
+        {
+          "id": "slow",
+          "durationMs": 900,
+          "speedMultiplier": 0.8
+        }
+      ],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 2,
+          "intervalMs": 2600,
+          "warnMs": 650,
+          "count": 4,
+          "spacingMs": 480,
+          "speed": 135,
+          "thickness": 16,
+          "innerRadius": 18,
+          "maxRadius": 300,
+          "gapDegrees": 54,
+          "gapShiftDegrees": 36
+        }
+      }
     }
-  }
+  ]
 }

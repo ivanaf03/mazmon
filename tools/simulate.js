@@ -5,7 +5,12 @@ import { generateFloorPlan } from '../src/core/dungeon/floorPlan.js';
 import { pickOne } from '../src/core/random/pick.js';
 import { createRandom } from '../src/core/random/rng.js';
 import { formatSeed, parseSeed } from '../src/core/random/seed.js';
-import { loadAttacks, loadDungeonContent, loadTypeChart } from './dungeon/content.js';
+import {
+  loadAttacks,
+  loadBossPatterns,
+  loadDungeonContent,
+  loadTypeChart,
+} from './dungeon/content.js';
 import { createFightModel, fightRoom, healTeam } from './simulation/fightModel.js';
 
 const DEFAULT_SEED = '1';
@@ -13,12 +18,15 @@ const STARTER_CHANNEL = 'starter';
 const DECIMALS = 1;
 
 const content = loadDungeonContent();
-const model = createFightModel({ attacks: loadAttacks(), typeChart: loadTypeChart() });
+const model = createFightModel({
+  attacks: loadAttacks(),
+  typeChart: loadTypeChart(),
+  patternSets: loadBossPatterns(),
+});
 const pokemonById = new Map(content.pool.map((pokemon) => [pokemon.id, pokemon]));
-const FINALES = new Set([ROOM_CLASSES.boss, ROOM_CLASSES.guardian]);
 
 function visitOrder(plan) {
-  const rank = (room) => (FINALES.has(room.roomClass) ? Infinity : room.distance);
+  const rank = (room) => (room.roomClass === ROOM_CLASSES.boss ? Infinity : room.distance);
   return plan.rooms
     .filter((room) => room.roomClass !== ROOM_CLASSES.start)
     .sort((first, second) => rank(first) - rank(second));
@@ -28,18 +36,14 @@ function foesOf(room, floor, plan) {
   const level = content.levels[floor - 1];
   const enemy = (id) => model.enemy(pokemonById.get(id), level.damageCap);
   if (room.roomClass === ROOM_CLASSES.boss) {
-    return [model.boss(pokemonById.get(plan.boss), level.boss.healthMultiplier)];
-  }
-  if (room.roomClass === ROOM_CLASSES.guardian) {
-    const { pokemonId, helpers } = plan.guardian;
-    return [model.guardian(pokemonById.get(pokemonId), level.damageCap), ...helpers.map(enemy)];
+    const tunings = [level.boss, level.finalBoss];
+    return plan.bosses.map((id, index) => model.boss(pokemonById.get(id), tunings[index]));
   }
   return room.encounter ? encounterEnemyIds(room.encounter).map(enemy) : [];
 }
 
 function healAfter(team, room) {
   if (room.roomClass === ROOM_CLASSES.boss) healTeam(team, balance.boss.victory.healRatio, model);
-  if (room.roomClass === ROOM_CLASSES.guardian) healTeam(team, balance.guardian.healRatio, model);
 }
 
 function visitRoom(team, room, context) {

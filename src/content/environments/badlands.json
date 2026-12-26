@@ -2,5 +2,6 @@
   "id": "badlands",
   "name": "Tierras rojas",
   "tileset": "tilesets/badlands.png",
-  "music": "cave"
+  "music": "cave",
+  "hazard": "pit"
 }

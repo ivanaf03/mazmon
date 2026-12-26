@@ -1,11 +1,23 @@
 {
-  "id": "earthquake",
-  "name": "Terratemblor",
+  "id": "earthPower",
+  "name": "Tierra Viva",
   "type": "ground",
-  "shape": "area",
-  "power": 20,
-  "cooldownMs": 800,
-  "range": 44,
+  "shape": "fissure",
+  "power": 9,
+  "cooldownMs": 820,
+  "range": 170,
   "obstacles": "block",
-  "settings": { "origin": "self", "radius": 44 }
+  "impact": 0.6,
+  "expectedHits": 1.5,
+  "effects": [
+    {
+      "id": "stagger",
+      "delayMs": 500
+    }
+  ],
+  "settings": {
+    "radius": 15,
+    "spacing": 24,
+    "stepMs": 55
+  }
 }

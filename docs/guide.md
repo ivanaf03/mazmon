@@ -159,28 +159,29 @@ Type index order: 0 Normal, 1 Fighting, 2 Flying, 3 Poison, 4 Ground, 5 Rock, 6 
 
 ## Types and moves
 
-Each type has one move with a way of attacking and an effect. The 18 combinations come from only six attack shapes, which is what you actually program.
+Each type has one move with a way of attacking and an effect. The 18 combinations come from eight attack shapes, which is what you actually program.
 
-| Type     | Move (shown in Spanish) | Shape       | Effect                                  | Environment |
-| -------- | ----------------------- | ----------- | --------------------------------------- | ----------- |
-| Normal   | Rapidez                 | Projectile  | Veers slightly toward the enemy         | Meadow      |
-| Fighting | Golpe Kárate            | Melee       | Lots of damage and a brief stun         | Badlands    |
-| Flying   | Tornado                 | Projectile  | Pierces enemies                         | Peaks       |
-| Poison   | Bomba Lodo              | Area        | Leaves a damaging puddle                | Swamp       |
-| Ground   | Terratemblor            | Area        | Shockwave around you                    | Canyon      |
-| Rock     | Lanzarrocas             | Projectile  | Slow and strong, breaks obstacles       | Cave        |
-| Bug      | Chupavidas              | Melee       | Heals you for part of the damage        | Thicket     |
-| Ghost    | Bola Sombra             | Projectile  | Passes through obstacles                | Crypt       |
-| Steel    | Foco Resplandor         | Beam        | Instant straight line                   | Foundry     |
-| Fire     | Ascuas                  | Projectile  | Burns: damage over 3 s                  | Volcano     |
-| Water    | Pistola Agua            | Stream      | Pushes back                             | Coast       |
-| Grass    | Hoja Afilada            | Projectile  | Three leaves in a fan                   | Forest      |
-| Electric | Impactrueno             | Projectile  | Jumps to a second enemy                 | Powerplant  |
-| Psychic  | Confusión               | Projectile  | Slow, chases the target                 | Ruins       |
-| Ice      | Viento Hielo            | Cone        | Slows                                   | Snow        |
-| Dragon   | Dragoaliento            | Cone        | Short range, rends: target takes +20 %  | Lair        |
-| Dark     | Tajo Umbrío             | Melee       | Many critical hits                      | Dusk        |
-| Fairy    | Voz Cautivadora         | Area        | Enemies deal less damage                | Garden      |
+| Type     | Move (shown in Spanish) | Shape       | What it does                                                  | Environment |
+| -------- | ----------------------- | ----------- | ------------------------------------------------------------- | ----------- |
+| Normal   | Rapidez                 | Projectile  | One straight star, no homing                                  | Meadow      |
+| Fighting | Ultrapuño               | Dash        | Charges through foes, hits hard and stuns briefly             | Badlands    |
+| Flying   | Tornado                 | Projectile  | Slow, grows, crosses obstacles, pulls foes in and hits again  | Peaks       |
+| Poison   | Bomba Lodo              | Lob         | Lands after a delay and leaves a poison puddle                | Swamp       |
+| Ground   | Tierra Viva             | Fissure     | A line of bursts that runs forward and staggers               | Canyon      |
+| Rock     | Lanzarrocas             | Projectile  | Slow and strong, breaks obstacles, splits into shards         | Cave        |
+| Bug      | Chupavidas              | Projectile  | A stinger that goes out and comes back, heals on each hit     | Thicket     |
+| Ghost    | Bola Sombra             | Projectile  | Big and weak, crosses obstacles                               | Crypt       |
+| Steel    | Foco Resplandor         | Beam        | Instant, short, narrow line                                   | Foundry     |
+| Fire     | Ascuas                  | Projectile  | Weak hit, strong burn                                         | Volcano     |
+| Water    | Pistola Agua            | Stream      | Sixteen long-range drops that hit for very little             | Coast       |
+| Grass    | Hoja Afilada            | Projectile  | Five weak leaves in a fan                                     | Forest      |
+| Electric | Impactrueno             | Projectile  | Bounces to every foe nearby for little, may paralyze          | Powerplant  |
+| Psychic  | Confusión               | Projectile  | Chases the target, the only homing move                       | Ruins       |
+| Ice      | Chuzos                  | Projectile  | A circle of twelve icicles that slow                          | Snow        |
+| Dragon   | Dragoaliento            | Stream      | A widening breath, rends: target takes +20 %                  | Lair        |
+| Dark     | Tajo Umbrío             | Shadow step | Steps next to the target and slashes, many critical hits      | Dusk        |
+| Fairy    | Voz Cautivadora         | Wave        | A growing ring that weakens foes and erases their shots       | Garden      |
+
 ### The rules
 
 - **One type:** left click and nothing else. To compensate, its move recharges 20 % faster.
@@ -190,8 +191,9 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 - **Advantages:** ×1.5 when effective and ×0.67 when not, with no immunities and no stacking with dual types. A ×2 or a ×0 in real time frustrates more than it entertains.
 
 - **Damage order:** `power × (0.6 + 0.8 × Attack / 100)`, then × type advantage, then × critical (5 % base, ×1.5, an attack may set its own chance), then the modifiers in list order (weaken, rend, later items), and only then round, with a minimum of 1. The critical roll uses the seeded `combat` channel of `core/random`.
-- **Attack data:** each attack is one file in `content/attacks/{type}.json` with power, cooldown, range, shape settings and effects. Status numbers (burn ticks, slow amount, durations) live in the effect entry of the attack. Global numbers (critical, multipliers, enemy warning) live in `balance.js`.
-- **Statuses:** burn, slow, stun, weaken and rend live in the combatant state, advance with `delta`, refresh on reapply without stacking and are cleared on defeat.
+- **Crossing the room:** Flying and Ghost creatures, the player included, move over every obstacle. Water ones cross water and Fire ones cross lava. Outer walls stop everyone. The rule is in `core/movement/movementMode.js`. A creature that ends up without its power over an obstacle, for example after a switch, is moved to the nearest free tile.
+- **Attack data:** each attack is one file in `content/attacks/{type}.json` with power, cooldown, range, shape settings and effects. Status numbers (burn ticks, slow amount, durations) live in the effect entry of the attack. `impact` (0 to 1) scales how long the target stays invulnerable after the hit, so attacks with many small hits work. `expectedHits` tells the DPS table how many hits of one use normally land. Global numbers (critical, multipliers, enemy warning) live in `balance.js`.
+- **Statuses:** burn, slow, stun, paralyze, stagger, weaken and rend live in the combatant state, advance with `delta`, refresh on reapply without stacking and are cleared on defeat.
 - **Balance check:** `npm run dps-table` prints the DPS of every attack. None may exceed the average by more than 25 %, except slow or short-range ones.
 
 Build **Ember, Water Gun and Razor Leaf** first (Ascuas, Pistola Agua and Hoja Afilada, the moves of your starters). They cover projectile, stream and fan, and the rest are variations.
@@ -218,14 +220,14 @@ A floor of 8 rooms                   A room structure: 35 × 21 tiles
 - **Fixed size:** 35 × 21 tiles of 16 px, which is 560 × 336. It fits on the 640 × 360 screen beside the 56 px team column.
 - **The four doors are always in the middle of each side, three tiles wide.** That way any room fits with any other. The code walls off the ones that are not used.
 - **The structure does not know its type.** The type only changes the tile drawing. A room of a type uses that type's environment, and its enemies are Pokémon of that type, single or dual.
-- **Map properties:** `class` (combat, start, rest, guardian or boss) and `name` (shown to the player). Spawn points are objects named `enemy`, `boss` or `exit`. Slots are rectangles named `slot`, of 3 × 3, 5 × 3 or 5 × 5 tiles. The player enters one tile inside the first used door, in the order south, west, east, north.
+- **Map properties:** `class` (combat, start, rest or boss) and `name` (shown to the player). Spawn points are objects named `enemy`, `boss` or `exit`. Slots are rectangles named `slot`, of 3 × 3, 5 × 3 or 5 × 5 tiles. The player enters one tile inside the first used door, in the order south, west, east, north.
 - **What the structure draws:** the outer walls, inner walls, door paths and the empty slots. Obstacles come from the pieces.
-- **Tile properties** in the embedded tileset `room-template`: `collides` (walls, closed doors, obstacles, water, lava and pits), `breakable` (piece 25), `anchorX`/`anchorY` (offset from each piece of a large obstacle to its top-left piece) and `baseOffset` (rows from a tree top down to its base, used for drawing order). Walkers stop at any solid tile. Attacks stop only at solid tiles in `walls` and `obstacles`, so hazards on the floor never block a shot.
+- **Tile properties** in the embedded tileset `room-template`: `collides` (walls, closed doors, obstacles, water, lava and pits), `breakable` (piece 25), `anchorX`/`anchorY` (offset from each piece of a large obstacle to its top-left piece) and `baseOffset` (rows from a tree top down to its base, used for drawing order). Walkers stop at any solid tile, except the types that can cross it. Attacks stop only at solid tiles in `walls` and `obstacles`, so hazards on the floor never block a shot.
 - **Keep two tiles free in front of each door**, so nobody hits you on arrival, and a path two tiles wide between every door and spawn point even with every slot full.
 - **Between 10 and 14 enemy spots** in combat rooms, 3 tiles or more from any door. Enemies are placed by role, never closer than 7 tiles to the player.
-- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (heals the team once per floor), _guardian_ and _boss_.
+- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (heals the team once per floor) and _boss_.
 
-**Obstacle pieces** live in `src/content/pieces/`, one file each, with a `tag` (cover, block, hazard, breakable or decoration), `rows` drawn with the legend of `src/content/roomLayout.js` and optional `mirrors` (horizontal, vertical, both). `r` is a sturdy rock (piece 24), `b` a breakable one (25), `[]` over `{}` a tree whose top can be walked behind (26, 27, 32 and 33), `d` decoration (28), `~` a hazard (29 and 30) and `#` a wall block. `core/rooms/assembly.js` fills the slots from the seed: tag weights move from cover to hazards as floors go deeper, combat and guardian rooms end with 12 % to 22 % of their floor taken, and a piece that breaks the two-tile path is removed. Decoration only fills slots left over.
+**Obstacle pieces** live in `src/content/pieces/`, one file each, with a `tag` (cover, block, hazard, breakable or decoration), `rows` drawn with the legend of `src/content/roomLayout.js` and optional `mirrors` (horizontal, vertical, both). `r` is a sturdy rock (piece 24), `b` a breakable one (25), `[]` over `{}` a tree whose top can be walked behind (26, 27, 32 and 33), `d` decoration (28), `~` a hazard (29 and 30) and `#` a wall block. `core/rooms/assembly.js` fills the slots from the seed: tag weights move from cover to hazards as floors go deeper, combat rooms end with 12 % to 22 % of their floor taken, and a piece that breaks the two-tile path is removed. Decoration only fills slots left over.
 
 For the drawing to be swappable, every tileset must have the same pieces in the same place of the image. This is the most important rule of this part.
 
@@ -257,28 +259,28 @@ The game never draws the floor tile by tile: `game/rooms/floorArt.js` bakes floo
 
 ### Environments
 
-Each type has its own environment. Seven are drawn by hand; the other eleven are color variants of one of them, generated by `npm run recolor-tilesets` from `tools/tileset-variants.json`. Each environment is a file in `src/content/environments/`, and each type points to one with the `environment` field of `src/content/types/{type}.json`. The wiki lists them in the Biomas tab.
+Each type has its own environment. Seven are drawn by hand; the other eleven are color variants of one of them, generated by `npm run recolor-tilesets` from `tools/tileset-variants.json`. Each environment is a file in `src/content/environments/`, and each type points to one with the `environment` field of `src/content/types/{type}.json`. The wiki lists them in the Biomas tab. `hazard` (water, lava or pit) says what the hazard tiles are, which decides who can cross them.
 
-| Environment | Spanish name  | Type     | Drawn from |
-| ----------- | ------------- | -------- | ---------- |
-| meadow      | Pradera       | Normal   | Hand drawn |
-| peaks       | Cumbres       | Flying   | meadow     |
-| garden      | Jardín        | Fairy    | meadow     |
-| forest      | Bosque        | Grass    | Hand drawn |
-| thicket     | Espesura      | Bug      | forest     |
-| swamp       | Ciénaga       | Poison   | forest     |
-| cave        | Cueva         | Rock     | Hand drawn |
-| canyon      | Cañón         | Ground   | cave       |
-| badlands    | Tierras rojas | Fighting | cave       |
-| coast       | Costa         | Water    | Hand drawn |
-| volcano     | Volcán        | Fire     | Hand drawn |
-| lair        | Guarida       | Dragon   | volcano    |
-| snow        | Nieve         | Ice      | Hand drawn |
-| ruins       | Ruinas        | Psychic  | Hand drawn |
-| crypt       | Cripta        | Ghost    | ruins      |
-| dusk        | Ocaso         | Dark     | ruins      |
-| powerplant  | Central       | Electric | ruins      |
-| foundry     | Fundición     | Steel    | ruins      |
+| Environment | Spanish name  | Type     | Drawn from | Hazard |
+| ----------- | ------------- | -------- | ---------- | ------ |
+| meadow      | Pradera       | Normal   | Hand drawn | water  |
+| peaks       | Cumbres       | Flying   | meadow     | water  |
+| garden      | Jardín        | Fairy    | meadow     | water  |
+| forest      | Bosque        | Grass    | Hand drawn | water  |
+| thicket     | Espesura      | Bug      | forest     | water  |
+| swamp       | Ciénaga       | Poison   | forest     | water  |
+| cave        | Cueva         | Rock     | Hand drawn | pit    |
+| canyon      | Cañón         | Ground   | cave       | pit    |
+| badlands    | Tierras rojas | Fighting | cave       | pit    |
+| coast       | Costa         | Water    | Hand drawn | water  |
+| volcano     | Volcán        | Fire     | Hand drawn | lava   |
+| lair        | Guarida       | Dragon   | volcano    | lava   |
+| snow        | Nieve         | Ice      | Hand drawn | water  |
+| ruins       | Ruinas        | Psychic  | Hand drawn | water  |
+| crypt       | Cripta        | Ghost    | ruins      | pit    |
+| dusk        | Ocaso         | Dark     | ruins      | pit    |
+| powerplant  | Central       | Electric | ruins      | pit    |
+| foundry     | Fundición     | Steel    | ruins      | pit    |
 
 ### How a floor is generated
 
@@ -297,27 +299,28 @@ Then every combat room gets a template and a type. Types are drawn from a bag: a
 
 The **cap** limits each enemy's average and the **budget** limits the sum of averages in a room. The game adds enemies, preferring those close to the cap, until the budget is spent. Every floor is one file in `src/content/floors/`; no code assumes how many there are.
 
-| Floor | Rooms | Average cap | Budget | Attack cap | Environment | Finale | Boss health × | Boss wait × |
-| ----- | ----- | ----------- | ------ | ---------- | ----------- | ------ | ------------- | ----------- |
-| 1     | 8     | 30          | 80     | 35         | meadow      | Guardian | – | – |
-| 2     | 8     | 35          | 105    | 43         | forest      | Boss   | 1.0  | 1.0  |
-| 3     | 9     | 40          | 140    | 52         | coast       | Guardian | – | – |
-| 4     | 9     | 45          | 170    | 62         | cave        | Boss   | 1.25 | 0.93 |
-| 5     | 10    | 50          | 205    | 72         | snow        | Guardian | – | – |
-| 6     | 10    | 55          | 240    | 83         | volcano     | Boss   | 1.5  | 0.86 |
-| 7     | 11    | 60          | 275    | 95         | swamp       | Guardian | – | – |
-| 8     | 11    | 65          | 310    | 100        | ruins       | Copy boss | 1.75 | 0.8 |
-| 9     | 12    | 70          | 345    | 100        | crypt       | Guardian | – | – |
-| 10    | 12    | No cap      | 385    | 100        | lair        | Final boss | 2.0 | 0.74 |
+| Floor | Rooms | Average cap | Budget | Attack cap | Environment | Boss health × | Boss wait × | Boss damage × |
+| ----- | ----- | ----------- | ------ | ---------- | ----------- | ------------- | ----------- | ------------- |
+| 1 | 8 | 30 | 74 | 35 | meadow | 0.4 | 1.2 | 0.55 |
+| 2 | 8 | 35 | 96 | 43 | forest | 0.55 | 1.1 | 0.65 |
+| 3 | 9 | 40 | 126 | 52 | coast | 0.7 | 1.0 | 0.72 |
+| 4 | 9 | 45 | 150 | 62 | cave | 0.82 | 0.95 | 0.8 |
+| 5 | 10 | 50 | 180 | 72 | snow | 0.95 | 0.9 | 0.85 |
+| 6 | 10 | 55 | 212 | 83 | volcano | 1.1 | 0.86 | 0.9 |
+| 7 | 11 | 60 | 246 | 95 | swamp | 1.25 | 0.83 | 0.95 |
+| 8 | 11 | 65 | 282 | 100 | ruins | 1.4 | 0.8 | 1 |
+| 9 | 12 | 70 | 318 | 100 | crypt | 1.55 | 0.77 | 1.05 |
+| 10 | 12 | No cap | 356 | 100 | lair | 1.15 | 0.74 | 1.1 |
+| 10, Arceus | – | – | – | – | – | 1.7 | 0.7 | 1.15 |
 
 - **Room rules:** 3 to 12 enemies, at most 8 alive at once: bigger rooms come in waves. Leftover budget gives one enemy more health (gold outline) instead of being wasted.
 - **Roles:** chaser, shooter, tank or support (`core/combat/roles.js`). From floor 3 every wave mixes at least two; a type without variety borrows a guest of another type.
 - **Rhythm:** quiet, normal and intense rooms at 80 %, 100 % and 125 % of the budget, picked from the seed. Two intense rooms are never neighbors.
 - **Fairness:** the attack cap keeps enemy damage growth under 8 % per floor (checked at startup) and no hit takes more than 35 % of a full health bar.
-- **Recovery:** rest room 50 %, guardian 20 %, boss 30 %, a room cleared without being hit 5 %.
+- **Recovery:** rest room 50 %, boss 30 %, a room cleared without being hit 5 %.
 - **Allies:** 12 % per combat room, plus 4 points for each room without one, back to 12 % when one appears. The streak carries over between floors. One guaranteed ally per boss.
 
-Of the 90 usable legendaries, 57 can be bosses on floors 2, 4 and 6 (stat sum 534 to 659), the five Normal ones on floor 8 (the copy pattern) and 21 on floor 10 (660 or more). Floors 2, 4 and 6 take the first three of a seeded shuffle, weakest first, so they never repeat. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.
+Of the 90 usable legendaries, 57 can be bosses on floors 1 to 7 and 9 (stat sum 534 to 659), four Normal ones on floor 8 (the copy pattern) and 22 on floor 10 (660 or more), where Arceus is always the last fight. The eight floors that share a pool take the first eight of a seeded shuffle, weakest first, so they never repeat. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.
 
 "Types available" counts the types that have at least three non-legendary Pokémon under the cap, so rooms do not repeat too much.
 
@@ -333,38 +336,59 @@ Of the 90 usable legendaries, 57 can be bosses on floors 2, 4 and 6 (stat sum 53
 
 ### Bosses
 
-With 90 usable legendaries you will not program 90 fights. Each **type** has one boss pattern with two phases, and each boss also uses a big, telegraphed version of its type's move. A dual-type boss uses both patterns and both moves. The patterns are data (`src/content/bossPatterns/{type}.json`) built from ten **formations** in `core/combat/boss/formations`: the formation decides where and when, the data decides numbers, color and effect.
+With 90 usable legendaries you will not program 90 fights. Each **type** has a set of four boss patterns, three from the start and a fourth that only appears in phase 2, and each boss also uses a big version of its type's move. A dual-type boss uses both sets and both moves. The patterns are data (`src/content/bossPatterns/{type}.json`) built from 21 **formations** in `core/combat/boss/formations`: the formation decides where and when, the data decides numbers, color and effect.
 
-- Boss health is a normal enemy's × 15 times the floor's multiplier, and its waits shrink with the floor's wait multiplier. Boss damage has its own multiplier, with no floor bonus: later legendaries already hit harder.
+- **Every floor ends in a legendary.** Floor 10 has two fights in the same room, one after the other: a random legendary and then Arceus (`finalBoss` in the floor file). The exit only opens after the last one.
+- Boss health is a normal enemy's × 15 times the floor's multiplier, and its waits shrink with the floor's wait multiplier. Boss damage uses the floor's `boss.damageMultiplier` and never takes more than 35 % of a full health bar.
 - Every pattern attack marks the floor at least 500 ms before it hits with a soft fill and no outline, and the marked area is exactly the damaged area. Moves, from bosses and enemies alike, show only the charge animation. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
+- Some areas **linger**: lava, ice tracks, acid and puddles stay on the floor for a few seconds and hurt or slow whoever steps on them.
 - At half health: 1 s pause, attacks cleared, the boss can't be hurt, a red tint and an aura. Then phase 2.
-- The boss never repeats the same attack three times in a row.
-- Slow works at half strength on bosses (movement and wait between attacks). Stun and push don't work.
+- The boss never uses the same attack twice in a row, except Normal, which only copies.
+- Slow works at half strength on bosses (movement and wait between attacks). Stun, paralysis, stagger and push don't work.
 - Every 10 s the boss summons a wild Pokémon of the floor (one of its type if possible), up to three alive. They flee when the boss falls.
-- Entrance: letterbox bars, the boss in silhouette, then a banner in its type color with a shake. Doors that lead to a boss or guardian glow red until it falls.
+- Entrance: letterbox bars, the boss in silhouette, then a banner in its type color with a shake. Doors that lead to a boss glow red until it falls.
 - On victory: slow motion with bursts, a victory banner, the team heals 30 %, one guaranteed ally with the usual rarity roll, and the exit hole opens with a pulsing glow. After the last floor, the win screen. If the team falls, slow motion and a defeat banner first.
-- **Guardians** close odd floors: a strong creature of the floor with × 6 health, its own attacks, an area attack and two helpers, with a short intro and a health bar. Beating it heals 20 %.
 
-| Type | Pattern | Formation | Phase 1 | Phase 2 |
-| -------- | ------------ | ------- | ----------------------------------------- | ------------------------------------------- |
-| Ice | Granizo | scatter | Random circles, slow | More, and they leave harmful ice |
-| Rock | Avalancha | scatter | One rock on you, others around | More and bigger |
-| Grass | Bosque | scatter | Checkerboard, the boss heals | The board flips four times |
-| Poison | Lodo tóxico | scatter | Pools that keep hurting | More pools, they last longer |
-| Electric | Trueno | bands | Vertical columns with gaps | Columns slide five times |
-| Flying | Vendaval | bands | Rows that push | Rows and columns alternate |
-| Water | Surf | bands | Wide moving waves that push | More, wider, faster |
-| Steel | Cruz férrea | spokes | A cross of beams | The cross turns 45° each hit |
-| Ground | Fisura | spokes | Six cracks, slow | Eight cracks that turn |
-| Fighting | Embestida | dash | A marked charge and an impact | Three charges |
-| Fire | Onda ígnea | ring | A ring with one opening, burn | Two rings, openings apart |
-| Fairy | Fuerza lunar | scatter | Petals around the boss, one missing | More petals, turning |
-| Dragon | Furia dragón | cone | Three cones, one at you | Four longer cones, three times |
-| Dark | Golpe bajo | ambush | Marked teleport beside you, then a slash | Twice |
-| Psychic | Psicoespiral | spiral | Marked teleport, spiral of shots | Two spirals and bursting zones |
-| Ghost | Pesadilla | trail | Shadows fall where you stand | More and faster |
-| Bug | Enjambre | volley | Fans of shots with one gap, the boss heals | Four wider fans |
-| Normal | Copia | copy | Copies your leader's main move and follows your switches | Changes type every 5 s and uses that pattern |
+| Type | Pattern 1 | Pattern 2 | Pattern 3 | Phase 2 only |
+| ---- | --------- | --------- | --------- | ------------ |
+| Normal | Copia (copy) | – | – | – |
+| Fighting | Embestida (dash) | Puño rebote (ricochet) | Salto sísmico (leap) | Tajo cruzado (slashes) |
+| Flying | Vendaval (bands) | Picados (slashes) | Tornados (roamers) | Lluvia de plumas (curtain) |
+| Poison | Charcos de lodo (scatter) | Ríos de ácido (creep) | Lluvia corrosiva (trail) | Nube asfixiante (implosion) |
+| Ground | Fisura (spokes) | Grietas en cadena (creep) | Excavar (leap) | Seísmo (ring) |
+| Rock | Pedrisco (scatter) | Avalancha (march) | Rocas rodantes (curtain) | Derrumbe total (implosion) |
+| Bug | Enjambre (volley) | Redes de seda (roamers) | Aguijonazo (ambush) | Capullo (cocoon) |
+| Ghost | Sombras (trail) | Falsos clones (clones) | Manos del más allá (creep) | Acecho (ambush) |
+| Steel | Cruz férrea (spokes) | Cuchillas giratorias (spokes) | Prensa (march) | Batería de cañones (curtain) |
+| Fire | Onda ígnea (ring) | Charcos de lava (scatter) | Lluvia de meteoros (trail) | Embestida ardiente (dash) |
+| Water | Surf (bands) | Tsunami (march) | Géiseres (scatter) | Remolino (orbit) |
+| Grass | Tablero de raíces (scatter) | Raíces rastreras (creep) | Vendaval de hojas (volley) | Jaula de espinas (implosion) |
+| Electric | Trueno (bands) | Malla eléctrica (bands) | Dinamo (spokes) | Bolas de tormenta (roamers) |
+| Psychic | Psicoespiral (spiral) | Halos mentales (ring) | Espejo (scatter) | Satélites (orbit) |
+| Ice | Granizo (scatter) | Pistas heladas (spokes) | Corona de carámbanos (volley) | Ventisca (curtain) |
+| Dragon | Furia dragón (cone) | Aliento giratorio (cone) | Cometa draco (scatter) | Vuelo rasante (slashes) |
+| Dark | Emboscada (ambush) | Garras nocturnas (slashes) | La noche se cierra (march) | Lluvia de dagas (volley) |
+| Fairy | Corona de pétalos (scatter) | Lunas crecientes (ring) | Polvo de estrellas (spiral) | Abrazo de pétalos (implosion) |
+
+| Formation | What it does |
+| --------- | ------------ |
+| scatter | Circles around you, around the boss, on a grid or mirrored |
+| bands | Rows, columns or a grid of stripes that move |
+| spokes | Beams from the boss, still, turning or sweeping |
+| cone | Breaths, aimed or sweeping in a circle |
+| ring | Growing rings with an opening |
+| dash, ricochet, slashes, leap | The boss itself moves: a charge, a charge that bounces off the walls, passes across the room, a jump with a shockwave |
+| ambush | Marked teleport beside you, then a slash |
+| trail | Hits that fall where you stand |
+| creep | Circles that roll outward from the boss in lines |
+| march | A front that advances across the room, from one side or both |
+| implosion | Rings that close on you and then the center |
+| volley, spiral, curtain | Shots in fans, in a spiral, or as a wall with a gap |
+| orbit, roamers | Balls that circle the boss, balls that wander or chase you |
+| clones | False copies that also attack and vanish with one hit |
+| cocoon | The boss hides in a shell. Break it and it takes extra damage; fail and it heals |
+
+Normal has one entry, `copy`: in phase 1 it copies your leader's main move and follows your switches, and in phase 2 it changes type every 5 s and uses that type's patterns.
 
 Which legendaries can be bosses on each floor comes from their stat sum (table above). Each boss is one file in `src/content/bosses`, generated by `npm run make-bosses`, with its floors and optional per-phase overrides of wait and speed.
 
@@ -427,7 +451,7 @@ The third-party ones do not come with the pieces in the same order. You will hav
 src/content/sprites/
   0001.json          the manifest: offsets, frame sizes, durations
 src/content/rooms/
-  clearing.json  pillars.json  start.json  rest.json  guardian.json  boss.json ...
+  clearing.json  pillars.json  start.json  rest.json  boss.json ...
 src/content/pieces/
   rock-cluster.json  pond-small.json  grove.json ...   obstacle pieces
 src/content/environments/
@@ -552,7 +576,7 @@ src/
   game/
     scenes/     Boot  Menu  Wiki  Dungeon  Hud  Account  GameOver
     actors/     Actor.js  behaviors/
-    attacks/    projectile  stream  cone  melee  area  beam
+    attacks/    projectile  stream  lob  dash  fissure  shadowStep  wave  beam
     rooms/      roomLoader.js  doors.js  terrain.js  navigator.js
   platform/
     storage.js  cloud.js  sync.js  input.js  audio.js
@@ -819,7 +843,7 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 2. Define the advantage table as data. **Key check:** effective gives ×1.5, resisted ×0.67, never an immunity, and a dual type never stacks.
 3. Program the `projectile` and `stream` shapes, and with them Ember, Water Gun and Razor Leaf.
 4. Create the combat announcements (shoot, hit, take damage, defeat, room cleared) and connect the first effect, burn.
-5. Add the other four shapes: `cone`, `melee`, `area` and `beam`.
+5. Add the other shapes: `lob`, `dash`, `fissure`, `shadowStep`, `wave` and `beam`.
 6. Complete the 18 attacks in `content/attacks`, one per type. From here almost everything is data.
 7. Assign the second type to the right click.
 8. Make enemies attack with the same system, with a visual warning before shooting.
@@ -943,7 +967,7 @@ Rules: text contrast of at least 4.5 to 1, color is never the only signal, no ch
 1. The canvas fills the whole window (`Phaser.Scale.RESIZE`). Each scene's camera zooms its layout (640 × 360 for `Dungeon` and `Hud`, 480 × 270 for menus) by the largest factor that fits, whole or not, and centers it; the strip left over shows the scene's background (`game/ui/viewport.js`).
 2. Team column on the left, 56 px wide. The room takes the rest: 35 × 21 tiles of 16 px, centered. Minimap and floor number float over the top right corner of the room and fade when a creature is under them.
 3. Room structures of 35 × 21 with three-tile doors centered on each side, 10 to 14 spawn points and 6 to 9 empty slots of 3 × 3, 5 × 3 or 5 × 5 tiles (see [How a room is designed](#how-a-room-is-designed)).
-4. 12 combat structures plus start, rest, guardian and boss.
+4. 12 combat structures plus start, rest and boss.
 5. At least 30 obstacle pieces of 3 × 3, 5 × 3 and 5 × 5, tagged cover, block, hazard, breakable or decoration. Mirrored variants count.
 6. `core/rooms/assembly.js` fills the slots from the seed, the floor and the room. Early floors get more cover, later floors more hazards and less free space. Obstacles cover 12 % to 22 % of the floor, and a path two tiles wide always joins every door and spawn point: a piece that breaks it is removed. **Key check:** the same seed builds the same room, and no seed breaks the path.
 7. Enemies are placed by role: ranged ones far away and near cover, melee ones in the middle, none closer than 7 tiles to the player. They wait a moment before their first attack.
@@ -963,7 +987,7 @@ Rules: core never imports Phaser or content, a new structure, piece or environme
 2. 3 to 12 enemies per room, 8 alive at most, waves, leftover budget as a reinforced enemy.
 3. Combat roles; mixed waves from floor 3.
 4. Quiet, normal and intense rooms; never two intense neighbors.
-5. Guardians on odd floors; 6. bosses on even floors (three seeded, copy boss, final boss); 7. scatter and cone patterns scaled to the bigger room.
+5. A legendary at the end of every floor (guardians on odd floors were removed later); 6. a copy boss on floor 8 and Arceus as the final boss; 7. scatter and cone patterns scaled to the bigger room.
 8. Attack cap per floor and 35 % hit cap; 9. recovery; 10. ally luck protection.
 11. `FloorIntro` scene between floors: floor, environment, team and what the floor brings.
 12. Save version 3: collection and stats kept; an unfinished five-floor run is recorded as abandoned and explained in the menu.

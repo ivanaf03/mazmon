@@ -2,5 +2,6 @@
   "id": "snow",
   "name": "Nieve",
   "tileset": "tilesets/snow.png",
-  "music": "cold"
+  "music": "cold",
+  "hazard": "water"
 }

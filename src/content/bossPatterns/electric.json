@@ -1,31 +1,108 @@
 {
   "type": "electric",
-  "name": "Trueno",
-  "formation": "bands",
-  "power": 13,
-  "effects": [],
-  "description": {
-    "first": "Columnas de rayos verticales con huecos entre ellas.",
-    "second": "Las columnas se desplazan de lado cinco veces seguidas."
-  },
-  "phases": {
-    "first": {
-      "waves": 2,
-      "intervalMs": 1200,
-      "warnMs": 850,
-      "orientation": "vertical",
-      "width": 26,
-      "period": 76,
-      "shift": 0
+  "name": "Tormenta",
+  "patterns": [
+    {
+      "id": "columns",
+      "name": "Trueno",
+      "description": "Columnas de rayos que se desplazan de lado.",
+      "formation": "bands",
+      "power": 13,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 4,
+          "intervalMs": 750,
+          "warnMs": 750,
+          "orientation": "vertical",
+          "width": 26,
+          "period": 76,
+          "shift": 26
+        },
+        "second": {
+          "waves": 7,
+          "intervalMs": 520,
+          "warnMs": 550,
+          "orientation": "vertical",
+          "width": 28,
+          "period": 74,
+          "shift": 28
+        }
+      }
     },
-    "second": {
-      "waves": 5,
-      "intervalMs": 650,
-      "warnMs": 600,
-      "orientation": "vertical",
-      "width": 26,
-      "period": 76,
-      "shift": 24
+    {
+      "id": "grid",
+      "name": "Malla eléctrica",
+      "description": "Una malla de rayos cubre la sala: métete en un cuadro libre.",
+      "formation": "bands",
+      "power": 13,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1100,
+          "warnMs": 850,
+          "orientation": "grid",
+          "width": 20,
+          "period": 72,
+          "shift": 0
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 750,
+          "warnMs": 650,
+          "orientation": "grid",
+          "width": 22,
+          "period": 70,
+          "shift": 0
+        }
+      }
+    },
+    {
+      "id": "dynamo",
+      "name": "Dinamo",
+      "description": "Rayos que giran sin parar alrededor del jefe. Gira con ellos.",
+      "formation": "spokes",
+      "power": 12,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 14,
+          "intervalMs": 220,
+          "warnMs": 750,
+          "count": 3,
+          "width": 14,
+          "turnDegrees": 11
+        },
+        "second": {
+          "waves": 22,
+          "intervalMs": 170,
+          "warnMs": 650,
+          "count": 4,
+          "width": 14,
+          "turnDegrees": 11
+        }
+      }
+    },
+    {
+      "id": "orbs",
+      "name": "Bolas de tormenta",
+      "description": "Bolas de tormenta que te persiguen. No dejes que te rodeen.",
+      "formation": "roamers",
+      "power": 12,
+      "effects": [],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 20,
+          "intervalMs": 260,
+          "warnMs": 550,
+          "count": 3,
+          "radius": 24,
+          "stride": 25,
+          "homes": true
+        }
+      }
     }
-  }
+  ]
 }

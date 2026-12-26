@@ -1,5 +1,5 @@
 import { addStatus, healCombatant } from '../../core/combat/combatant.js';
-import { distanceBetween } from '../../core/combat/geometry.js';
+import { chainPath } from '../../core/combat/effects/chainPath.js';
 import { drawBeam } from '../attacks/drawing.js';
 import { FEEDBACK_COLORS } from '../ui/theme.js';
 
@@ -10,17 +10,15 @@ function livingFighter(fighters, id) {
   return fighter?.alive ? fighter : null;
 }
 
-function chainTargets(fighters, outcome) {
+function chainHops(fighters, outcome) {
   const attacker = fighters.get(outcome.attackerId);
   const from = fighters.get(outcome.fromId);
-  return fighters
-    .foesOf(attacker)
-    .filter((foe) => foe !== from && foe.alive)
-    .map((foe) => ({ foe, distance: distanceBetween(from.actor, foe.actor) }))
-    .filter(({ distance }) => distance <= outcome.radius)
-    .sort((first, second) => first.distance - second.distance)
-    .slice(0, outcome.targets)
-    .map(({ foe }) => foe);
+  const foeByActor = new Map(fighters.foesOf(attacker).map((foe) => [foe.actor, foe]));
+  const others = [...foeByActor.keys()].filter((actor) => actor !== from.actor);
+  return chainPath(from.actor, others, outcome).map((hop) => ({
+    ...hop,
+    foe: foeByActor.get(hop.to),
+  }));
 }
 
 export function createOutcomeHandlers(context) {
@@ -28,14 +26,30 @@ export function createOutcomeHandlers(context) {
 
   function zap(from, to, attack) {
     const style = { color: colorOf(attack.type), alpha: 1, width: ZAP_WIDTH };
-    flashes.show((graphics) => drawBeam(graphics, from.actor, to.actor, style), visuals.flashMs);
+    const [start, end] = [from, to].map(({ x, y }) => ({ x, y }));
+    flashes.show((graphics) => drawBeam(graphics, start, end, style), visuals.flashMs);
+  }
+
+  function adaptedEffect(target, effect) {
+    return target.adaptStatus ? target.adaptStatus(effect) : effect;
   }
 
   return {
+    stagger({ targetId, effect }) {
+      const target = livingFighter(fighters, targetId);
+      if (!target || !adaptedEffect(target, effect)) return;
+      const earliest = now() + effect.delayMs;
+      target.warning = null;
+      target.slots.forEach((slot) => {
+        slot.readyAt = Math.max(slot.readyAt, earliest);
+      });
+      effects.status(target.actor, FEEDBACK_COLORS.stagger);
+    },
     applyStatus({ targetId, effect }) {
       const target = livingFighter(fighters, targetId);
-      const adapted = target?.adaptStatus ? target.adaptStatus(effect) : effect;
-      if (!target || !adapted) return;
+      if (!target) return;
+      const adapted = adaptedEffect(target, effect);
+      if (!adapted) return;
       target.combatant = addStatus(target.combatant, adapted);
       const color = FEEDBACK_COLORS.statuses[adapted.id];
       if (color !== undefined) effects.status(target.actor, color);
@@ -52,10 +66,9 @@ export function createOutcomeHandlers(context) {
     },
     chain(outcome) {
       const attacker = fighters.get(outcome.attackerId);
-      const from = fighters.get(outcome.fromId);
-      for (const target of chainTargets(fighters, outcome)) {
-        zap(from, target, outcome.attack);
-        combat.hurt(attacker, target, outcome.amount);
+      for (const { from, to, foe } of chainHops(fighters, outcome)) {
+        zap(from, to, outcome.attack);
+        combat.hurt(attacker, foe, outcome.amount);
       }
     },
   };

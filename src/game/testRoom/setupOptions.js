@@ -33,10 +33,7 @@ export function setupChoices(pokedex) {
         .map((boss) => boss.pokemonId)
         .sort((first, second) => first - second),
     ],
-    floorIds: pokedex
-      .allFloors()
-      .filter((floor) => floor.boss)
-      .map((floor) => floor.id),
+    floorIds: pokedex.allFloors().map((floor) => floor.id),
   };
 }
 

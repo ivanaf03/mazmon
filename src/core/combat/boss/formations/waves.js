@@ -3,6 +3,7 @@ import { distanceBetween } from '../../geometry.js';
 
 export const SAFE_MARGIN = 4;
 export const SHOT_SPEED_LIMIT = 1.5;
+export const FOLLOW_RATIO = 0.8;
 
 export const STEP_KINDS = Object.freeze({
   strike: 'strike',
@@ -11,6 +12,8 @@ export const STEP_KINDS = Object.freeze({
   teleport: 'teleport',
   dash: 'dash',
   move: 'move',
+  clones: 'clones',
+  cocoon: 'cocoon',
 });
 
 export function waveSteps({ waves, intervalMs }, build) {
@@ -18,6 +21,10 @@ export function waveSteps({ waves, intervalMs }, build) {
     atMs: wave * intervalMs,
     build: (live) => build(live, wave),
   }));
+}
+
+export function inOrder(steps) {
+  return [...steps].sort((first, second) => first.atMs - second.atMs);
 }
 
 export function lastWaveEnd({ waves, intervalMs, warnMs }) {

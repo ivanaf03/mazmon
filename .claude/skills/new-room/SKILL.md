@@ -14,18 +14,18 @@ Design reference: `docs/guide.md`, "Rooms, floors and bosses". The tile pieces a
 - 35 x 21 tiles of 16 px. Outer walls: two rows on top, one on each other side.
 - Layers in this order: `floor`, `walls`, `obstacles` and the object layer `spawns`.
 - Tileset embedded with the name `room-template`. Layers as CSV, no compression. Phaser does not load external `.tsx` files.
-- Map properties: `class` (combat, start, rest, guardian or boss) and `name`, the Spanish name shown to the player.
+- Map properties: `class` (combat, start, rest or boss) and `name`, the Spanish name shown to the player.
 - Tile properties: `collides` on walls, closed doors, piece 24, 25, 32, 33 and hazards (29, 30); `breakable` on 25; `anchorX` and `anchorY` on 27, 32 and 33, pointing to 26; `baseOffset: 1` on 26 and 27, the tree top that creatures walk behind. Open doors never collide.
 - The structure draws walls, inner walls and door paths (pieces 4 and 5) only. The `obstacles` layer stays empty: pieces fill it.
 - Slots: rectangle objects named `slot` of 3 x 3, 5 x 3 or 5 x 5 tiles, 6 to 9 per structure.
-- Spawn points: point objects named `enemy` (10 to 14 in combat rooms, 3 tiles or more from any door), `boss` and `exit` (boss and guardian rooms).
+- Spawn points: point objects named `enemy` (10 to 14 in combat rooms, 3 tiles or more from any door), `boss` and `exit` (boss rooms).
 - The room never mentions a Pokémon type. The type only changes the tileset image.
 
 ## Piece format
 
 - One file per piece in `src/content/pieces/{id}.json`: `tag` (cover, block, hazard, breakable or decoration), `rows` (strings of the same length, 3 x 3, 5 x 3 or 5 x 5) and optional `mirrors` (`horizontal`, `vertical`, `both`). Mirrors that look the same as the base are skipped.
 - Legend: `.` empty, `r` sturdy rock, `b` breakable, `[` `]` over `{` `}` a tree (always the whole 2 x 2), `d` decoration, `~` hazard, `#` wall block (tiled automatically).
-- Cover pieces protect, block pieces never break, hazard pieces stop walkers but not shots, breakable pieces open up, decoration only fills slots that are left over.
+- Cover pieces protect, block pieces never break, hazard pieces stop walkers but not shots (Water crosses water, Fire crosses lava, Flying and Ghost cross everything but outer walls), breakable pieces open up, decoration only fills slots that are left over.
 
 ## Design
 
@@ -34,7 +34,7 @@ Design reference: `docs/guide.md`, "Rooms, floors and bosses". The tile pieces a
 - Slots never cover a path, a spawn point or an inner wall.
 - With every slot completely full, a path two tiles wide still joins every door and spawn point. The assembler relies on it.
 - All floor area is reachable from every door, with no closed corners.
-- Combat and guardian structures need enough slot space for 12 % to 22 % of the floor.
+- Combat structures need enough slot space for 12 % to 22 % of the floor.
 
 ## Steps
 

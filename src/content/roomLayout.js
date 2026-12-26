@@ -14,7 +14,7 @@ export const roomLayout = {
   breakableLayer: 'obstacles',
   spawnNames: { enemy: 'enemy', boss: 'boss', exit: 'exit' },
   slotName: 'slot',
-  roomClasses: ['combat', 'start', 'rest', 'guardian', 'boss'],
+  roomClasses: ['combat', 'start', 'rest', 'boss'],
   combatClass: 'combat',
   enemySpawns: { min: 10, max: 14 },
   slots: {

@@ -59,6 +59,7 @@ export function readTemplate(map, layout) {
       attackLayers: layout.attackLayers,
       outerLayer: layout.outerLayer,
       breakableLayer: layout.breakableLayer,
+      interior: layout.interior,
     },
   };
 }

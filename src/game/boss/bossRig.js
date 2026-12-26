@@ -1,0 +1,69 @@
+import { createBossBar } from '../ui/bossBar.js';
+import { createBossMotion } from './bossMotion.js';
+import { createCocoon } from './cocoon.js';
+import { createDecoys } from './decoys.js';
+import { createPhaseVisuals } from './phaseVisuals.js';
+import { createPlanRunner } from './planRunner.js';
+import { createTelegraphs } from './telegraphs.js';
+import { createBossZones } from './zones.js';
+
+export function createBossRig(scene, context) {
+  const { boss, pokemon, fighters, combat, attacks, balance, terrain, colorOf, effects } = context;
+  const rules = balance.boss;
+  const { hurtRadius } = balance.actor;
+  const foes = () => fighters.foesOf(boss);
+  const telegraphs = createTelegraphs(scene, {
+    visuals: rules.visuals,
+    lineWidth: balance.attackVisuals.lineWidth,
+    hurtRadius,
+  });
+  const zones = createBossZones({
+    telegraphs,
+    combat,
+    boss,
+    foes,
+    hurtRadius,
+    damageMultiplier: context.damageMultiplier,
+  });
+  const cocoon = createCocoon(scene, { boss, combat, effects, rules: rules.cocoon });
+  const bar = createBossBar(scene, { name: pokemon.name, markRatio: rules.phaseThreshold });
+  const visuals = createPhaseVisuals(scene, { boss, visuals: rules.visuals });
+  const runner = createPlanRunner({
+    telegraphs,
+    attacks,
+    combat,
+    boss,
+    foes,
+    hurtRadius,
+    zones,
+    cocoon,
+    motion: createBossMotion({ boss, terrain, now: context.now }),
+    decoys: createDecoys(scene, context),
+    colorOf,
+    now: context.now,
+    live: context.live,
+  });
+
+  function clear() {
+    runner.cancel();
+    zones.clear();
+    telegraphs.clear();
+    attacks.clearFrom(boss);
+  }
+
+  return {
+    runner,
+    bar,
+    visuals,
+    hazards: zones.areas,
+    updateMarks: telegraphs.update,
+    clearMarks: telegraphs.clear,
+    clear,
+    destroy() {
+      clear();
+      cocoon.destroy();
+      bar.destroy();
+      visuals.destroy();
+    },
+  };
+}

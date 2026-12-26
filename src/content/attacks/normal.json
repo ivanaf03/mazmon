@@ -4,8 +4,11 @@
   "type": "normal",
   "shape": "projectile",
   "power": 9,
-  "cooldownMs": 300,
+  "cooldownMs": 400,
   "range": 240,
   "obstacles": "block",
-  "settings": { "speed": 265, "radius": 3, "homingTurnRate": 1.5 }
+  "settings": {
+    "speed": 265,
+    "radius": 3
+  }
 }

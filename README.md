@@ -1,6 +1,6 @@
 # Mazmon
 
-A room-based roguelite in the style of _The Binding of Isaac_, built with JavaScript, Phaser 4 and Vite. You enter a room, the doors close, you defeat everyone and choose where to go next. You start with one Pokémon, recruit more by rarity, and go down ten floors that end with a guardian or a legendary boss. Everything you recruit stays in your collection forever, and repeated allies drop coins for the capsule machine.
+A room-based roguelite in the style of _The Binding of Isaac_, built with JavaScript, Phaser 4 and Vite. You enter a room, the doors close, you defeat everyone and choose where to go next. You start with one Pokémon, recruit more by rarity, and go down ten floors that each end with a legendary boss. Everything you recruit stays in your collection forever, and repeated allies drop coins for the capsule machine.
 
 **Version: Beta 1.0.**
 
@@ -24,7 +24,7 @@ It is a personal fan project, shared only with friends. Pokémon belongs to Nint
 - **Decisions:** every design choice, already closed, and what each one implies.
 - **Stats and rarity:** how six stats become three ratings, how rarity and recruiting odds work.
 - **Types and moves:** 18 moves built from six attack shapes.
-- **Rooms, floors and bosses:** Tiled structures filled with seeded obstacle pieces, ten procedural floors, guardians, bosses and difficulty rules.
+- **Rooms, floors and bosses:** Tiled structures filled with seeded obstacle pieces, ten procedural floors, bosses and difficulty rules.
 - **Sprites, accounts and deployment:** PMD SpriteCollab, optional Google sign-in with Supabase, and Vercel.
 - **Step by step:** 14 phases, each ending in something you can play or test.
 

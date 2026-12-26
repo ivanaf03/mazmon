@@ -1,30 +1,22 @@
 import { pointAwayFrom, randomAngle } from '../arena.js';
 import { teleportStep } from './ambush.js';
+import { radialAngles, shotsStep } from './radial.js';
 import { randomCircles, randomEscapeDistance } from './scatter.js';
-import { SHOT_SPEED_LIMIT, STEP_KINDS, degreesToRadians, strikeStep } from './waves.js';
+import { SHOT_SPEED_LIMIT, strikeStep } from './waves.js';
 
-const FULL_TURN = Math.PI * 2;
 const SETTLE_MS = 400;
-
-function volleyAngles({ arms, turnDegrees }, { baseAngle, volley }) {
-  const turn = degreesToRadians(turnDegrees);
-  return Array.from(
-    { length: arms },
-    (unused, arm) => baseAngle + volley * turn + (FULL_TURN * arm) / arms,
-  );
-}
 
 function volleySteps(settings, { start, memory }) {
   return Array.from({ length: settings.volleys }, (unused, volley) => ({
     atMs: start + volley * settings.volleyGapMs,
-    build: () => ({
-      kind: STEP_KINDS.shots,
-      warnMs: settings.warnMs,
-      origin: memory.destination,
-      angles: volleyAngles(settings, { baseAngle: memory.baseAngle, volley }),
-      shot: settings.shot,
-      passesObstacles: false,
-    }),
+    build: () =>
+      shotsStep(
+        settings,
+        radialAngles(settings, { baseAngle: memory.baseAngle, volley }).map((angle) => ({
+          origin: memory.destination,
+          angle,
+        })),
+      ),
   }));
 }
 

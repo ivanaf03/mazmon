@@ -2,13 +2,19 @@
   "id": 10,
   "rooms": 12,
   "enemyCap": null,
-  "budget": 385,
+  "budget": 356,
   "damageCap": 100,
   "environment": "lair",
-  "finale": "boss",
   "boss": {
-    "healthMultiplier": 2.0,
-    "waitMultiplier": 0.74
+    "healthMultiplier": 1.15,
+    "waitMultiplier": 0.74,
+    "damageMultiplier": 1.1
+  },
+  "finalBoss": {
+    "pokemonId": 493,
+    "healthMultiplier": 1.7,
+    "waitMultiplier": 0.7,
+    "damageMultiplier": 1.15
   },
   "news": ["finalBoss", "noCap"]
 }

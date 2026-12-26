@@ -1,31 +1,111 @@
 {
   "type": "fighting",
-  "name": "Embestida",
-  "formation": "dash",
-  "power": 16,
-  "effects": [],
-  "description": {
-    "first": "Marca un carril hacia ti, carga por él y golpea al final.",
-    "second": "Tres cargas seguidas, cada una apuntando a donde estés."
-  },
-  "phases": {
-    "first": {
-      "waves": 1,
-      "intervalMs": 1000,
-      "warnMs": 850,
-      "width": 28,
-      "impactRadius": 34,
-      "maxLength": 260,
-      "dashMs": 220
+  "name": "Campeón",
+  "patterns": [
+    {
+      "id": "charge",
+      "name": "Embestida",
+      "description": "Encadena cargas hacia donde estés en cada momento.",
+      "formation": "dash",
+      "power": 15,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 900,
+          "warnMs": 650,
+          "width": 30,
+          "impactRadius": 36,
+          "maxLength": 280,
+          "dashMs": 200
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 720,
+          "warnMs": 540,
+          "width": 30,
+          "impactRadius": 38,
+          "maxLength": 320,
+          "dashMs": 160
+        }
+      }
     },
-    "second": {
-      "waves": 3,
-      "intervalMs": 900,
-      "warnMs": 650,
-      "width": 28,
-      "impactRadius": 36,
-      "maxLength": 260,
-      "dashMs": 200
+    {
+      "id": "ricochet",
+      "name": "Puño rebote",
+      "description": "Carga y rebota en las paredes. Las marcas enseñan todo el recorrido.",
+      "formation": "ricochet",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 1500,
+          "warnMs": 850,
+          "bounces": 3,
+          "width": 28,
+          "dashMs": 260
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 1950,
+          "warnMs": 700,
+          "bounces": 5,
+          "width": 28,
+          "dashMs": 200
+        }
+      }
+    },
+    {
+      "id": "slam",
+      "name": "Salto sísmico",
+      "description": "Salta sobre ti y al caer lanza una onda con una abertura.",
+      "formation": "leap",
+      "power": 15,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1700,
+          "warnMs": 750,
+          "landingRadius": 40,
+          "innerRadius": 40,
+          "maxRadius": 190,
+          "speed": 130,
+          "thickness": 16,
+          "gapDegrees": 60
+        },
+        "second": {
+          "waves": 3,
+          "intervalMs": 1300,
+          "warnMs": 650,
+          "landingRadius": 42,
+          "innerRadius": 42,
+          "maxRadius": 200,
+          "speed": 150,
+          "thickness": 16,
+          "gapDegrees": 56
+        }
+      }
+    },
+    {
+      "id": "cross",
+      "name": "Tajo cruzado",
+      "description": "Golpes en cruz justo donde estás, cada vez más seguidos.",
+      "formation": "slashes",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 6,
+          "intervalMs": 430,
+          "warnMs": 600,
+          "count": 2,
+          "width": 26,
+          "length": 190
+        }
+      }
     }
-  }
+  ]
 }

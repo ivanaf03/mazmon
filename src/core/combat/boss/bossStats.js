@@ -5,7 +5,8 @@ import { createHealth } from '../health.js';
 const BOSS_ROLE = 'enemy';
 const NO_CRITICALS = 0;
 const SLOW_STATUS = 'slow';
-const AREA_SHAPE = 'area';
+const LOB_SHAPE = 'lob';
+const FULL_IMPACT = 1;
 const PROJECTILE_SHAPE = 'projectile';
 const OBSTACLE_RULES = { passes: 'pass', blocked: 'block' };
 
@@ -27,11 +28,12 @@ export function createBossCombatant(pokemon, { healthMultiplier, formulas, boss 
 
 export function bossPatternAttack(pattern, { type, damageMultiplier }) {
   return {
-    id: `boss-${type}-${pattern.formation}`,
+    id: `boss-${type}-${pattern.id}`,
     name: pattern.name,
     type,
     power: pattern.power * damageMultiplier,
     critChance: NO_CRITICALS,
+    impact: FULL_IMPACT,
     effects: pattern.effects,
   };
 }
@@ -54,7 +56,7 @@ export function bossShotAttack(attack, { shot, passesObstacles }) {
 }
 
 function scaledSettings(attack, rangeMultiplier) {
-  if (attack.shape !== AREA_SHAPE) return attack.settings;
+  if (attack.shape !== LOB_SHAPE) return attack.settings;
   return { ...attack.settings, radius: attack.settings.radius * rangeMultiplier };
 }
 
@@ -62,7 +64,7 @@ export function bossMoveAttack(attack, { move, damageMultiplier }) {
   return {
     ...attack,
     id: `boss-${attack.id}`,
-    power: move.power * damageMultiplier,
+    power: (move.power * damageMultiplier) / attack.expectedHits,
     range: attack.range * move.rangeMultiplier,
     critChance: NO_CRITICALS,
     settings: scaledSettings(attack, move.rangeMultiplier),

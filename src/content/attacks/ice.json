@@ -1,12 +1,26 @@
 {
-  "id": "icyWind",
-  "name": "Viento Hielo",
+  "id": "icicleCrash",
+  "name": "Chuzos",
   "type": "ice",
-  "shape": "cone",
-  "power": 10,
-  "cooldownMs": 420,
-  "range": 64,
+  "shape": "projectile",
+  "power": 11,
+  "cooldownMs": 720,
+  "range": 115,
   "obstacles": "block",
-  "effects": [{ "id": "slow", "durationMs": 1500, "speedMultiplier": 0.6 }],
-  "settings": { "angleDegrees": 70 }
+  "impact": 0.5,
+  "expectedHits": 1.6,
+  "effects": [
+    {
+      "id": "slow",
+      "durationMs": 1500,
+      "speedMultiplier": 0.6
+    }
+  ],
+  "settings": {
+    "speed": 210,
+    "radius": 4,
+    "count": 12,
+    "spreadDegrees": 360,
+    "pierce": 1
+  }
 }

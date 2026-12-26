@@ -2,11 +2,21 @@
   "id": "disarmingVoice",
   "name": "Voz Cautivadora",
   "type": "fairy",
-  "shape": "area",
-  "power": 10,
-  "cooldownMs": 700,
-  "range": 52,
-  "obstacles": "block",
-  "effects": [{ "id": "weaken", "durationMs": 3000, "damageMultiplier": 0.7 }],
-  "settings": { "origin": "self", "radius": 52 }
+  "shape": "wave",
+  "power": 14,
+  "cooldownMs": 850,
+  "range": 84,
+  "obstacles": "pass",
+  "impact": 0.7,
+  "effects": [
+    {
+      "id": "weaken",
+      "durationMs": 3000,
+      "damageMultiplier": 0.7
+    }
+  ],
+  "settings": {
+    "durationMs": 380,
+    "erasesShots": true
+  }
 }

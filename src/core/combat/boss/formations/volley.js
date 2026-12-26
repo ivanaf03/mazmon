@@ -11,6 +11,7 @@ import {
 } from './waves.js';
 
 const SETTLE_MS = 300;
+const FULL_CIRCLE = 360;
 
 function fanAngles(live, settings) {
   const aimed = angleBetween(live.boss, live.player);
@@ -22,7 +23,8 @@ function fanAngles(live, settings) {
     { gapHalfAngle, hurtRadius: live.hurtRadius },
     live.roll,
   );
-  const step = settings.count > 1 ? spread / (settings.count - 1) : 0;
+  const gaps = settings.spreadDegrees === FULL_CIRCLE ? settings.count : settings.count - 1;
+  const step = settings.count > 1 ? spread / gaps : 0;
   return Array.from(
     { length: settings.count },
     (unused, index) => aimed - spread / 2 + step * index,
@@ -33,8 +35,7 @@ function plan(settings) {
   const steps = waveSteps(settings, (live) => ({
     kind: STEP_KINDS.shots,
     warnMs: settings.warnMs,
-    origin: { ...live.boss },
-    angles: fanAngles(live, settings),
+    launches: fanAngles(live, settings).map((angle) => ({ origin: { ...live.boss }, angle })),
     shot: settings.shot,
     passesObstacles: settings.passesObstacles,
   }));

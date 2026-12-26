@@ -127,35 +127,30 @@ function hasNoOverlap(type) {
 const ENVIRONMENT_ID = /^[a-z]+$/;
 const TILESET_PATH = /^tilesets\/[a-z]+\.png$/;
 
-export const FLOOR_FINALES = Object.freeze({ guardian: 'guardian', boss: 'boss' });
+const bossTuning = {
+  healthMultiplier: z.number().positive(),
+  waitMultiplier: z.number().positive(),
+  damageMultiplier: z.number().positive(),
+};
 
-export const floorSchema = z
-  .strictObject({
-    id: positiveInteger,
-    rooms: positiveInteger,
-    enemyCap: stat.nullable(),
-    budget: positiveInteger,
-    damageCap: stat,
-    environment: z.string().regex(ENVIRONMENT_ID),
-    finale: z.enum(Object.values(FLOOR_FINALES)),
-    boss: z
-      .strictObject({
-        healthMultiplier: z.number().positive(),
-        waitMultiplier: z.number().positive(),
-      })
-      .optional(),
-    news: z.array(z.string().min(1)).default([]),
-  })
-  .refine((floor) => (floor.finale === FLOOR_FINALES.boss) === Boolean(floor.boss), {
-    message: 'A boss floor needs boss multipliers, and only a boss floor has them',
-    path: ['boss'],
-  });
+export const floorSchema = z.strictObject({
+  id: positiveInteger,
+  rooms: positiveInteger,
+  enemyCap: stat.nullable(),
+  budget: positiveInteger,
+  damageCap: stat,
+  environment: z.string().regex(ENVIRONMENT_ID),
+  boss: z.strictObject(bossTuning),
+  finalBoss: z.strictObject({ pokemonId: positiveInteger, ...bossTuning }).optional(),
+  news: z.array(z.string().min(1)).default([]),
+});
 
 export const environmentSchema = z.strictObject({
   id: z.string().regex(ENVIRONMENT_ID),
   name: z.string().min(1),
   tileset: z.string().regex(TILESET_PATH),
   music: z.enum(Object.keys(sounds.music)),
+  hazard: z.enum(['water', 'lava', 'pit']),
 });
 
 export const typeSchema = z

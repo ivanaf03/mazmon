@@ -1,31 +1,119 @@
 {
   "type": "rock",
-  "name": "Avalancha",
-  "formation": "scatter",
-  "power": 15,
-  "effects": [],
-  "description": {
-    "first": "Una roca cae justo donde estás y otras a tu alrededor. Sal por un hueco.",
-    "second": "Más rocas, más grandes y más seguidas."
-  },
-  "phases": {
-    "first": {
-      "waves": 3,
-      "intervalMs": 1000,
-      "warnMs": 900,
-      "layout": "player",
-      "count": 4,
-      "radius": 24,
-      "distance": 56
+  "name": "Derrumbe",
+  "patterns": [
+    {
+      "id": "rockfall",
+      "name": "Pedrisco",
+      "description": "Una roca cae donde estás y otras a tu alrededor. Sal por un hueco.",
+      "formation": "scatter",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 900,
+          "warnMs": 850,
+          "layout": "player",
+          "count": 5,
+          "radius": 24,
+          "distance": 58
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 680,
+          "warnMs": 700,
+          "layout": "player",
+          "count": 5,
+          "radius": 26,
+          "distance": 58
+        }
+      }
     },
-    "second": {
-      "waves": 4,
-      "intervalMs": 800,
-      "warnMs": 750,
-      "layout": "player",
-      "count": 5,
-      "radius": 26,
-      "distance": 58
+    {
+      "id": "avalanche",
+      "name": "Avalancha",
+      "description": "La avalancha avanza franja a franja por toda la sala. Crúzala cuando acabe de caer.",
+      "formation": "march",
+      "power": 15,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 3500,
+          "warnMs": 800,
+          "stepMs": 320,
+          "orientation": "alternate",
+          "sides": "one",
+          "width": 44
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 1500,
+          "warnMs": 700,
+          "stepMs": 280,
+          "orientation": "alternate",
+          "sides": "one",
+          "width": 46
+        }
+      }
+    },
+    {
+      "id": "boulders",
+      "name": "Rocas rodantes",
+      "description": "Grandes rocas ruedan de lado a lado y dejan un solo paso.",
+      "formation": "curtain",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 1000,
+          "warnMs": 800,
+          "spacing": 30,
+          "gapWidth": 66,
+          "gapDrift": 60,
+          "shot": {
+            "speed": 125,
+            "radius": 10,
+            "range": 560
+          }
+        },
+        "second": {
+          "waves": 6,
+          "intervalMs": 720,
+          "warnMs": 650,
+          "spacing": 30,
+          "gapWidth": 62,
+          "gapDrift": 70,
+          "shot": {
+            "speed": 145,
+            "radius": 10,
+            "range": 560
+          }
+        }
+      }
+    },
+    {
+      "id": "collapse",
+      "name": "Derrumbe total",
+      "description": "El techo se hunde en círculos hacia ti y luego cae el centro.",
+      "formation": "implosion",
+      "power": 16,
+      "effects": [],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 2,
+          "intervalMs": 3100,
+          "warnMs": 700,
+          "rings": 5,
+          "thickness": 28,
+          "safeRadius": 38,
+          "stepMs": 280,
+          "collapses": true
+        }
+      }
     }
-  }
+  ]
 }

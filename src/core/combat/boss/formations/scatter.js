@@ -1,7 +1,14 @@
 import { angleBetween } from '../../../movement/direction.js';
 import { distanceBetween, pointAt } from '../../geometry.js';
 import { circleArea } from '../areas.js';
-import { findPoint, isInArena, randomAngle, randomPointIn, reachablePoint } from '../arena.js';
+import {
+  arenaCenter,
+  findPoint,
+  isInArena,
+  randomAngle,
+  randomPointIn,
+  reachablePoint,
+} from '../arena.js';
 import { SAFE_MARGIN, lastWaveEnd, strikeStep, waveSteps } from './waves.js';
 
 const SAFE_REACH_RATIO = 0.7;
@@ -82,7 +89,17 @@ function petals(live, { count, radius, distance }, wave) {
     .filter((circle) => isInArena(circle.center, live.arena));
 }
 
+function mirrored(live, { radius }) {
+  const center = arenaCenter(live.arena);
+  const { x, y } = live.player;
+  const flipped = { x: 2 * center.x - x, y: 2 * center.y - y };
+  return [{ x, y }, { x: flipped.x, y }, { x, y: flipped.y }, flipped].map((point) =>
+    circleArea(point, radius),
+  );
+}
+
 const LAYOUTS = {
+  mirror: (live, settings) => mirrored(live, settings),
   random: (live, settings) => randomCircles(live, settings),
   player: (live, settings) => aroundPlayer(live, settings),
   grid: (live, settings, wave, memory) => {
@@ -122,6 +139,7 @@ const ESCAPE_DISTANCE = {
   player: ({ radius }, { hurtRadius }) => radius + hurtRadius,
   grid: ({ radius }) => radius * 2,
   petals: ({ radius }, { hurtRadius }) => radius + hurtRadius,
+  mirror: ({ radius }, { hurtRadius }) => 2 * (radius + hurtRadius),
 };
 
 function isEscapable(settings, limits) {

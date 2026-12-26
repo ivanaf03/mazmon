@@ -3,10 +3,25 @@
   "name": "Impactrueno",
   "type": "electric",
   "shape": "projectile",
-  "power": 10,
-  "cooldownMs": 340,
+  "power": 8.5,
+  "cooldownMs": 390,
   "range": 225,
   "obstacles": "block",
-  "effects": [{ "id": "chain", "targets": 1, "radius": 70, "damageRatio": 0.6 }],
-  "settings": { "speed": 290, "radius": 3 }
+  "effects": [
+    {
+      "id": "paralyze",
+      "durationMs": 500,
+      "chance": 0.2
+    },
+    {
+      "id": "chain",
+      "targets": 8,
+      "radius": 90,
+      "damageRatio": 0.3
+    }
+  ],
+  "settings": {
+    "speed": 290,
+    "radius": 3
+  }
 }

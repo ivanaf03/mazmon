@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { attackSchema } from '../../src/content/attackSchema.js';
 import { balance } from '../../src/content/balance.js';
-import { bossSchema } from '../../src/content/bossSchema.js';
+import { bossPatternSetSchema, bossSchema } from '../../src/content/bossSchema.js';
 import { roomLayout } from '../../src/content/roomLayout.js';
 import { roomPropertiesOf } from '../../src/content/roomSchema.js';
 import { floorSchema, pokemonSchema } from '../../src/content/schemas.js';
@@ -26,6 +26,10 @@ export function loadAttacks() {
     if (!result.success) throw new Error(`attacks/${id}.json: ${result.error.message}`);
     return result.data;
   });
+}
+
+export function loadBossPatterns() {
+  return readFolder('bossPatterns/').map(({ data }) => bossPatternSetSchema.parse(data));
 }
 
 export function loadTypeChart() {

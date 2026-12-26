@@ -8,6 +8,7 @@ const ROLE_FORMULAS = {
 };
 
 const IMMORTAL_MINIMUM_HEALTH = 1;
+const FULL_IMPACT = 1;
 
 export function createCombatant(options, formulas) {
   const { pokemon, role, immortal = false, invulnerabilityMs = 0 } = options;
@@ -37,8 +38,8 @@ function withHealth(combatant, health) {
   return { ...combatant, health, statuses };
 }
 
-export function hitCombatant(combatant, amount, now) {
-  const hit = takeHit(combatant.health, amount, now, combatant.invulnerabilityMs);
+export function hitCombatant(combatant, { amount, impact = FULL_IMPACT }, now) {
+  const hit = takeHit(combatant.health, amount, now, combatant.invulnerabilityMs * impact);
   return { combatant: withHealth(combatant, hit.health), landed: hit.landed };
 }
 

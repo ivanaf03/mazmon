@@ -1,40 +1,163 @@
 {
   "type": "ice",
-  "name": "Granizo",
-  "formation": "scatter",
-  "power": 13,
-  "effects": [
+  "name": "Era glacial",
+  "patterns": [
     {
-      "id": "slow",
-      "durationMs": 1200,
-      "speedMultiplier": 0.75
-    }
-  ],
-  "description": {
-    "first": "Caen bloques de hielo en círculos por toda la sala. Ralentizan.",
-    "second": "Más granizo y más rápido. Cada impacto deja el suelo helado y dañino un momento."
-  },
-  "phases": {
-    "first": {
-      "waves": 3,
-      "intervalMs": 900,
-      "warnMs": 850,
-      "layout": "random",
-      "count": 8,
-      "radius": 22
+      "id": "hail",
+      "name": "Granizo",
+      "description": "Caen bloques de hielo por toda la sala. Frenan.",
+      "formation": "scatter",
+      "power": 13,
+      "effects": [
+        {
+          "id": "slow",
+          "durationMs": 1200,
+          "speedMultiplier": 0.75
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 4,
+          "intervalMs": 750,
+          "warnMs": 800,
+          "layout": "random",
+          "count": 9,
+          "radius": 22
+        },
+        "second": {
+          "waves": 6,
+          "intervalMs": 560,
+          "warnMs": 620,
+          "layout": "random",
+          "count": 11,
+          "radius": 24
+        }
+      }
     },
-    "second": {
-      "waves": 4,
-      "intervalMs": 750,
-      "warnMs": 700,
-      "layout": "random",
-      "count": 10,
-      "radius": 24,
-      "linger": {
-        "durationMs": 1800,
-        "tickMs": 450,
-        "power": 3
+    {
+      "id": "tracks",
+      "name": "Pistas heladas",
+      "description": "Pistas de hielo que cruzan la sala y tardan en derretirse. Pisarlas te frena.",
+      "formation": "spokes",
+      "power": 11,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 1500,
+          "warnMs": 800,
+          "count": 5,
+          "width": 22,
+          "turnDegrees": 0,
+          "linger": {
+            "durationMs": 5000,
+            "tickMs": 300,
+            "power": 0,
+            "effects": [
+              {
+                "id": "slow",
+                "durationMs": 500,
+                "speedMultiplier": 0.6
+              }
+            ]
+          }
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 1500,
+          "warnMs": 650,
+          "count": 5,
+          "width": 24,
+          "turnDegrees": 36,
+          "linger": {
+            "durationMs": 6000,
+            "tickMs": 300,
+            "power": 1,
+            "effects": [
+              {
+                "id": "slow",
+                "durationMs": 500,
+                "speedMultiplier": 0.55
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "icicles",
+      "name": "Corona de carámbanos",
+      "description": "Carámbanos en todas direcciones, con un solo hueco.",
+      "formation": "volley",
+      "power": 10,
+      "effects": [
+        {
+          "id": "slow",
+          "durationMs": 900,
+          "speedMultiplier": 0.8
+        }
+      ],
+      "phases": {
+        "first": {
+          "waves": 3,
+          "intervalMs": 900,
+          "warnMs": 750,
+          "count": 24,
+          "spreadDegrees": 360,
+          "gapDegrees": 44,
+          "passesObstacles": false,
+          "shot": {
+            "speed": 120,
+            "radius": 4,
+            "range": 340
+          }
+        },
+        "second": {
+          "waves": 5,
+          "intervalMs": 650,
+          "warnMs": 600,
+          "count": 28,
+          "spreadDegrees": 360,
+          "gapDegrees": 40,
+          "passesObstacles": false,
+          "shot": {
+            "speed": 135,
+            "radius": 4,
+            "range": 360
+          }
+        }
+      }
+    },
+    {
+      "id": "blizzard",
+      "name": "Ventisca",
+      "description": "La ventisca cruza la sala de lado a lado. Sigue el hueco.",
+      "formation": "curtain",
+      "power": 10,
+      "effects": [
+        {
+          "id": "slow",
+          "durationMs": 700,
+          "speedMultiplier": 0.85
+        }
+      ],
+      "phases": {
+        "first": null,
+        "second": {
+          "waves": 8,
+          "intervalMs": 520,
+          "warnMs": 600,
+          "spacing": 19,
+          "gapWidth": 54,
+          "gapDrift": 56,
+          "from": ["left", "right"],
+          "shot": {
+            "speed": 150,
+            "radius": 4,
+            "range": 560
+          }
+        }
       }
     }
-  }
+  ]
 }

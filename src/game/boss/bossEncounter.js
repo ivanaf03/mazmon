@@ -28,23 +28,25 @@ function triumphBanner(pokemon, { text, accent }) {
 }
 
 function spawnEncounterBoss(scene, context) {
-  const { visit, balance, combat } = context;
+  const { opponent, balance, combat } = context;
   return spawnBoss(scene, {
-    visit,
+    opponent,
     balance,
     pokedex: context.pokedex,
     fighters: context.fighters,
     looks: context.looks,
     room: context.room,
     layout: context.layout,
+    terrain: context.terrain,
+    roll: context.roll,
     player: context.squad.fighter,
     onContact: (attacker, target) => combat.touch(attacker, target, balance.boss.contactPower),
   });
 }
 
 export function createBossEncounter(scene, context) {
-  const { visit, balance, pokedex, text, squad } = context;
-  const { pokemon, data } = visit.boss;
+  const { opponent, balance, pokedex, text, squad } = context;
+  const { pokemon, data, tuning } = opponent;
   const rules = balance.boss;
   const colorOf = createTypeColors(pokedex.typeChart);
   const accent = colorOf(pokemon.types[0]);
@@ -54,14 +56,15 @@ export function createBossEncounter(scene, context) {
     boss,
     pokemon,
     bossData: data,
-    waitMultiplier: visit.boss.tuning.waitMultiplier,
+    waitMultiplier: tuning.waitMultiplier,
+    damageMultiplier: tuning.damageMultiplier,
     colorOf,
     onSecondPhase: () => showNotice(scene, fillTemplate(text.boss.rage, { name: pokemon.name })),
   });
   const summons = createBossSummons(scene, {
     ...context,
     boss,
-    pool: visit.boss.summons,
+    pool: opponent.summons,
     color: accent,
   });
 

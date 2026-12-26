@@ -46,7 +46,9 @@ function seedFromAddress() {
 function bossPatternEffects() {
   return pokedex
     .allBossPatterns()
-    .map((pattern) => ({ id: `boss ${pattern.type}`, effects: pattern.effects }));
+    .flatMap(({ type, patterns }) =>
+      patterns.map((pattern) => ({ id: `boss ${type} ${pattern.id}`, effects: pattern.effects })),
+    );
 }
 
 function assertEffectsHandled() {

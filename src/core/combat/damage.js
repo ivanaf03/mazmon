@@ -22,6 +22,6 @@ export function calculateDamage(hit, rules, roll) {
   const typed = base * rules.typeMultipliers[matchup];
   const critical = rollCritical(critChance, rules.critical, roll);
   const modified = applyModifiers(typed * critical.multiplier, modifiers);
-  const amount = Math.max(rules.minimumDamage, Math.round(modified));
+  const amount = Math.max(rules.minimumDamage, Math.floor(modified + roll()));
   return { amount, matchup, critical: critical.isCritical };
 }

@@ -3,7 +3,7 @@ import { bandArea, circleArea } from '../areas.js';
 import { rayToEdge } from '../arena.js';
 import { STEP_KINDS, lastWaveEnd, waveSteps } from './waves.js';
 
-function dashStep(live, { width, impactRadius, maxLength, dashMs, warnMs }) {
+function dashStep(live, { width, impactRadius, maxLength, dashMs, warnMs, linger = null }) {
   const angle = angleBetween(live.boss, live.player);
   const destination = rayToEdge(live.boss, angle, live.field, maxLength);
   return {
@@ -12,6 +12,7 @@ function dashStep(live, { width, impactRadius, maxLength, dashMs, warnMs }) {
     destination,
     dashMs,
     areas: [bandArea({ ...live.boss }, destination, width), circleArea(destination, impactRadius)],
+    linger,
   };
 }
 

@@ -2,9 +2,13 @@
   "id": 3,
   "rooms": 9,
   "enemyCap": 40,
-  "budget": 140,
+  "budget": 126,
   "damageCap": 52,
   "environment": "coast",
-  "finale": "guardian",
+  "boss": {
+    "healthMultiplier": 0.7,
+    "waitMultiplier": 1.0,
+    "damageMultiplier": 0.72
+  },
   "news": ["mixedWaves"]
 }

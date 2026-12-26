@@ -2,5 +2,6 @@
   "id": "forest",
   "name": "Bosque",
   "tileset": "tilesets/forest.png",
-  "music": "forest"
+  "music": "forest",
+  "hazard": "water"
 }
