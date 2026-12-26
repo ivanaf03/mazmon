@@ -5,7 +5,7 @@ import { capsuleMelody } from '../audio/soundEvents.js';
 
 export function createRevealStage(
   scene,
-  { view, text, audio, typeChart, portraits, silhouetteMs },
+  { view, rig, text, audio, typeChart, portraits, silhouetteMs },
 ) {
   let shown = { badge: null, card: null };
 
@@ -30,7 +30,7 @@ export function createRevealStage(
       playRarityEffects(context);
     },
     open(pull, { skipped }) {
-      if (skipped) settleForReveal(view, pull);
+      if (skipped) settleForReveal({ view, rig, pull });
       showBadge(pull);
       playMelody(pull);
       shown.card = createRevealCard(scene, {
@@ -45,7 +45,7 @@ export function createRevealStage(
     close() {
       Object.values(shown).forEach((part) => part?.destroy());
       shown = { badge: null, card: null };
-      resetToIdle(scene, view);
+      resetToIdle(scene, { view, rig });
     },
   };
 }

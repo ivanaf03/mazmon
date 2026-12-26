@@ -90,14 +90,6 @@ const ICON_PAINTERS = {
     shadeRect(canvas, { x: 4, y: 3, width: 8, height: 9 }, ART.paper.lit);
     fillRect(canvas, { x: 6, y: 12, width: 4, height: 1 }, ART.lanternFrame.light);
   },
-  pulse(canvas) {
-    shadedDisc(canvas, { x: CENTER, y: CENTER, radius: 2 }, ART.paper.lit);
-    [5, 7].forEach((radius) =>
-      fillEllipse(canvas, { x: CENTER, y: CENTER, radiusX: radius }, (x, y, nx, ny) => {
-        if (Math.hypot(nx, ny) > 0.8) canvas.set(x, y, ART.paper.lit.light);
-      }),
-    );
-  },
   collection(canvas) {
     const points = [
       [8, 2],
@@ -117,7 +109,14 @@ const ICON_PAINTERS = {
     });
     fillRect(canvas, { x: 6, y: 6, width: 5, height: 5 }, ART.brass.mid);
   },
-  save(canvas) {
+  earn(canvas) {
+    [
+      { x: 5, y: 11 },
+      { x: 11, y: 11 },
+      { x: 8, y: 5 },
+    ].forEach((spot) => shadedDisc(canvas, { ...spot, radius: 3 }, ART.coin));
+  },
+  done(canvas) {
     shadeRect(canvas, { x: 3, y: 3, width: 10, height: 10 }, ART.violet);
     line(canvas, { x: 5, y: 8 }, { x: 7, y: 10 }, ART.gem.light);
     line(canvas, { x: 7, y: 10 }, { x: 11, y: 5 }, ART.gem.light);

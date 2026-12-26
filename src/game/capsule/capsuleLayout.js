@@ -16,8 +16,10 @@ export const CAPSULE_LAYOUT = Object.freeze({
     width: SIDE_WIDTH,
     height: PANEL_HEIGHT,
   },
-  button: { y: 228, width: 200 },
-  footerY: 246,
+  panelButtonY: 171,
+  promptY: 214,
+  button: { y: 243, width: 200 },
+  footerY: 253,
   reveal: { width: 184, height: 188, y: 34 },
   rarityLabelY: 62,
 });

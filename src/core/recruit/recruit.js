@@ -15,7 +15,7 @@ export function allyFloors(pokemon, floors, rules) {
     .map(({ id }) => id);
 }
 
-function createRarityPicker(pool, rarityWeights) {
+export function createRarityPicker(pool, rarityWeights) {
   const { byRarity } = createChanceTable(pool, rarityWeights);
   const rarities = Object.keys(byRarity).filter((rarity) => byRarity[rarity] > 0);
   const poolByRarity = new Map(

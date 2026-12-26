@@ -65,6 +65,8 @@ export const AMBIENT_LOOPS = {
   blinkEvery: 3200,
   smokeEvery: 1400,
   slotGlow: 1100,
+  coinFloat: 900,
+  crankCue: 2400,
   machineGlow: 1500,
   exitPulse: 1000,
   finaleDoorPulse: 1400,
@@ -210,6 +212,8 @@ export const CAPSULE_ART = {
 export const CAPSULE_MACHINE = {
   neutralLight: 0xffd27a,
   slotGlow: 0xffd84a,
+  coin: 0xffd84a,
+  crankRing: 0xffb54d,
   smoke: 0x8a8094,
   dust: 0xffd27a,
   silhouette: 0xfff1d6,

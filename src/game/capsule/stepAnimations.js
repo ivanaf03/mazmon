@@ -1,4 +1,6 @@
-import { machineParts, setCrankRotation, toWorld } from './machineView.js';
+import { insertCoin } from './coinStep.js';
+import { turnCrank } from './crankStep.js';
+import { machineParts, toWorld } from './machineView.js';
 import {
   DROPPING_LANTERN,
   LANTERN_FRAMES,
@@ -9,49 +11,10 @@ import { PULL_STEPS } from '../../core/meta/pullFlow.js';
 import { CAPSULE_SOUNDS, capsuleMelody } from '../audio/soundEvents.js';
 import { CAPSULE_MACHINE, DURATIONS } from '../ui/theme.js';
 
-const FULL_TURN = Math.PI * 2;
-const COIN_START_OFFSET = 22;
 const DROP_HEIGHT = 18;
 const HALF = 2;
 const LIGHT = { start: 0.6, peak: 0.9, rest: 0.55, openGrow: 1.4 };
 const JOLT = { distance: 1, repeat: 2 };
-
-export function nextFullTurn(rotation) {
-  return Math.ceil((rotation + Number.EPSILON) / FULL_TURN) * FULL_TURN;
-}
-
-function insertCoin({ view, tracker, timings, audio, done }) {
-  const { coin, center } = view.slot;
-  coin
-    .setPosition(center.x + COIN_START_OFFSET, center.y)
-    .setAlpha(1)
-    .setVisible(true);
-  audio.play(CAPSULE_SOUNDS.coin);
-  tracker.tween({
-    targets: coin,
-    x: center.x,
-    duration: timings.coinMs,
-    ease: 'Quad.easeIn',
-    onComplete: () => {
-      coin.setVisible(false);
-      done();
-    },
-  });
-}
-
-function turnCrank({ view, tracker, timings, audio, done }) {
-  const { crank } = view;
-  audio.play(CAPSULE_SOUNDS.crank);
-  audio.play(CAPSULE_SOUNDS.gears);
-  tracker.tween({
-    targets: crank,
-    rotation: nextFullTurn(crank.rotation),
-    duration: timings.crankMs,
-    ease: 'Cubic.easeInOut',
-    onUpdate: () => setCrankRotation(view, crank.rotation),
-    onComplete: done,
-  });
-}
 
 function joltMachine({ view, tracker, reduced, done }) {
   if (reduced) {
@@ -87,7 +50,8 @@ function landInTray(context) {
 }
 
 function dropLantern(context) {
-  const { view, tracker, timings, audio } = context;
+  const { view, tracker, timings, audio, lookAt } = context;
+  lookAt(toWorld(view, PARTS.trayRest));
   const { hanging, falling } = view.lanterns;
   const source = hanging[DROPPING_LANTERN];
   source.setVisible(false);

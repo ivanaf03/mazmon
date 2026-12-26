@@ -12,7 +12,6 @@ const GLOW_RINGS = [
   { radius: 5, alpha: 70 },
   { radius: 7, alpha: 30 },
 ];
-const COIN_SIZE = 7;
 
 function drawSockets(canvas) {
   const { eye } = PARTS;
@@ -77,22 +76,6 @@ export function drawTrayFront() {
   return outline(canvas, ART.outline);
 }
 
-export function drawCrank() {
-  const { size, length, knob } = PARTS.crank;
-  const canvas = createCanvas(size, size);
-  const center = Math.floor(size / 2);
-  fillRect(canvas, { x: center, y: center - 1, width: length, height: 3 }, ART.steel.mid);
-  fillRect(canvas, { x: center, y: center - 1, width: length, height: 1 }, ART.steel.light);
-  fillRect(canvas, { x: center, y: center + 1, width: length, height: 1 }, ART.steel.dark);
-  fillEllipse(canvas, { x: center, y: center, radiusX: knob }, (x, y, nx, ny) =>
-    canvas.set(x, y, nx + ny < 0 ? ART.brass.light : ART.brass.mid),
-  );
-  fillEllipse(canvas, { x: center + length, y: center, radiusX: knob }, (x, y, nx, ny) =>
-    canvas.set(x, y, nx + ny < -0.4 ? ART.gem.light : ART.gem.mid),
-  );
-  return outline(canvas, ART.outline);
-}
-
 export function drawGear({ radius, teeth }) {
   const size = radius * 2 + 5;
   const canvas = createCanvas(size, size);
@@ -151,19 +134,4 @@ export function drawSlotGlow() {
       ),
     );
   return canvas;
-}
-
-export function drawCoin() {
-  const canvas = createCanvas(COIN_SIZE + 2, COIN_SIZE + 2);
-  const center = Math.floor((COIN_SIZE + 2) / 2);
-  fillEllipse(
-    canvas,
-    { x: center, y: center, radiusX: Math.floor(COIN_SIZE / 2) },
-    (x, y, nx, ny) => {
-      const tone = nx + ny < -0.4 ? ART.coin.light : ART.coin.mid;
-      canvas.set(x, y, nx + ny > 0.6 ? ART.coin.dark : tone);
-    },
-  );
-  fillRect(canvas, { x: center, y: center - 1, width: 1, height: 3 }, ART.coin.dark);
-  return outline(canvas, ART.outline);
 }

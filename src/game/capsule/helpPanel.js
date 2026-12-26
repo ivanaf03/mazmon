@@ -1,5 +1,5 @@
 import { capsuleKey } from './capsuleAssets.js';
-import { CAPSULE_TEXTURES, HELP_ICONS } from './machineGeometry.js';
+import { CAPSULE_TEXTURES, HELP_POINTS } from './machineGeometry.js';
 import { hasSeenHint, markHintSeen } from '../run/firstRunHints.js';
 import { createButton } from '../ui/kit/button.js';
 import { addDim, centeredArea } from '../ui/kit/overlay.js';
@@ -7,7 +7,7 @@ import { createPanel } from '../ui/kit/panel.js';
 import { DURATIONS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 
 const PANEL = { width: 330, height: 250, depth: 3000 };
-const ROWS = { title: 6, first: 28, height: 31, close: 230 };
+const ROWS = { title: 6, first: 28, height: 39, close: 233 };
 const ICON_X = 20;
 const TEXT_X = 38;
 
@@ -34,7 +34,7 @@ export function openHelpPanel(scene, { text, points, onClose }) {
       TEXT_STYLES.accent,
     )
     .setOrigin(0.5, 0);
-  const rows = HELP_ICONS.flatMap((icon, index) =>
+  const rows = HELP_POINTS.flatMap((icon, index) =>
     addPoint(scene, { area, index, label: points[icon] }),
   );
   const button = createButton(scene, {
@@ -65,7 +65,7 @@ export function openHelpPanel(scene, { text, points, onClose }) {
   return { close, confirm: () => button.press() };
 }
 
-const HELP_HINT = 'capsuleHelp';
+const HELP_HINT = 'capsuleGuide';
 
 export function createHelpControl(scene, { text, points, saves }) {
   let panel = null;
