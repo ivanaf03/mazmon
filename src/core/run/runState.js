@@ -1,4 +1,5 @@
-import { EMPTY_BAG, addStone, removeStone } from './bag.js';
+import { EMPTY_BAG, addItem, removeItem } from './bag.js';
+import { REVIVE_ID } from './revives.js';
 import { healLiving } from './team.js';
 
 function withUnique(list, value) {
@@ -14,6 +15,7 @@ function freshFloor(startCell) {
     alliesDecided: [],
     coinCells: [],
     stoneDrops: {},
+    reviveDrops: [],
     restUsed: false,
   };
 }
@@ -123,13 +125,31 @@ export function stoneAt(run, cell) {
 export function takeStone(run, cell) {
   const { [cell]: type, ...stoneDrops } = run.stoneDrops;
   if (type === undefined) return run;
-  return { ...addToStats(run, { stones: 1 }), stoneDrops, bag: addStone(run.bag, type) };
+  return { ...addToStats(run, { stones: 1 }), stoneDrops, bag: addItem(run.bag, type) };
+}
+
+export function dropRevive(run, cell) {
+  return { ...run, reviveDrops: withUnique(run.reviveDrops, cell) };
+}
+
+export function hasReviveAt(run, cell) {
+  return run.reviveDrops.includes(cell);
+}
+
+export function takeRevive(run, cell) {
+  if (!hasReviveAt(run, cell)) return run;
+  const reviveDrops = run.reviveDrops.filter((dropCell) => dropCell !== cell);
+  return { ...run, reviveDrops, bag: addItem(run.bag, REVIVE_ID) };
+}
+
+export function recordRevive(run) {
+  return { ...run, bag: removeItem(run.bag, REVIVE_ID) };
 }
 
 export function recordEvolution(run, { fromId, toId, stoneType }) {
   return {
     ...addToStats(run, { evolutions: 1 }),
-    bag: removeStone(run.bag, stoneType),
+    bag: removeItem(run.bag, stoneType),
     evolved: [...run.evolved, fromId],
     roster: withUnique(run.roster, toId),
   };

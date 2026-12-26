@@ -3,10 +3,11 @@ import { has } from '../../core/run/collection.js';
 import { stoneTypesFor } from '../../core/run/evolve.js';
 import { listenNavigation } from '../../platform/input.js';
 import { createPortraitLoader } from '../assets/portraits.js';
+import { stoneKeyFor } from '../assets/stones.js';
 import { addBackControl } from '../ui/backControl.js';
+import { createItemGrid } from '../ui/itemGrid.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
-import { createStoneGrid } from '../ui/stoneGrid.js';
 import { createStonePanel } from '../wiki/stonePanel.js';
 import { addWikiTabs } from '../wiki/tabs.js';
 import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
@@ -43,9 +44,12 @@ export class WikiStones extends Phaser.Scene {
       chance: this.registry.get('balance').stones.chance,
       usersOf: (type) => this.knownUsersOf(type),
     });
-    const grid = createStoneGrid(this, {
+    const grid = createItemGrid(this, {
       ...LAYOUT.grid,
-      items: stones.map(({ type }) => ({ type, caption: typeChart[type].name })),
+      items: stones.map(({ type }) => ({
+        textureKey: stoneKeyFor(type),
+        caption: typeChart[type].name,
+      })),
       onFocus: (index) => panel.show(stones[index]),
     });
     grid.focus(0);

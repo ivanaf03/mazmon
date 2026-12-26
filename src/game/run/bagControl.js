@@ -1,6 +1,7 @@
 import { add as addToCollection } from '../../core/run/collection.js';
 import { evolveMember } from '../../core/run/evolve.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
+import { revive as reviveMember } from '../../core/run/team.js';
 import { maxHealthAt } from '../../core/combat/stats.js';
 
 export const BAG_SCENE = 'Bag';
@@ -22,11 +23,17 @@ export function createBagAccess(scene, { flow, squad, pokedex, balance, saves })
     flow.recordEvolution({ fromId: pokemonId, toId: targetId, stoneType });
   }
 
+  function revive(index) {
+    squad.apply((team) => reviveMember(team, index, balance.revives.healthRatio));
+    flow.recordRevive();
+  }
+
   return {
     team: () => squad.team(),
     bag: () => flow.bag(),
-    canEvolveNow: () => flow.isCleared(),
+    canUseItems: () => flow.isCleared(),
     evolve,
+    revive,
   };
 }
 

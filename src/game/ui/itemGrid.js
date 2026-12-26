@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { stoneKeyFor } from '../assets/stones.js';
 import { FILLS, SPACING, TEXT_STYLES } from './theme.js';
 
 const LINE = { normal: 1, focused: 2 };
@@ -12,16 +11,14 @@ function createCell(scene, item, { x, y, width, height, onFocus, onPick }) {
     .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onFocus)
     .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPick);
   const centerX = x + width / 2;
-  const image = scene.add
-    .image(centerX, y + SPACING.tiny, stoneKeyFor(item.type))
-    .setOrigin(0.5, 0);
+  const image = scene.add.image(centerX, y + SPACING.tiny, item.textureKey).setOrigin(0.5, 0);
   const caption = scene.add
     .text(centerX, y + height, item.caption, TEXT_STYLES.chip)
     .setOrigin(0.5, 1);
   return { frame, parts: [frame, image, caption] };
 }
 
-export function createStoneGrid(scene, config) {
+export function createItemGrid(scene, config) {
   const { x, y, columns, cell, items, onFocus = () => {}, onPick = () => {} } = config;
   const cells = items.map((item, index) =>
     createCell(scene, item, {

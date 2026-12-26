@@ -59,13 +59,25 @@ function closeRunWithOldRooms(saved) {
   return { legacyRun: saved.legacyRun ?? saved.run };
 }
 
+function addReviveDrops(saved) {
+  if (saved.legacyRun) return saved;
+  return { ...saved, run: { ...saved.run, reviveDrops: [] } };
+}
+
 function addReadabilitySettings(settings) {
   return { ...settings, reducedEffects: false, largerText: false, highContrast: false };
 }
 
 export const MIGRATIONS = Object.freeze({
   collection: [addPlayerStats, keepStats, addWalletAndCapsule, addLevelStats],
-  run: [addRunCounters, closeFiveFloorRun, addCoinCells, closeRunWithoutLevels, closeRunWithOldRooms],
+  run: [
+    addRunCounters,
+    closeFiveFloorRun,
+    addCoinCells,
+    closeRunWithoutLevels,
+    closeRunWithOldRooms,
+    addReviveDrops,
+  ],
   settings: [addReadabilitySettings],
   hints: [],
 });

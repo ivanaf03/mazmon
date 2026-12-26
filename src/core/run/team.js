@@ -59,6 +59,14 @@ export function heal(team, index, amount) {
   );
 }
 
+export function revive(team, index, ratio) {
+  return updateMember(team, index, (member) => {
+    if (!isMemberDefeated(member)) return member;
+    const restored = Math.ceil(member.health.max * ratio);
+    return { ...member, health: healHealth(member.health, restored) };
+  });
+}
+
 export function healLiving(team, ratio) {
   return team.members.reduce(
     (healed, member, index) => heal(healed, index, Math.round(member.health.max * ratio)),

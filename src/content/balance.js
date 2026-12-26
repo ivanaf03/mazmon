@@ -61,8 +61,9 @@ export const balance = {
   stones: {
     chance: 0.15,
     stoneTeamBias: 0,
-    drop: { scale: 0.6, distance: 30, pickupDistance: 14 },
   },
+  revives: { chance: 0.025, healthRatio: 0.5 },
+  itemDrop: { scale: 0.6, distance: 30, pickupDistance: 14 },
   typeMultipliers: {
     effective: 1.5,
     neutral: 1,

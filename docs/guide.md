@@ -68,7 +68,7 @@ Run loop (ten floors, recruits and evolutions are kept)
   If every team member falls at any point, the run ends too.
 ```
 
-- **Controls:** WASD to move, mouse to aim, left click for the first type's move and right click for the second. Keys 1 to 6 switch Pokémon. E looks at an ally, Tab opens the stone bag and Esc pauses.
+- **Controls:** WASD to move, mouse to aim, left click for the first type's move and right click for the second. Keys 1 to 6 switch Pokémon. E looks at an ally, Tab opens the bag and Esc pauses.
 - **Team:** up to six Pokémon, switched with keys 1 to 6. You control one and the others wait without taking damage. Each has its own health, level and experience.
 - **Levels:** see [Levels and experience](#levels-and-experience).
 - **Stones:** see [Stones and evolution](#stones-and-evolution).
@@ -164,6 +164,12 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 - Before evolving, the bag compares both forms and asks for confirmation. The new form keeps its level and its share of health, and joins the collection.
 - The result is saved before the animation, which lasts about 4 seconds and can be skipped.
 - Creatures that can use a stone from the bag show its icon in the team panel and in the ally card, and their slot in the team panel glows in the color of the stone.
+
+### Revive
+
+- Clearing a room with enemies, a guardian or a boss drops a Revivir 2.5 % of the time (`balance.revives.chance`), decided by the seed and apart from the stone: both can appear in the same room.
+- It goes to the same bag as the stones. Out of combat, it brings back a defeated creature with 50 % of its health (`balance.revives.healthRatio`).
+- Items that are not stones are files in `src/content/items`. The map marks a room with a stone or an item left behind with the same icon.
 
 ### The `pokemon.json` file
 
@@ -506,6 +512,8 @@ src/content/pieces/
   rock-cluster.json  pond-small.json  grove.json ...   obstacle pieces
 src/content/environments/
   meadow.json  cave.json ...   name and tileset of each environment
+src/content/items/
+  revive.json                  name and image of each item that is not a stone
 src/content/stones/
   fire-stone.json ...          name, type and image of each stone
 public/assets/
@@ -517,6 +525,8 @@ public/assets/
       portrait-credits.txt
   tilesets/
     meadow.png  forest.png  cave.png ...   one per environment
+  items/
+    revive.png                 from npm run fetch-stones too
   stones/
     fire-stone.png ...         one per type, from npm run fetch-stones
   audio/
@@ -535,7 +545,7 @@ public/assets/
 | Stats, types and names  | `pokemon.json` of the pack, taken from [PokeAPI](https://pokeapi.co)                               | Credit the source                              | `src/content/pokemon.json`           |
 | Spanish cross-check     | [WikiDex](https://www.wikidex.net), base stats table                                               | CC BY-SA text; images are not free             | Only for cross-checking              |
 | Tilesets                | The seven of the pack, plus eleven color variants                                                  | Yours                                          | `public/assets/tilesets/`            |
-| Stones and evolutions   | Item sprites and species table of [PokeAPI](https://pokeapi.co), with `fetch-stones` and `fetch-evolutions` | Nintendo and Game Freak; personal use only | `public/assets/stones/`, `pokemon.json` |
+| Stones and evolutions   | Item sprites and species table of [PokeAPI](https://pokeapi.co), with `fetch-stones` and `fetch-evolutions` | Nintendo and Game Freak; personal use only | `public/assets/stones/`, `public/assets/items/`, `pokemon.json` |
 | Rooms                   | The eight of the pack, and yours in [Tiled](https://www.mapeditor.org)                             | Yours                                          | `src/content/rooms/`                 |
 | Sound effects           | [jsfxr](https://sfxr.me): generate, tweak and export to WAV                                        | Free use                                       | `public/assets/audio/sfx/`           |
 | Music                   | [CC0 collection on OpenGameArt](https://opengameart.org/content/cc0-retro-music), for example [8-Bit Battle Loop](https://opengameart.org/content/8-bit-battle-loop) | CC0, check each track | `public/assets/audio/music/`         |
@@ -677,7 +687,7 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 
 ### Ready for berries and items
 
-Do not program them yet, but leave the hook in place in phase 5. Combat announces fixed moments: on shoot, on hit, on taking damage, on defeat and on clearing a room. Type effects already use those announcements. A berry will be another effect connected to the same place.
+Revivir is the only item for now. Do not program the others yet, but leave the hook in place in phase 5. Combat announces fixed moments: on shoot, on hit, on taking damage, on defeat and on clearing a room. Type effects already use those announcements. A berry will be another effect connected to the same place.
 
 Stats also always go through one function that applies modifiers, even if at first the list is empty. That way "+10 % Attack" is data, not a patch.
 

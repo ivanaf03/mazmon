@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { COMBAT_EVENTS } from '../../core/combat/events.js';
 import { createRandom } from '../../core/random/rng.js';
 import { seedFromTime } from '../../core/random/seed.js';
-import { stoneTypesIn } from '../../core/run/bag.js';
+import { isEmpty } from '../../core/run/bag.js';
 import { createTeam } from '../../core/run/team.js';
 import { createInput, listenNavigation, listenSlotKeys } from '../../platform/input.js';
 import { createActorLooks } from '../actors/actorLooks.js';
@@ -34,6 +34,7 @@ import { loadRoomAssets } from '../run/roomAssets.js';
 import { isPeaceful, roomNameOf, roomTrack, runVisit, testVisit } from '../run/roomVisit.js';
 import { RUN_CLOCK_KEY, createRunClock } from '../run/runClock.js';
 import { RUN_OUTCOMES, closeRun, createRunFlow } from '../run/runFlow.js';
+import { createReviveDrop } from '../run/reviveDrop.js';
 import { createStoneDrop } from '../run/stoneDrop.js';
 import { createSquad, newMember } from '../run/squad.js';
 import { createWaveWatch } from '../run/waveWatch.js';
@@ -79,7 +80,7 @@ export class Dungeon extends Phaser.Scene {
     this.livingTerrain = null;
     this.hints = null;
     this.experience = null;
-    this.stoneDrop = null;
+    this.itemDrops = [];
     this.bagAccess = null;
     this.badgeWatch = null;
     this.waveWatch = null;
@@ -233,13 +234,13 @@ export class Dungeon extends Phaser.Scene {
     this.driver.update(this.fighters.living(), delta);
     this.dpsReadout?.update(time);
     this.recruiting?.update(this.player.actor);
-    this.stoneDrop?.update(this.player.actor);
+    this.itemDrops.forEach((drop) => drop.update(this.player.actor));
     this.badgeWatch?.update();
     this.waveWatch?.update();
     this.hints?.observe(this.controls.read(this.cameras.main), {
       teamSize: this.squad.memberCount(),
       isBossFight: this.bosses?.isFighting() ?? false,
-      hasStones: this.flow !== null && stoneTypesIn(this.flow.bag()).length > 0,
+      hasItems: this.flow !== null && !isEmpty(this.flow.bag()),
       isRoomCleared: this.flow?.isCleared() ?? false,
     });
     if (this.player.alive) this.flow?.update(this.squad);
@@ -402,14 +403,14 @@ export class Dungeon extends Phaser.Scene {
       onCleared: () => {
         this.flow?.onCleared();
         this.recruiting?.onCleared();
-        this.stoneDrop?.onCleared();
+        this.itemDrops.forEach((drop) => drop.onCleared());
       },
     });
   }
 
   createRewards() {
     if (this.flow.pendingAlly() !== null) this.recruiting = this.createRecruiting();
-    this.stoneDrop = createStoneDrop(this, {
+    const dropContext = {
       flow: this.flow,
       pokedex: this.pokedex,
       balance: this.balance,
@@ -418,7 +419,8 @@ export class Dungeon extends Phaser.Scene {
       effects: this.effects,
       audio: this.audio,
       text: this.text,
-    });
+    };
+    this.itemDrops = [createStoneDrop, createReviveDrop].map((create) => create(this, dropContext));
     this.bagAccess = createBagAccess(this, {
       flow: this.flow,
       squad: this.squad,

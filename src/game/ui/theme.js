@@ -150,7 +150,7 @@ export const FILLS = {
       guardian: 0xffa23a,
       exit: 0xffffff,
       rest: 0x8cc66a,
-      stone: 0x4fd6c8,
+      item: 0x4fd6c8,
       ally: 0xff8ad0,
     },
   },

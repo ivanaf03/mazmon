@@ -61,6 +61,7 @@ const runSchema = z.object({
   coinCells: cellList,
   bag: usesSchema,
   stoneDrops: z.record(z.string().regex(NUMERIC_KEY), z.string()),
+  reviveDrops: cellList,
   evolved: z.array(pokemonId),
   stats: z.object({
     defeated: count,
@@ -132,7 +133,7 @@ const FORMATS = {
     migrations: MIGRATIONS.collection,
   },
   [SAVE_KINDS.run]: {
-    version: 6,
+    version: 7,
     schema: z.union([
       z.object({ run: runSchema, entrySide: z.string().nullable() }),
       z.object({ legacyRun: legacyRunSchema }),
