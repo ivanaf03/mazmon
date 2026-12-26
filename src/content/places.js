@@ -10,8 +10,10 @@ const JSON_EXTENSION = '.json';
 export function readEnvironments(files, typesById, errors) {
   const environmentsById = readFolder(files, ENVIRONMENTS_FOLDER, environmentSchema, errors);
   for (const { value, location } of typesById.values()) {
-    if (environmentsById.has(value.environment)) continue;
-    errors.push(`${location}${SEPARATOR}environment: Unknown environment ${value.environment}`);
+    const environment = environmentsById.get(value.environment)?.value;
+    if (environment?.types[0] === value.id) continue;
+    const problem = environment ? `Main type is not ${value.id} in` : 'Unknown environment';
+    errors.push(`${location}${SEPARATOR}environment: ${problem} ${value.environment}`);
   }
   return new Map([...environmentsById].map(([id, entry]) => [id, entry.value]));
 }

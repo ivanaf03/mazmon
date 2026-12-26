@@ -2,25 +2,23 @@ import { findPoint, randomAngle } from '../../core/combat/boss/arena.js';
 import { distanceBetween, pointAt } from '../../core/combat/geometry.js';
 import { pickOne } from '../../core/random/pick.js';
 import { shapeSound } from '../audio/soundEvents.js';
-import { connectEnemies, enemySpec } from '../combat/roomSpawns.js';
-import { spawnFighter } from '../combat/spawn.js';
 import { feetOf } from '../rooms/navigator.js';
+import { createEnemyGroup, spawnEnemy } from './roomSpawns.js';
 
 const SUMMON_SOUND = shapeSound('fissure');
 const CHARGE_ANIMATION = 'charge';
+const SUMMON_TRAITS = Object.freeze({ isSummon: true });
 
-export function createBossSummons(scene, context) {
-  const { boss, pool, spawnContext, squad, terrain, effects, audio, color, roll, now } = context;
-  const { level } = context;
-  const rules = spawnContext.balance.boss.summons;
-  const intervalMs = rules.intervalMs * context.intervalMultiplier;
-  const group = connectEnemies(scene, spawnContext, { enemies: [], player: squad.fighter });
-  scene.physics.add.collider(group, boss.actor);
+export function createSummons(scene, context) {
+  const { summoners, rules, spawnContext, squad, terrain, effects, audio, roll, now } = context;
+  const group = createEnemyGroup(scene, spawnContext, squad.fighter);
+  summoners.forEach(({ fighter }) => scene.physics.add.collider(group, fighter.actor));
+  let turnOrder = summoners.filter(({ pool }) => pool.length > 0);
   let summoned = [];
   let untilNextMs = rules.firstDelayMs;
 
-  function spotNearBoss() {
-    const from = feetOf(boss.actor);
+  function spotNear({ actor }) {
+    const from = feetOf(actor);
     const player = feetOf(squad.fighter.actor);
     return findPoint({
       attempts: rules.attempts,
@@ -32,14 +30,14 @@ export function createBossSummons(scene, context) {
     });
   }
 
-  function spawnAt(feet) {
+  function spawnAt(feet, { pool, level }) {
     const position = { x: feet.x, y: feet.y - spawnContext.balance.actor.feet.belowCenter };
-    const spec = {
-      ...enemySpec(spawnContext, { position, level, pokemon: pickOne(pool, roll) }, squad.fighter),
-      isSummon: true,
-    };
-    const minion = spawnFighter(scene, spec, { ...spawnContext, hazard: spawnContext.room.hazard });
-    minion.actor.setCollideWorldBounds(true);
+    const minion = spawnEnemy(
+      scene,
+      spawnContext,
+      { position, level, pokemon: pickOne(pool, roll), traits: SUMMON_TRAITS },
+      squad.fighter,
+    );
     group.add(minion.actor);
     return minion;
   }
@@ -48,30 +46,33 @@ export function createBossSummons(scene, context) {
     return summoned.filter((fighter) => fighter.alive);
   }
 
-  function summonGroup() {
+  function summonBeside(summoner) {
+    const { fighter, color } = summoner;
     const alive = living();
-    const size = Math.min(rules.count, rules.maxAlive - alive.length);
-    const spots = Array.from({ length: size }, spotNearBoss).filter(Boolean);
+    const size = Math.max(0, Math.min(rules.count, rules.maxAlive - alive.length));
+    const spots = Array.from({ length: size }, () => spotNear(fighter)).filter(Boolean);
     if (spots.length === 0) return;
-    const minions = spots.map(spawnAt);
+    const minions = spots.map((spot) => spawnAt(spot, summoner));
     summoned = [...alive, ...minions];
-    boss.actor.performOnce(CHARGE_ANIMATION, now());
+    fighter.actor.performOnce(CHARGE_ANIMATION, now());
     minions.forEach((minion) => effects.reward(minion.actor, color));
     audio.play(SUMMON_SOUND);
   }
 
   function update(delta) {
-    if (pool.length === 0) return;
+    const summoner = turnOrder.find(({ fighter }) => fighter.alive && !fighter.shielded);
+    if (!summoner) return;
     untilNextMs -= delta;
     if (untilNextMs > 0) return;
-    untilNextMs = intervalMs;
-    summonGroup();
+    untilNextMs = rules.intervalMs * summoner.intervalMultiplier;
+    turnOrder = [...turnOrder.filter((other) => other !== summoner), summoner];
+    summonBeside(summoner);
   }
 
   function dismiss() {
     for (const minion of living()) {
       spawnContext.fighters.remove(minion);
-      effects.puff(minion.actor, { color });
+      effects.puff(minion.actor, { color: summoners[0].color });
       minion.actor.defeat();
       minion.overhead.hide();
     }

@@ -8,22 +8,16 @@ import { choosePlace, sideNames } from '../rooms/place.js';
 import { runRoomBuild, testRoomBuild } from '../rooms/roomBuild.js';
 
 const SEED_RANGE = 2 ** 32;
+const REWARD_CLASSES = [ROOM_CLASSES.stone, ROOM_CLASSES.ally];
 
-function templateOf(pokedex, planned) {
-  if (planned.encounter) return pokedex.getRoom(planned.encounter.template);
-  return pokedex.roomsOfClass(planned.roomClass)[0];
+function templateOf(pokedex, { encounter, roomClass }) {
+  if (encounter) return pokedex.getRoom(encounter.template);
+  const templateClass = REWARD_CLASSES.includes(roomClass) ? ROOM_CLASSES.rest : roomClass;
+  return pokedex.roomsOfClass(templateClass)[0];
 }
 
-function firstEnemyType(pokedex, encounter) {
-  if (encounter.type) return encounter.type;
-  const [[first]] = encounter.waves;
-  return pokedex.getPokemon(first).types[0];
-}
-
-function environmentOf(pokedex, plan, planned) {
-  if (planned.encounter)
-    return pokedex.environmentForType(firstEnemyType(pokedex, planned.encounter));
-  return pokedex.getEnvironment(plan.environment);
+function environmentOf(pokedex, plan, { encounter }) {
+  return pokedex.getEnvironment(encounter?.environment ?? plan.environment);
 }
 
 function opponentOf({ pokedex, balance }, { pokemonId, floor, helpers, startInSecondPhase }) {
@@ -53,6 +47,19 @@ function wavesOf(pokedex, { run, planned }) {
   return planned.encounter.waves.map((wave) => wave.map(pokedex.getPokemon));
 }
 
+function guardianOf(pokedex, { run, planned }) {
+  const guardian = planned.encounter?.guardian;
+  if (!guardian || isCleared(run, planned.cell)) return null;
+  return {
+    pokemon: pokedex.getPokemon(guardian.pokemonId),
+    escorts: guardian.escortIds.map(pokedex.getPokemon),
+  };
+}
+
+export function isPeaceful({ bosses, enemies, guardian }) {
+  return bosses.length === 0 && enemies.length === 0 && guardian === null;
+}
+
 export function runVisit(context, { plan, run }) {
   const { pokedex, layout } = context;
   const planned = roomOf(plan, run.currentRoom);
@@ -60,6 +67,8 @@ export function runVisit(context, { plan, run }) {
   const waves = wavesOf(pokedex, situation);
   return {
     bosses: bossesOf(context, situation),
+    guardian: guardianOf(pokedex, situation),
+    livingTerrain: Boolean(planned.encounter?.livingTerrain) && waves.length > 0,
     planned,
     room: templateOf(pokedex, planned),
     environment: environmentOf(pokedex, plan, planned),
@@ -94,11 +103,14 @@ export function testVisit(context, setup, roll) {
   const [bossRoom] = pokedex.roomsOfClass(ROOM_CLASSES.boss);
   const placeSetup = boss ? { ...setup, enemyId: boss.pokemon.id, roomId: bossRoom.id } : setup;
   const wave = Array.from({ length: setup.enemyCount }, () => enemy);
-  const waves = boss ? [] : [wave];
+  const guardian = setup.guardian && !boss ? { pokemon: enemy, escorts: [enemy] } : null;
+  const waves = boss || guardian ? [] : [wave];
   return {
     ...choosePlace({ pokedex, layout, setup: placeSetup }, roll),
     planned: null,
     bosses,
+    guardian,
+    livingTerrain: setup.livingTerrain && !guardian && !boss,
     player: pokedex.getPokemon(setup.playerId),
     playerLevel: setup.playerLevel,
     level: setup.enemyLevel,
@@ -123,8 +135,6 @@ export function roomTrack(visit, bossTrack) {
   return visit.bosses.length > 0 ? bossTrack : visit.environment.music;
 }
 
-export function roomNameOf(planned, { typeChart, text }) {
-  const { encounter, roomClass } = planned;
-  if (!encounter) return text.roomClasses[roomClass];
-  return encounter.type ? typeChart[encounter.type].name : text.mixed;
+export function roomNameOf({ planned, environment }, text) {
+  return text.roomClasses[planned.roomClass] ?? environment.name;
 }

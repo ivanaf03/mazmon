@@ -40,7 +40,7 @@ export function spawnFighter(scene, spec, context) {
       balance,
       team: traits.team,
       levelText,
-      hasBar: !traits.isBoss && !traits.isDecoy,
+      hasBar: !traits.isBoss && !traits.isGuardian && !traits.isDecoy,
     }),
   });
 }

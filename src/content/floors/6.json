@@ -2,11 +2,13 @@
   "id": 6,
   "rooms": 10,
   "levels": { "first": 50, "last": 58, "boss": 60 },
+  "strength": { "minimum": 33, "maximum": 51 },
+  "guardians": 2,
   "environment": "volcano",
   "boss": {
     "count": 2,
     "healthMultiplier": 6.5,
     "waitMultiplier": 0.86
   },
-  "news": ["strongerBoss"]
+  "news": ["twoGuardians", "strongerBoss"]
 }

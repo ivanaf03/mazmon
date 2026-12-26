@@ -132,7 +132,7 @@ const FORMATS = {
     migrations: MIGRATIONS.collection,
   },
   [SAVE_KINDS.run]: {
-    version: 5,
+    version: 6,
     schema: z.union([
       z.object({ run: runSchema, entrySide: z.string().nullable() }),
       z.object({ legacyRun: legacyRunSchema }),

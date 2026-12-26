@@ -12,8 +12,8 @@ export function combatRoleOf(pokemon, primaryAttack, { meleeRange, supportEffect
     return COMBAT_ROLES.support;
   }
   if (primaryAttack.range > meleeRange) return COMBAT_ROLES.shooter;
-  const { health, attack, speed } = pokemon.stats;
-  return health >= Math.max(attack, speed) ? COMBAT_ROLES.tank : COMBAT_ROLES.chaser;
+  const { health, defense, attack, speed } = pokemon.stats;
+  return (health + defense) / 2 >= Math.max(attack, speed) ? COMBAT_ROLES.tank : COMBAT_ROLES.chaser;
 }
 
 export function isRangedRole(role) {

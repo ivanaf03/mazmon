@@ -4,7 +4,7 @@ import {
   isDefeated,
   tickCombatant,
 } from '../../core/combat/combatant.js';
-import { calculateDamage, contactDamage } from '../../core/combat/damage.js';
+import { calculateDamage, contactDamage, mitigatedDamage } from '../../core/combat/damage.js';
 import { connectEffects } from '../../core/combat/effects/connectEffects.js';
 import { EFFECT_HANDLERS } from '../../core/combat/effects/handlers.js';
 import {
@@ -16,12 +16,14 @@ import { cappedHit, isInvulnerable } from '../../core/combat/health.js';
 import { COMBAT_EVENTS, createCombatEvents } from '../../core/combat/events.js';
 import { createOutcomeHandlers } from './outcomes.js';
 
+const PLAYER_TEAM = 'player';
+
 function damageFor(attacker, target, attack, context) {
   const hit = {
     power: attack.power,
     attacker: attacker.combatant,
     attackType: attack.type,
-    defenderTypes: target.combatant.types,
+    defender: target.combatant,
     critChance: attack.critChance,
     modifiers: [
       ...outgoingDamageModifiers(attacker.combatant.statuses),
@@ -32,6 +34,7 @@ function damageFor(attacker, target, attack, context) {
 }
 
 function fairAmount(target, amount, rules) {
+  if (target.team !== PLAYER_TEAM) return amount;
   return cappedHit(amount, target.combatant.health, rules.maxHitRatio);
 }
 
@@ -79,7 +82,8 @@ export function createCombatSystem(context) {
 
   function touch(attacker, target, power) {
     if (!attacker.alive || !canBeHurt(target)) return;
-    const raw = contactDamage(power, attacker.combatant, context.rules.formulas);
+    const pair = { attacker: attacker.combatant, defender: target.combatant };
+    const raw = contactDamage(power, pair, context.rules);
     const amount = fairAmount(target, raw, context.rules);
     const result = hitCombatant(target.combatant, { amount }, now());
     if (!result.landed) return;
@@ -90,11 +94,25 @@ export function createCombatSystem(context) {
 
   function hurt(attacker, target, rawAmount) {
     if (!canBeHurt(target)) return;
-    const amount = fairAmount(target, rawAmount, context.rules);
+    const mitigated = mitigatedDamage(rawAmount, target.combatant, context.rules);
+    const amount = fairAmount(target, mitigated, context.rules);
     const landed = absorbed(target, { amount });
     target.combatant = hurtCombatant(target.combatant, landed);
     feedback.showTick(target);
     afterDamage(attacker, target, { amount });
+  }
+
+  function wound(target, amount) {
+    feedback.showTick(target);
+    afterDamage(null, target, { amount });
+  }
+
+  function scorch(target, { healthShare, effects }) {
+    if (!canBeHurt(target) || isInvulnerable(target.combatant.health, now())) return;
+    const amount = Math.ceil(target.combatant.health.max * healthShare);
+    target.combatant = hurtCombatant(target.combatant, amount);
+    wound(target, amount);
+    effects.forEach((effect) => outcomes.applyStatus({ targetId: target.id, effect }));
   }
 
   function update(delta) {
@@ -103,8 +121,7 @@ export function createCombatSystem(context) {
       const ticked = tickCombatant(fighter.combatant, delta);
       fighter.combatant = ticked.combatant;
       if (ticked.damage === 0) continue;
-      feedback.showTick(fighter);
-      afterDamage(null, fighter, { amount: ticked.damage });
+      wound(fighter, ticked.damage);
     }
   }
 
@@ -116,7 +133,7 @@ export function createCombatSystem(context) {
       .forEach((effect) => outcomes.applyStatus({ targetId: target.id, effect }));
   }
 
-  const system = { events, strike, touch, hurt, afflict, update };
+  const system = { events, strike, touch, hurt, scorch, afflict, update };
   const outcomes = createOutcomeHandlers({ ...context, combat: system, now });
   const disconnect = connectEffects(events, EFFECT_HANDLERS, (outcome) =>
     outcomes[outcome.kind](outcome),

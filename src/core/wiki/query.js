@@ -1,4 +1,4 @@
-export const SORT_KEYS = ['number', 'name', 'attack', 'health', 'speed'];
+export const SORT_KEYS = ['number', 'name', 'attack', 'health', 'defense', 'speed'];
 
 export const DEFAULT_FILTERS = Object.freeze({
   type: null,
@@ -31,6 +31,7 @@ const COMPARATORS = {
   name: byName,
   attack: byStatDescending('attack'),
   health: byStatDescending('health'),
+  defense: byStatDescending('defense'),
   speed: byStatDescending('speed'),
 };
 

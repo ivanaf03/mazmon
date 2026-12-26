@@ -5,9 +5,6 @@ import { showNotice } from '../ui/notice.js';
 import { FILLS } from '../ui/theme.js';
 import { createBossFight } from './bossFight.js';
 import { spawnBoss } from './bossSpawn.js';
-import { createBossSummons } from './bossSummons.js';
-
-const NO_HELPERS = Object.freeze([]);
 
 function spawnDuelist(scene, context) {
   const { opponent, seat, balance, combat, spawnContext } = context;
@@ -41,17 +38,16 @@ export function createDuelist(scene, context) {
     colorOf,
     onSecondPhase: () => announce(text.boss.rage),
   });
-  const summons = createBossSummons(scene, {
-    ...context,
-    boss,
-    pool: isPaired ? NO_HELPERS : opponent.helpers,
-    level: opponent.helperLevel,
-    intervalMultiplier: tuning.waitMultiplier,
-    color: accent,
-  });
 
   return {
     boss,
+    summoner: {
+      fighter: boss,
+      pool: opponent.helpers,
+      level: opponent.helperLevel,
+      intervalMultiplier: tuning.waitMultiplier,
+      color: accent,
+    },
     pokemon,
     accent,
     begin: fight.begin,
@@ -61,10 +57,7 @@ export function createDuelist(scene, context) {
       boss.actor.setBaseTint(null);
       effects.reward(boss.actor, accent);
     },
-    update(delta) {
-      fight.update(delta);
-      if (!fight.isOver() && !boss.shielded) summons.update(delta);
-    },
+    update: fight.update,
     fightAlone() {
       const amount = Math.round(boss.combatant.health.max * pair.survivor.healRatio);
       boss.combatant = healCombatant(boss.combatant, amount);
@@ -72,9 +65,6 @@ export function createDuelist(scene, context) {
       fight.enrage(pair.survivor.speedMultiplier);
       announce(text.boss.survivor);
     },
-    end() {
-      fight.end();
-      summons.dismiss();
-    },
+    end: fight.end,
   };
 }

@@ -1,7 +1,7 @@
 import { balance } from '../../src/content/balance.js';
 import { bossMaxHealth } from '../../src/core/combat/boss/bossStats.js';
 import { matchupOf } from '../../src/core/combat/effectiveness.js';
-import { maxHealthAt, rawDamage } from '../../src/core/combat/stats.js';
+import { defenseFactor, maxHealthAt, rawDamage } from '../../src/core/combat/stats.js';
 import { attackDps, damagePerUse } from '../dungeon/attackDps.js';
 
 const MS_PER_SECOND = 1000;
@@ -23,22 +23,26 @@ function hitsPerSecond(attackers) {
 
 export function createFightModel({ attacks, typeChart, patternSets }) {
   const { formulas, typeMultipliers, simulation, boss } = balance;
+  const { multipliers: guardianMultipliers } = balance.dungeon.guardians;
   const attackByType = new Map(attacks.map((attack) => [attack.type, attack]));
   const multiplier = (attackType, defender) =>
-    typeMultipliers[matchupOf(typeChart, attackType, defender.types)];
+    typeMultipliers[matchupOf(typeChart, attackType, defender.types)] *
+    defenseFactor(defender.stats.defense, formulas);
 
   function memberDps(member, foe) {
     const options = member.pokemon.types.map(
       (type) =>
         attackDps(attackByType.get(type), attackerOf(member)) * multiplier(type, foe.pokemon),
     );
-    return Math.max(...options) * simulation.aimEfficiency;
+    const resistance = foe.isGuardian ? guardianMultipliers.defense : 1;
+    return (Math.max(...options) * simulation.aimEfficiency) / resistance;
   }
 
   function enemyHit(foe, target) {
     const attack = attackByType.get(foe.pokemon.types[0]);
     const amount = damagePerUse(attack, attackerOf(foe)) * multiplier(attack.type, target.pokemon);
-    return capHit(amount, target) * simulation.enemyHitChance;
+    const strength = foe.isGuardian ? guardianMultipliers.attack : 1;
+    return capHit(amount * strength, target) * simulation.enemyHitChance;
   }
 
   function averagePatternPower(type) {
@@ -62,12 +66,19 @@ export function createFightModel({ attacks, typeChart, patternSets }) {
 
   function incomingDps(foes, target) {
     if (foes[0].isBoss) return foes.reduce((sum, foe) => sum + bossDps(foe, target, foe.isPair), 0);
-    const average = foes.reduce((sum, foe) => sum + enemyHit(foe, target), 0) / foes.length;
-    return average * hitsPerSecond(foes.length);
+    const attackers = foes.flatMap((foe) => [foe, ...(foe.escorts ?? [])]);
+    const average =
+      attackers.reduce((sum, foe) => sum + enemyHit(foe, target), 0) / attackers.length;
+    return average * hitsPerSecond(attackers.length);
   }
 
   return {
     creature,
+    guardian(pokemon, level, escorts) {
+      const base = creature(pokemon, level);
+      const health = base.maxHealth * guardianMultipliers.health;
+      return { ...base, health, maxHealth: health, escorts, isGuardian: true };
+    },
     boss(pokemon, tuning) {
       const health = bossMaxHealth(pokemon.stats.health, tuning, formulas);
       return { ...creature(pokemon, tuning.level), ...tuning, health, isBoss: true };

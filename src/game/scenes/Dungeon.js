@@ -8,12 +8,15 @@ import { createInput, listenNavigation, listenSlotKeys } from '../../platform/in
 import { createActorLooks } from '../actors/actorLooks.js';
 import { MUSIC_TRACKS, SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createBossEncounter } from '../boss/bossEncounter.js';
+import { createTelegraphs } from '../boss/telegraphs.js';
 import { createDungeonCombat } from '../combat/dungeonCombat.js';
 import { createFighterDriver } from '../combat/fighterDriver.js';
+import { createGuardianEncounter } from '../combat/guardianEncounter.js';
 import { spawnRoomFighters } from '../combat/roomSpawns.js';
 import { createWaveDirector } from '../combat/waveDirector.js';
 import { createEffectKit } from '../effects/effectKit.js';
 import { watchDoors } from '../rooms/doorWatch.js';
+import { createLivingTerrain } from '../rooms/livingTerrain.js';
 import { createNavigator, feetOf } from '../rooms/navigator.js';
 import { createRoom } from '../rooms/roomLoader.js';
 import { createTerrain } from '../rooms/terrain.js';
@@ -28,7 +31,7 @@ import { openPause, pauseOnBlur } from '../run/pauseControl.js';
 import { HUD_KEYS } from '../run/hudReport.js';
 import { createRecruiting } from '../run/recruiting.js';
 import { loadRoomAssets } from '../run/roomAssets.js';
-import { roomNameOf, roomTrack, runVisit, testVisit } from '../run/roomVisit.js';
+import { isPeaceful, roomNameOf, roomTrack, runVisit, testVisit } from '../run/roomVisit.js';
 import { RUN_CLOCK_KEY, createRunClock } from '../run/runClock.js';
 import { RUN_OUTCOMES, closeRun, createRunFlow } from '../run/runFlow.js';
 import { createStoneDrop } from '../run/stoneDrop.js';
@@ -46,6 +49,7 @@ const ROOM_CHANNEL = 'room';
 const SPAWN_CHANNEL = 'spawns';
 const BOSS_CHANNEL = 'boss';
 const EFFECTS_CHANNEL = 'effects';
+const TERRAIN_CHANNEL = 'terrain';
 const GAME_OVER_SCENE = 'GameOver';
 const NORMAL_SPEED = 1;
 const ENEMY_TEAM = 'enemy';
@@ -71,6 +75,8 @@ export class Dungeon extends Phaser.Scene {
     this.flow = null;
     this.recruiting = null;
     this.bosses = null;
+    this.guardian = null;
+    this.livingTerrain = null;
     this.hints = null;
     this.experience = null;
     this.stoneDrop = null;
@@ -126,6 +132,8 @@ export class Dungeon extends Phaser.Scene {
     this.createCombat();
     this.spawnFighters();
     this.startBosses();
+    this.startGuardian();
+    this.startLivingTerrain();
     this.createDoors();
     this.createInterface();
     this.flow?.enter(this.squad);
@@ -160,10 +168,7 @@ export class Dungeon extends Phaser.Scene {
         rolls: this.random.states(),
         elapsedMs: this.clock.now(),
       }),
-      roomName: roomNameOf(this.visit.planned, {
-        typeChart: this.pokedex.typeChart,
-        text: this.text.run,
-      }),
+      roomName: roomNameOf(this.visit, this.text.run),
     });
   }
 
@@ -192,7 +197,7 @@ export class Dungeon extends Phaser.Scene {
       text: this.text,
     });
     this.hints = createFirstRunHints(this, { text: this.text.hints, saves: this.saves });
-    if (this.visit.waves.length > 0) {
+    if (this.visit.bosses.length === 0 && !isPeaceful(this.visit)) {
       rewardCleanClear(this, {
         events: this.combat.events,
         squad: this.squad,
@@ -222,6 +227,9 @@ export class Dungeon extends Phaser.Scene {
     this.attacks.update(delta);
     this.combat.update(delta);
     this.bosses?.update(delta);
+    this.guardian?.update(delta);
+    this.livingTerrain?.update(delta);
+    this.floorMarks.update(delta);
     this.driver.update(this.fighters.living(), delta);
     this.dpsReadout?.update(time);
     this.recruiting?.update(this.player.actor);
@@ -281,7 +289,13 @@ export class Dungeon extends Phaser.Scene {
         if (this.driver.isAwake()) this.combat.touch(enemy, target, balance.enemy.contactPower);
       },
     };
-    const { player } = spawnRoomFighters(this, this.spawnContext);
+    const { telegraphPool, warnAlpha } = balance.livingTerrain;
+    this.floorMarks = createTelegraphs(this, {
+      visuals: { ...balance.boss.visuals, telegraphPool, warnAlpha },
+      lineWidth: balance.attackVisuals.lineWidth,
+      hurtRadius: balance.actor.hurtRadius,
+    });
+    const { player, group } = spawnRoomFighters(this, this.spawnContext);
     const team =
       this.flow?.team ??
       createTeam(newMember(this.visit.player, this.visit.playerLevel, balance.formulas));
@@ -298,7 +312,51 @@ export class Dungeon extends Phaser.Scene {
       context: this.spawnContext,
       waves: this.visit.waves,
       player: () => this.player,
+      group,
       effects: this.effects,
+      telegraphs: this.floorMarks,
+    });
+  }
+
+  hasFoes() {
+    return this.fighters.team(ENEMY_TEAM).length > 0;
+  }
+
+  startGuardian() {
+    const { guardian, level } = this.visit;
+    if (!guardian) return;
+    this.guardian = createGuardianEncounter(this, {
+      guardian,
+      level,
+      balance: this.balance,
+      text: this.text,
+      effects: this.effects,
+      squad: this.squad,
+      terrain: this.terrain,
+      roll: this.random.channel(SPAWN_CHANNEL),
+      now: () => this.clock.now(),
+      audio: this.audio,
+      colorOf: this.colorOf,
+      spawnContext: this.spawnContext,
+    });
+  }
+
+  startLivingTerrain() {
+    const { livingTerrain, environment } = this.visit;
+    if (!livingTerrain) return;
+    this.livingTerrain = createLivingTerrain(this, {
+      event: environment.event,
+      notice: this.text.run.terrain[environment.event],
+      balance: this.balance,
+      room: this.room,
+      fighters: this.fighters,
+      combat: this.combat,
+      telegraphs: this.floorMarks,
+      player: () => this.player,
+      hasFoes: () => this.hasFoes(),
+      colorOf: this.colorOf,
+      roll: this.random.channel(TERRAIN_CHANNEL),
+      audio: this.audio,
     });
   }
 
@@ -337,7 +395,7 @@ export class Dungeon extends Phaser.Scene {
     watchDoors(this.room, {
       layout: this.roomLayout,
       sides: this.visit.sides,
-      hasFoes: this.fighters.team(ENEMY_TEAM).length > 0,
+      hasFoes: this.hasFoes(),
       events: this.combat.events,
       effects: this.effects,
       audio: this.audio,
@@ -449,6 +507,7 @@ export class Dungeon extends Phaser.Scene {
       this.onBossDefeat(fighter);
       return;
     }
+    if (fighter.isGuardian) this.guardian.onDefeat();
     this.onEnemyDefeat();
   }
 
@@ -459,9 +518,8 @@ export class Dungeon extends Phaser.Scene {
   }
 
   onEnemyDefeat() {
-    if (this.fighters.team(ENEMY_TEAM).length > 0) return;
-    if (this.waves.hasMore()) this.waves.advance();
-    else this.emitCleared();
+    this.waves.onDefeat(this.fighters.team(ENEMY_TEAM).length);
+    if (!this.hasFoes() && this.waves.isDone()) this.emitCleared();
   }
 
   emitCleared() {
@@ -472,7 +530,7 @@ export class Dungeon extends Phaser.Scene {
     if (this.flow) grantCoins(this, { saves: this.saves, amount: this.balance.coins.coinsPerBoss });
     this.bosses.onBossDefeat(boss, () => {
       this.audio.playMusic(this.visit.environment.music);
-      if (this.fighters.team(ENEMY_TEAM).length === 0) this.emitCleared();
+      if (!this.hasFoes()) this.emitCleared();
     });
   }
 

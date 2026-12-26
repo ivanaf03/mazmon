@@ -28,7 +28,7 @@ function spawnPlayer(scene, context) {
   return player;
 }
 
-export function enemySpec(context, { position, pokemon, level }, target) {
+function enemySpec(context, { position, pokemon, level }, target) {
   const { enemy, actor } = context.balance;
   const config = { ...enemy, hurtRadius: actor.hurtRadius, navigator: context.navigator };
   return {
@@ -49,10 +49,9 @@ export function nobodyDashes(first, second) {
   return !first.dashing && !second.dashing;
 }
 
-export function connectEnemies(scene, context, { enemies, player }) {
+export function createEnemyGroup(scene, context, player) {
   const { room } = context;
-  const enemyActors = scene.add.group(enemies.map((fighter) => fighter.actor));
-  enemies.forEach((fighter) => fighter.actor.setCollideWorldBounds(true));
+  const enemyActors = scene.add.group();
   room.collideWith(enemyActors);
   scene.physics.add.collider(enemyActors);
   const onContact = (playerActor, enemyActor) =>
@@ -64,21 +63,33 @@ export function connectEnemies(scene, context, { enemies, player }) {
   return enemyActors;
 }
 
-export function spawnWave(scene, context, { wave, player, playerTile }) {
+export function wavePositions(context, { wave, playerTile, moment }) {
   const { balance, room, layout, roll, roleOf } = context;
   const placement = {
     layout,
     playerTile,
+    moment,
     roles: wave.map(roleOf),
     rules: balance.enemy.placement,
+    formations: balance.dungeon.encounters.formations,
     feet: balance.actor.feet,
   };
-  const enemies = enemyPositions(room, placement, roll).map((position, index) => {
-    const { level } = context.visit;
-    const spec = enemySpec(context, { position, pokemon: wave[index], level }, player);
-    return spawnFighter(scene, spec, fighterContext(context));
-  });
-  connectEnemies(scene, context, { enemies, player });
+  return enemyPositions(room, placement, roll);
+}
+
+export function spawnEnemy(scene, context, { position, pokemon, level, traits = {} }, player) {
+  const spec = { ...enemySpec(context, { position, pokemon, level }, player), ...traits };
+  const enemy = spawnFighter(scene, spec, fighterContext(context));
+  enemy.actor.setCollideWorldBounds(true);
+  return enemy;
+}
+
+export function spawnWave(scene, context, { wave, positions, player, group }) {
+  const { level } = context.visit;
+  const enemies = positions.map((position, index) =>
+    spawnEnemy(scene, context, { position, pokemon: wave[index], level }, player),
+  );
+  enemies.forEach(({ actor }) => group.add(actor));
   return enemies;
 }
 
@@ -86,6 +97,8 @@ export function spawnRoomFighters(scene, context) {
   const player = spawnPlayer(scene, context);
   const [firstWave = []] = context.visit.waves;
   const playerTile = entryTileOf({ ...context, sides: context.visit.sides });
-  const enemies = spawnWave(scene, context, { wave: firstWave, player, playerTile });
-  return { player, enemies };
+  const positions = wavePositions(context, { wave: firstWave, playerTile, moment: 'first' });
+  const group = createEnemyGroup(scene, context, player);
+  spawnWave(scene, context, { wave: firstWave, positions, player, group });
+  return { player, group };
 }

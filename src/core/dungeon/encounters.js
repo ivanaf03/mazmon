@@ -1,36 +1,8 @@
-import { pickOne, pickWeighted } from '../random/pick.js';
+import { pickOne, pickWeighted, shuffle } from '../random/pick.js';
+import { nativeCandidates, sharesTypes } from './enemyPool.js';
 import { averageRating } from './rating.js';
 import { pickRhythms } from './rhythm.js';
-import { minimumLevelOf } from './stages.js';
 import { mixRoles, splitIntoWaves } from './waves.js';
-
-const EXCLUDED_RARITY = 'legendary';
-const MISSING_SPRITES = 'missing';
-
-export function maximumRatingAt(level, { rating }) {
-  return rating.base + rating.perLevel * level;
-}
-
-export function isEnemyCandidate(pokemon, level, rules) {
-  if (pokemon.rarity === EXCLUDED_RARITY || pokemon.spriteStatus === MISSING_SPRITES) return false;
-  if (level < minimumLevelOf(pokemon, rules.stages)) return false;
-  return averageRating(pokemon) <= maximumRatingAt(level, rules);
-}
-
-export function enemyCandidates(pool, level, rules) {
-  return pool.filter((pokemon) => isEnemyCandidate(pokemon, level, rules));
-}
-
-function typesWithEnough(candidates, minimum) {
-  const counts = new Map();
-  for (const pokemon of candidates) {
-    for (const type of pokemon.types) counts.set(type, (counts.get(type) ?? 0) + 1);
-  }
-  return [...counts]
-    .filter(([, count]) => count >= minimum)
-    .map(([type]) => type)
-    .sort();
-}
 
 function createBag(roll) {
   let used = [];
@@ -48,37 +20,84 @@ function enemyCount(level, rhythm, { enemies, rhythms }) {
   return Math.min(enemies.maximum, Math.max(enemies.minimum, Math.round(wanted)));
 }
 
+function typeQuotas([mainType, ...kinTypes], count, { mainTypeShare }, roll) {
+  const mainCount = Math.max(1, Math.round(count * mainTypeShare));
+  const kin = shuffle(kinTypes, roll);
+  return Array.from({ length: count }, (_, index) =>
+    index < mainCount ? mainType : kin[(index - mainCount) % kin.length],
+  );
+}
+
+function pickOfType(type, candidates, { weightPower }, roll) {
+  const ofType = candidates.filter((pokemon) => pokemon.types.includes(type));
+  const strength = (pokemon) => averageRating(pokemon) ** weightPower;
+  return pickWeighted(ofType.length > 0 ? ofType : candidates, strength, roll);
+}
+
 function buildWaves(candidates, context, roll) {
-  const { rules, level, rhythm, roleOf, guests } = context;
+  const { rules, level, rhythm, roleOf, types } = context;
   const count = enemyCount(level, rhythm, rules);
-  const strength = (pokemon) => averageRating(pokemon) ** rules.weightPower;
-  const picked = Array.from({ length: count }, () => pickWeighted(candidates, strength, roll));
-  const waveCount = Math.ceil(count / rules.enemies.maxAlive);
+  const quotas = typeQuotas(types, count, rules, roll);
+  const picked = quotas.map((type) => pickOfType(type, candidates, rules, roll));
+  const waveCount = Math.ceil(count / rules.enemies.waveSize);
   const needsMix = level >= rules.mixRolesFromLevel;
-  const enemies = needsMix ? mixRoles(picked, { candidates, guests, roleOf, waveCount }) : picked;
+  const enemies = needsMix ? mixRoles(picked, { candidates, quotas, roleOf, waveCount }) : picked;
   return splitIntoWaves(enemies, { roleOf, waveCount }).map((wave) =>
     wave.map((pokemon) => pokemon.id),
   );
 }
 
+function pickGuardian(candidates, { types, guardians }, roll) {
+  const strongest = candidates.toSorted(
+    (first, second) => averageRating(second) - averageRating(first),
+  );
+  const elite = strongest.slice(0, Math.ceil(strongest.length * guardians.strongestShare));
+  const guardian = pickOne(elite, roll);
+  const others = shuffle(
+    candidates.filter((pokemon) => pokemon !== guardian),
+    roll,
+  );
+  const escorts = types
+    .map((type) => others.find((pokemon) => sharesTypes(pokemon, [type])))
+    .filter(Boolean);
+  return {
+    pokemonId: guardian.id,
+    escortIds: [...new Set(escorts.map(({ id }) => id))].slice(0, guardians.escortPool),
+  };
+}
+
 export function generateEncounters(context, roll) {
-  const { cells, levelOf, pool, templates, rules, roleOf, neighborsOf } = context;
-  const nextType = createBag(roll);
+  const { rooms, levelOf, pool, strength, templates, environments, rules, roleOf } = context;
+  const { guardians, isGuardian, neighborsOf, progress } = context;
+  const { early, late } = rules.livingTerrainChance;
+  const livingTerrainChance = early + (late - early) * progress;
+  const nextEnvironment = createBag(roll);
   const nextTemplate = createBag(roll);
+  const cells = rooms.map((room) => room.cell);
   const rhythms = pickRhythms(cells, { rules, neighborsOf }, roll);
-  return cells.map((cell) => {
+  return rooms.map((room) => {
+    const { cell } = room;
     const level = levelOf(cell);
-    const guests = enemyCandidates(pool, level, rules);
-    const types = typesWithEnough(guests, rules.minimumPerType);
-    const type = types.length > 0 ? nextType(types) : null;
-    const template = nextTemplate(templates);
-    const candidates = type ? guests.filter((pokemon) => pokemon.types.includes(type)) : guests;
+    const { id: environment, types } = nextEnvironment(environments);
+    const template = nextTemplate(templates).id;
+    const candidates = nativeCandidates(pool, { types, level, strength, stages: rules.stages });
+    const isRestless = roll() < livingTerrainChance;
+    const shared = { cell, template, environment, level };
+    if (isGuardian(room)) {
+      const guardian = pickGuardian(candidates, { types, guardians }, roll);
+      return { ...shared, rhythm: null, waves: [], guardian, livingTerrain: false };
+    }
     const rhythm = rhythms.get(cell);
-    const waves = buildWaves(candidates, { rules, level, rhythm, roleOf, guests }, roll);
-    return { cell, template: template.id, type, rhythm, level, waves };
+    const waves = buildWaves(candidates, { rules, level, rhythm, roleOf, types }, roll);
+    return { ...shared, rhythm, waves, guardian: null, livingTerrain: isRestless };
   });
 }
 
-export function encounterEnemyIds(encounter) {
+export function waveEnemyIds(encounter) {
   return encounter.waves.flat();
+}
+
+export function encounterPokemonIds({ waves, guardian }) {
+  const guards = guardian ? [guardian.pokemonId, ...guardian.escortIds] : [];
+  return [...waves.flat(), ...guards];
 }

@@ -1,3 +1,4 @@
+import { floorProgress } from '../../core/dungeon/levels.js';
 import { createRandom, roomRandom } from '../../core/random/rng.js';
 
 const TEST_CHANNEL = 'room';
@@ -11,11 +12,6 @@ function buildRules(layout, roomRules) {
     pathWidth: layout.pathWidth,
     doors: layout.doors,
   };
-}
-
-function floorProgress(floor, floorCount) {
-  const lastIndex = Math.max(1, floorCount - 1);
-  return Math.min(1, Math.max(0, (floor - 1) / lastIndex));
 }
 
 export function runRoomBuild({ pokedex, layout, balance }, { seed, floor, cell }) {

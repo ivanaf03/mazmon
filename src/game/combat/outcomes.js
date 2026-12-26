@@ -1,4 +1,5 @@
 import { addStatus, healCombatant } from '../../core/combat/combatant.js';
+import { mitigatedDamage, unmitigatedDamage } from '../../core/combat/damage.js';
 import { chainPath } from '../../core/combat/effects/chainPath.js';
 import { drawBeam } from '../attacks/drawing.js';
 import { FEEDBACK_COLORS } from '../ui/theme.js';
@@ -22,7 +23,7 @@ function chainHops(fighters, outcome) {
 }
 
 export function createOutcomeHandlers(context) {
-  const { fighters, combat, flashes, colorOf, visuals, effects, now } = context;
+  const { fighters, combat, flashes, colorOf, visuals, effects, now, rules } = context;
 
   function zap(from, to, attack) {
     const style = { color: colorOf(attack.type), alpha: 1, width: ZAP_WIDTH };
@@ -32,6 +33,11 @@ export function createOutcomeHandlers(context) {
 
   function adaptedEffect(target, effect) {
     return target.adaptStatus ? target.adaptStatus(effect) : effect;
+  }
+
+  function mitigatedEffect({ combatant }, effect) {
+    if (effect.power === undefined) return effect;
+    return { ...effect, power: mitigatedDamage(effect.power, combatant, rules) };
   }
 
   return {
@@ -50,7 +56,7 @@ export function createOutcomeHandlers(context) {
       if (!target) return;
       const adapted = adaptedEffect(target, effect);
       if (!adapted) return;
-      target.combatant = addStatus(target.combatant, adapted);
+      target.combatant = addStatus(target.combatant, mitigatedEffect(target, adapted));
       const color = FEEDBACK_COLORS.statuses[adapted.id];
       if (color !== undefined) effects.status(target.actor, color);
     },
@@ -66,9 +72,11 @@ export function createOutcomeHandlers(context) {
     },
     chain(outcome) {
       const attacker = fighters.get(outcome.attackerId);
+      const struck = fighters.get(outcome.fromId).combatant;
+      const amount = unmitigatedDamage(outcome.amount, struck, rules);
       for (const { from, to, foe } of chainHops(fighters, outcome)) {
         zap(from, to, outcome.attack);
-        combat.hurt(attacker, foe, outcome.amount);
+        combat.hurt(attacker, foe, amount);
       }
     },
   };

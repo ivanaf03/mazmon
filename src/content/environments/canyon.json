@@ -1,7 +1,9 @@
 {
   "id": "canyon",
   "name": "Cañón",
+  "types": ["ground", "rock", "fighting", "steel"],
   "tileset": "tilesets/canyon.png",
   "music": "cave",
+  "event": "rockfall",
   "hazard": "pit"
 }

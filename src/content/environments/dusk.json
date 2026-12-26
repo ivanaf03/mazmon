@@ -1,7 +1,9 @@
 {
   "id": "dusk",
   "name": "Ocaso",
+  "types": ["dark", "ghost", "psychic", "fighting"],
   "tileset": "tilesets/dusk.png",
   "music": "shadow",
+  "event": "shadow",
   "hazard": "pit"
 }

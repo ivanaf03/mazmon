@@ -1,7 +1,9 @@
 {
   "id": "forest",
   "name": "Bosque",
+  "types": ["grass", "bug", "normal", "fairy"],
   "tileset": "tilesets/forest.png",
   "music": "forest",
+  "event": "spores",
   "hazard": "water"
 }

@@ -5,6 +5,9 @@ export const ROOM_CLASSES = Object.freeze({
   combat: 'combat',
   rest: 'rest',
   boss: 'boss',
+  guardian: 'guardian',
+  stone: 'stone',
+  ally: 'ally',
 });
 
 const STEPS = Object.freeze({

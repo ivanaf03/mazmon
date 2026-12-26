@@ -18,20 +18,21 @@ Nothing is pending. Each row says what was chosen and what it implies. Changing 
 | Weak legendaries            | They stay legendary                                                                                                          | Cosmog shares the 1.5 % with the rest, but never becomes a boss because it does not reach the minimum stat sum                            | 3 and 9 | Decided |
 | After Kanto                 | All generations at once                                                                                                      | A given legendary drops from 0.30 % to 0.016 % per ally                                                                                   | 3      | Decided |
 | Source of stats             | PokeAPI, with WikiDex as a cross-check. Already baked into the `pokemon.json` of the resource pack                           | PokeAPI gives structured data. On WikiDex it is easy to read the Pokémon GO stats by mistake                                              | 3      | Decided |
-| Where defenses go           | Inside Health                                                                                                                | Only three stats. The alternative was Defense as a fourth                                                                                 | 3      | Decided |
+| Where defenses go | A fourth stat, Defense | Damage is divided by it. Health comes only from HP. It used to be part of Health, which made sturdy creatures take more damage per hit | 3 and 14 | Decided |
 | Pokémon without sprites     | Playable: partial sheets with at least `Idle`, and a portrait token for the rest                                             | All 1025 can appear. Running `fetch-pokemon.js` again replaces each token with the real sprite when SpriteCollab draws it                 | 3      | Decided |
 | In-game wiki                | Silhouette until recruited                                                                                                   | Number, silhouette, rarity and chance are visible. Name and stats appear after recruiting                                                 | 4      | Decided |
 | Type advantages             | Yes, soft: ×1.5 and ×0.67                                                                                                    | No immunities and no stacking with dual types. It gives meaning to typed rooms and to swapping Pokémon                                    | 5      | Decided |
 | Tile size                   | 16 px                                                                                                                        | Pokémon-style tilesets with a clear license are 16. Mystery Dungeon ones use 24                                                           | 6      | Decided |
 | Where the boss is | At the end of each floor: one on floors 1 to 4, two at once on floors 5 to 10 | A dungeon is 10 floors. Bosses get stronger on every floor | 7, 9 and 14 | Decided |
 | The three starters          | You own all three but pick one to start a run                                                                                | You enter the dungeon with a single Pokémon, so recruiting feels exciting                                                                 | 8      | Decided |
-| Where recruits come from    | The whole game, by rarity only                                                                                               | If they depended on room type, the chance shown in the wiki would stop being true                                                         | 8      | Decided |
+| Where recruits come from | Any type, by rarity, within the strength band of the floor | 5 % of allies come from up to two floors ahead. Legendaries only from floor 6. The wiki shows on which floors each one can appear | 8 and 14 | Decided |
+| Types in a room | A main type and three related ones | Every combat room has at least 3 enemies and 3 types | 14 | Decided |
 | Ally from the boss          | One guaranteed per boss, plus 12 % per combat room with luck protection                                                                                   | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
 | Duplicate ally | Usable for that run, and worth one coin | The card says you already own it. Coins go to the capsule machine | 8 and 12 | Decided |
 | On death                    | Recruits stay in your collection forever                                                                                     | A reason to play again. The alternative, losing them, is harsher                                                                          | 8 and 10 | Decided |
 | Evolutions | With stones found in the run | One stone per type. The new form keeps its level and joins the collection | 14 | Decided |
 | Levels | Creatures level up inside a run, from 1 to 100 | The leader always starts at 1. Levels never leave the run | 14 | Decided |
-| Enemy difficulty | Same formulas as yours | Enemies are easier only because of how they behave: warnings, pauses and few attackers at once | 14 | Decided |
+| Enemy difficulty | Same formulas as yours | Enemies are easier only because of how they behave and how strong a species each floor allows. Only guardians and bosses have multipliers | 14 | Decided |
 | Accounts                    | Google sign-in through Supabase, optional                                                                                    | No passwords and no mail server. The game works without an account                                                                        | 15     | Decided |
 | Who plays                   | You and your friends                                                                                                         | Private repository and Vercel-protected deployment with a shareable link                                                                  | 16     | Decided |
 | Language                    | Docs, skills and code in English. Player-facing text in Spanish                                                              | Pokémon and move names stay as in the Spanish games                                                                                       | All    | Decided |
@@ -53,7 +54,7 @@ Run loop (ten floors, recruits and evolutions are kept)
         |
   Pick your leader (one of your collection)
         |
-  +-> Room of a type ---> defeat everyone ---> maybe an ally (12 %+)
+  +-> Room of a biome --> defeat everyone ---> maybe an ally (12 %+)
   |        |                                   maybe a stone (15 %)
   |        +-- rooms left on this floor <-------------+
   |                                                   |
@@ -78,35 +79,39 @@ Run loop (ten floors, recruits and evolutions are kept)
 
 ## Stats and rarity
 
-The six original stats are reduced to three ratings from 0 to 100. The numbers here come from PokeAPI data for all 1025 Pokémon.
+The six original stats are reduced to four ratings from 0 to 100. The numbers here come from PokeAPI data for all 1025 Pokémon.
 
-### From six stats to three
+### From six stats to four
 
 1. **Attack:** 70 % of the higher of Attack and Special Attack, plus 30 % of the lower. Neither physical nor special attackers are penalized.
-2. **Health:** 50 % of HP, 25 % of Defense and 25 % of Special Defense.
-3. **Speed:** the original, unchanged.
+2. **Health:** the original HP.
+3. **Defense:** the average of Defense and Special Defense.
+4. **Speed:** the original, unchanged.
+
+`npm run make-ratings` writes them into `pokemon.json` from the original stats; the limits live in `tools/pokemon/ratings.js`.
 
 Each result is mapped to the scale with these limits. Anything outside is clamped to 1 or 100.
 
 | Rating | Is 0 at | Is 100 at | Example: Bulbasaur                              |
 | ------ | ------- | --------- | ----------------------------------------------- |
 | Attack | 20      | 150       | 0.7 × 65 + 0.3 × 49 = 60.2 → **31**             |
-| Health | 25      | 125       | 0.5 × 45 + 0.25 × 49 + 0.25 × 65 = 51 → **26**  |
+| Health | 20      | 130       | 45 → **23**                                     |
+| Defense | 25     | 130       | 0.5 × 49 + 0.5 × 65 = 57 → **30**               |
 | Speed  | 5       | 150       | 45 → **28**                                     |
 
-Very few Pokémon are clamped: Rayquaza and Deoxys touch 100 in attack, seven reach it in health and five in speed. The limits work for every generation, so nothing needs recalculating.
+Few Pokémon are clamped at 100: 27 in health, 18 in defense, five in speed and two in attack. The limits work for every generation, so nothing needs recalculating.
 
-| Pokémon    | Attack | Health | Speed | Average | Rarity    |
-| ---------- | ------ | ------ | ----- | ------- | --------- |
-| Bulbasaur  | 31     | 26     | 28    | 28      | Common    |
-| Charmander | 29     | 18     | 41    | 29      | Common    |
-| Squirtle   | 23     | 29     | 26    | 26      | Common    |
-| Pikachu    | 26     | 15     | 59    | 33      | Common    |
-| Gengar     | 70     | 39     | 72    | 60      | Very rare |
-| Snorlax    | 59     | 99     | 17    | 58      | Epic      |
-| Charizard  | 63     | 55     | 66    | 61      | Epic      |
-| Articuno   | 55     | 76     | 55    | 62      | Legendary |
-| Mewtwo     | 93     | 73     | 86    | 84      | Legendary |
+| Pokémon    | Attack | Health | Defense | Speed | Average | Rarity    |
+| ---------- | ------ | ------ | ------- | ----- | ------- | --------- |
+| Bulbasaur  | 31     | 23     | 30      | 28    | 28      | Common    |
+| Charmander | 29     | 17     | 20      | 41    | 27      | Common    |
+| Squirtle   | 23     | 22     | 38      | 26    | 27      | Common    |
+| Pikachu    | 26     | 14     | 19      | 59    | 30      | Common    |
+| Gengar     | 70     | 36     | 40      | 72    | 55      | Very rare |
+| Snorlax    | 59     | 100    | 60      | 17    | 59      | Epic      |
+| Charizard  | 63     | 53     | 54      | 66    | 59      | Epic      |
+| Articuno   | 55     | 64     | 83      | 55    | 64      | Legendary |
+| Mewtwo     | 93     | 78     | 62      | 86    | 80      | Legendary |
 
 These rows are the reference cases for the **Key check** of the conversion.
 
@@ -123,9 +128,8 @@ Rarity comes from the sum of the six original stats. Legendaries and mythicals a
 | Epic      | 520 or more  | 3.5 %  | 14          | 134        | 0.25 %          | 0.026 %       |
 | Legendary | Flagged      | 1.5 %  | 5           | 94         | 0.30 %          | 0.016 %       |
 
-- **Two rolls:** first the rarity, then a random Pokémon within it. The last columns are what the wiki shows, and they are calculated, never typed by hand.
+- **Two rolls:** first the rarity, then a random Pokémon within it. Both rolls only count the species the floor allows: average rating within its strength band, 5 % of the time up to two floors ahead, and legendaries only from floor 6. A rarity with nobody in the band is left out. The last columns are the odds without that filter.
 - **Edge cases:** ultra beasts and paradox Pokémon are not flagged legendary, so they come out as epic. Some legendaries are very weak (Cosmog has a total of 200, Meltan 300) and stay legendary.
-- **Real pace:** with 30 combat rooms per run and 15 % per room you get 4.5 allies per complete run, and in 1,000 simulated runs a legendary every 13 runs.
 
 ### From rating to gameplay
 
@@ -135,25 +139,26 @@ The rating is not used directly. One set of formulas in `core/combat/stats.js` t
 | -------------- | ------- | ------------------ | ------------------- | -------------------- |
 | Growth         | 1 + 0.05 × (level − 1) | 1 | 3.45 | 5.95 |
 | Damage per hit | power × (0.6 + 0.8 × Attack / 100) × growth | 10 with power 10 | 34.5 | 59.5 |
+| Damage taken   | damage ÷ (0.6 + 0.8 × Defense / 100) | the same | the same | the same |
 | Health         | (40 + 0.7 × Health) × growth | 75 | 259 | 446 |
 | Speed, px/s    | 126 + Speed + 0.15 × (level − 1) | 176 | 183 | 191 |
 
-Damage and health grow at the same rate, so a fight between equals lasts the same at any level: an average creature falls in 9 uses of a move. `npm run balance-table` prints the full tables.
+Defense divides every hit, contact and burns included. It does not grow with level: growth is already in the attacker. Damage and health grow at the same rate, so a fight between equals lasts the same at any level: an average creature falls in 9 uses of a move. `npm run balance-table` prints the full tables.
 
 ### Levels and experience
 
 - The leader always starts a run at level 1. An ally joins at the level of the room where it was found. Levels end with the run.
 - Going up from a level costs 30 + 6 × level.
-- Each floor hands out enough experience to climb from the previous boss's level to its own: 90 % between its rooms, by enemy level, and 30 % with the boss. The extra 20 % forgives mistakes.
+- Each floor hands out enough experience to climb from the previous boss's level to its own: 90 % between its rooms, by enemy level, and 30 % with the boss. The extra 20 % forgives mistakes. Each guardian adds 30 % of what the rooms give, on top.
 - The creature in play takes 100 % of what is earned and each one waiting 70 %. A defeated one gets nothing. Five or more levels below the floor's first level, a creature earns 50 % more.
-- The cap is the level of the floor's boss. At the cap the team panel says "MÁX". What a boss summons gives no experience.
+- The cap is the level of the floor's boss. At the cap the team panel says "MÁX". What a boss or a guardian summons gives no experience.
 - Every creature shows its level above its head. It turns red when it is five or more levels above your leader.
 - Levelling up heals what the maximum grows and shows the gain, with a sound.
 
 ### Stones and evolution
 
 - 18 stones, one per type, drawn with items from the Pokémon games (`src/content/stones`). When a type has no stone of its own, another item stands for it: Flecha Venenosa for Poison, Revestimiento Metálico for Steel, and so on. The _Piedras_ tab of the wiki lists them all.
-- A combat room drops a stone 15 % of the time when it is cleared, in one of the room's types, decided by the seed. `balance.stones.stoneTeamBias` is the share of drops that favor the team; it is 0.
+- A combat room drops a stone 15 % of the time when it is cleared, in one of the room's types, decided by the seed. Guardians and stone rooms always give one. `balance.stones.stoneTeamBias` is the share of drops that favor the team; it is 0.
 - Stones go to a bag that belongs to the run. Tab, or the pause menu, opens it.
 - A creature evolves with a stone of any of its current types, out of combat and not defeated. With several evolutions you choose which one.
 - Before evolving, the bag compares both forms and asks for confirmation. The new form keeps its level and its share of health, and joins the collection.
@@ -172,7 +177,7 @@ The resource pack ships one file with all 1025 entries, using compact keys. Only
 | `g`  | Generation, 1 to 9                                                         | `generation`          |
 | `t`  | Types, as indexes 0 to 17 (order below)                                    | `types`               |
 | `b`  | Six original stats: HP, Attack, Defense, Sp. Atk, Sp. Def, Speed          | `base`                |
-| `n`  | The three ratings: Attack, Health, Speed                                   | `stats`               |
+| `n`  | The four ratings: Attack, Health, Defense, Speed. Written by `npm run make-ratings` | `stats` |
 | `r`  | Rarity, 0 (common) to 5 (legendary)                                        | `rarity`              |
 | `s`  | Sprite status: 2 complete, 1 some animation missing, 0 no usable sprites   | `spriteStatus`        |
 | `f`  | Animations that are missing, when `s` is 1                                 | `missingAnimations`   |
@@ -244,15 +249,15 @@ A floor of 8 rooms                   A room structure: 35 × 21 tiles
 
 - **Fixed size:** 35 × 21 tiles of 16 px, which is 560 × 336. It fits on the 640 × 360 screen beside the 56 px team column.
 - **The four doors are always in the middle of each side, three tiles wide.** That way any room fits with any other. The code walls off the ones that are not used.
-- **The structure does not know its type.** The type only changes the tile drawing. A room of a type uses that type's environment, and its enemies are Pokémon of that type, single or dual.
+- **The structure does not know its type.** The type only changes the tile drawing. A room belongs to a biome: it uses that environment, and its enemies are Pokémon of the biome's types.
 - **Map properties:** `class` (combat, start, rest or boss) and `name` (shown to the player). Spawn points are objects named `enemy`, `boss` or `exit`. Slots are rectangles named `slot`, of 3 × 3, 5 × 3 or 5 × 5 tiles. The player enters one tile inside the first used door, in the order south, west, east, north.
 - **What the structure draws:** the outer walls, inner walls, door paths and the empty slots. Obstacles come from the pieces.
 - **Tile properties** in the embedded tileset `room-template`: `collides` (walls, closed doors, obstacles, water, lava and pits), `breakable` (piece 25), `anchorX`/`anchorY` (offset from each piece of a large obstacle to its top-left piece) and `baseOffset` (rows from a tree top down to its base, used for drawing order). Walkers stop at any solid tile, except the types that can cross it. Attacks stop only at solid tiles in `walls` and `obstacles`, so hazards on the floor never block a shot.
 - **Keep two tiles free in front of each door**, so nobody hits you on arrival, and a path two tiles wide between every door and spawn point even with every slot full.
 - **Between 10 and 14 enemy spots** in combat rooms, 3 tiles or more from any door. Enemies are placed by role, never closer than 7 tiles to the player.
-- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (heals the team once per floor) and _boss_.
+- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (heals the team once per floor), _guardian_, _stone_, _ally_ and _boss_. Guardian rooms use combat structures; stone and ally rooms use the rest structure.
 
-**Obstacle pieces** live in `src/content/pieces/`, one file each, with a `tag` (cover, block, hazard, breakable or decoration), `rows` drawn with the legend of `src/content/roomLayout.js` and optional `mirrors` (horizontal, vertical, both). `r` is a sturdy rock (piece 24), `b` a breakable one (25), `[]` over `{}` a tree whose top can be walked behind (26, 27, 32 and 33), `d` decoration (28), `~` a hazard (29 and 30) and `#` a wall block. `core/rooms/assembly.js` fills the slots from the seed: tag weights move from cover to hazards as floors go deeper, combat rooms end with 12 % to 22 % of their floor taken, and a piece that breaks the two-tile path is removed. Decoration only fills slots left over.
+**Obstacle pieces** live in `src/content/pieces/`, one file each, with a `tag` (cover, block, hazard, breakable or decoration), `rows` drawn with the legend of `src/content/roomLayout.js` and optional `mirrors` (horizontal, vertical, both). `r` is a sturdy rock (piece 24), `b` a breakable one (25), `[]` over `{}` a tree whose top can be walked behind (26, 27, 32 and 33), `d` decoration (28), `~` a hazard (29 and 30) and `#` a wall block. `core/rooms/assembly.js` fills the slots from the seed: tag weights move from cover to hazards as floors go deeper, combat rooms end with 12 % to 22 % of their floor taken, and a piece that breaks the two-tile path is removed. Decoration only fills slots left over. Pieces are placed in mirrored pairs (`core/rooms/symmetry.js`), and each combat room favors one tag so it has a theme. **Boss rooms have no pieces at all**, not even decoration: obstacles trapped the bosses.
 
 For the drawing to be swappable, every tileset must have the same pieces in the same place of the image. This is the most important rule of this part.
 
@@ -284,7 +289,7 @@ The game never draws the floor tile by tile: `game/rooms/floorArt.js` bakes floo
 
 ### Environments
 
-Each type has its own environment. Seven are drawn by hand; the other eleven are color variants of one of them, generated by `npm run recolor-tilesets` from `tools/tileset-variants.json`. Each environment is a file in `src/content/environments/`, and each type points to one with the `environment` field of `src/content/types/{type}.json`. The wiki lists them in the Biomas tab. `hazard` (water, lava or pit) says what the hazard tiles are, which decides who can cross them.
+Each type has its own environment. Seven are drawn by hand; the other eleven are color variants of one of them, generated by `npm run recolor-tilesets` from `tools/tileset-variants.json`. Each environment is a file in `src/content/environments/`, and each type points to one with the `environment` field of `src/content/types/{type}.json`. The wiki lists them in the Biomas tab. `hazard` (water, lava or pit) says what the hazard tiles are, which decides who can cross them. `types` is the ecosystem of the biome, main type first, and `event` is its living terrain.
 
 | Environment | Spanish name  | Type     | Drawn from | Hazard |
 | ----------- | ------------- | -------- | ---------- | ------ |
@@ -307,6 +312,27 @@ Each type has its own environment. Seven are drawn by hand; the other eleven are
 | powerplant  | Central       | Electric | ruins      | pit    |
 | foundry     | Fundición     | Steel    | ruins      | pit    |
 
+| Environment | Ecosystem, main type first | Living terrain |
+| ----------- | -------------------------- | -------------- |
+| meadow | Normal, Fairy, Flying, Grass | geyser |
+| peaks | Flying, Ice, Rock, Dragon | icicle |
+| garden | Fairy, Grass, Bug, Psychic | geyser |
+| forest | Grass, Bug, Normal, Fairy | spores |
+| thicket | Bug, Grass, Poison, Flying | spores |
+| swamp | Poison, Water, Bug, Ghost | spores |
+| cave | Rock, Ground, Dark, Poison | rockfall |
+| canyon | Ground, Rock, Fighting, Steel | rockfall |
+| badlands | Fighting, Ground, Rock, Dark | rockfall |
+| coast | Water, Flying, Ice, Normal | geyser |
+| volcano | Fire, Rock, Ground, Dragon | eruption |
+| lair | Dragon, Fire, Dark, Flying | eruption |
+| snow | Ice, Water, Steel, Fairy | icicle |
+| ruins | Psychic, Ghost, Normal, Fairy | rockfall |
+| crypt | Ghost, Dark, Poison, Psychic | shadow |
+| dusk | Dark, Ghost, Psychic, Fighting | shadow |
+| powerplant | Electric, Steel, Poison, Psychic | lightning |
+| foundry | Steel, Fire, Electric, Rock | lightning |
+
 ### How a floor is generated
 
 A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac). The resource pack's `generador.js` already implements it and was run on 20,000 different floors without errors. Use it as the base of `core/dungeon`, split into files.
@@ -318,11 +344,13 @@ A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.c
 5. The farthest dead end is the boss. Another dead end is the rest room, which heals the team.
 6. If rooms are missing or the boss touches the start, discard the map and repeat. It takes milliseconds.
 
-Then every combat room gets a template and a type. Types are drawn from a bag: all available types appear once before any repeats. The room gets a level by its distance to the start and is filled with enemies of that type at that level. The ally roll (12 % plus luck protection) is made per combat room, at generation time, so the same seed always gives the same allies.
+Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one guardian on floors 1 to 5 and two on floors 6 to 10, in dead ends when possible and never next to each other; and each remaining combat room has a 2.5 % chance of holding only a stone and another 2.5 % of holding only an ally.
+
+Every combat room gets a template and a biome. Biomes are drawn from a bag: all of them appear once before any repeats. The room gets a level by its distance to the start and is filled from the biome: about 40 % of the main type and the rest shared between its kin, with at least three enemies of three types. The ally roll (12 % plus luck protection) is made per combat room, at generation time, so the same seed always gives the same allies.
 
 ### Difficulty: floors and levels
 
-Difficulty comes from levels and behavior, never from hidden multipliers on enemies. Every floor is one file in `src/content/floors/`; no code assumes how many there are.
+Difficulty comes from levels, species and behavior, never from hidden multipliers on normal enemies. Every floor is one file in `src/content/floors/`; no code assumes how many there are.
 
 | Floor | Rooms | Enemy levels | Boss level | Bosses | Environment | Boss health × | Boss wait × |
 | ----- | ----- | ------------ | ---------- | ------ | ----------- | ------------- | ----------- |
@@ -338,12 +366,16 @@ Difficulty comes from levels and behavior, never from hidden multipliers on enem
 | 10 | 12 | 90 to 98 | 100 | 2 | lair | 9, Arceus 10 | 0.74, Arceus 0.7 |
 
 - **Room level:** rises with the distance to the start, from the floor's first level to its last.
-- **Who appears:** creatures whose average rating is at most 30 + 0.7 × level. Evolved forms from level 20 and final forms from level 40.
-- **How many:** 2.6 + 0.06 × level, times the rhythm, between 2 and 12 and never more than 5 alive at once: the rest come in waves.
+- **Who appears:** species whose average rating is inside the strength band of the floor (`strength` in its file), for enemies and allies alike. The band rises on every floor: 8 to 27, 13 to 32, 18 to 37, 23 to 42, 28 to 47, 33 to 51, 37 to 55, 41 to 60, 45 to 66 and 49 to 100. Evolved forms from level 20 and final forms from level 40.
+- **How many:** 2.6 + 0.06 × level, times the rhythm, between 3 and 12.
+- **Chained waves:** waves of up to 3. The next one enters when a single enemy is left, or two from level 50, and never more than 5 are alive. Each arrival is marked on the floor 700 ms before (`game/combat/waveDirector.js`).
+- **Formations** (`core/rooms/formations.js`): scattered, a line with shooters behind the front, a pincer from two sides, the corners, or a ring around the player, which only later waves use.
+- **Living terrain:** 20 % of the combat rooms on floor 1, rising to 50 % on floor 10. Every 4.2 s the biome strikes marked areas, one of them on the player, after a 900 ms warning. It takes 8 % of full health from anyone inside, enemies included. Numbers in `balance.livingTerrain`.
 - **Behavior:** enemies warn 400 ms before attacking, pause after it, and only a few attack at the same time (`core/combat/attackTurns.js`).
-- **Roles:** chaser, shooter, tank or support (`core/combat/roles.js`). From level 20 every wave mixes at least two; a type without variety borrows a guest of another type.
+- **Roles:** chaser, shooter, tank or support (`core/combat/roles.js`). From level 20 every wave mixes at least two; swaps stay inside the biome's types.
 - **Rhythm:** quiet, normal and intense rooms with 80 %, 100 % and 125 % of the enemies, picked from the seed. Two intense rooms are never neighbors.
-- **Fairness:** no hit takes more than 35 % of a full health bar.
+- **Fairness:** no hit takes more than 35 % of the full health bar of a creature of the player's team. Enemies have no such cap.
+- **Guardians:** a room with one strong species of its biome that glows red. It has × 4 health, × 1.4 damage, × 1.3 defense and × 1.1 speed, its own health bar, and resists statuses like a boss. It calls two escorts at the start and more every 8 s, up to three alive; they flee when it falls. It leaves a guaranteed stone and extra experience. Numbers in `balance.dungeon.guardians`.
 - **Recovery:** rest room 25 %, boss 25 %, a room cleared without being hit 5 %.
 - **Allies:** 12 % per combat room, plus 4 points for each room without one, back to 12 % when one appears. The streak carries over between floors. One guaranteed ally per floor boss, also when there are two.
 
@@ -354,8 +386,8 @@ Of the 90 usable legendaries, 57 can be bosses on floors 1 to 9 (stat sum 534 to
 With 90 usable legendaries you will not program 90 fights. Each **type** has a set of four boss patterns, three from the start and a fourth that only appears in phase 2, and each boss also uses a big version of its type's move. A dual-type boss uses both sets and both moves. The patterns are data (`src/content/bossPatterns/{type}.json`) built from 21 **formations** in `core/combat/boss/formations`: the formation decides where and when, the data decides numbers, color and effect.
 
 - **Every floor ends in legendaries**, one on floors 1 to 4 and two at once from floor 5. On floor 10 one of them is always Arceus (`finalBoss` in the floor file). The exit opens when all have fallen.
-- A boss uses the same formulas as everybody at the floor's boss level. Its health is multiplied by the floor's `healthMultiplier` and its waits by `waitMultiplier`. No hit takes more than 35 % of a full health bar.
-- **Two bosses** share a director (`core/combat/boss/director.js`): they never launch large patterns together, there are 700 ms between launches, and a pattern that would leave no safe spot waits. Each hits at 80 % power. There are no summons in these fights.
+- A boss uses the same formulas as everybody at the floor's boss level. Its health is multiplied by the floor's `healthMultiplier` and its waits by `waitMultiplier`.
+- **Two bosses** share a director (`core/combat/boss/director.js`): they never launch large patterns together, there are 700 ms between launches, and a pattern that would leave no safe spot waits. Each hits at 80 % power. They take turns to summon, so the rhythm and the limit are those of a single boss; when one falls the other keeps summoning.
 - When one of the two falls, the other heals 10 %, becomes 20 % faster and changes color, with a notice. Each boss has its own health bar.
 - Every pattern attack marks the floor at least 500 ms before it hits with a soft fill and no outline, and the marked area is exactly the damaged area. Moves, from bosses and enemies alike, show only the charge animation. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
 - Some areas **linger**: lava, ice tracks, acid and puddles stay on the floor for a few seconds and hurt or slow whoever steps on them.
@@ -363,7 +395,7 @@ With 90 usable legendaries you will not program 90 fights. Each **type** has a s
 - The boss never uses the same attack twice in a row, except Normal, which only copies.
 - Slow works at half strength on bosses (movement and wait between attacks). Stun, paralysis, stagger and push don't work.
 - Pattern files hold the base rhythm. `balance.boss.attackSlowdown` stretches it in play: warnings, gaps and dashes last longer, and rings and shots travel slower (× 1.15 in phase 1, × 1.25 in phase 2).
-- A boss that fights alone summons two wild Pokémon of the floor (of its type if possible) 4 s into the fight and then every 10 s times the floor's wait multiplier, up to five alive. They flee when the boss falls.
+- Bosses summon two wild Pokémon of the floor (of their type if possible) 4 s into the fight and then every 10 s times the floor's wait multiplier, up to five alive in the room. They flee when the last boss falls. `game/combat/summons.js` serves bosses and guardians.
 - Entrance: letterbox bars, the boss in silhouette, then a banner in its type color with a shake. Doors that lead to a boss glow red until it falls.
 - On victory: slow motion with bursts, a victory banner, the team heals 25 %, one guaranteed ally with the usual rarity roll, and the exit hole opens with a pulsing glow. After the last floor, the win screen. If the team falls, slow motion and a defeat banner first.
 
@@ -1085,9 +1117,19 @@ Rules: the result is saved before the animation starts, so closing or reloading 
 
 1. The 12 px strip above the room holds the leader's moves (mouse button, type color and recharge), the enemies and wave of the room, and the run time. Nothing walks there, so it never hides the fight.
 2. `M` opens the floor map over the room without pausing. It stays open between rooms and closes when a boss enters or a new floor starts.
-3. `core/run/minimap.js` gives each revealed room a state (here, in combat, cleared, unexplored) and its markers (boss, exit, unused rest, stone left behind, ally to decide). The minimap and the map share them.
-4. Resting the mouse on a creature of the team opens a card with attack, health, speed, types and moves. It never opens while a mouse button is down.
+3. `core/run/minimap.js` gives each revealed room a state (here, in combat, cleared, unexplored) and its markers (boss, guardian, exit, unused rest, stone, ally to decide); special rooms show theirs as soon as they are next to a visited one. The minimap and the map share them.
+4. Resting the mouse on a creature of the team opens a card with attack, health, defense, speed, types and moves. It never opens while a mouse button is down.
 5. The health bar turns amber at 50 % and red at 25 %, and leaves a light trail when health drops. The leader's blinks when it is red.
+
+#### 14D. Mixed rooms and guardians
+
+1. Defense as a fourth stat, and the 35 % cap only for the player's team.
+2. A strength band per floor for enemies and allies.
+3. Rooms by biome with at least three types, symmetric obstacles and empty boss rooms.
+4. Chained waves, formations and living terrain.
+5. Guardian, stone and ally rooms, shown on the map.
+6. Double bosses that summon in turns.
+7. Run save version 6: collection, coins and stats are kept, and an unfinished run from before is closed with a message. **Key check:** `npm run simulate` before and after. It never dodges and always fights the guardian, so it only serves to compare.
 
 ### Phase 15. Accounts
 

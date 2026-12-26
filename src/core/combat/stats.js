@@ -20,11 +20,17 @@ export function rawDamage(power, { attack, level }, formulas) {
   return power * attackFactor * levelGrowth(level, formulas);
 }
 
+export function defenseFactor(rating, formulas) {
+  const { base, perDefense, ratingScale } = formulas.defense;
+  return 1 / (base + (perDefense * rating) / ratingScale);
+}
+
 export function statsAt(pokemon, level, formulas) {
-  const { attack, health, speed } = pokemon.stats;
+  const { attack, health, defense, speed } = pokemon.stats;
   return {
     attack: Math.round(rawDamage(formulas.referencePower, { attack, level }, formulas)),
     health: maxHealthAt(health, level, formulas),
+    defense,
     speed: speedAt(speed, level, formulas),
   };
 }

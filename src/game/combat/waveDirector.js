@@ -1,20 +1,27 @@
+import { circleArea } from '../../core/combat/boss/areas.js';
+import { reinforceAt } from '../../core/dungeon/waves.js';
 import { tileOf } from '../../core/rooms/tiles.js';
-import { EFFECT_LIGHT } from '../ui/theme.js';
-import { spawnWave } from './roomSpawns.js';
+import { EFFECT_LIGHT, FILLS } from '../ui/theme.js';
+import { spawnWave, wavePositions } from './roomSpawns.js';
 
 const FIRST_LATER_WAVE = 1;
 
-export function createWaveDirector(scene, { context, waves, player, effects }) {
+export function createWaveDirector(scene, { context, waves, player, group, effects, telegraphs }) {
+  const { reinforcements, enemies: limits } = context.balance.dungeon.encounters;
+  const { markMs, markRadius } = reinforcements;
+  const callAt = reinforceAt(context.visit.level, reinforcements);
   let next = FIRST_LATER_WAVE;
+  let reserve = [];
   let pending = false;
 
-  function spawnNext() {
-    const wave = waves[next];
-    next += 1;
+  function markArrival({ x, y }) {
+    const feet = { x, y: y + context.balance.actor.feet.belowCenter };
+    telegraphs.warn(circleArea(feet, markRadius), FILLS.reinforcement, markMs);
+  }
+
+  function arrive(wave, positions) {
     pending = false;
-    const playerTile = tileOf(context.room.model, context.room.toLocal(player().actor.body.center));
-    const enemies = spawnWave(scene, context, { wave, player: player(), playerTile });
-    enemies.forEach(({ actor }) =>
+    spawnWave(scene, context, { wave, positions, player: player(), group }).forEach(({ actor }) =>
       effects.flash(
         { x: actor.x, y: actor.y },
         { color: EFFECT_LIGHT.highlight, radius: actor.width / 2 },
@@ -22,14 +29,29 @@ export function createWaveDirector(scene, { context, waves, player, effects }) {
     );
   }
 
+  function callIn(size) {
+    const wave = reserve.slice(0, size);
+    reserve = reserve.slice(size);
+    pending = true;
+    const { room } = context;
+    const playerTile = tileOf(room.model, room.toLocal(player().actor.body.center));
+    const positions = wavePositions(context, { wave, playerTile, moment: 'later' });
+    positions.forEach(markArrival);
+    scene.time.delayedCall(markMs, () => arrive(wave, positions));
+  }
+
   return {
     total: waves.length,
     current: () => (waves.length > 0 ? next : null),
-    hasMore: () => next < waves.length,
-    advance() {
+    isDone: () => !pending && reserve.length === 0 && next >= waves.length,
+    onDefeat(alive) {
       if (pending) return;
-      pending = true;
-      scene.time.delayedCall(context.balance.dungeon.encounters.waveDelayMs, spawnNext);
+      if (reserve.length === 0 && next < waves.length && alive <= callAt) {
+        reserve = waves[next];
+        next += 1;
+      }
+      const free = limits.maxAlive - alive;
+      if (reserve.length > 0 && free > 0) callIn(free);
     },
   };
 }

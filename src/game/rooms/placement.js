@@ -1,4 +1,5 @@
 import { placeEnemies } from '../../core/rooms/enemyPlacement.js';
+import { SCATTER, formationTiles, pickFormation } from '../../core/rooms/formations.js';
 import { centerTile, nearestWalkable } from '../../core/rooms/reach.js';
 import { entryTile, spawnsNamed } from '../../core/rooms/spawns.js';
 import { centerOf } from '../../core/rooms/tiles.js';
@@ -22,13 +23,31 @@ export function entryTileOf({ layout, sides, entrySide }) {
   return entryTile(layout, sides, entrySide);
 }
 
-export function enemyPositions(room, placement, roll) {
-  const { layout, playerTile, roles, rules, feet } = placement;
+function scatteredTiles(room, { layout, playerTile, roles, rules }, roll) {
   const spawns = spawnsNamed(room.model.spawns, layout.spawnNames.enemy).map((spawn) => ({
     x: spawn.tileX,
     y: spawn.tileY,
   }));
-  const tiles = placeEnemies(room.model, { spawns, entry: playerTile, roles, rules }, roll);
+  return placeEnemies(room.model, { spawns, entry: playerTile, roles, rules }, roll);
+}
+
+export function enemyPositions(room, placement, roll) {
+  const { playerTile, roles, formations, moment, feet } = placement;
+  const formation = pickFormation(formations[moment], roll);
+  const tiles =
+    formation === SCATTER
+      ? scatteredTiles(room, placement, roll)
+      : formationTiles(
+          room.model,
+          {
+            formation,
+            player: playerTile,
+            roles,
+            minimumDistance: formations.playerDistance[moment],
+            rules: formations,
+          },
+          roll,
+        );
   return tiles.map((tile) => actorPositionAt(room, centerOf(room.model, tile), feet));
 }
 

@@ -11,7 +11,10 @@ const DEPTH = 60;
 const PORTRAIT_SCALE = 2;
 const ROWS = { tag: 6, portrait: 64, name: 104, chips: 120, rarity: 136, stats: 152 };
 const CHIP = { width: 58, height: 13, gap: 2 };
-const STAT_IDS = ['attack', 'health', 'speed'];
+const STAT_LINES = [
+  ['attack', 'health'],
+  ['defense', 'speed'],
+];
 const STAT_SEPARATOR = ' - ';
 const FRAME_INSET = 2;
 
@@ -24,13 +27,17 @@ function cardArea() {
   return { x: (VIEW.width - width) / 2, y, width, height };
 }
 
-function statLine(pokemon, text) {
-  return STAT_IDS.map((stat) =>
-    fillTemplate(text.recruit.stat, {
-      name: text.recruit.shortStats[stat],
-      value: pokemon.stats[stat],
-    }),
-  ).join(STAT_SEPARATOR);
+function statLabel(stat, pokemon, text) {
+  return fillTemplate(text.recruit.stat, {
+    name: text.recruit.shortStats[stat],
+    value: pokemon.stats[stat],
+  });
+}
+
+function statBlock(pokemon, text) {
+  return STAT_LINES.map((line) =>
+    line.map((stat) => statLabel(stat, pokemon, text)).join(STAT_SEPARATOR),
+  ).join('\n');
 }
 
 function addChips(scene, { pokemon, typeChart, area }) {
@@ -60,7 +67,7 @@ function addLines(scene, { pokemon, pull, text, area }) {
       ...TEXT_STYLES.body,
       color: colorString(pull.color),
     }),
-    line(ROWS.stats, statLine(pokemon, text), TEXT_STYLES.body),
+    line(ROWS.stats, statBlock(pokemon, text), { ...TEXT_STYLES.body, align: 'center' }),
   ];
 }
 

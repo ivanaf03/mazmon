@@ -2,6 +2,8 @@
   "id": 5,
   "rooms": 10,
   "levels": { "first": 40, "last": 48, "boss": 50 },
+  "strength": { "minimum": 28, "maximum": 47 },
+  "guardians": 1,
   "environment": "snow",
   "boss": {
     "count": 2,

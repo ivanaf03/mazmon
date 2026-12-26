@@ -1,7 +1,9 @@
 {
   "id": "meadow",
   "name": "Pradera",
+  "types": ["normal", "fairy", "flying", "grass"],
   "tileset": "tilesets/meadow.png",
   "music": "meadow",
+  "event": "geyser",
   "hazard": "water"
 }

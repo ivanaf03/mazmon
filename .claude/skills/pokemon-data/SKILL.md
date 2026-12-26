@@ -10,15 +10,15 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 
 ## Source of truth
 
-- `src/content/pokemon.json` comes from the resource pack and is never edited by hand. Only the evolutions field `e` is added, by `npm run fetch-evolutions`. It keeps its compact keys; `schemas.js` (zod) converts them to English fields. Field meanings are in the guide, "The pokemon.json file".
-- Ratings and rarity ship in the JSON (`n` and `r`) and are used as they are. If a number looks unfair, say so and propose a formula change instead of patching the JSON.
+- `src/content/pokemon.json` comes from the resource pack and is never edited by hand. Only scripts write to it: `npm run fetch-evolutions` the evolutions `e`, and `npm run make-ratings` the four ratings `n` (attack, health, defense, speed) from the original stats `b`, with the limits in `tools/pokemon/ratings.js`. It keeps its compact keys; `schemas.js` (zod) converts them to English fields. Field meanings are in the guide, "The pokemon.json file".
+- Ratings and rarity are read from the JSON (`n` and `r`) and used as they are. If a number looks unfair, say so and propose a formula change instead of patching the JSON.
 - Every Pokémon is playable: with its sheet, or with a portrait token when SpriteCollab has no usable sheet. The `s` field is a snapshot; `pokemon.sprite` is the truth.
 
 ## Steps
 
 1. If `tools/fetch-pokemon.js` exists, run it with the requested Pokémon. If not, create it following the sprite rules below.
 2. Check that `src/content/registry.js` loads every record and manifest without errors: start the game with `npm run dev`, which fails at startup naming file and field. Report any mismatch.
-3. Show a table: name, types, attack, health, speed, average, rarity, sprite status and missing animations.
+3. Show a table: name, types, attack, health, defense, speed, average, rarity, sprite status and missing animations.
 4. If the user asks to cross-check, compare with WikiDex.
 5. Run `npm run lint`.
 
@@ -55,4 +55,4 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 
 ## New generations
 
-Raising the generation limit is one number in `src/content/balance.js`, plus running the sprite script for the new range and `npm run fetch-evolutions`. No code changes. Mention that the odds per Pokémon drop as the pool grows.
+Raising the generation limit is one number in `src/content/balance.js`, plus running the sprite script for the new range, `npm run make-ratings` and `npm run fetch-evolutions`. No code changes. Mention that the odds per Pokémon drop as the pool grows.

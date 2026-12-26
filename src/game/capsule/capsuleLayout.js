@@ -18,6 +18,6 @@ export const CAPSULE_LAYOUT = Object.freeze({
   },
   button: { y: 228, width: 200 },
   footerY: 246,
-  reveal: { width: 184, height: 176, y: 34 },
+  reveal: { width: 184, height: 188, y: 34 },
   rarityLabelY: 62,
 });

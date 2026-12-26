@@ -6,7 +6,7 @@ import { loadAttacks, loadDungeonContent } from './dungeon/content.js';
 
 const LEVELS = [1, 10, 25, 50, 75, 100];
 const SAMPLE = {
-  average: { types: ['normal'], stats: { attack: 50, health: 50, speed: 50 } },
+  average: { types: ['normal'], stats: { attack: 50, health: 50, defense: 50, speed: 50 } },
 };
 const DECIMALS = 1;
 
@@ -58,7 +58,7 @@ const chosen = process.argv.slice(2).map((id) => content.pokemonOf(Number(id)));
 const samples =
   chosen.length > 0 ? chosen : [SAMPLE.average, content.pokemonOf(balance.player.pokemonId)];
 for (const pokemon of samples) {
-  console.log(`${pokemon.name ?? 'Average creature (50/50/50)'}, own and enemy alike`);
+  console.log(`${pokemon.name ?? 'Average creature (50/50/50/50)'}, own and enemy alike`);
   console.table(LEVELS.map((level) => creatureRow(pokemon, level)));
 }
 console.table(content.floors.map(floorRow));

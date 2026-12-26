@@ -15,6 +15,7 @@
     "dps-table": "node tools/dps-table.js",
     "check-rooms": "node tools/check-rooms.js",
     "print-floor": "node tools/print-floor.js",
+    "make-ratings": "node tools/make-ratings.js",
     "make-bosses": "node tools/make-bosses.js",
     "recolor-tilesets": "node tools/recolor-tileset.js",
     "make-logo": "node tools/make-logo.js",
