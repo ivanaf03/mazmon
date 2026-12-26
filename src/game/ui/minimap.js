@@ -4,8 +4,6 @@ import { drawMapIcons, drawMapLink, drawMapRoom, mapIconsOf } from './mapRoom.js
 import { DURATIONS, FILLS, HUD_MINIMAP } from './theme.js';
 
 const CELL = { width: 11, height: 9, gap: 2 };
-const REACH = 2;
-const CELLS_PER_SIDE = 2 * REACH + 1;
 const PADDING = 3;
 const LINK_WIDTH = 3;
 const OUTLINE = 1;
@@ -19,9 +17,9 @@ function plateSizeOf({ columns, rows }) {
   };
 }
 
-export function minimapArea(layout) {
+export function minimapArea(layout, cells) {
   const frame = roomFrameOf(layout);
-  const size = plateSizeOf({ columns: CELLS_PER_SIDE, rows: CELLS_PER_SIDE });
+  const size = plateSizeOf(revealedBounds(cells));
   return {
     x: frame.x + frame.width - HUD_MINIMAP.inset - size.width,
     y: frame.y + HUD_MINIMAP.inset,
@@ -30,14 +28,11 @@ export function minimapArea(layout) {
 }
 
 export function createMinimap(scene, layout) {
-  const area = minimapArea(layout);
   const graphics = scene.add.graphics({ cleanAlpha: true }).setAlpha(HIDDEN);
   let here = null;
   let origin = null;
   let covered = false;
   let mapOpen = false;
-
-  const isInReach = ({ x, y }) => Math.abs(x - here.x) <= REACH && Math.abs(y - here.y) <= REACH;
 
   function boxOf({ x, y }) {
     return {
@@ -53,15 +48,16 @@ export function createMinimap(scene, layout) {
     return { x: box.x + Math.floor(box.width / 2), y: box.y + Math.floor(box.height / 2) };
   }
 
-  function drawPlate(shownCells) {
-    const bounds = revealedBounds(shownCells);
-    const { width, height } = plateSizeOf(bounds);
-    const left = area.x + area.width - width;
+  function drawPlate(cells) {
+    const area = minimapArea(layout, cells);
+    const bounds = revealedBounds(cells);
     origin = {
-      x: left + PADDING - bounds.x * (CELL.width + CELL.gap),
+      x: area.x + PADDING - bounds.x * (CELL.width + CELL.gap),
       y: area.y + PADDING - bounds.y * (CELL.height + CELL.gap),
     };
-    graphics.fillStyle(FILLS.plate.color, FILLS.plate.alpha).fillRect(left, area.y, width, height);
+    graphics
+      .fillStyle(FILLS.plate.color, FILLS.plate.alpha)
+      .fillRect(area.x, area.y, area.width, area.height);
   }
 
   function drawOutline() {
@@ -100,20 +96,13 @@ export function createMinimap(scene, layout) {
   return {
     draw({ cells, links }) {
       here = currentCell(cells);
-      const shownCells = cells.filter(isInReach);
       graphics.clear();
-      drawPlate(shownCells);
-      links
-        .filter(({ from, to }) => isInReach(from) && isInReach(to))
-        .forEach(({ from, to }) =>
-          drawMapLink(graphics, {
-            start: middleOf(from),
-            end: middleOf(to),
-            thickness: LINK_WIDTH,
-          }),
-        );
+      drawPlate(cells);
+      links.forEach(({ from, to }) =>
+        drawMapLink(graphics, { start: middleOf(from), end: middleOf(to), thickness: LINK_WIDTH }),
+      );
       drawOutline();
-      shownCells.forEach(drawCell);
+      cells.forEach(drawCell);
       refresh();
     },
     setCovered(isCovered) {

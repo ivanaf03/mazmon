@@ -1155,7 +1155,7 @@ Rules: the coin is charged and the result saved when the lever completes its tur
 1. The 12 px strip above the room holds the leader's moves (mouse button, type color and recharge), the enemies and wave of the room, and the run time. Nothing walks there, so it never hides the fight.
 2. The 12 px strip below the room holds the floor, the room name, the cleared rooms, the `M` and `Tab` keys with their labels, the items in the bag and the coins. A count blinks green when it goes up. In boss and guardian fights the health bar takes its place.
 3. `M` opens the floor map over the room without pausing: a panel that fits the revealed rooms, with the progress, the legend and how to close it. It stays open between rooms and closes when a boss enters or a new floor starts.
-4. The minimap shows the revealed rooms up to two steps from the current one, and hides during combat and while the map is open.
+4. The minimap shows every revealed room of the floor in a plate that grows with them, and hides during combat and while the map is open.
 5. When a room is clear, each door shows the icon of the room behind it, the same one as the map (`rooms/doorSigns.js`).
 6. Stepping on the exit goes down at once, unless an ally or an item is left in the room: then it says so and waits for `E` (`run/exitGate.js`).
 7. Notices are drawn by `Hud`, above the map.

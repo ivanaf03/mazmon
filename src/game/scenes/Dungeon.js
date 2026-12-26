@@ -212,7 +212,7 @@ export class Dungeon extends Phaser.Scene {
       });
     }
     this.minimapWatch = createMinimapWatch(this, {
-      area: minimapArea(this.roomLayout),
+      area: minimapArea(this.roomLayout, this.registry.get(HUD_KEYS.room).cells),
       fighters: this.fighters,
     });
     this.waveWatch = createWaveWatch(this, {
