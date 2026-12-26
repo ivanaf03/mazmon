@@ -1,4 +1,7 @@
 import { pickOne } from '../../random/pick.js';
+import { flightMsOf, leadPoint } from '../../tactics/aim.js';
+import { distanceBetween } from '../geometry.js';
+import { clampToArena } from './arena.js';
 import { bossMoveAttack, bossPatternAttack } from './bossStats.js';
 import { COPY_FORMATION, planAttack } from './formations/index.js';
 import { planMove } from './formations/move.js';
@@ -52,16 +55,23 @@ export function copyableTypes(patternSets) {
   return patternSets.filter((patternSet) => !copiesPatterns(patternSet)).map(({ type }) => type);
 }
 
+function leadingAim({ player, playerVelocity, boss, arena }, { attack, warnMs, lead }) {
+  const delayMs = warnMs + flightMsOf(attack, distanceBetween(boss, player));
+  return clampToArena(leadPoint(player, playerVelocity, { ...lead, delayMs }), arena);
+}
+
 function prepareMove(type, phase, context) {
-  const { move } = context.rules;
-  const plan = planMove({
-    warnMs: move.warningMs[phase],
-    repeat: move.repeat[phase],
-    repeatGapMs: move.repeatGapMs,
-  });
+  const { move, tactics } = context.rules;
+  const warnMs = move.warningMs[phase];
   const attack = bossMoveAttack(context.moveFor(type), {
     move,
     damageMultiplier: context.damageMultiplier,
+  });
+  const plan = planMove({
+    warnMs,
+    repeat: move.repeat[phase],
+    repeatGapMs: move.repeatGapMs,
+    aimAt: (live) => leadingAim(live, { attack, warnMs, lead: tactics.lead }),
   });
   return { plan, attack, followsLeader: false };
 }

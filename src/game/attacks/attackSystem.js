@@ -1,4 +1,3 @@
-import { createBeamShape } from './beam.js';
 import { createDashShape } from './dash.js';
 import { createFissureShape } from './fissure.js';
 import { createFlashes } from './flashes.js';
@@ -18,7 +17,6 @@ const SHAPE_FACTORIES = {
   fissure: createFissureShape,
   shadowStep: createShadowStepShape,
   wave: createWaveShape,
-  beam: createBeamShape,
 };
 
 function createShapes(kit) {
@@ -50,7 +48,8 @@ export function createAttackSystem(scene, options) {
   const clearingShapes = Object.values(shapes).filter((shape) => shape.clearFrom);
 
   function isAvailable(fighter, attack) {
-    return !attack.settings.exclusive || !shapes[attack.shape].isActive(fighter, attack);
+    const { maxActive } = attack.settings;
+    return maxActive === undefined || shapes[attack.shape].countActive(fighter, attack) < maxActive;
   }
 
   function perform(fighter, attack, aim) {
@@ -69,12 +68,21 @@ export function createAttackSystem(scene, options) {
     kit.zones.clearFrom(fighter);
   }
 
+  function dangersFor(team) {
+    return {
+      shots: shotPools.flatMap((shots) => shots.against(team)),
+      landings: shapes.lob.landingsAgainst(team),
+      zones: kit.zones.against(team),
+    };
+  }
+
   return {
     flashes: kit.flashes,
     animationFor: (attack) => shapes[attack.shape].animation,
     isAvailable,
     perform,
     shoot: (fighter, attack, launches) => shapes.projectile.shoot(fighter, attack, launches),
+    dangersFor,
     update,
     clearFrom,
   };

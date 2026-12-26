@@ -4,6 +4,7 @@ import { nobodyDashes } from '../combat/roomSpawns.js';
 import { spawnFighter } from '../combat/spawn.js';
 import { arenaOf, clampToArena, pointAwayFrom, shiftArena } from '../../core/combat/boss/arena.js';
 import { distanceBetween } from '../../core/combat/geometry.js';
+import { createDodge } from '../actors/behaviors/dodge.js';
 import { bossBehavior } from './bossBehavior.js';
 
 function startingHealth(combatant, { startInSecondPhase, threshold }) {
@@ -32,6 +33,17 @@ function seatedPoint(context) {
   return clampToArena({ x: x + fromMiddle * 2 * pair.spawnOffset, y }, arena);
 }
 
+function createBossDodge({ balance, navigator, senses }) {
+  const { tactics } = balance.enemy;
+  const { lookahead } = tactics;
+  return createDodge({
+    rules: { lookahead, ...tactics.dodge, ...balance.boss.tactics.dodge },
+    senses,
+    navigator,
+    hurtRadius: balance.actor.hurtRadius,
+  });
+}
+
 function bossSpec(opponent, context) {
   const { balance, player } = context;
   const rules = balance.boss;
@@ -40,7 +52,7 @@ function bossSpec(opponent, context) {
     level: opponent.level,
     team: 'enemy',
     position: seatedPoint(context),
-    behaviorFor: () => bossBehavior(player.actor, rules.roam),
+    behaviorFor: () => bossBehavior(player.actor, rules.roam, createBossDodge(context)),
     knockback: null,
     aimsLive: false,
     warns: false,

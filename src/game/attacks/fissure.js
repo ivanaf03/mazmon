@@ -39,7 +39,7 @@ export function createFissureShape(kit) {
       const from = positionOf(fighter);
       const angle = angleBetween(from, aim);
       const fullEnd = pointAt(from, angle, attack.range);
-      const { end } = kit.terrain.clipLine(from, fullEnd, attack.obstacles);
+      const end = kit.terrain.clipLine(from, fullEnd, attack.obstacles);
       const total = Math.ceil(distanceBetween(from, end) / attack.settings.spacing);
       casts.start({ fighter, attack, from, angle, total, erupted: 0 });
     },

@@ -4,17 +4,23 @@ import { angleBetween, directionBetween } from '../../core/movement/direction.js
 const STILL = Object.freeze({ x: 0, y: 0 });
 const NO_ATTACKS = Object.freeze([]);
 
-export function bossBehavior(target, { arrivalDistance }) {
+export function bossBehavior(target, { arrivalDistance }, dodge = null) {
   const route = { destination: null, speedRatio: 0 };
 
+  function isSettled(actor) {
+    return !route.destination || distanceBetween(actor, route.destination) <= arrivalDistance;
+  }
+
   function moveOf(actor) {
-    if (!route.destination || distanceBetween(actor, route.destination) <= arrivalDistance)
-      return STILL;
+    const dodging = route.destination && dodge?.moveOf(actor);
+    if (dodging) return dodging;
+    if (isSettled(actor)) return STILL;
     const direction = directionBetween(actor, route.destination);
     return { x: direction.x * route.speedRatio, y: direction.y * route.speedRatio };
   }
 
   return {
+    isSettled,
     roamTo(destination, speedRatio) {
       route.destination = destination;
       route.speedRatio = speedRatio;

@@ -26,12 +26,6 @@ function home(kit, shot, delta) {
   setVelocity(shot);
 }
 
-function comeBack(shot) {
-  if (!shot.flight.returning) return;
-  shot.flight.angle = angleBetween(shot, shot.flight.fighter.actor);
-  setVelocity(shot);
-}
-
 function pullFoes(kit, shot) {
   const { fighter, settings } = shot.flight;
   if (!settings.pull) return;
@@ -51,7 +45,6 @@ function grow(shot) {
 
 export function steerShot(kit, shot, delta) {
   home(kit, shot, delta);
-  comeBack(shot);
   pullFoes(kit, shot);
   grow(shot);
 }

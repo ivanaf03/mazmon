@@ -10,6 +10,6 @@ export function createReachCheck(target, { reaches, rules, navigator }) {
       const inReach = canShoot && distance <= reach;
       attacks[index] = inReach && navigator.hasClearShot(actor, target, rules[index]);
     });
-    return { distance, attacks };
+    return attacks;
   };
 }

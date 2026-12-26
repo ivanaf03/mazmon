@@ -22,6 +22,12 @@ export function rotateToward(current, target, maxStep) {
   return current + Math.sign(gap) * Math.min(Math.abs(gap), maxStep);
 }
 
+export function reflectAngle(angle, { flipsX, flipsY }) {
+  const x = Math.cos(angle) * (flipsX ? -1 : 1);
+  const y = Math.sin(angle) * (flipsY ? -1 : 1);
+  return Math.atan2(y, x);
+}
+
 export function isInCircle(center, radius, point, padding = 0) {
   return distanceBetween(center, point) <= radius + padding;
 }

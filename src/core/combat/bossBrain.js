@@ -47,14 +47,14 @@ function isBanned(attackId, history, maxRepeats) {
   return recent.length === maxRepeats && recent.every((previous) => previous === attackId);
 }
 
-export function chooseAttack(attacks, history, { maxRepeats, roll, allows }) {
+export function chooseAttack(attacks, history, { maxRepeats, roll, allows, fit }) {
   const launchable = attacks.filter(allows);
   if (launchable.length === 0) return null;
   const allowed = launchable.filter(
     (attack) => attack.repeats || !isBanned(attack.id, history, maxRepeats),
   );
   const candidates = allowed.length > 0 ? allowed : launchable;
-  return pickWeighted(candidates, (attack) => attack.weight, roll).id;
+  return pickWeighted(candidates, (attack) => attack.weight * fit(attack), roll).id;
 }
 
 function enterPhaseChange(brain, rules) {
@@ -79,13 +79,14 @@ function tickPhaseChange(brain, delta, rules) {
   return { brain: next, command: { kind: BRAIN_COMMANDS.phaseReady } };
 }
 
-function tickWait(brain, { delta, pace, roll, allows }, rules) {
+function tickWait(brain, { delta, pace, roll, allows, fit }, rules) {
   const timerMs = brain.timerMs - delta * pace;
   if (timerMs > 0) return { brain: { ...brain, timerMs }, command: NO_COMMAND };
   const attackId = chooseAttack(rules.attacks[brain.phase], brain.history, {
     maxRepeats: rules.maxRepeats,
     roll,
     allows,
+    fit,
   });
   if (attackId === null) return { brain: { ...brain, timerMs: 0 }, command: NO_COMMAND };
   const history = [...brain.history, attackId].slice(-rules.maxRepeats);

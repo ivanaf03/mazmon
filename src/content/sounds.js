@@ -8,7 +8,6 @@ export const sounds = {
     'shape.shadowStep': 'sfx/melee.wav',
     'shape.lob': 'sfx/area.wav',
     'shape.fissure': 'sfx/area.wav',
-    'shape.beam': 'sfx/beam.wav',
     hit: 'sfx/hit.wav',
     strongHit: 'sfx/strong-hit.wav',
     hurt: 'sfx/hurt.wav',

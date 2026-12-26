@@ -1,14 +1,22 @@
 {
-  "id": "flashCannon",
-  "name": "Foco Resplandor",
+  "id": "gearGrind",
+  "name": "Rueda Doble",
   "type": "steel",
-  "shape": "beam",
-  "power": 13,
-  "cooldownMs": 900,
-  "range": 150,
+  "shape": "projectile",
+  "power": 11,
+  "cooldownMs": 780,
+  "range": 340,
   "obstacles": "block",
-  "impact": 0.4,
+  "impact": 0.6,
+  "expectedHits": 1.4,
   "settings": {
-    "width": 8
+    "speed": 215,
+    "radius": 6,
+    "pierce": 1,
+    "bounces": {
+      "count": 3,
+      "powerMultiplier": 1.3,
+      "growth": 1
+    }
   }
 }

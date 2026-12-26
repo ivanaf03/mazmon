@@ -4,18 +4,18 @@
   "type": "poison",
   "shape": "lob",
   "power": 7,
-  "cooldownMs": 950,
+  "cooldownMs": 1500,
   "range": 190,
   "obstacles": "block",
   "settings": {
-    "radius": 22,
-    "exclusive": true,
+    "radius": 26,
+    "maxActive": 2,
     "flightMs": 450,
     "arcHeight": 30,
     "zone": {
       "durationMs": 2400,
       "tickMs": 400,
-      "power": 3
+      "power": 4
     }
   }
 }

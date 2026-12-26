@@ -1,5 +1,6 @@
-import { enemyBehavior } from '../actors/behaviors/enemyBehavior.js';
+import { combatStyleOf } from '../../core/tactics/styles.js';
 import { playerControl } from '../actors/behaviors/playerControl.js';
+import { tacticalBehavior } from '../actors/behaviors/tacticalBehavior.js';
 import { entryPosition, entryTileOf, enemyPositions } from '../rooms/placement.js';
 import { playerTraits } from '../run/squad.js';
 import { spawnFighter } from './spawn.js';
@@ -28,15 +29,24 @@ function spawnPlayer(scene, context) {
   return player;
 }
 
-function enemySpec(context, { position, pokemon, level }, target) {
+function enemySpec(context, { position, pokemon, level, isGuardian = false }, target) {
   const { enemy, actor } = context.balance;
-  const config = { ...enemy, hurtRadius: actor.hurtRadius, navigator: context.navigator };
+  const style = combatStyleOf(pokemon, context.pokedex.attackForType(pokemon.types[0]), enemy);
+  const profile = enemy.styles[style];
+  const config = {
+    ...enemy,
+    profile: { ...profile, hides: profile.hides && !isGuardian },
+    hurtRadius: actor.hurtRadius,
+    navigator: context.navigator,
+    senses: context.senses,
+  };
   return {
+    style,
     pokemon,
     level,
     team: 'enemy',
     position,
-    behaviorFor: (slots) => enemyBehavior(target.actor, slots, config),
+    behaviorFor: (slots) => tacticalBehavior(target.actor, slots, config),
     immortal: context.immortal,
     knockback: enemy.knockback,
     aimsLive: false,
@@ -78,7 +88,11 @@ export function wavePositions(context, { wave, playerTile, moment }) {
 }
 
 export function spawnEnemy(scene, context, { position, pokemon, level, traits = {} }, player) {
-  const spec = { ...enemySpec(context, { position, pokemon, level }, player), ...traits };
+  const { isGuardian } = traits;
+  const spec = {
+    ...enemySpec(context, { position, pokemon, level, isGuardian }, player),
+    ...traits,
+  };
   const enemy = spawnFighter(scene, spec, fighterContext(context));
   enemy.actor.setCollideWorldBounds(true);
   return enemy;

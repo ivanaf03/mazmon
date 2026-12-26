@@ -32,6 +32,7 @@ Design reference: `docs/guide.md`, "Bosses" and "Difficulty: floors and levels".
 - Every pattern step warns at least `balance.boss.minimumWarningMs` (500 ms) with a soft fill and no outline. The marked area is exactly the damaged area: marks and hits share `core/combat/boss/areas.js`.
 - `isEscapable` must hold for every phase: startup fails otherwise, naming the pattern and the phase.
 - `isEscapable` receives the settings of each phase that has them. A pattern that only exists in phase 2 has `phases.first: null`.
+- Boss tactics live in `core/combat/boss/tactics.js` with numbers in `balance.boss.tactics`. A new formation goes in one of its lists (`near`, `far` or `cornered`) if it suits that situation.
 - Two phases: below half health, 1 s pause, attacks cleared, boss invulnerable, visible change.
 - Never the same attack twice in a row (`balance.boss.maxRepeats`), except the Normal copy.
 - Timed effects update with `delta` and are cleaned up when the boss or the team falls.

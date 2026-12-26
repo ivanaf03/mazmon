@@ -13,6 +13,7 @@ import { createDungeonCombat } from '../combat/dungeonCombat.js';
 import { createFighterDriver } from '../combat/fighterDriver.js';
 import { createGuardianEncounter } from '../combat/guardianEncounter.js';
 import { spawnRoomFighters } from '../combat/roomSpawns.js';
+import { createSenses } from '../combat/senses.js';
 import { createWaveDirector } from '../combat/waveDirector.js';
 import { createEffectKit } from '../effects/effectKit.js';
 import { watchDoors } from '../rooms/doorWatch.js';
@@ -51,6 +52,7 @@ const SPAWN_CHANNEL = 'spawns';
 const BOSS_CHANNEL = 'boss';
 const EFFECTS_CHANNEL = 'effects';
 const TERRAIN_CHANNEL = 'terrain';
+const TACTICS_CHANNEL = 'tactics';
 const GAME_OVER_SCENE = 'GameOver';
 const NORMAL_SPEED = 1;
 const ENEMY_TEAM = 'enemy';
@@ -283,6 +285,12 @@ export class Dungeon extends Phaser.Scene {
       controls: this.controls,
       camera: this.cameras.main,
       navigator: this.navigator,
+      senses: createSenses({
+        attacks: this.attacks,
+        fighters,
+        now: () => this.clock.now(),
+        roll: this.random.channel(TACTICS_CHANNEL),
+      }),
       immortal: this.testRoom?.immortal ?? false,
       levelText: this.text.run.level,
       roll: this.random.channel(SPAWN_CHANNEL),

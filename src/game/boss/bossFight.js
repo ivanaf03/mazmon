@@ -1,4 +1,4 @@
-import { arenaOf, findPoint, randomPointIn, shiftArena } from '../../core/combat/boss/arena.js';
+import { arenaOf, shiftArena } from '../../core/combat/boss/arena.js';
 import {
   bossAttackList,
   copyableTypes,
@@ -6,9 +6,9 @@ import {
   prepareAttack,
 } from '../../core/combat/boss/arsenal.js';
 import { bossPhaseRules, slowestSpeedOf } from '../../core/combat/boss/bossStats.js';
-import { distanceBetween } from '../../core/combat/geometry.js';
 import { speedMultiplierOf } from '../../core/combat/effects/statuses.js';
 import {
+  BOSS_MODES,
   BOSS_PHASES,
   BRAIN_COMMANDS,
   createBossBrain,
@@ -17,8 +17,8 @@ import {
   startFight,
   stepBrain,
 } from '../../core/combat/bossBrain.js';
-import { feetOf } from '../rooms/navigator.js';
 import { createBossRig } from './bossRig.js';
+import { createBossStance } from './bossStance.js';
 import { createTypeCycle } from './typeCycle.js';
 
 const MS_PER_SECOND = 1000;
@@ -54,8 +54,7 @@ function arenasOf(room, margin) {
 }
 
 export function createBossFight(scene, context) {
-  const { boss, pokemon, bossData, squad, balance, pokedex, room, terrain, roll, colorOf } =
-    context;
+  const { boss, pokemon, bossData, squad, balance, pokedex, room, roll, colorOf } = context;
   const { damageMultiplier, director } = context;
   const rules = balance.boss;
   const hurtRadius = balance.actor.hurtRadius;
@@ -77,6 +76,7 @@ export function createBossFight(scene, context) {
     return {
       boss: positionOf(boss.actor),
       player: positionOf(squad.fighter.actor),
+      playerVelocity: squad.fighter.actor.body.velocity,
       arena,
       field,
       hazards: rig.hazards(),
@@ -95,6 +95,8 @@ export function createBossFight(scene, context) {
   });
   const { runner, bar, visuals } = rig;
   director.join(boss.id, rig.dangerAreas);
+  const stance = createBossStance(context, { live, field });
+  const paceNow = () => phases[state.brain.phase].moveSpeedRatio;
 
   const cycle = createTypeCycle({
     patternSets,
@@ -133,20 +135,6 @@ export function createBossFight(scene, context) {
     runner.start(prepared.plan, prepared.attack);
   }
 
-  function roam() {
-    const player = positionOf(squad.fighter.actor);
-    const from = feetOf(boss.actor);
-    const destination = findPoint({
-      attempts: rules.roam.attempts,
-      propose: () => randomPointIn(field, roll),
-      isValid: (point) =>
-        distanceBetween(point, player) >= rules.roam.playerDistance &&
-        terrain.hasWalkingLine(from, point, boss.actor.movementMode),
-      fallback: null,
-    });
-    boss.actor.behavior.roamTo(destination, phases[state.brain.phase].moveSpeedRatio);
-  }
-
   const COMMANDS = {
     [BRAIN_COMMANDS.attack]: ({ attackId }) =>
       launch(brainRules.attacks[state.brain.phase].find((entry) => entry.id === attackId)),
@@ -161,7 +149,7 @@ export function createBossFight(scene, context) {
     [BRAIN_COMMANDS.phaseReady]: () => {
       boss.shielded = false;
       if (cyclesType(patternSets, state.brain.phase)) cycle.next();
-      roam();
+      stance.takeStand(paceNow());
     },
   };
 
@@ -182,6 +170,7 @@ export function createBossFight(scene, context) {
       pace: speedMultiplierOf(statuses) * state.haste,
       roll,
       allows: (entry) => director.allows(boss.id, entry),
+      fit: stance.fitOf,
     };
     const { brain, command } = stepBrain(state.brain, input, brainRules);
     state.brain = brain;
@@ -196,8 +185,9 @@ export function createBossFight(scene, context) {
     if (finished) {
       director.finish(boss.id);
       state.brain = finishAttack(state.brain, brainRules);
-      roam();
+      stance.takeStand(paceNow());
     }
+    if (state.brain.mode === BOSS_MODES.wait) stance.keepMoving(paceNow());
     followLeaderSwitch();
     cycle.advance(delta);
     think(delta);
@@ -222,7 +212,7 @@ export function createBossFight(scene, context) {
   return {
     begin() {
       state.brain = startFight(state.brain, brainRules);
-      roam();
+      stance.takeStand(paceNow());
     },
     update,
     end,

@@ -1,21 +1,14 @@
 import { scalePower } from '../../core/combat/effects/scaleEffect.js';
 import { isInCircle } from '../../core/combat/geometry.js';
-import { drawCircle } from './drawing.js';
 import { canReach, styleFor } from './targeting.js';
 
 const ZONE_DEPTH = 1;
+const NO_EFFECTS = Object.freeze([]);
 
-function tickZone(kit, zone) {
-  const { durationMs, tickMs, power } = zone.attack.settings.zone;
-  const amount = scalePower(power, zone.fighter.combatant.growth);
-  const due = Math.floor(Math.min(zone.elapsedMs, durationMs) / tickMs);
-  for (; zone.ticksDealt < due; zone.ticksDealt += 1) {
-    for (const foe of kit.foesOf(zone.fighter)) {
-      if (!isInCircle(zone.center, zone.attack.settings.radius, foe.actor, kit.hurtRadius))
-        continue;
-      if (canReach(kit, zone.center, foe, zone.attack)) kit.hurt(zone.fighter, foe, amount);
-    }
-  }
+function affect(kit, { fighter, spec }, foe) {
+  const { power, effects = NO_EFFECTS } = spec;
+  if (power) kit.hurt(fighter, foe, scalePower(power, fighter.combatant.growth));
+  if (foe.alive) kit.afflict(fighter, foe, effects);
 }
 
 export function createZones(kit, size) {
@@ -23,38 +16,73 @@ export function createZones(kit, size) {
     active: false,
     graphics: kit.scene.add.graphics().setDepth(ZONE_DEPTH).setVisible(false),
   }));
+  const isInside = ({ center, spec }, { actor }) =>
+    isInCircle(center, spec.radius, actor, kit.hurtRadius);
 
-  function spawn(fighter, attack, center) {
+  function release(zone) {
+    zone.active = false;
+    zone.graphics.setVisible(false);
+  }
+
+  function activeOf(fighter, attack) {
+    return zones.filter(
+      (zone) => zone.active && zone.fighter === fighter && zone.attack.id === attack.id,
+    );
+  }
+
+  function makeRoom(fighter, attack, { maxActive = Infinity }) {
+    const active = activeOf(fighter, attack);
+    if (active.length < maxActive) return;
+    release(active.reduce((oldest, zone) => (zone.elapsedMs > oldest.elapsedMs ? zone : oldest)));
+  }
+
+  function spawn({ fighter, attack, center, spec, draw }) {
+    makeRoom(fighter, attack, spec);
     const zone = zones.find((candidate) => !candidate.active);
     if (!zone) return;
-    Object.assign(zone, { active: true, fighter, attack, center, elapsedMs: 0, ticksDealt: 0 });
-    const style = styleFor(kit, attack, kit.visuals.zoneAlpha);
+    const start = { active: true, elapsedMs: 0, ticksDealt: 0 };
+    Object.assign(zone, { fighter, attack, center, spec, ...start });
     zone.graphics.clear().setVisible(true);
-    drawCircle(zone.graphics, center, attack.settings.radius, style);
+    draw(zone.graphics, center, spec.radius, styleFor(kit, attack, kit.visuals.zoneAlpha));
+  }
+
+  function tick(zone) {
+    const { durationMs, tickMs } = zone.spec;
+    const due = Math.floor(Math.min(zone.elapsedMs, durationMs) / tickMs);
+    for (; zone.ticksDealt < due; zone.ticksDealt += 1) {
+      for (const foe of kit.foesOf(zone.fighter)) {
+        if (isInside(zone, foe) && canReach(kit, zone.center, foe, zone.attack))
+          affect(kit, zone, foe);
+      }
+    }
   }
 
   function update(delta) {
     for (const zone of zones) {
       if (!zone.active) continue;
       zone.elapsedMs += delta;
-      tickZone(kit, zone);
-      if (zone.elapsedMs < zone.attack.settings.zone.durationMs) continue;
-      zone.active = false;
-      zone.graphics.setVisible(false);
+      tick(zone);
+      if (zone.elapsedMs >= zone.spec.durationMs) release(zone);
     }
   }
 
-  function clearFrom(fighter) {
-    for (const zone of zones) {
-      if (!zone.active || zone.fighter !== fighter) continue;
-      zone.active = false;
-      zone.graphics.setVisible(false);
-    }
-  }
-
-  function isActive(fighter, attack) {
-    return zones.some((zone) => zone.active && zone.fighter === fighter && zone.attack === attack);
-  }
-
-  return { spawn, update, clearFrom, isActive };
+  return {
+    spawn,
+    update,
+    clearFrom: (fighter) =>
+      zones.filter((zone) => zone.active && zone.fighter === fighter).forEach(release),
+    countActive: (fighter, attack) => activeOf(fighter, attack).length,
+    hasTrapped: ({ team }, foe) =>
+      zones.some(
+        (zone) =>
+          zone.active &&
+          zone.fighter.team === team &&
+          zone.spec.preyMultiplier !== undefined &&
+          isInside(zone, foe),
+      ),
+    against: (team) =>
+      zones
+        .filter((zone) => zone.active && zone.fighter.team !== team)
+        .map(({ center, spec }) => ({ center, radius: spec.radius })),
+  };
 }

@@ -13,7 +13,6 @@ export function createProjectileShape(kit) {
     shoot(fighter, attack, launches) {
       launches.forEach((launch) => projectiles.launch(fighter, attack, launch));
     },
-    isActive: projectiles.isActive,
     update: projectiles.update,
     clearFrom: projectiles.releaseFrom,
   };
