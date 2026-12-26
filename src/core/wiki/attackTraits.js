@@ -36,6 +36,11 @@ const SETTING_TRAITS = [
   },
   { id: 'grows', applies: ({ settings }) => settings.endRadius > 0, values: NO_VALUES },
   { id: 'returns', applies: ({ settings }) => settings.returns === true, values: NO_VALUES },
+  {
+    id: 'exclusive',
+    applies: ({ settings }) => settings.exclusive === true,
+    values: NO_VALUES,
+  },
   { id: 'pull', applies: ({ settings }) => settings.pull !== undefined, values: NO_VALUES },
   {
     id: 'shards',

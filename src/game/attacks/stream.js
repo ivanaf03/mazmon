@@ -14,7 +14,8 @@ function emitDue(kit, droplets, emission) {
   const intervalMs = durationMs / total;
   while (emission.emitted < total && emission.elapsedMs >= emission.emitted * intervalMs) {
     if (!fighter.alive) break;
-    droplets.launch(fighter, attack, { angle: dropletAngle(kit, emission) });
+    if (kit.isSmothered(fighter)) kit.fizzle(fighter, attack);
+    else droplets.launch(fighter, attack, { angle: dropletAngle(kit, emission) });
     emission.emitted += 1;
   }
   emission.active = fighter.alive && emission.emitted < total;

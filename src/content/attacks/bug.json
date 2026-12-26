@@ -19,6 +19,7 @@
     "speed": 120,
     "radius": 4,
     "pierce": 20,
-    "returns": true
+    "returns": true,
+    "exclusive": true
   }
 }

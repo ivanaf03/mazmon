@@ -189,13 +189,13 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 | -------- | ----------------------- | ----------- | ------------------------------------------------------------- | ----------- |
 | Normal   | Rapidez                 | Projectile  | One straight star, no homing                                  | Meadow      |
 | Fighting | Ultrapuño               | Dash        | Charges through foes, hits hard and stuns briefly             | Badlands    |
-| Flying   | Tornado                 | Projectile  | Slow, grows, crosses obstacles, pulls foes in and hits again  | Peaks       |
-| Poison   | Bomba Lodo              | Lob         | Lands after a delay and leaves a poison puddle                | Swamp       |
+| Flying   | Tornado                 | Projectile  | Slow, grows, stops at obstacles, pulls foes in and hits again | Peaks       |
+| Poison   | Bomba Lodo              | Lob         | Lands after a delay and leaves a poison puddle, one at a time | Swamp       |
 | Ground   | Tierra Viva             | Fissure     | A line of bursts that runs forward and staggers               | Canyon      |
-| Rock     | Lanzarrocas             | Projectile  | Slow and strong, breaks obstacles, splits into shards         | Cave        |
-| Bug      | Chupavidas              | Projectile  | A slow stinger that goes out and comes back, heals a little on each hit | Thicket     |
+| Rock     | Lanzarrocas             | Projectile  | Slow and strong, breaks obstacles, pushes, splits into shards | Cave        |
+| Bug      | Chupavidas              | Projectile  | A slow stinger, one at a time, that comes back on its first hit and strikes again, heals a little | Thicket     |
 | Ghost    | Bola Sombra             | Projectile  | Big and weak, crosses obstacles                               | Crypt       |
-| Steel    | Foco Resplandor         | Beam        | Instant, short, narrow line                                   | Foundry     |
+| Steel    | Foco Resplandor         | Beam        | Instant, medium-range, narrow line, slow to recharge          | Foundry     |
 | Fire     | Ascuas                  | Projectile  | Weak hit, strong burn                                         | Volcano     |
 | Water    | Pistola Agua            | Stream      | Sixteen long-range drops that hit for very little             | Coast       |
 | Grass    | Hoja Afilada            | Projectile  | Five weak leaves in a fan                                     | Forest      |
@@ -209,13 +209,14 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 ### The rules
 
 - **One type:** left click and nothing else. To compensate, its move recharges 20 % faster.
-- **Two types:** the first on left click and the second on right click, with separate cooldowns.
+- **Two types:** the first on left click and the second on right click. They share the cooldown: using one makes both wait for the cooldown of the move used.
 - **Enemies:** use the same moves you do, so each attack is programmed once.
 - **Recruited legendaries:** only have the moves of their types. Boss attacks live in the boss definition, not in the Pokémon, so they can never leak.
 - **Advantages:** ×1.5 when effective and ×0.67 when not, with no immunities and no stacking with dual types. A ×2 or a ×0 in real time frustrates more than it entertains.
 
 - **Damage order:** `power × (0.6 + 0.8 × Attack / 100)`, then × type advantage, then × critical (5 % base, ×1.5, an attack may set its own chance), then the modifiers in list order (weaken, rend, later items), and only then round, with a minimum of 1. The critical roll uses the seeded `combat` channel of `core/random`.
-- **Crossing the room:** Flying and Ghost creatures, the player included, move over every obstacle. Water ones cross water and Fire ones cross lava. Outer walls stop everyone. The rule is in `core/movement/movementMode.js`. A creature that ends up without its power over an obstacle, for example after a switch, is moved to the nearest free tile.
+- **One at a time:** a move with `settings.exclusive` cannot be used again while its shot, bomb or puddle is active. The other move of a dual type still can.
+- **Crossing the room:** Flying creatures, the player included, move over every obstacle, but any attack they use inside a solid one fizzles and spends its cooldown. Flying enemies leave the obstacle before attacking, and bosses are exempt. Water ones cross water and Fire ones cross lava. Outer walls stop everyone. The rule is in `core/movement/movementMode.js`. A creature that ends up without its power over an obstacle, for example after a switch, is moved to the nearest free tile.
 - **Attack data:** each attack is one file in `content/attacks/{type}.json` with power, cooldown, range, shape settings and effects. Status numbers (burn ticks, slow amount, durations) live in the effect entry of the attack. `impact` (0 to 1) scales how long the target stays invulnerable after the hit, so attacks with many small hits work. `expectedHits` tells the DPS table how many hits of one use normally land. Global numbers (critical, multipliers, enemy warning) live in `balance.js`.
 - **Statuses:** burn, slow, stun, paralyze, stagger, weaken and rend live in the combatant state, advance with `delta`, refresh on reapply without stacking and are cleared on defeat.
 - **Balance check:** `npm run dps-table` prints the DPS of every attack. None may exceed the average by more than 25 %, except slow or short-range ones.

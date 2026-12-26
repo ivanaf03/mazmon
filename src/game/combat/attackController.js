@@ -8,8 +8,14 @@ export function createAttackController({ attacks, events, warningMs }) {
     return fighter.alive && !isStunned(fighter.combatant.statuses);
   }
 
+  function startCooldown(fighter, { cooldownMs }, now) {
+    fighter.slots.forEach((slot) => {
+      slot.readyAt = now + cooldownMs;
+    });
+  }
+
   function fire(fighter, slot, aim, now) {
-    slot.readyAt = now + slot.cooldownMs;
+    startCooldown(fighter, slot, now);
     if (!fighter.aimsLive) fighter.aim = aim;
     attacks.perform(fighter, slot.attack, aim);
     fighter.actor.performOnce(attacks.animationFor(slot.attack), now);
@@ -26,6 +32,7 @@ export function createAttackController({ attacks, events, warningMs }) {
   function request(fighter, slotIndex, aim, now) {
     const slot = fighter.slots[slotIndex];
     if (!slot || fighter.warning || !canAct(fighter) || now < slot.readyAt) return;
+    if (!attacks.isAvailable(fighter, slot.attack)) return;
     if (fighter.warns) {
       warn(fighter, slot, aim, now);
       return;

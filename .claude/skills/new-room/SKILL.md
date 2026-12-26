@@ -25,7 +25,7 @@ Design reference: `docs/guide.md`, "Rooms, floors and bosses". The tile pieces a
 
 - One file per piece in `src/content/pieces/{id}.json`: `tag` (cover, block, hazard, breakable or decoration), `rows` (strings of the same length, 3 x 3, 5 x 3 or 5 x 5) and optional `mirrors` (`horizontal`, `vertical`, `both`). Mirrors that look the same as the base are skipped.
 - Legend: `.` empty, `r` sturdy rock, `b` breakable, `[` `]` over `{` `}` a tree (always the whole 2 x 2), `d` decoration, `~` hazard, `#` wall block (tiled automatically).
-- Cover pieces protect, block pieces never break, hazard pieces stop walkers but not shots (Water crosses water, Fire crosses lava, Flying and Ghost cross everything but outer walls), breakable pieces open up, decoration only fills slots that are left over.
+- Cover pieces protect, block pieces never break, hazard pieces stop walkers but not shots (Water crosses water, Fire crosses lava, Flying crosses everything but outer walls), breakable pieces open up, decoration only fills slots that are left over.
 
 ## Design
 

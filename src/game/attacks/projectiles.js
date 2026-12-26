@@ -61,6 +61,15 @@ function canHit({ flight }, foe, now) {
   return flight.settings.rehitMs !== undefined && now - lastHit >= flight.settings.rehitMs;
 }
 
+function turnBack({ flight }) {
+  flight.returning = true;
+  flight.hits.clear();
+}
+
+function canTurnBack({ flight }) {
+  return flight.settings.returns && !flight.returning;
+}
+
 function checkHits(kit, shot) {
   const { flight } = shot;
   const now = kit.now();
@@ -69,6 +78,11 @@ function checkHits(kit, shot) {
     if (distanceBetween(shot, foe.actor) > kit.hurtRadius + flight.radius) continue;
     flight.hits.set(foe.id, now);
     kit.strike(flight.fighter, foe, flight.attack, { x: shot.x, y: shot.y });
+    if (canTurnBack(shot)) {
+      turnBack(shot);
+      checkHits(kit, shot);
+      return;
+    }
     if (flight.hits.size <= flight.settings.pierce) continue;
     impact(kit, shot, kit.effectRules.burst.count);
     return;
@@ -91,11 +105,6 @@ function hitsTerrain(kit, shot) {
   return true;
 }
 
-function turnBack({ flight }) {
-  flight.returning = true;
-  flight.hits.clear();
-}
-
 function isHome(kit, shot) {
   const { returning, fighter } = shot.flight;
   if (!returning) return false;
@@ -103,7 +112,7 @@ function isHome(kit, shot) {
 }
 
 function endFlight(kit, shot, sparks) {
-  if (shot.flight.settings.returns && !shot.flight.returning) {
+  if (canTurnBack(shot)) {
     turnBack(shot);
     return;
   }
@@ -136,6 +145,7 @@ function shardAttack(attack) {
     impact: attack.impact * shards.powerRatio,
     range: shards.range,
     obstacles: BLOCK_RULE,
+    effects: [],
     settings: { speed: shards.speed, radius: shards.radius, pierce: 0 },
   };
 }
@@ -214,5 +224,11 @@ export function createProjectiles(kit, size) {
       .forEach(releaseShot);
   }
 
-  return { launch, update, erase, releaseFrom };
+  function isActive(fighter, attack) {
+    return activeShots().some(
+      ({ flight }) => flight.fighter === fighter && flight.attack === attack,
+    );
+  }
+
+  return { launch, update, erase, releaseFrom, isActive };
 }

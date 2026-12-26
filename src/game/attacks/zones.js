@@ -52,5 +52,9 @@ export function createZones(kit, size) {
     }
   }
 
-  return { spawn, update, clearFrom };
+  function isActive(fighter, attack) {
+    return zones.some((zone) => zone.active && zone.fighter === fighter && zone.attack === attack);
+  }
+
+  return { spawn, update, clearFrom, isActive };
 }

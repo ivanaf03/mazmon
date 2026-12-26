@@ -4,7 +4,7 @@
   "type": "ground",
   "shape": "fissure",
   "power": 9,
-  "cooldownMs": 820,
+  "cooldownMs": 950,
   "range": 170,
   "obstacles": "block",
   "impact": 0.6,
