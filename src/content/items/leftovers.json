@@ -1,0 +1,8 @@
+{
+  "id": "leftovers",
+  "name": "Restos",
+  "image": "items/leftovers.png",
+  "effects": [
+    { "id": "regen", "amount": 2, "everyMs": 5000 }
+  ]
+}

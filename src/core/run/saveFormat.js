@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { REWARD_KINDS } from '../dungeon/rewards.js';
 import { RUN_RESULTS } from '../stats/playerStats.js';
 import { MIGRATIONS } from './saveMigrations.js';
 
@@ -35,6 +36,7 @@ const memberSchema = z.object({
   health: healthSchema,
   statuses: z.record(z.string(), z.looseObject({})),
   cooldowns: z.array(z.number()),
+  heldItem: z.string().nullable(),
 });
 
 const teamSchema = z
@@ -45,10 +47,11 @@ const teamSchema = z
   })
   .refine((team) => team.leader < team.members.length, { message: 'Leader out of range' });
 
+const dropSchema = z.object({ kind: z.enum(Object.values(REWARD_KINDS)), id: z.string() });
+
 const runSchema = z.object({
   seed: z.number().int().min(0).max(UINT32_MAX),
   floor: z.number().int().positive(),
-  allyMisses: count,
   currentRoom: count,
   visited: cellList,
   cleared: cellList,
@@ -60,8 +63,7 @@ const runSchema = z.object({
   rolls: z.record(z.string(), z.number().int()),
   coinCells: cellList,
   bag: usesSchema,
-  stoneDrops: z.record(z.string().regex(NUMERIC_KEY), z.string()),
-  reviveDrops: cellList,
+  drops: z.record(z.string().regex(NUMERIC_KEY), z.array(dropSchema)),
   evolved: z.array(pokemonId),
   stats: z.object({
     defeated: count,
@@ -133,7 +135,7 @@ const FORMATS = {
     migrations: MIGRATIONS.collection,
   },
   [SAVE_KINDS.run]: {
-    version: 7,
+    version: 8,
     schema: z.union([
       z.object({ run: runSchema, entrySide: z.string().nullable() }),
       z.object({ legacyRun: legacyRunSchema }),

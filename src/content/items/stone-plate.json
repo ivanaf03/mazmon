@@ -1,0 +1,8 @@
+{
+  "id": "stone-plate",
+  "name": "Tabla Pétrea",
+  "image": "items/stone-plate.png",
+  "effects": [
+    { "id": "typePower", "type": "rock", "multiplier": 1.2 }
+  ]
+}

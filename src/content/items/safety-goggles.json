@@ -1,0 +1,8 @@
+{
+  "id": "safety-goggles",
+  "name": "Gafa Protectora",
+  "image": "items/safety-goggles.png",
+  "effects": [
+    { "id": "terrainGuard" }
+  ]
+}

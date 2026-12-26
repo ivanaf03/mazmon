@@ -1,3 +1,4 @@
+import { REWARD_KINDS } from '../dungeon/rewards.js';
 import { EMPTY_BAG, addItem, removeItem } from './bag.js';
 import { REVIVE_ID } from './revives.js';
 import { healLiving } from './team.js';
@@ -14,8 +15,7 @@ function freshFloor(startCell) {
     broken: {},
     alliesDecided: [],
     coinCells: [],
-    stoneDrops: {},
-    reviveDrops: [],
+    drops: {},
     restUsed: false,
   };
 }
@@ -28,7 +28,6 @@ export function createRun({ seed, startCell, team }) {
   return {
     seed,
     floor: 1,
-    allyMisses: 0,
     ...freshFloor(startCell),
     team,
     roster: team.members.map((member) => member.pokemonId),
@@ -114,32 +113,33 @@ export function isAllyDecided(run, cell) {
   return run.alliesDecided.includes(cell);
 }
 
-export function dropStone(run, cell, type) {
-  return { ...run, stoneDrops: { ...run.stoneDrops, [cell]: type } };
+export function dropsAt(run, cell) {
+  return run.drops[cell] ?? [];
 }
 
-export function stoneAt(run, cell) {
-  return run.stoneDrops[cell] ?? null;
+export function addDrops(run, cell, drops) {
+  return { ...run, drops: { ...run.drops, [cell]: [...dropsAt(run, cell), ...drops] } };
 }
 
-export function takeStone(run, cell) {
-  const { [cell]: type, ...stoneDrops } = run.stoneDrops;
-  if (type === undefined) return run;
-  return { ...addToStats(run, { stones: 1 }), stoneDrops, bag: addItem(run.bag, type) };
+export function takeDrop(run, cell, kind) {
+  const taken = dropsAt(run, cell).find((drop) => drop.kind === kind);
+  if (!taken) return run;
+  const left = dropsAt(run, cell).filter((drop) => drop !== taken);
+  const stones = kind === REWARD_KINDS.stone ? 1 : 0;
+  return {
+    ...addToStats(run, { stones }),
+    drops: { ...run.drops, [cell]: left },
+    bag: addItem(run.bag, taken.id),
+  };
 }
 
-export function dropRevive(run, cell) {
-  return { ...run, reviveDrops: withUnique(run.reviveDrops, cell) };
+export function returnItem(run, itemId) {
+  return itemId === null ? run : { ...run, bag: addItem(run.bag, itemId) };
 }
 
-export function hasReviveAt(run, cell) {
-  return run.reviveDrops.includes(cell);
-}
-
-export function takeRevive(run, cell) {
-  if (!hasReviveAt(run, cell)) return run;
-  const reviveDrops = run.reviveDrops.filter((dropCell) => dropCell !== cell);
-  return { ...run, reviveDrops, bag: addItem(run.bag, REVIVE_ID) };
+export function recordEquip(run, { equipped, returned }) {
+  const bag = equipped === null ? run.bag : removeItem(run.bag, equipped);
+  return returnItem({ ...run, bag }, returned);
 }
 
 export function recordRevive(run) {
@@ -155,11 +155,11 @@ export function recordEvolution(run, { fromId, toId, stoneType }) {
   };
 }
 
-export function useRest(run, ratio) {
+export function useRest(run, ratio, boostOf) {
   if (run.restUsed) return run;
-  return { ...run, team: healLiving(run.team, ratio), restUsed: true };
+  return { ...run, team: healLiving(run.team, ratio, boostOf), restUsed: true };
 }
 
-export function nextFloor(run, { startCell, allyMisses }) {
-  return { ...run, floor: run.floor + 1, allyMisses, ...freshFloor(startCell) };
+export function nextFloor(run, startCell) {
+  return { ...run, floor: run.floor + 1, ...freshFloor(startCell) };
 }

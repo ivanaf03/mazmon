@@ -1,0 +1,8 @@
+{
+  "id": "weakness-policy",
+  "name": "Seguro Debilidad",
+  "image": "items/weakness-policy.png",
+  "effects": [
+    { "id": "rage", "multiplier": 1.5, "durationMs": 6000 }
+  ]
+}

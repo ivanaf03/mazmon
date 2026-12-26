@@ -6,7 +6,15 @@ import { loadDungeonContent } from './dungeon/content.js';
 const DEFAULT_SEED = '1';
 const DEFAULT_FLOOR = 1;
 const EMPTY_CELL = '.';
-const CELL_MARKS = { start: 'S', combat: 'C', rest: 'R', boss: 'B', guardian: 'G', stone: 'P', ally: 'A' };
+const CELL_MARKS = {
+  start: 'S',
+  combat: 'C',
+  rest: 'R',
+  boss: 'B',
+  guardian: 'G',
+  stone: 'P',
+  ally: 'A',
+};
 
 function drawGrid(plan) {
   const marks = new Map(plan.rooms.map((room) => [room.cell, CELL_MARKS[room.roomClass]]));
@@ -18,17 +26,18 @@ function drawGrid(plan) {
 
 function describeRoom(room, namesById) {
   const position = `${CELL_MARKS[room.roomClass]} (${room.x},${room.y}) d${room.distance} Lv ${room.level}`;
-  const ally = room.ally === null ? '' : ` · ally ${namesById.get(room.ally)}`;
-  if (!room.encounter) return `${position} ${room.roomClass}${ally}`;
+  const ally = room.ally === null ? '' : ` (${namesById.get(room.ally)})`;
+  const rewards = ` · gives ${room.rewards.join(', ') || 'nothing'}${ally}`;
+  if (!room.encounter) return `${position} ${room.roomClass}${rewards}`;
   const { environment, template, rhythm, waves, guardian } = room.encounter;
   const namesOf = (ids) => ids.map((id) => namesById.get(id)).join(', ');
   const place = `${position} ${environment} · ${template}`;
   if (guardian) {
     const escorts = namesOf(guardian.escortIds);
-    return `${place} · guardian ${namesById.get(guardian.pokemonId)} with ${escorts}${ally}`;
+    return `${place} · guardian ${namesById.get(guardian.pokemonId)} with ${escorts}${rewards}`;
   }
   const count = waveEnemyIds(room.encounter).length;
-  return `${place} · ${rhythm} · ${count}: ${waves.map(namesOf).join(' | ')}${ally}`;
+  return `${place} · ${rhythm} · ${count}: ${waves.map(namesOf).join(' | ')}${rewards}`;
 }
 
 function finaleOf(plan, namesById) {
@@ -42,7 +51,7 @@ if (seed === null || !content.floors[floor - 1]) {
   console.error('Usage: npm run print-floor -- <seed in base 36> <floor>');
   process.exit(1);
 }
-const plan = generateFloorPlan({ seed, floor, ...content, allyMisses: 0 });
+const plan = generateFloorPlan({ seed, floor, ...content });
 const namesById = new Map(content.pool.map((pokemon) => [pokemon.id, pokemon.name]));
 console.log(`Seed ${formatSeed(seed)} · floor ${floor} · ${finaleOf(plan, namesById)}\n`);
 console.log(drawGrid(plan));

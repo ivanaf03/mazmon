@@ -1,0 +1,8 @@
+{
+  "id": "rocky-helmet",
+  "name": "Casco Dentado",
+  "image": "items/rocky-helmet.png",
+  "effects": [
+    { "id": "thorns", "amount": 5 }
+  ]
+}

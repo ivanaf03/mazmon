@@ -1,0 +1,8 @@
+{
+  "id": "zap-plate",
+  "name": "Tabla Trueno",
+  "image": "items/zap-plate.png",
+  "effects": [
+    { "id": "typePower", "type": "electric", "multiplier": 1.2 }
+  ]
+}

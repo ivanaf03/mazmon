@@ -10,6 +10,7 @@ export function defaultSetup(balance) {
     playerId: player.pokemonId,
     enemyId: enemy.pokemonId,
     playerLevel: testRoom.level,
+    heldItem: null,
     enemyLevel: testRoom.level,
     enemyCount: enemy.count,
     guardian: false,
@@ -29,6 +30,7 @@ export function defaultSetup(balance) {
 export function setupChoices(pokedex) {
   return {
     pokemonIds: pokedex.allPokemon().map((pokemon) => pokemon.id),
+    heldItemIds: [null, ...pokedex.allHeldItems().map(({ id }) => id)],
     roomIds: [null, ...pokedex.allRooms().map((room) => room.id)],
     environmentIds: [null, ...pokedex.allEnvironments().map((environment) => environment.id)],
     bossIds: [

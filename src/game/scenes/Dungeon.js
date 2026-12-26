@@ -31,12 +31,11 @@ import { openPause, pauseOnBlur } from '../run/pauseControl.js';
 import { HUD_KEYS } from '../run/hudReport.js';
 import { createMinimapWatch } from '../run/minimapWatch.js';
 import { createRecruiting } from '../run/recruiting.js';
+import { DROP_KINDS, createRewardDrop } from '../run/rewardDrop.js';
 import { loadRoomAssets } from '../run/roomAssets.js';
 import { isPeaceful, roomNameOf, roomTrack, runVisit, testVisit } from '../run/roomVisit.js';
 import { RUN_CLOCK_KEY, createRunClock } from '../run/runClock.js';
 import { RUN_OUTCOMES, closeRun, createRunFlow } from '../run/runFlow.js';
-import { createReviveDrop } from '../run/reviveDrop.js';
-import { createStoneDrop } from '../run/stoneDrop.js';
 import { createSquad, newMember } from '../run/squad.js';
 import { createWaveWatch } from '../run/waveWatch.js';
 import { addBackControl } from '../ui/backControl.js';
@@ -310,7 +309,10 @@ export class Dungeon extends Phaser.Scene {
     const { player, group } = spawnRoomFighters(this, this.spawnContext);
     const team =
       this.flow?.team ??
-      createTeam(newMember(this.visit.player, this.visit.playerLevel, balance.formulas));
+      createTeam({
+        ...newMember(this.visit.player, this.visit.playerLevel, balance.formulas),
+        heldItem: this.testRoom.heldItem,
+      });
     this.squad = createSquad(team, {
       pokedex,
       balance,
@@ -434,7 +436,7 @@ export class Dungeon extends Phaser.Scene {
       audio: this.audio,
       text: this.text,
     };
-    this.itemDrops = [createStoneDrop, createReviveDrop].map((create) => create(this, dropContext));
+    this.itemDrops = DROP_KINDS.map((kind) => createRewardDrop(this, dropContext, kind));
     this.bagAccess = createBagAccess(this, {
       flow: this.flow,
       squad: this.squad,

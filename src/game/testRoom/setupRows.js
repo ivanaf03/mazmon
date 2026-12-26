@@ -12,6 +12,12 @@ function pokemonRows(context) {
   return [
     pokemonRow('playerId', text.player),
     levelRow(context, 'playerLevel', text.playerLevel),
+    optionRow(context, {
+      key: 'heldItem',
+      label: text.heldItem,
+      options: choices.heldItemIds,
+      describeValue: (setup) => describe.heldItem(setup.heldItem),
+    }),
     pokemonRow('enemyId', text.enemy),
     levelRow(context, 'enemyLevel', text.enemyLevel),
   ];

@@ -1,0 +1,8 @@
+{
+  "id": "assault-vest",
+  "name": "Chaleco Asalto",
+  "image": "items/assault-vest.png",
+  "effects": [
+    { "id": "resist", "multiplier": 0.85 }
+  ]
+}

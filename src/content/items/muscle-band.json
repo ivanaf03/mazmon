@@ -1,0 +1,8 @@
+{
+  "id": "muscle-band",
+  "name": "Cinta Fuerte",
+  "image": "items/muscle-band.png",
+  "effects": [
+    { "id": "power", "multiplier": 1.12 }
+  ]
+}

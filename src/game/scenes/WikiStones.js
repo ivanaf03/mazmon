@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { REWARD_KINDS, rewardChance } from '../../core/dungeon/rewards.js';
 import { has } from '../../core/run/collection.js';
 import { stoneTypesFor } from '../../core/run/evolve.js';
 import { listenNavigation } from '../../platform/input.js';
@@ -41,7 +42,7 @@ export class WikiStones extends Phaser.Scene {
       text,
       typeChart,
       portraits,
-      chance: this.registry.get('balance').stones.chance,
+      chance: rewardChance(REWARD_KINDS.stone, this.registry.get('balance').rewards),
       usersOf: (type) => this.knownUsersOf(type),
     });
     const grid = createItemGrid(this, {

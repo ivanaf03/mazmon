@@ -1,0 +1,8 @@
+{
+  "id": "big-root",
+  "name": "Raíz Grande",
+  "image": "items/big-root.png",
+  "effects": [
+    { "id": "healing", "multiplier": 1.75 }
+  ]
+}

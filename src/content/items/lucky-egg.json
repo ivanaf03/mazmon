@@ -1,0 +1,8 @@
+{
+  "id": "lucky-egg",
+  "name": "Huevo Suerte",
+  "image": "items/lucky-egg.png",
+  "effects": [
+    { "id": "experience", "multiplier": 1.5 }
+  ]
+}

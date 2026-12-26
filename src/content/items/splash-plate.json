@@ -1,0 +1,8 @@
+{
+  "id": "splash-plate",
+  "name": "Tabla Linfa",
+  "image": "items/splash-plate.png",
+  "effects": [
+    { "id": "typePower", "type": "water", "multiplier": 1.2 }
+  ]
+}

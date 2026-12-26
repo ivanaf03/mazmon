@@ -1,4 +1,3 @@
-import { healLiving } from '../../core/run/team.js';
 import { pointAt } from '../../core/combat/geometry.js';
 import { flashCamera, shakeCamera } from '../effects/cameraEffects.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
@@ -42,7 +41,7 @@ export function playBossVictory(scene, context) {
   scene.time.delayedCall(victory.slowMotionMs, () => {
     setSlowMotion(scene, NORMAL_SPEED);
     if (squad.fighter.alive) {
-      squad.apply((team) => healLiving(team, victory.healRatio));
+      squad.heal(victory.healRatio);
       effects.heal(squad.fighter.actor);
     }
     showBriefly(scene, { ...banner, titleStyle: VICTORY_TITLE, place: BANNER_PLACES.top });

@@ -1,5 +1,6 @@
 import { createTabs } from '../ui/kit/tabs.js';
 import { goTo } from '../ui/sceneTransition.js';
+import { SPACING } from '../ui/theme.js';
 
 const WIKI_TABS = [
   { key: 'pokemon', scene: 'Wiki' },
@@ -7,6 +8,7 @@ const WIKI_TABS = [
   { key: 'moves', scene: 'WikiMoves' },
   { key: 'biomes', scene: 'WikiBiomes' },
   { key: 'bosses', scene: 'WikiBosses' },
+  { key: 'items', scene: 'WikiItems' },
   { key: 'stones', scene: 'WikiStones' },
 ];
 
@@ -15,6 +17,7 @@ export function addWikiTabs(scene, { x, y, width, text, current }) {
     x,
     y,
     width,
+    gap: SPACING.medium,
     labels: WIKI_TABS.map((tab) => text.wiki.tabs[tab.key]),
     current: WIKI_TABS.findIndex((tab) => tab.key === current),
     onSelect: (index) => goTo(scene, WIKI_TABS[index].scene),

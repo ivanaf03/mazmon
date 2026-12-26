@@ -1,0 +1,8 @@
+{
+  "id": "focus-sash",
+  "name": "Banda Focus",
+  "image": "items/focus-sash.png",
+  "effects": [
+    { "id": "endure", "protectionMs": 1000 }
+  ]
+}

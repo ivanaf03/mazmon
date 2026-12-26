@@ -5,6 +5,7 @@ import {
   tickCombatant,
 } from '../../core/combat/combatant.js';
 import { calculateDamage, contactDamage, mitigatedDamage } from '../../core/combat/damage.js';
+import { matchupOf } from '../../core/combat/effectiveness.js';
 import { connectEffects } from '../../core/combat/effects/connectEffects.js';
 import { EFFECT_HANDLERS } from '../../core/combat/effects/handlers.js';
 import {
@@ -12,25 +13,44 @@ import {
   outgoingDamageModifiers,
 } from '../../core/combat/effects/statuses.js';
 import { scaleEffect } from '../../core/combat/effects/scaleEffect.js';
+import { connectHeld, tickHeld } from '../../core/combat/held/connectHeld.js';
+import {
+  attackModifiers,
+  criticalBonus,
+  fighterEffects,
+  hasEffect,
+  resistanceModifiers,
+} from '../../core/combat/held/heldEffects.js';
+import { applyModifiers } from '../../core/combat/modifiers.js';
 import { cappedHit, isInvulnerable } from '../../core/combat/health.js';
 import { COMBAT_EVENTS, createCombatEvents } from '../../core/combat/events.js';
+import { createHeldGuards } from './heldGuards.js';
 import { createOutcomeHandlers } from './outcomes.js';
 
 const PLAYER_TEAM = 'player';
 
 function damageFor(attacker, target, attack, context) {
+  const { typeChart, critical } = context.rules;
+  const held = fighterEffects(attacker);
+  const matchup = matchupOf(typeChart, attack.type, target.combatant.types);
   const hit = {
     power: attack.power,
     attacker: attacker.combatant,
     attackType: attack.type,
     defender: target.combatant,
-    critChance: attack.critChance,
+    critChance: (attack.critChance ?? critical.chance) + criticalBonus(held),
     modifiers: [
       ...outgoingDamageModifiers(attacker.combatant.statuses),
       ...incomingDamageModifiers(target.combatant.statuses),
+      ...attackModifiers(held, { attackType: attack.type, matchup }),
+      ...resistanceModifiers(target),
     ],
   };
   return calculateDamage(hit, context.rules, context.roll);
+}
+
+function resisted(target, amount, { minimumDamage }) {
+  return Math.max(minimumDamage, Math.round(applyModifiers(amount, resistanceModifiers(target))));
 }
 
 function fairAmount(target, amount, rules) {
@@ -45,8 +65,10 @@ function absorbed(target, { amount }) {
 export function createCombatSystem(context) {
   const { fighters, feedback, onDefeat, now } = context;
   const events = createCombatEvents();
+  const guards = createHeldGuards(context);
 
   function afterDamage(attacker, target, damage) {
+    guards.endure(target);
     events.emit(COMBAT_EVENTS.hurt, { attacker, target, ...damage });
     if (!isDefeated(target.combatant)) return;
     fighters.remove(target);
@@ -63,7 +85,7 @@ export function createCombatSystem(context) {
     const raw = damageFor(attacker, target, attack, context);
     const damage = { ...raw, amount: fairAmount(target, raw.amount, context.rules) };
     const { impact } = attack;
-    if (isInvulnerable(target.combatant.health, now())) return;
+    if (isInvulnerable(target.combatant.health, now()) || guards.blocks(target)) return;
     const amount = absorbed(target, damage);
     const result = hitCombatant(target.combatant, { amount, impact }, now());
     target.combatant = result.combatant;
@@ -82,12 +104,11 @@ export function createCombatSystem(context) {
 
   function touch(attacker, target, power) {
     if (!attacker.alive || !canBeHurt(target)) return;
+    if (isInvulnerable(target.combatant.health, now()) || guards.blocks(target)) return;
     const pair = { attacker: attacker.combatant, defender: target.combatant };
-    const raw = contactDamage(power, pair, context.rules);
+    const raw = resisted(target, contactDamage(power, pair, context.rules), context.rules);
     const amount = fairAmount(target, raw, context.rules);
-    const result = hitCombatant(target.combatant, { amount }, now());
-    if (!result.landed) return;
-    target.combatant = result.combatant;
+    target.combatant = hitCombatant(target.combatant, { amount }, now()).combatant;
     feedback.showContact(target, attacker.actor);
     afterDamage(attacker, target, { amount });
   }
@@ -95,7 +116,7 @@ export function createCombatSystem(context) {
   function hurt(attacker, target, rawAmount) {
     if (!canBeHurt(target)) return;
     const mitigated = mitigatedDamage(rawAmount, target.combatant, context.rules);
-    const amount = fairAmount(target, mitigated, context.rules);
+    const amount = fairAmount(target, resisted(target, mitigated, context.rules), context.rules);
     const landed = absorbed(target, { amount });
     target.combatant = hurtCombatant(target.combatant, landed);
     feedback.showTick(target);
@@ -109,6 +130,7 @@ export function createCombatSystem(context) {
 
   function scorch(target, { healthShare, effects }) {
     if (!canBeHurt(target) || isInvulnerable(target.combatant.health, now())) return;
+    if (hasEffect(fighterEffects(target), 'terrainGuard') || guards.blocks(target)) return;
     const amount = Math.ceil(target.combatant.health.max * healthShare);
     target.combatant = hurtCombatant(target.combatant, amount);
     wound(target, amount);
@@ -120,8 +142,9 @@ export function createCombatSystem(context) {
       if (fighter.shielded) continue;
       const ticked = tickCombatant(fighter.combatant, delta);
       fighter.combatant = ticked.combatant;
-      if (ticked.damage === 0) continue;
-      wound(fighter, ticked.damage);
+      if (ticked.damage > 0) wound(fighter, ticked.damage);
+      if (fighter.alive && fighters.foesOf(fighter).length > 0)
+        tickHeld(fighter, delta, applyOutcome);
     }
   }
 
@@ -135,11 +158,13 @@ export function createCombatSystem(context) {
 
   const system = { events, strike, touch, hurt, scorch, afflict, update };
   const outcomes = createOutcomeHandlers({ ...context, combat: system, now });
-  const disconnect = connectEffects(events, EFFECT_HANDLERS, (outcome) =>
-    outcomes[outcome.kind](outcome),
-  );
+  const applyOutcome = (outcome) => outcomes[outcome.kind](outcome);
+  const disconnects = [
+    connectEffects(events, EFFECT_HANDLERS, applyOutcome),
+    connectHeld(events, { now, applyOutcome }),
+  ];
   system.destroy = () => {
-    disconnect();
+    disconnects.forEach((disconnect) => disconnect());
     events.clear();
   };
   return system;

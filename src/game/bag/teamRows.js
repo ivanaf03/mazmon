@@ -1,24 +1,23 @@
 import Phaser from 'phaser';
-import { stoneKeyFor } from '../assets/stones.js';
 import { fitText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 
 const ROW = { height: 32, gap: 2, portraitSize: 28, textX: 36, nameY: 1, statusY: 15 };
-const STONE = { spacing: 14, insetX: 10, insetY: 8, scale: 0.6, count: 2 };
+const ICON = { spacing: 14, insetX: 10, insetY: 8, scale: 0.6, count: 2 };
 const LINE = { normal: 1, focused: 2 };
 const BLOCKED_ALPHA = 0.55;
 
-function createStones(scene, { x, y, width }) {
-  const images = Array.from({ length: STONE.count }, (_, index) =>
+function createIcons(scene, { x, y, width }) {
+  const images = Array.from({ length: ICON.count }, (_, index) =>
     scene.add
-      .image(x + width - STONE.insetX - index * STONE.spacing, y + STONE.insetY, '__DEFAULT')
-      .setScale(STONE.scale),
+      .image(x + width - ICON.insetX - index * ICON.spacing, y + ICON.insetY, '__DEFAULT')
+      .setScale(ICON.scale),
   );
-  return (types) =>
+  return (textureKeys) =>
     images.forEach((image, index) => {
-      image.setVisible(index < types.length);
-      if (index < types.length) image.setTexture(stoneKeyFor(types[index]));
+      image.setVisible(index < textureKeys.length);
+      if (index < textureKeys.length) image.setTexture(textureKeys[index]);
     });
 }
 
@@ -28,7 +27,7 @@ function createRow(scene, { x, y, width, portraits, levelText, onFocus, onPick }
   portrait.setVisible(false);
   const name = scene.add.text(x + ROW.textX, y + ROW.nameY, '', TEXT_STYLES.body);
   const status = scene.add.text(x + ROW.textX, y + ROW.statusY, '', TEXT_STYLES.body);
-  const showStones = createStones(scene, { x, y, width });
+  const showIcons = createIcons(scene, { x, y, width });
   const statusWidth = width - ROW.textX - SPACING.tiny;
   frame
     .setInteractive({ useHandCursor: true })
@@ -37,11 +36,11 @@ function createRow(scene, { x, y, width, portraits, levelText, onFocus, onPick }
 
   return {
     frame,
-    show({ member, pokemon, isReady, stoneTypes, status: reason }) {
+    show({ member, pokemon, isReady, icons, status: reason }) {
       const level = fillTemplate(levelText, { level: member.level });
       name.setText(`${pokemon.name} - ${level}`).setAlpha(isReady ? 1 : BLOCKED_ALPHA);
       fitText(status, reason, statusWidth);
-      showStones(stoneTypes);
+      showIcons(icons);
       status.setColor(isReady ? COLORS.highlight : COLORS.muted);
       frame.setFillStyle(isReady ? FILLS.raised : FILLS.field);
       portrait.setAlpha(isReady ? 1 : BLOCKED_ALPHA);

@@ -3,24 +3,27 @@ import { REVIVE_ID } from '../../core/run/revives.js';
 import { listenNavigation } from '../../platform/input.js';
 import { createPortraitLoader } from '../assets/portraits.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
-import { createBagModel } from '../bag/bagModel.js';
+import { BAG_TABS, TAB_ORDER, createBagModel } from '../bag/bagModel.js';
 import { openCompareView } from '../bag/compareView.js';
 import { createTeamRows } from '../bag/teamRows.js';
 import { BAG_SCENE } from '../run/bagControl.js';
 import { createItemGrid } from '../ui/itemGrid.js';
 import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
+import { createTabs } from '../ui/kit/tabs.js';
 import { TEXT_STYLES } from '../ui/theme.js';
 
 const PANEL = { width: 464, height: 254 };
 const LAYOUT = {
   title: { x: 10, y: 4 },
+  tabs: { x: 60, y: 4 },
   items: { x: 10, y: 24 },
-  description: { x: 10, y: 205 },
+  description: { x: 10, y: 170 },
   team: { x: 172, y: 24, width: 282 },
   helpY: 236,
-  emptyWidth: 146,
+  textWidth: 152,
 };
-const GRID = { columns: 4, cell: { width: 35, height: 34, gap: 2 } };
+const TAB_INTENT = 'interact';
+const GRID = { columns: 4, visibleRows: 4, cell: { width: 35, height: 34, gap: 2 } };
 
 export class Bag extends Phaser.Scene {
   constructor() {
@@ -37,7 +40,8 @@ export class Bag extends Phaser.Scene {
       balance: this.registry.get('balance'),
       text: this.text,
     });
-    this.items = this.model.items();
+    this.tab = data.tab ?? this.model.startingTab();
+    this.items = this.model.items(this.tab);
     this.itemId = null;
     this.grid = null;
     this.compare = null;
@@ -54,8 +58,19 @@ export class Bag extends Phaser.Scene {
       return this.add.text(x, y, content, style);
     };
     label(LAYOUT.title, text.bag.title, TEXT_STYLES.accent);
+    createTabs(this, {
+      ...at(LAYOUT.tabs),
+      width: PANEL.width - LAYOUT.tabs.x - LAYOUT.title.x,
+      labels: this.model.tabLabels(),
+      current: TAB_ORDER.indexOf(this.tab),
+      intent: TAB_INTENT,
+      onSelect: (index) => this.openTab(TAB_ORDER[index]),
+    });
     label({ x: LAYOUT.title.x, y: LAYOUT.helpY }, text.bag.help, TEXT_STYLES.muted);
-    this.description = label(LAYOUT.description, '', TEXT_STYLES.body);
+    this.description = label(LAYOUT.description, '', {
+      ...TEXT_STYLES.body,
+      wordWrap: { width: LAYOUT.textWidth },
+    });
     this.portraits = createPortraitLoader(this, this.pokedex.typeChart);
     this.rows = createTeamRows(this, {
       ...at(LAYOUT.team),
@@ -70,12 +85,17 @@ export class Bag extends Phaser.Scene {
     this.listenKeys();
   }
 
+  openTab(tab) {
+    if (this.compare || this.closed) return;
+    this.scene.restart({ ...this.request, tab });
+  }
+
   showEmpty(label) {
-    label(LAYOUT.items, this.text.bag.empty, {
+    label(LAYOUT.items, this.text.bag.empty[this.tab], {
       ...TEXT_STYLES.muted,
-      wordWrap: { width: LAYOUT.emptyWidth },
+      wordWrap: { width: LAYOUT.textWidth },
     });
-    this.rows.show(this.model.rows(null));
+    this.rows.show(this.model.idleRows());
   }
 
   showItems(position) {
@@ -93,7 +113,7 @@ export class Bag extends Phaser.Scene {
     const { id, description } = this.items[index];
     this.itemId = id;
     this.description.setText(description);
-    this.rows.show(this.model.rows(id));
+    this.rows.show(this.model.rows(this.tab, id));
   }
 
   listenKeys() {
@@ -143,8 +163,16 @@ export class Bag extends Phaser.Scene {
 
   useItem(index) {
     if (this.compare || this.closed) return;
-    if (this.itemId === REVIVE_ID) this.revive(index);
+    if (this.tab === BAG_TABS.equip) this.equip(index);
+    else if (this.itemId === REVIVE_ID) this.revive(index);
     else this.openCompare(index, this.itemId);
+  }
+
+  equip(index) {
+    this.closed = true;
+    this.request.access.equip({ index, itemId: this.itemId });
+    this.registry.get('audio').play(SOUND_EVENTS.itemFound);
+    this.scene.restart({ ...this.request, tab: this.tab });
   }
 
   revive(index) {
@@ -155,7 +183,7 @@ export class Bag extends Phaser.Scene {
   }
 
   openCompare(index, stoneType) {
-    const row = this.model.rows(stoneType)[index];
+    const row = this.model.rows(BAG_TABS.use, stoneType)[index];
     this.compare = openCompareView(this, {
       row,
       stoneType,

@@ -1,0 +1,8 @@
+{
+  "id": "eviolite",
+  "name": "Mineral Evol",
+  "image": "items/eviolite.png",
+  "effects": [
+    { "id": "evolvingResist", "multiplier": 0.7 }
+  ]
+}

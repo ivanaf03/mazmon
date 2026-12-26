@@ -1,8 +1,11 @@
 import { roomOf } from '../../core/dungeon/floorPlan.js';
 import { ROOM_CLASSES, oppositeSide } from '../../core/dungeon/layout.js';
+import { REWARD_KINDS } from '../../core/dungeon/rewards.js';
 import { doorSideAt } from '../../core/rooms/doors.js';
 import { removalFromKeys, removalKeys } from '../../core/rooms/obstacles.js';
+import { createHeldLookup, rollHeldItem } from '../../core/run/heldItems.js';
 import {
+  addDrops,
   brokenTilesOf,
   clearRoom,
   countBoss,
@@ -12,23 +15,21 @@ import {
   countDefeat,
   countRecruit,
   decideAlly,
-  dropRevive,
-  dropStone,
+  dropsAt,
   enterRoom,
-  hasReviveAt,
   isAllyDecided,
   isCleared,
   recordBroken,
+  recordEquip,
   recordEvolution,
   recordProgress,
   recordRevive,
-  stoneAt,
-  takeRevive,
-  takeStone,
+  returnItem,
+  takeDrop,
   useRest,
 } from '../../core/run/runState.js';
 import { doorPreviews } from '../../core/run/minimap.js';
-import { rollRevive } from '../../core/run/revives.js';
+import { REVIVE_ID } from '../../core/run/revives.js';
 import { rollStone } from '../../core/run/stones.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { RUN_RESULTS } from '../../core/stats/playerStats.js';
@@ -54,7 +55,6 @@ const FLOOR_INTRO_SCENE = 'FloorIntro';
 const OUTCOME_SOUNDS = { victory: SOUND_EVENTS.victory, defeat: SOUND_EVENTS.defeat };
 
 const FULL_PERCENT = 100;
-const GUARANTEED = 1;
 
 function finaleSides(plan, run, planned) {
   return Object.entries(planned.doors)
@@ -76,10 +76,10 @@ export function createRunFlow(scene, context) {
   const fadeMs = balance.dungeon.transitionFadeMs;
   let run = session.run;
   let restedNow = false;
-  const stoneChances = {
-    [ROOM_CLASSES.combat]: balance.stones.chance,
-    [ROOM_CLASSES.guardian]: GUARANTEED,
-    [ROOM_CLASSES.stone]: GUARANTEED,
+  const rewardRolls = {
+    [REWARD_KINDS.stone]: rollRoomStone,
+    [REWARD_KINDS.item]: rollRoomItem,
+    [REWARD_KINDS.revive]: () => REVIVE_ID,
   };
   const report = createHudReport(scene.registry, { ...context, plan });
 
@@ -101,7 +101,7 @@ export function createRunFlow(scene, context) {
   function leftBehind() {
     return {
       ally: pendingAlly() !== null,
-      item: stoneAt(run, cell) !== null || hasReviveAt(run, cell),
+      item: dropsAt(run, cell).length > 0,
     };
   }
 
@@ -112,13 +112,13 @@ export function createRunFlow(scene, context) {
 
   function settlePeacefulRoom() {
     run = clearRoom(run, cell);
-    rollRoomStone();
+    dropRewards();
   }
 
   function rest() {
     if (run.restUsed) return;
     const ratio = balance.dungeon.restHealRatio;
-    run = useRest(run, ratio);
+    run = useRest(run, ratio, createHeldLookup(pokedex.getItem).healingOf);
     restedNow = true;
     showNotice(
       scene,
@@ -140,9 +140,7 @@ export function createRunFlow(scene, context) {
   }
 
   function rollRoomStone() {
-    const chance = stoneChances[roomClass];
-    if (chance === undefined) return;
-    const type = rollStone(
+    return rollStone(
       {
         seed: run.seed,
         floor: run.floor,
@@ -150,18 +148,25 @@ export function createRunFlow(scene, context) {
         types: pokedex.allStones().map((stone) => stone.type),
         team: run.team.members.map((member) => pokedex.getPokemon(member.pokemonId)),
       },
-      { ...balance.stones, chance },
+      balance.stones,
     );
-    if (type !== null) run = dropStone(run, cell, type);
   }
 
-  function rollRoomRevive() {
+  function rollRoomItem() {
     const { seed, floor } = run;
-    if (rollRevive({ seed, floor, cell }, balance.revives)) run = dropRevive(run, cell);
+    const itemIds = pokedex.allHeldItems().map(({ id }) => id);
+    return rollHeldItem({ seed, floor, cell, itemIds });
   }
 
-  function pickUp(take) {
-    run = take(run, cell);
+  function dropRewards() {
+    const drops = visit.planned.rewards
+      .filter((kind) => rewardRolls[kind])
+      .map((kind) => ({ kind, id: rewardRolls[kind]() }));
+    run = addDrops(run, cell, drops);
+  }
+
+  function pickUp(kind) {
+    run = takeDrop(run, cell, kind);
     report.forgetSquad();
     saveProgress();
     report.reportRoom(run);
@@ -250,10 +255,15 @@ export function createRunFlow(scene, context) {
     },
     roomLevel: () => visit.planned.level,
     bag: () => run.bag,
-    pendingStone: () => stoneAt(run, cell),
-    takeStone: () => pickUp(takeStone),
-    hasPendingRevive: () => hasReviveAt(run, cell),
-    takeRevive: () => pickUp(takeRevive),
+    pendingDrop: (kind) => dropsAt(run, cell).find((drop) => drop.kind === kind)?.id ?? null,
+    takeDrop: pickUp,
+    returnItem: (itemId) => {
+      run = returnItem(run, itemId);
+    },
+    recordEquip: (change) => {
+      run = recordEquip(run, change);
+      saveProgress();
+    },
     recordRevive: () => {
       run = recordRevive(run);
       saveProgress();
@@ -283,8 +293,7 @@ export function createRunFlow(scene, context) {
     onCleared: () => {
       run = clearRoom(run, cell);
       captureProgress();
-      rollRoomStone();
-      rollRoomRevive();
+      dropRewards();
       saveRun();
       openWays();
       report.reportRoom(run);

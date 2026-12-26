@@ -1,0 +1,8 @@
+{
+  "id": "exp-share",
+  "name": "Repartir Exp",
+  "image": "items/exp-share.png",
+  "effects": [
+    { "id": "benchExperience", "share": 1 }
+  ]
+}

@@ -14,10 +14,10 @@ import { VIEW } from '../ui/viewport.js';
 
 const LAYOUT = {
   titleY: 16,
-  startY: 242,
+  startY: 243,
   startWidth: 120,
   helpY: 266,
-  panel: { x: 6, y: 28, width: 468, height: 202 },
+  panel: { x: 6, y: 26, width: 468, height: 206 },
   back: { x: 4, y: 2, origin: [0, 0] },
 };
 const PICKER_SCENE = 'PokemonPicker';

@@ -27,7 +27,7 @@ Nothing is pending. Each row says what was chosen and what it implies. Changing 
 | The three starters          | You own all three but pick one to start a run                                                                                | You enter the dungeon with a single Pokémon, so recruiting feels exciting                                                                 | 8      | Decided |
 | Where recruits come from | Any type, by rarity, within the strength band of the floor | 5 % of allies come from up to two floors ahead. Legendaries only from floor 6. The wiki shows on which floors each one can appear | 8 and 14 | Decided |
 | Types in a room | A main type and three related ones | Every combat room has at least 3 enemies and 3 types | 14 | Decided |
-| Ally from the boss          | One guaranteed per boss, plus 12 % per combat room with luck protection                                                                                   | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
+| Ally from the boss          | One guaranteed per boss, plus 25 % of combat rooms (see [Room rewards](#room-rewards))                                                                             | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
 | Duplicate ally | Usable for that run, and worth one coin | The card says you already own it. Coins go to the capsule machine | 8 and 12 | Decided |
 | On death                    | Recruits stay in your collection forever                                                                                     | A reason to play again. The alternative, losing them, is harsher                                                                          | 8 and 10 | Decided |
 | Evolutions | With stones found in the run | One stone per type. The new form keeps its level and joins the collection | 14 | Decided |
@@ -54,8 +54,8 @@ Run loop (ten floors, recruits and evolutions are kept)
         |
   Pick your leader (one of your collection)
         |
-  +-> Room of a biome --> defeat everyone ---> maybe an ally (12 %+)
-  |        |                                   maybe a stone (15 %)
+  +-> Room of a biome --> defeat everyone ---> always one reward: item,
+  |        |                                   stone, ally or Revivir
   |        +-- rooms left on this floor <-------------+
   |                                                   |
   |                                    floor explored v
@@ -73,7 +73,7 @@ Run loop (ten floors, recruits and evolutions are kept)
 - **Levels:** see [Levels and experience](#levels-and-experience).
 - **Stones:** see [Stones and evolution](#stones-and-evolution).
 - **Menu:** _Jugar_, _Continuar_ when there is a saved run, the capsule machine, _Wiki_, _Estadísticas_, _Ajustes_, _Créditos_ and the test room.
-- **Wiki:** tabs for Pokémon, types, moves, stones, biomes and bosses. _Pokémon_ shows the sprite, name, types, rarity, chance and the real stats at any level from 1 to 100 with a slider; Enter opens its evolution line. _Piedras_ shows each stone, its type and who uses it. Forms not in the collection stay as silhouettes with "???".
+- **Wiki:** tabs for Pokémon, types, moves, items, stones, biomes and bosses. _Pokémon_ shows the sprite, name, types, rarity, chance and the real stats at any level from 1 to 100 with a slider; Enter opens its evolution line. _Piedras_ shows each stone, its type and who uses it, and _Objetos_ what each item does. Forms not in the collection stay as silhouettes with "???".
 - **Defeat:** the run ends when the whole team has fallen. The defeat screen returns to the menu by itself after a few seconds.
 - **Accounts:** optional. Without an account everything is saved in the browser.
 
@@ -155,10 +155,17 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 - Every creature shows its level above its head. It turns red when it is five or more levels above your leader.
 - Levelling up heals what the maximum grows and shows the gain, with a sound.
 
+### Room rewards
+
+- Every cleared room gives something. `core/dungeon/rewards.js` decides it with the floor plan, from the seed.
+- A combat room gives exactly one reward: item 35 %, stone 30 %, ally 25 %, Revivir 10 % (`balance.rewards.weights`).
+- The other rooms give what `balance.rewards.fixed` says: a guardian a stone and an item, a boss an ally and an item, a stone room a stone, an ally room an ally. Start and rest rooms have no fight and give nothing.
+- What was not picked up stays in the room (`drops` in the run) and the map marks it.
+
 ### Stones and evolution
 
 - 18 stones, one per type, drawn with items from the Pokémon games (`src/content/stones`). When a type has no stone of its own, another item stands for it: Flecha Venenosa for Poison, Revestimiento Metálico for Steel, and so on. The _Piedras_ tab of the wiki lists them all.
-- A combat room drops a stone 15 % of the time when it is cleared, in one of the room's types, decided by the seed. Guardians and stone rooms always give one. `balance.stones.stoneTeamBias` is the share of drops that favor the team; it is 0.
+- When a room gives a stone (see [Room rewards](#room-rewards)), the seed picks its type. `balance.stones.stoneTeamBias` is the share of drops that favor the team; it is 0.
 - Stones go to a bag that belongs to the run. Tab, or the pause menu, opens it.
 - A creature evolves with a stone of any of its current types, out of combat and not defeated. With several evolutions you choose which one.
 - Before evolving, the bag compares both forms and asks for confirmation. The new form keeps its level and its share of health, and joins the collection.
@@ -167,9 +174,19 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 
 ### Revive
 
-- Clearing a room with enemies, a guardian or a boss drops a Revivir 2.5 % of the time (`balance.revives.chance`), decided by the seed and apart from the stone: both can appear in the same room.
+- One of the four rewards of a combat room (see [Room rewards](#room-rewards)).
 - It goes to the same bag as the stones. Out of combat, it brings back a defeated creature with 50 % of its health (`balance.revives.healthRatio`).
-- Items that are not stones are files in `src/content/items`. The map marks a room with a stone or an item left behind with the same icon.
+- The map marks a room with a stone or an item left behind with the same icon.
+
+### Held items
+
+- 39 items from the Pokémon games, one file each in `src/content/items`, all equally likely: 18 that boost the moves of one type by 20 % and 21 with other effects.
+- Each Pokémon holds one (`heldItem` of the member). The _Equipar_ tab of the bag puts it on, swaps it or takes it off, out of combat. The old one goes back to the bag, also when its holder is replaced by an ally. Evolving keeps it.
+- Combat effects work only while the holder leads. Huevo Suerte and Repartir Exp also work from the bench, and Raíz Grande boosts every healing.
+- An item is a list of effects with their numbers, validated by `src/content/itemSchema.js`. The text the player reads is built from those numbers with `text.heldEffects`.
+- `core/combat/held/heldEffects.js` has the passive ones (damage, resistance, speed, recharge), `heldHandlers.js` the ones that react to a combat announcement or tick every few seconds, and `game/combat/heldGuards.js` the ones that stop a hit (Globo Helio, Banda Focus).
+- Fixed amounts of health and damage grow with the level like health does. `restMs` is the minimum time between two uses, so fast moves do not multiply the effect.
+- What is spent once per room comes back in the next one. Regeneration only counts with enemies alive.
 
 ### The `pokemon.json` file
 
@@ -353,7 +370,7 @@ A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.c
 
 Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one guardian on floors 1 to 5 and two on floors 6 to 10, in dead ends when possible and never next to each other; and each remaining combat room has a 2.5 % chance of holding only a stone and another 2.5 % of holding only an ally.
 
-Every combat room gets a template and a biome. Biomes are drawn from a bag: all of them appear once before any repeats. The room gets a level by its distance to the start and is filled from the biome: about 40 % of the main type and the rest shared between its kin, with at least three enemies of three types. The ally roll (12 % plus luck protection) is made per combat room, at generation time, so the same seed always gives the same allies.
+Every combat room gets a template and a biome. Biomes are drawn from a bag: all of them appear once before any repeats. The room gets a level by its distance to the start and is filled from the biome: about 40 % of the main type and the rest shared between its kin, with at least three enemies of three types. The reward roll (see [Room rewards](#room-rewards)) is made per combat room, at generation time, so the same seed always gives the same allies.
 
 ### Difficulty: floors and levels
 
@@ -388,9 +405,9 @@ Difficulty comes from levels, species and behavior, never from hidden multiplier
 - **Roles:** chaser, shooter, tank or support (`core/combat/roles.js`). From level 20 every wave mixes at least two; swaps stay inside the biome's types.
 - **Rhythm:** quiet, normal and intense rooms with 80 %, 100 % and 125 % of the enemies, picked from the seed. Two intense rooms are never neighbors.
 - **Fairness:** no hit takes more than 35 % of the full health bar of a creature of the player's team. Enemies have no such cap.
-- **Guardians:** a room with one strong species of its biome that glows red. It has × 4 health, × 1.4 damage, × 1.3 defense and × 1.1 speed, its own health bar, and resists statuses like a boss. It calls two escorts at the start and more every 8 s, up to three alive; they flee when it falls. It leaves a guaranteed stone and extra experience. Numbers in `balance.dungeon.guardians`.
+- **Guardians:** a room with one strong species of its biome that glows red. It has × 4 health, × 1.4 damage, × 1.3 defense and × 1.1 speed, its own health bar, and resists statuses like a boss. It calls two escorts at the start and more every 8 s, up to three alive; they flee when it falls. It leaves a guaranteed stone and item, and extra experience. Numbers in `balance.dungeon.guardians`.
 - **Recovery:** rest room 25 %, boss 25 %, a room cleared without being hit 5 %.
-- **Allies:** 12 % per combat room, plus 4 points for each room without one, back to 12 % when one appears. The streak carries over between floors. One guaranteed ally per floor boss, also when there are two.
+- **Allies:** 25 % of combat rooms (see [Room rewards](#room-rewards)). One guaranteed ally per floor boss, also when there are two.
 
 Of the 90 usable legendaries, 57 can be bosses on floors 1 to 9 (stat sum 534 to 659), four Normal ones on floor 8 (the copy pattern) and 22 on floor 10 (660 or more), next to Arceus. The shared pool is dealt from a seeded shuffle, weakest first, so no boss repeats in a run. Two bosses that fight together never share a type. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.
 
@@ -522,7 +539,7 @@ src/content/pieces/
 src/content/environments/
   meadow.json  cave.json ...   name and tileset of each environment
 src/content/items/
-  revive.json                  name and image of each item that is not a stone
+  revive.json ...              name, image and effects of each item that is not a stone
 src/content/stones/
   fire-stone.json ...          name, type and image of each stone
 public/assets/
@@ -692,12 +709,12 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 | An environment                    | A 40-piece sheet and a file in `content/environments`    | The maps and the code                            |
 | A boss                            | A file in `content/bosses`                               | Combat                                           |
 | A stone                           | A file in `content/stones`, then `npm run fetch-stones`  | The bag, the wiki and evolution                  |
-| A berry or item                   | `content/items` and, if new, an effect                   | Attacks, enemies and rooms                       |
+| A held item                       | A file in `content/items`, then `npm run fetch-stones`. If its effect is new, `itemSchema.js`, `core/combat/held` and `text.heldEffects` | Attacks, enemies and rooms |
 | Another server instead of Supabase | `platform/cloud.js`                                     | Everything else                                  |
 
-### Ready for berries and items
+### Ready for berries
 
-Revivir is the only item for now. Do not program the others yet, but leave the hook in place in phase 5. Combat announces fixed moments: on shoot, on hit, on taking damage, on defeat and on clearing a room. Type effects already use those announcements. A berry will be another effect connected to the same place.
+Held items are done (see [Held items](#held-items)); berries are not. Combat announces fixed moments: on shoot, on hit, on taking damage, on defeat and on clearing a room. Type effects already use those announcements. A berry will be another effect connected to the same place.
 
 Stats also always go through one function that applies modifiers, even if at first the list is empty. That way "+10 % Attack" is data, not a patch.
 
@@ -966,7 +983,7 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 
 **Goal:** the mechanic that makes your game special.
 
-1. When a combat room is cleared, use the ally already rolled for that room: a 15 % chance to start.
+1. When a combat room is cleared, use the ally already rolled for that room.
 2. If it appears, roll the rarity and then the Pokémon from the allowed generations. Use the recruiting random channel.
 3. Make it enter the scene with a color by rarity. A legendary deserves sound and a pause.
 4. Show a card with its stats and types: recruit or let go. If you already own it, say so: you can use it this run, nothing else changes.
@@ -1185,9 +1202,8 @@ Rules: the result is saved before the animation starts, so closing or reloading 
 In this order, which goes from less to more work:
 
 1. **Berries:** healing and short upgrades dropped by enemies.
-2. **Equippable items:** one per Pokémon, with effects connected to the combat announcements.
-3. **A daily challenge** with the same seed for everybody.
-4. **More dungeons**, each with its own floors and legendaries.
+2. **A daily challenge** with the same seed for everybody.
+3. **More dungeons**, each with its own floors and legendaries.
 
 ## Skills
 

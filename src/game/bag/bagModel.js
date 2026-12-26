@@ -1,86 +1,50 @@
 import { statsAt } from '../../core/combat/stats.js';
-import { countOf } from '../../core/run/bag.js';
-import {
-  EVOLUTION_BLOCKS,
-  evolutionBlock,
-  stoneTypesFor,
-  targetsWith,
-} from '../../core/run/evolve.js';
-import { REVIVE_ID } from '../../core/run/revives.js';
-import { isMemberDefeated } from '../../core/run/team.js';
-import { itemKeyFor } from '../assets/items.js';
-import { stoneKeyFor } from '../assets/stones.js';
-import { fillTemplate, formatPercent } from '../ui/format.js';
+import { targetsWith } from '../../core/run/evolve.js';
+import { fillTemplate } from '../ui/format.js';
+import { createEquipModel } from './equipModel.js';
+import { createUseModel } from './useModel.js';
 
-const FULL_PERCENT = 100;
+export const BAG_TABS = Object.freeze({ use: 'use', equip: 'equip' });
 
-export function createBagModel({ access, pokedex, balance, text }) {
+export const TAB_ORDER = Object.values(BAG_TABS);
+
+export function createBagModel(context) {
+  const { access, pokedex, balance, text } = context;
   const labels = text.bag;
-  const typeName = (type) => pokedex.typeChart[type].name;
+  const models = {
+    [BAG_TABS.use]: createUseModel(context),
+    [BAG_TABS.equip]: createEquipModel(context),
+  };
 
-  function blockReason(block, pokemon) {
-    if (block !== EVOLUTION_BLOCKS.stone) return labels.blocks[block];
-    const types = stoneTypesFor(pokemon).map(typeName).join(labels.typeSeparator);
-    return fillTemplate(labels.blocks.stone, { types });
-  }
-
-  function readyText(pokemon, stoneType) {
-    const targets = targetsWith(pokemon, stoneType);
-    if (targets.length > 1) return fillTemplate(labels.severalTargets, { count: targets.length });
-    return fillTemplate(labels.singleTarget, { name: pokedex.getPokemon(targets[0]).name });
-  }
-
-  function evolutionUse(member, pokemon, stoneType) {
-    const block = evolutionBlock(member, pokemon, stoneType);
-    if (block !== null) return { blocked: blockReason(block, pokemon) };
-    return { blocked: null, ready: readyText(pokemon, stoneType) };
-  }
-
-  function reviveUse(member) {
-    if (!isMemberDefeated(member)) return { blocked: labels.blocks.standing };
-    return { blocked: null, ready: labels.canRevive };
-  }
-
-  function memberRow(member, itemId) {
+  function idleRow(member) {
     const pokemon = pokedex.getPokemon(member.pokemonId);
-    const { blocked, ready } =
-      itemId === REVIVE_ID ? reviveUse(member) : evolutionUse(member, pokemon, itemId);
+    return { member, pokemon, isReady: false, icons: [], status: '' };
+  }
+
+  function memberRow(tab, member, itemId) {
+    const pokemon = pokedex.getPokemon(member.pokemonId);
+    const { blocked, ready } = models[tab].useOf(member, pokemon, itemId);
     const isReady = blocked === null && access.canUseItems();
-    const row = { member, pokemon, isReady, stoneTypes: stoneTypesFor(pokemon) };
-    return { ...row, status: blocked ?? (isReady ? ready : labels.blocks.combat) };
-  }
-
-  function stoneItem({ type, name }) {
     return {
-      id: type,
-      textureKey: stoneKeyFor(type),
-      description: fillTemplate(labels.stone, { stone: name, type: typeName(type) }),
-    };
-  }
-
-  function reviveItem() {
-    const percent = formatPercent(balance.revives.healthRatio * FULL_PERCENT, text);
-    return {
-      id: REVIVE_ID,
-      textureKey: itemKeyFor(REVIVE_ID),
-      description: fillTemplate(labels.revive, {
-        name: pokedex.getItem(REVIVE_ID).name,
-        percent,
-      }),
+      member,
+      pokemon,
+      isReady,
+      icons: models[tab].iconsOf(member, pokemon),
+      status: blocked ?? (isReady ? ready : labels.blocks.combat),
     };
   }
 
   return {
-    items() {
-      const bag = access.bag();
-      return [...pokedex.allStones().map(stoneItem), reviveItem()]
-        .filter(({ id }) => countOf(bag, id) > 0)
-        .map((item) => ({
-          ...item,
-          caption: fillTemplate(labels.amount, { count: countOf(bag, item.id) }),
-        }));
-    },
-    rows: (itemId) => access.team().members.map((member) => memberRow(member, itemId)),
+    items: (tab) => models[tab].items(),
+    startingTab: () => TAB_ORDER.find((tab) => models[tab].items().length > 0) ?? BAG_TABS.use,
+    tabLabels: () =>
+      TAB_ORDER.map((tab) =>
+        fillTemplate(labels.tabs[tab], {
+          count: models[tab].items().filter(({ id }) => id !== null).length,
+        }),
+      ),
+    idleRows: () => access.team().members.map(idleRow),
+    rows: (tab, itemId) => access.team().members.map((member) => memberRow(tab, member, itemId)),
     targetsOf: ({ pokemon }, stoneType) =>
       targetsWith(pokemon, stoneType).map((id) => pokedex.getPokemon(id)),
     statsOf: (pokemon, level) => statsAt(pokemon, level, balance.formulas),

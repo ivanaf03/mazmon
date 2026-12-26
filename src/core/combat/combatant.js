@@ -4,6 +4,7 @@ import { levelGrowth, maxHealthAt, speedAt } from './stats.js';
 
 const IMMORTAL_MINIMUM_HEALTH = 1;
 const FULL_IMPACT = 1;
+const LAST_HEALTH = 1;
 
 function leveledStats({ stats }, level, formulas) {
   return {
@@ -51,8 +52,25 @@ export function hurtCombatant(combatant, amount) {
   return withHealth(combatant, takeDamage(combatant.health, amount));
 }
 
+export function wearCombatant(combatant, amount) {
+  return hurtCombatant(combatant, Math.min(amount, combatant.health.current - LAST_HEALTH));
+}
+
 export function healCombatant(combatant, amount) {
   return { ...combatant, health: healHealth(combatant.health, amount) };
+}
+
+export function protectCombatant(combatant, until) {
+  const invulnerableUntil = Math.max(combatant.health.invulnerableUntil, until);
+  return { ...combatant, health: { ...combatant.health, invulnerableUntil } };
+}
+
+export function isBarelyStanding({ health }) {
+  return health.minimum > 0 && health.current <= health.minimum;
+}
+
+export function dropMinimumHealth(combatant) {
+  return { ...combatant, health: { ...combatant.health, minimum: 0 } };
 }
 
 export function addStatus(combatant, effect) {
