@@ -1,5 +1,5 @@
 import { resizeHealth } from '../combat/health.js';
-import { stonesOf } from './bag.js';
+import { countOf } from './bag.js';
 import { isMemberDefeated, replace } from './team.js';
 
 export const EVOLUTION_BLOCKS = Object.freeze({
@@ -24,7 +24,7 @@ export function evolutionBlock(member, pokemon, stoneType) {
 
 export function usableStoneFor(member, pokemon, bag) {
   const usable = stoneTypesFor(pokemon).find(
-    (type) => stonesOf(bag, type) > 0 && evolutionBlock(member, pokemon, type) === null,
+    (type) => countOf(bag, type) > 0 && evolutionBlock(member, pokemon, type) === null,
   );
   return usable ?? null;
 }

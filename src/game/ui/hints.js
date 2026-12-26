@@ -24,7 +24,7 @@ const TEAM_OF_ONE = 1;
 
 const IS_USEFUL = {
   [HINT_IDS.switch]: ({ teamSize }) => teamSize > TEAM_OF_ONE,
-  [HINT_IDS.bag]: ({ hasStones }) => hasStones,
+  [HINT_IDS.bag]: ({ hasItems }) => hasItems,
   [HINT_IDS.map]: ({ isRoomCleared }) => isRoomCleared,
 };
 

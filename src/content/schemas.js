@@ -181,6 +181,15 @@ export const stoneSchema = z.strictObject({
   image: z.string().regex(STONE_PATH),
 });
 
+export const ITEM_IDS = Object.freeze(['revive']);
+const ITEM_PATH = /^items\/[a-z-]+\.png$/;
+
+export const itemSchema = z.strictObject({
+  id: z.enum(ITEM_IDS),
+  name: z.string().min(1),
+  image: z.string().regex(ITEM_PATH),
+});
+
 const MINIMUM_ENVIRONMENT_TYPES = 3;
 const TERRAIN_EVENTS = Object.keys(balance.livingTerrain.kinds);
 

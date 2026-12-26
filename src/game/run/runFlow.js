@@ -12,17 +12,22 @@ import {
   countDefeat,
   countRecruit,
   decideAlly,
+  dropRevive,
   dropStone,
   enterRoom,
+  hasReviveAt,
   isAllyDecided,
   isCleared,
   recordBroken,
   recordEvolution,
   recordProgress,
+  recordRevive,
   stoneAt,
+  takeRevive,
   takeStone,
   useRest,
 } from '../../core/run/runState.js';
+import { rollRevive } from '../../core/run/revives.js';
 import { rollStone } from '../../core/run/stones.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { RUN_RESULTS } from '../../core/stats/playerStats.js';
@@ -133,6 +138,18 @@ export function createRunFlow(scene, context) {
     if (type !== null) run = dropStone(run, cell, type);
   }
 
+  function rollRoomRevive() {
+    const { seed, floor } = run;
+    if (rollRevive({ seed, floor, cell }, balance.revives)) run = dropRevive(run, cell);
+  }
+
+  function pickUp(take) {
+    run = take(run, cell);
+    report.forgetSquad();
+    saveProgress();
+    report.reportRoom(run);
+  }
+
   function enter(squad) {
     if (isCleared(run, cell)) exit?.show();
     saveRun();
@@ -215,11 +232,12 @@ export function createRunFlow(scene, context) {
     roomLevel: () => visit.planned.level,
     bag: () => run.bag,
     pendingStone: () => stoneAt(run, cell),
-    takeStone: () => {
-      run = takeStone(run, cell);
-      report.forgetSquad();
+    takeStone: () => pickUp(takeStone),
+    hasPendingRevive: () => hasReviveAt(run, cell),
+    takeRevive: () => pickUp(takeRevive),
+    recordRevive: () => {
+      run = recordRevive(run);
       saveProgress();
-      report.reportRoom(run);
     },
     recordEvolution: (evolution) => {
       run = recordEvolution(run, evolution);
@@ -247,6 +265,7 @@ export function createRunFlow(scene, context) {
       run = clearRoom(run, cell);
       captureProgress();
       rollRoomStone();
+      rollRoomRevive();
       saveRun();
       exit?.show();
       report.reportRoom(run);

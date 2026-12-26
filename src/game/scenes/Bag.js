@@ -1,20 +1,21 @@
 import Phaser from 'phaser';
+import { REVIVE_ID } from '../../core/run/revives.js';
 import { listenNavigation } from '../../platform/input.js';
 import { createPortraitLoader } from '../assets/portraits.js';
+import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createBagModel } from '../bag/bagModel.js';
 import { openCompareView } from '../bag/compareView.js';
 import { createTeamRows } from '../bag/teamRows.js';
 import { BAG_SCENE } from '../run/bagControl.js';
-import { fillTemplate } from '../ui/format.js';
+import { createItemGrid } from '../ui/itemGrid.js';
 import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
-import { createStoneGrid } from '../ui/stoneGrid.js';
 import { TEXT_STYLES } from '../ui/theme.js';
 
 const PANEL = { width: 464, height: 254 };
 const LAYOUT = {
   title: { x: 10, y: 4 },
-  stones: { x: 10, y: 24 },
-  stoneName: { x: 10, y: 205 },
+  items: { x: 10, y: 24 },
+  description: { x: 10, y: 205 },
   team: { x: 172, y: 24, width: 282 },
   helpY: 236,
   emptyWidth: 146,
@@ -34,10 +35,10 @@ export class Bag extends Phaser.Scene {
       access: data.access,
       pokedex: this.pokedex,
       balance: this.registry.get('balance'),
-      text: this.text.bag,
+      text: this.text,
     });
-    this.stones = this.model.stones();
-    this.stoneType = null;
+    this.items = this.model.items();
+    this.itemId = null;
     this.grid = null;
     this.compare = null;
     this.closed = false;
@@ -54,7 +55,7 @@ export class Bag extends Phaser.Scene {
     };
     label(LAYOUT.title, text.bag.title, TEXT_STYLES.accent);
     label({ x: LAYOUT.title.x, y: LAYOUT.helpY }, text.bag.help, TEXT_STYLES.muted);
-    this.stoneName = label(LAYOUT.stoneName, '', TEXT_STYLES.body);
+    this.description = label(LAYOUT.description, '', TEXT_STYLES.body);
     this.portraits = createPortraitLoader(this, this.pokedex.typeChart);
     this.rows = createTeamRows(this, {
       ...at(LAYOUT.team),
@@ -62,38 +63,37 @@ export class Bag extends Phaser.Scene {
       count: this.request.access.team().members.length,
       portraits: this.portraits,
       levelText: text.run.level,
-      onPick: (index) => this.openCompare(index),
+      onPick: (index) => this.useItem(index),
     });
-    if (this.stones.length === 0) this.showEmpty(label);
-    else this.showStones(at(LAYOUT.stones));
+    if (this.items.length === 0) this.showEmpty(label);
+    else this.showItems(at(LAYOUT.items));
     this.listenKeys();
   }
 
   showEmpty(label) {
-    label(LAYOUT.stones, this.text.bag.empty, {
+    label(LAYOUT.items, this.text.bag.empty, {
       ...TEXT_STYLES.muted,
       wordWrap: { width: LAYOUT.emptyWidth },
     });
     this.rows.show(this.model.rows(null));
   }
 
-  showStones(position) {
-    this.grid = createStoneGrid(this, {
+  showItems(position) {
+    this.grid = createItemGrid(this, {
       ...position,
       ...GRID,
-      items: this.stones,
-      onFocus: (index) => this.selectStone(index),
+      items: this.items,
+      onFocus: (index) => this.selectItem(index),
       onPick: () => this.rows.focusFirst(),
     });
     this.grid.focus(0);
   }
 
-  selectStone(index) {
-    const { type, name } = this.stones[index];
-    this.stoneType = type;
-    const values = { stone: name, type: this.pokedex.typeChart[type].name };
-    this.stoneName.setText(fillTemplate(this.text.bag.stone, values));
-    this.rows.show(this.model.rows(type));
+  selectItem(index) {
+    const { id, description } = this.items[index];
+    this.itemId = id;
+    this.description.setText(description);
+    this.rows.show(this.model.rows(id));
   }
 
   listenKeys() {
@@ -141,9 +141,20 @@ export class Bag extends Phaser.Scene {
     else this.close();
   }
 
-  openCompare(index) {
-    if (this.compare) return;
-    const { stoneType } = this;
+  useItem(index) {
+    if (this.compare || this.closed) return;
+    if (this.itemId === REVIVE_ID) this.revive(index);
+    else this.openCompare(index, this.itemId);
+  }
+
+  revive(index) {
+    this.closed = true;
+    this.request.access.revive(index);
+    this.registry.get('audio').play(SOUND_EVENTS.revived);
+    this.scene.restart(this.request);
+  }
+
+  openCompare(index, stoneType) {
     const row = this.model.rows(stoneType)[index];
     this.compare = openCompareView(this, {
       row,
