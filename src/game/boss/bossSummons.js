@@ -8,15 +8,15 @@ import { feetOf } from '../rooms/navigator.js';
 
 const SUMMON_SOUND = shapeSound('fissure');
 const CHARGE_ANIMATION = 'charge';
-const UNSCALED = 1;
 
 export function createBossSummons(scene, context) {
   const { boss, pool, spawnContext, squad, terrain, effects, audio, color, roll, now } = context;
   const rules = spawnContext.balance.boss.summons;
+  const intervalMs = rules.intervalMs * context.intervalMultiplier;
   const group = connectEnemies(scene, spawnContext, { enemies: [], player: squad.fighter });
   scene.physics.add.collider(group, boss.actor);
   let summoned = [];
-  let sinceMs = 0;
+  let untilNextMs = rules.firstDelayMs;
 
   function spotNearBoss() {
     const from = feetOf(boss.actor);
@@ -33,34 +33,39 @@ export function createBossSummons(scene, context) {
 
   function spawnAt(feet) {
     const position = { x: feet.x, y: feet.y - spawnContext.balance.actor.feet.belowCenter };
-    const entry = { pokemon: pickOne(pool, roll), healthMultiplier: UNSCALED };
-    const spec = enemySpec(spawnContext, { position, entry }, squad.fighter);
+    const entry = { pokemon: pickOne(pool, roll), healthMultiplier: rules.healthMultiplier };
+    const spec = {
+      ...enemySpec(spawnContext, { position, entry }, squad.fighter),
+      cooldownMultiplier: rules.cooldownMultiplier,
+    };
     const minion = spawnFighter(scene, spec, { ...spawnContext, hazard: spawnContext.room.hazard });
     minion.actor.setCollideWorldBounds(true);
     group.add(minion.actor);
     return minion;
   }
 
-  function summon() {
-    const feet = spotNearBoss();
-    if (!feet) return;
-    const minion = spawnAt(feet);
-    summoned = [...summoned.filter((fighter) => fighter.alive), minion];
-    boss.actor.performOnce(CHARGE_ANIMATION, now());
-    effects.reward(minion.actor, color);
-    audio.play(SUMMON_SOUND);
-  }
-
   function living() {
     return summoned.filter((fighter) => fighter.alive);
   }
 
+  function summonGroup() {
+    const alive = living();
+    const size = Math.min(rules.count, rules.maxAlive - alive.length);
+    const spots = Array.from({ length: size }, spotNearBoss).filter(Boolean);
+    if (spots.length === 0) return;
+    const minions = spots.map(spawnAt);
+    summoned = [...alive, ...minions];
+    boss.actor.performOnce(CHARGE_ANIMATION, now());
+    minions.forEach((minion) => effects.reward(minion.actor, color));
+    audio.play(SUMMON_SOUND);
+  }
+
   function update(delta) {
     if (pool.length === 0) return;
-    sinceMs += delta;
-    if (sinceMs < rules.intervalMs) return;
-    sinceMs = 0;
-    if (living().length < rules.maxAlive) summon();
+    untilNextMs -= delta;
+    if (untilNextMs > 0) return;
+    untilNextMs = intervalMs;
+    summonGroup();
   }
 
   function dismiss() {

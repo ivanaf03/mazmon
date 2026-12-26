@@ -65,6 +65,7 @@ export function createBossEncounter(scene, context) {
     ...context,
     boss,
     pool: opponent.summons,
+    intervalMultiplier: tuning.waitMultiplier,
     color: accent,
   });
 

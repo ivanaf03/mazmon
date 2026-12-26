@@ -60,7 +60,12 @@ function preparePattern({ type, pattern }, phase, context) {
       type,
       damageMultiplier: context.damageMultiplier,
     });
-    return { plan: planAttack(pattern, phase, context.situation), attack, followsLeader: false };
+    const plan = planAttack(pattern, {
+      phase,
+      slowdown: context.rules.attackSlowdown[phase],
+      situation: context.situation,
+    });
+    return { plan, attack, followsLeader: false };
   }
   if (pattern.phases[phase].source === COPY_SOURCES.leader) {
     return { ...prepareMove(context.leaderType, phase, context), followsLeader: true };
