@@ -32,23 +32,36 @@ export function createFloorBadge(scene, layout) {
   const coins = scene.add.text(0, 0, '', TEXT_STYLES.body).setOrigin(...TOP_RIGHT);
   const parts = [plate, label, minimap, coins];
   let covered = false;
-  let minimapWidth = 0;
+  let shown = null;
+  let mapOpen = false;
 
   function fitPlate() {
+    const minimapWidth = shown && !mapOpen ? minimapSize(shown.room.grid).width : 0;
     const width = Math.max(label.width, minimapWidth, coins.width) + SPACING.small * 2;
     plate.setPosition(label.x + SPACING.small, label.y);
     plate.setSize(width, coins.y + coins.height - label.y);
   }
 
-  function draw(room, title) {
+  function layOut() {
+    const { room, title } = shown;
     const area = floorBadgeArea(layout, room.grid);
     const right = area.x + area.width;
     label.setPosition(right, area.y).setText(title);
     const size = minimapSize(room.grid);
-    minimapWidth = size.width;
+    minimap.setVisible(!mapOpen);
     drawMinimap(minimap, room, { x: right - size.width, y: area.y + LABEL_HEIGHT });
-    coins.setPosition(right, area.y + area.height + COIN_OFFSET);
+    coins.setPosition(right, area.y + (mapOpen ? LABEL_HEIGHT : area.height) + COIN_OFFSET);
     fitPlate();
+  }
+
+  function draw(room, title) {
+    shown = { room, title };
+    layOut();
+  }
+
+  function setMapOpen(isOpen) {
+    mapOpen = isOpen;
+    if (shown) layOut();
   }
 
   function showCoins(text) {
@@ -67,5 +80,5 @@ export function createFloorBadge(scene, layout) {
     });
   }
 
-  return { draw, setCovered, showCoins };
+  return { draw, setCovered, setMapOpen, showCoins };
 }

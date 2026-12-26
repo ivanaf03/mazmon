@@ -1,16 +1,9 @@
-import { MINIMAP_STATES } from '../../core/run/minimap.js';
 import { FILLS } from './theme.js';
 
 const CELL = { width: 7, height: 5, gap: 1 };
-const ICON = { size: 3, offsetX: 2, offsetY: 1 };
+const MARKER = { size: 3, offsetY: 1, aloneX: 2, pairedX: [0, 4] };
 const PANEL_PADDING = 2;
 const PANEL_ALPHA = 0.6;
-
-const STATE_FILLS = {
-  [MINIMAP_STATES.current]: FILLS.minimap.current,
-  [MINIMAP_STATES.visited]: FILLS.minimap.visited,
-  [MINIMAP_STATES.seen]: FILLS.minimap.seen,
-};
 
 export function minimapSize(grid) {
   return {
@@ -19,13 +12,22 @@ export function minimapSize(grid) {
   };
 }
 
+function drawMarkers(graphics, { x, y }, markers) {
+  const offsets = markers.length > 1 ? MARKER.pairedX : [MARKER.aloneX];
+  offsets
+    .slice(0, markers.length)
+    .forEach((offsetX, index) =>
+      graphics
+        .fillStyle(FILLS.minimap.markers[markers[index]])
+        .fillRect(x + offsetX, y + MARKER.offsetY, MARKER.size, MARKER.size),
+    );
+}
+
 function drawCell(graphics, origin, cell) {
   const x = origin.x + PANEL_PADDING + cell.x * (CELL.width + CELL.gap);
   const y = origin.y + PANEL_PADDING + cell.y * (CELL.height + CELL.gap);
-  graphics.fillStyle(STATE_FILLS[cell.state]).fillRect(x, y, CELL.width, CELL.height);
-  const icon = FILLS.minimap.icons[cell.roomClass];
-  if (icon === undefined) return;
-  graphics.fillStyle(icon).fillRect(x + ICON.offsetX, y + ICON.offsetY, ICON.size, ICON.size);
+  graphics.fillStyle(FILLS.minimap.states[cell.state]).fillRect(x, y, CELL.width, CELL.height);
+  drawMarkers(graphics, { x, y }, cell.markers);
 }
 
 export function drawMinimap(graphics, { grid, cells }, origin) {

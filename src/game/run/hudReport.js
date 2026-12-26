@@ -1,0 +1,61 @@
+import { floorProgress, minimapCells, minimapLinks } from '../../core/run/minimap.js';
+import { teamView } from './teamView.js';
+
+export const HUD_SCENE = 'Hud';
+export const HUD_KEYS = Object.freeze({
+  room: 'hudRoom',
+  team: 'hudTeam',
+  moves: 'hudMoves',
+  waves: 'hudWaves',
+  mapOpen: 'hudMapOpen',
+  covered: 'hudCovered',
+  coins: 'hudCoins',
+});
+
+const NOTHING_REPORTED = Object.freeze({ version: null, health: null, readyAt: null });
+
+export function createHudReport(registry, { plan, roomName, pokedex, balance, now }) {
+  let reported = NOTHING_REPORTED;
+
+  function reportRoom(run) {
+    registry.set(HUD_KEYS.room, {
+      floor: run.floor,
+      name: roomName,
+      grid: plan.grid,
+      cells: minimapCells(plan, run),
+      links: minimapLinks(plan, run),
+      progress: floorProgress(plan, run),
+    });
+  }
+
+  function reportTeam(run, squad) {
+    const context = { bag: run.bag, cap: plan.levels.boss, pokedex, balance };
+    registry.set(HUD_KEYS.team, teamView(squad.team(), context));
+  }
+
+  function reportMoves({ slots }, readyAt) {
+    registry.set(HUD_KEYS.moves, {
+      readyAt,
+      rechargeMs: Math.max(0, readyAt - now()),
+      moves: slots.map(({ attack }) => ({ name: attack.name, type: attack.type })),
+    });
+  }
+
+  function reportSquad(run, squad) {
+    const { version, fighter } = squad;
+    const health = fighter.combatant.health.current;
+    const readyAt = Math.max(...fighter.slots.map((slot) => slot.readyAt));
+    const isSameSquad = version === reported.version;
+    if (!isSameSquad || health !== reported.health) reportTeam(run, squad);
+    if (!isSameSquad || readyAt !== reported.readyAt) reportMoves(fighter, readyAt);
+    reported = { version, health, readyAt };
+  }
+
+  return {
+    reportRoom,
+    reportSquad,
+    forgetSquad() {
+      reported = NOTHING_REPORTED;
+    },
+  };
+}

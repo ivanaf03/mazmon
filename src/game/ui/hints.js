@@ -5,11 +5,19 @@ export const HINT_IDS = Object.freeze({
   move: 'move',
   aim: 'aim',
   attack: 'attack',
+  map: 'map',
   switch: 'switch',
   bag: 'bag',
 });
 
-const ORDER = [HINT_IDS.move, HINT_IDS.aim, HINT_IDS.attack, HINT_IDS.switch, HINT_IDS.bag];
+const ORDER = [
+  HINT_IDS.move,
+  HINT_IDS.aim,
+  HINT_IDS.attack,
+  HINT_IDS.switch,
+  HINT_IDS.bag,
+  HINT_IDS.map,
+];
 const BOTTOM_MARGIN = 9;
 const AIM_DISTANCE = 24;
 const TEAM_OF_ONE = 1;
@@ -17,6 +25,7 @@ const TEAM_OF_ONE = 1;
 const IS_USEFUL = {
   [HINT_IDS.switch]: ({ teamSize }) => teamSize > TEAM_OF_ONE,
   [HINT_IDS.bag]: ({ hasStones }) => hasStones,
+  [HINT_IDS.map]: ({ isRoomCleared }) => isRoomCleared,
 };
 
 function aimMoved(start, aim) {

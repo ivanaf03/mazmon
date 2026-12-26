@@ -158,7 +158,7 @@ Damage and health grow at the same rate, so a fight between equals lasts the sam
 - A creature evolves with a stone of any of its current types, out of combat and not defeated. With several evolutions you choose which one.
 - Before evolving, the bag compares both forms and asks for confirmation. The new form keeps its level and its share of health, and joins the collection.
 - The result is saved before the animation, which lasts about 4 seconds and can be skipped.
-- Creatures that can use a stone from the bag show its icon in the team panel and in the ally card.
+- Creatures that can use a stone from the bag show its icon in the team panel and in the ally card, and their slot in the team panel glows in the color of the stone.
 
 ### The `pokemon.json` file
 
@@ -1080,6 +1080,14 @@ Rules: the result is saved before the animation starts, so closing or reloading 
 6. Statistics: highest level, evolutions, stones found and most evolved.
 
 **Done when:** a stone, an evolution and a reload in the middle of the animation all leave the run right.
+
+#### 14C. HUD
+
+1. The 12 px strip above the room holds the leader's moves (mouse button, type color and recharge), the enemies and wave of the room, and the run time. Nothing walks there, so it never hides the fight.
+2. `M` opens the floor map over the room without pausing. It stays open between rooms and closes when a boss enters or a new floor starts.
+3. `core/run/minimap.js` gives each revealed room a state (here, in combat, cleared, unexplored) and its markers (boss, exit, unused rest, stone left behind, ally to decide). The minimap and the map share them.
+4. Resting the mouse on a creature of the team opens a card with attack, health, speed, types and moves. It never opens while a mouse button is down.
+5. The health bar turns amber at 50 % and red at 25 %, and leaves a light trail when health drops. The leader's blinks when it is red.
 
 ### Phase 15. Accounts
 

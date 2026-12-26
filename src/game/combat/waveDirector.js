@@ -23,6 +23,8 @@ export function createWaveDirector(scene, { context, waves, player, effects }) {
   }
 
   return {
+    total: waves.length,
+    current: () => (waves.length > 0 ? next : null),
     hasMore: () => next < waves.length,
     advance() {
       if (pending) return;

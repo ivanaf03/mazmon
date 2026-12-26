@@ -1,9 +1,11 @@
+import { statsAt } from '../../core/combat/stats.js';
 import { experienceRatio } from '../../core/run/experience.js';
 import { usableStoneFor } from '../../core/run/evolve.js';
 import { isMemberDefeated } from '../../core/run/team.js';
 
 function memberView(member, { bag, cap, pokedex, balance }) {
   const isMaxLevel = member.level >= cap;
+  const pokemon = pokedex.getPokemon(member.pokemonId);
   return {
     pokemonId: member.pokemonId,
     current: member.health.current,
@@ -12,7 +14,8 @@ function memberView(member, { bag, cap, pokedex, balance }) {
     level: member.level,
     isMaxLevel,
     experience: isMaxLevel ? 1 : experienceRatio(member, balance.experience),
-    stoneType: usableStoneFor(member, pokedex.getPokemon(member.pokemonId), bag),
+    stats: statsAt(pokemon, member.level, balance.formulas),
+    stoneType: usableStoneFor(member, pokemon, bag),
   };
 }
 

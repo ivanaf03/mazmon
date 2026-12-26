@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { listenNavigation } from '../../platform/input.js';
 import { BAG_SCENE } from '../run/bagControl.js';
 import { PAUSE_SCENE } from '../run/pauseControl.js';
-import { HUD_SCENE } from '../run/runFlow.js';
+import { HUD_SCENE } from '../run/hudReport.js';
 import { openDialog } from '../ui/kit/dialog.js';
 import { createList } from '../ui/kit/list.js';
 import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';

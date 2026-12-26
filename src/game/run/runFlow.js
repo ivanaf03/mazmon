@@ -2,7 +2,6 @@ import { roomOf } from '../../core/dungeon/floorPlan.js';
 import { ROOM_CLASSES, oppositeSide } from '../../core/dungeon/layout.js';
 import { doorSideAt } from '../../core/rooms/doors.js';
 import { removalFromKeys, removalKeys } from '../../core/rooms/obstacles.js';
-import { minimapCells } from '../../core/run/minimap.js';
 import {
   brokenTilesOf,
   clearRoom,
@@ -34,16 +33,9 @@ import { feetOf } from '../rooms/navigator.js';
 import { lockAndFadeOut } from '../rooms/transition.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
+import { HUD_SCENE, createHudReport } from './hudReport.js';
 import { recordRunEnd } from './runRecord.js';
-import { teamView } from './teamView.js';
 
-export const HUD_SCENE = 'Hud';
-export const HUD_KEYS = Object.freeze({
-  room: 'hudRoom',
-  team: 'hudTeam',
-  covered: 'hudCovered',
-  coins: 'hudCoins',
-});
 export const RUN_OUTCOMES = Object.freeze({
   victory: RUN_RESULTS.victory,
   defeat: RUN_RESULTS.defeat,
@@ -77,8 +69,8 @@ export function createRunFlow(scene, context) {
   const { cell, roomClass } = visit.planned;
   const fadeMs = balance.dungeon.transitionFadeMs;
   let run = session.run;
-  let reported = { version: null, health: null };
   let restedNow = false;
+  const report = createHudReport(scene.registry, { ...context, plan });
 
   const brokenKeys = brokenTilesOf(run, cell);
   if (brokenKeys.length > 0)
@@ -97,26 +89,6 @@ export function createRunFlow(scene, context) {
       scene,
       fillTemplate(text.run.rested, { percent: formatPercent(ratio * FULL_PERCENT, text) }),
     );
-  }
-
-  function publishRoom() {
-    scene.registry.set(HUD_KEYS.room, {
-      floor: run.floor,
-      name: context.roomName,
-      grid: plan.grid,
-      cells: minimapCells(plan, run),
-    });
-  }
-
-  function viewOf(team) {
-    return teamView(team, { bag: run.bag, cap: plan.levels.boss, pokedex, balance });
-  }
-
-  function reportTeam(squad) {
-    const health = squad.fighter.combatant.health.current;
-    if (squad.version === reported.version && health === reported.health) return;
-    reported = { version: squad.version, health };
-    scene.registry.set(HUD_KEYS.team, viewOf(squad.team()));
   }
 
   function saveRun() {
@@ -151,8 +123,8 @@ export function createRunFlow(scene, context) {
     if (visit.enemies.length === 0 && visit.bosses.length === 0) run = clearRoom(run, cell);
     if (isCleared(run, cell)) exit?.show();
     saveRun();
-    publishRoom();
-    reportTeam(squad);
+    report.reportRoom(run);
+    report.reportSquad(run, squad);
   }
 
   function summaryOf(outcome) {
@@ -180,8 +152,10 @@ export function createRunFlow(scene, context) {
   }
 
   function moveOn(nextSession) {
-    captureProgress();
-    lockAndFadeOut(scene, fadeMs, () => scene.scene.restart(nextSession(run)));
+    lockAndFadeOut(scene, fadeMs, () => {
+      captureProgress();
+      scene.scene.restart(nextSession(run));
+    });
   }
 
   function leave(side) {
@@ -202,7 +176,7 @@ export function createRunFlow(scene, context) {
   }
 
   function update(squad) {
-    reportTeam(squad);
+    report.reportSquad(run, squad);
     if (!isCleared(run, cell)) return;
     const tile = scene.terrain.tileAt(feetOf(squad.fighter.actor));
     if (exit && isSameTile(tile, exit.tile)) return descend();
@@ -222,14 +196,16 @@ export function createRunFlow(scene, context) {
       run = decideAlly(run, cell);
       if (recruited) run = countRecruit(run, visit.planned.ally);
       saveProgress();
+      report.reportRoom(run);
     },
     roomLevel: () => visit.planned.level,
     bag: () => run.bag,
     pendingStone: () => stoneAt(run, cell),
     takeStone: () => {
       run = takeStone(run, cell);
-      reported = { version: null, health: null };
+      report.forgetSquad();
       saveProgress();
+      report.reportRoom(run);
     },
     recordEvolution: (evolution) => {
       run = recordEvolution(run, evolution);
@@ -259,7 +235,7 @@ export function createRunFlow(scene, context) {
       rollRoomStone();
       saveRun();
       exit?.show();
-      publishRoom();
+      report.reportRoom(run);
     },
     onDefeat: () => finish(RUN_OUTCOMES.defeat),
     abandon: () => endRun(RUN_RESULTS.abandoned),

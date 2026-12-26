@@ -2,7 +2,7 @@ import { earnCoins } from '../../core/meta/wallet.js';
 import { has } from '../../core/run/collection.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { availableCoins } from '../../core/meta/wallet.js';
-import { HUD_KEYS } from './runFlow.js';
+import { HUD_KEYS } from './hudReport.js';
 import { coinAnchor } from '../ui/floorBadge.js';
 import { DURATIONS, FILLS } from '../ui/theme.js';
 

@@ -1,15 +1,18 @@
+import Phaser from 'phaser';
 import { stoneKeyFor } from '../assets/stones.js';
 import { fitText } from './fitText.js';
 import { fillTemplate } from './format.js';
-import { COLORS, DURATIONS, FILLS, TEXT_STYLES } from './theme.js';
+import { createMemberCard } from './memberCard.js';
+import { createSlotGlow } from './slotGlow.js';
+import { createSlotHealth } from './slotHealth.js';
+import { COLORS, DURATIONS, FILLS, SPACING, TEXT_STYLES } from './theme.js';
 import { typeFillOf } from './typeChip.js';
 
 const SLOT = { width: 68, height: 56, gap: 1 };
 const PORTRAIT = { size: 24, scale: 0.6, inset: 2, top: 2 };
 const INFO_X = 28;
 const ROWS = { key: 12, name: 24, health: 34, bar: 49, experience: 53, stripes: 4 };
-const BAR = { width: 64, height: 3 };
-const EXPERIENCE_HEIGHT = 2;
+const EXPERIENCE = { width: 64, height: 2 };
 const STONE = { x: 21, y: 8, scale: 0.5 };
 const LEVEL_BLINK = { alpha: 0.2, repeat: 3 };
 const STRIPE = { width: 18, height: 3 };
@@ -27,28 +30,34 @@ function createStripe(scene, left, y) {
     .setOrigin(0);
 }
 
-function createSlot(scene, x, y) {
+function createSlot(scene, { x, y, healthTemplate }) {
   const left = x + PORTRAIT.inset;
   const infoX = x + INFO_X;
   const portraitY = y + PORTRAIT.top;
   const stripes = Array.from({ length: MAX_TYPES }, (unused, index) =>
     createStripe(scene, infoX, y + ROWS.stripes + index * (STRIPE.height + 1)),
   );
+  const frame = scene.add
+    .rectangle(x, y, SLOT.width, SLOT.height, FILLS.panel, FRAME.alpha)
+    .setOrigin(0);
+  const glow = createSlotGlow(scene, {
+    slot: { x, y, width: SLOT.width, height: SLOT.height },
+    portrait: { x: left, y: portraitY, size: PORTRAIT.size },
+  });
   const parts = {
-    frame: scene.add
-      .rectangle(x, y, SLOT.width, SLOT.height, FILLS.panel, FRAME.alpha)
-      .setOrigin(0),
+    frame,
     portrait: scene.add.image(left, portraitY, EMPTY_TEXTURE).setOrigin(0).setScale(PORTRAIT.scale),
     cooldown: scene.add
       .rectangle(left, portraitY, PORTRAIT.size, PORTRAIT.size, COOLDOWN.color, COOLDOWN.alpha)
       .setOrigin(0),
-    health: scene.add.text(left, y + ROWS.health, '', TEXT_STYLES.body),
-    track: scene.add
-      .rectangle(left, y + ROWS.bar, BAR.width, BAR.height, FILLS.barTrack)
-      .setOrigin(0),
-    bar: scene.add.rectangle(left, y + ROWS.bar, BAR.width, BAR.height, FILLS.barFill).setOrigin(0),
+    health: createSlotHealth(scene, {
+      x: left,
+      textY: y + ROWS.health,
+      barY: y + ROWS.bar,
+      template: healthTemplate,
+    }),
     experience: scene.add
-      .rectangle(left, y + ROWS.experience, BAR.width, EXPERIENCE_HEIGHT, FILLS.lantern.core)
+      .rectangle(left, y + ROWS.experience, EXPERIENCE.width, EXPERIENCE.height, FILLS.lantern.core)
       .setOrigin(0),
     name: scene.add.text(left, y + ROWS.name, '', TEXT_STYLES.body),
     level: scene.add.text(infoX, y + ROWS.key, '', TEXT_STYLES.chip),
@@ -58,12 +67,17 @@ function createSlot(scene, x, y) {
       .setScale(STONE.scale),
     key: scene.add.text(left, y + ROWS.key, '', TEXT_STYLES.chip),
   };
-  return { parts, stripes, pokemonId: null, shownLevel: null };
+  return { parts, stripes, glow, pokemonId: null, shownLevel: null };
 }
 
 function setSlotVisible(slot, visible) {
   Object.values(slot.parts).forEach((part) => part.setVisible(visible));
   slot.stripes.forEach((stripe) => stripe.setVisible(visible));
+}
+
+function hideSlot(slot) {
+  setSlotVisible(slot, false);
+  slot.glow.show(null);
 }
 
 function paintStripes(slot, pokemon, typeChart) {
@@ -74,26 +88,40 @@ function paintStripes(slot, pokemon, typeChart) {
   });
 }
 
-function paintStone({ stone }, stoneType) {
+function paintStone({ parts: { stone }, glow }, stoneType, typeChart) {
   stone.setVisible(stoneType !== null);
+  glow.show(stoneType === null ? null : typeFillOf(typeChart, stoneType));
   if (stoneType !== null) stone.setTexture(stoneKeyFor(stoneType));
 }
 
 function paintDefeated(slot, defeated) {
-  const { portrait, health, name } = slot.parts;
+  const { portrait, name } = slot.parts;
   if (defeated) portrait.setTint(DEFEATED.tint);
   else portrait.clearTint();
   const alpha = defeated ? DEFEATED.alpha : FULL;
-  [portrait, health, name, ...slot.stripes].forEach((part) => part.setAlpha(alpha));
-  health.setColor(defeated ? COLORS.muted : COLORS.text);
+  [portrait, name, ...slot.stripes].forEach((part) => part.setAlpha(alpha));
 }
 
 export function createTeamPanel(scene, config) {
-  const { x, y, slotCount, portraits, pokedex, text } = config;
+  const { x, y, slotCount, portraits, pokedex, text: allText } = config;
+  const text = allText.run;
+  const slotY = (index) => y + index * (SLOT.height + SLOT.gap);
   const slots = Array.from({ length: slotCount }, (unused, index) =>
-    createSlot(scene, x, y + index * (SLOT.height + SLOT.gap)),
+    createSlot(scene, { x, y: slotY(index), healthTemplate: text.slotHealth }),
   );
+  const card = createMemberCard(scene, {
+    x: x + SLOT.width + SPACING.small,
+    pokedex,
+    text: allText,
+  });
   let view = null;
+
+  function listenHover({ parts: { frame } }, index) {
+    const subject = { y: slotY(index), member: () => view?.members[index] };
+    frame.setInteractive();
+    frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => card.open(subject));
+    frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, card.close);
+  }
 
   function showPortrait(slot, pokemon) {
     slot.parts.portrait.setVisible(false);
@@ -126,7 +154,7 @@ export function createTeamPanel(scene, config) {
   function drawMember(slot, member, index) {
     const pokemon = pokedex.getPokemon(member.pokemonId);
     const isLeader = index === view.leader;
-    const { frame, key, health, bar, name } = slot.parts;
+    const { frame, key, health, name } = slot.parts;
     const isSameCreature = slot.pokemonId === pokemon.id;
     setSlotVisible(slot, true);
     if (!isSameCreature) {
@@ -137,11 +165,10 @@ export function createTeamPanel(scene, config) {
     key
       .setText(fillTemplate(text.slotKey, { key: index + 1 }))
       .setColor(isLeader ? COLORS.highlight : COLORS.text);
-    health.setText(fillTemplate(text.slotHealth, member));
-    bar.setScale(member.max > 0 ? member.current / member.max : 0, 1);
+    health.show(member, { isLeader, isSameCreature });
     fitText(name, pokemon.name, NAME_WIDTH);
     drawLevel(slot, member, isSameCreature);
-    paintStone(slot.parts, member.stoneType);
+    paintStone(slot, member.stoneType, pokedex.typeChart);
     paintStripes(slot, pokemon, pokedex.typeChart);
     paintDefeated(slot, member.defeated);
   }
@@ -151,8 +178,9 @@ export function createTeamPanel(scene, config) {
     slots.forEach((slot, index) => {
       const member = view?.members[index];
       if (member) drawMember(slot, member, index);
-      else setSlotVisible(slot, false);
+      else hideSlot(slot);
     });
+    card.refresh();
   }
 
   function updateCooldowns(now) {
@@ -166,6 +194,7 @@ export function createTeamPanel(scene, config) {
     });
   }
 
+  slots.forEach(listenHover);
   draw(null);
   return { draw, updateCooldowns };
 }

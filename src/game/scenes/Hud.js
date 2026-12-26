@@ -1,10 +1,13 @@
 import Phaser from 'phaser';
 import { createPortraitLoader } from '../assets/portraits.js';
 import { RUN_CLOCK_KEY } from '../run/runClock.js';
-import { HUD_KEYS, HUD_SCENE } from '../run/runFlow.js';
+import { HUD_KEYS, HUD_SCENE } from '../run/hudReport.js';
 import { availableCoins } from '../../core/meta/wallet.js';
+import { createAttackBar } from '../ui/attackBar.js';
 import { createFloorBadge } from '../ui/floorBadge.js';
 import { fillTemplate } from '../ui/format.js';
+import { createFullMap } from '../ui/fullMap.js';
+import { createStatusStrip } from '../ui/statusStrip.js';
 import { watchStorageWarning } from '../ui/storageWarning.js';
 import { createTeamPanel } from '../ui/teamPanel.js';
 
@@ -19,6 +22,7 @@ export class Hud extends Phaser.Scene {
 
   create() {
     const pokedex = this.registry.get('pokedex');
+    this.pokedex = pokedex;
     const balance = this.registry.get('balance');
     const text = this.registry.get('text');
     this.text = text.run;
@@ -30,12 +34,16 @@ export class Hud extends Phaser.Scene {
       slotCount: balance.team.maxSize,
       portraits: this.portraits,
       pokedex,
-      text: this.text,
+      text,
     });
-    this.drawRoom(this.registry.get(HUD_KEYS.room));
-    this.teamPanel.draw(this.registry.get(HUD_KEYS.team) ?? null);
-    this.listen(HUD_KEYS.room, (value) => this.drawRoom(value));
-    this.listen(HUD_KEYS.team, (value) => this.teamPanel.draw(value));
+    this.map = createFullMap(this, { text: this.text.map, portraits: this.portraits });
+    this.attackBar = createAttackBar(this, pokedex);
+    this.strip = createStatusStrip(this, { text: this.text });
+    this.follow(HUD_KEYS.room, (value) => this.drawRoom(value));
+    this.follow(HUD_KEYS.team, (value) => this.drawTeam(value));
+    this.follow(HUD_KEYS.moves, (value) => this.attackBar.draw(value));
+    this.follow(HUD_KEYS.waves, (value) => this.strip.showWaves(value));
+    this.follow(HUD_KEYS.mapOpen, (value) => this.showMap(value));
     this.listen(HUD_KEYS.covered, (value) => this.badge.setCovered(value));
     const showCoins = (coins) => this.badge.showCoins(fillTemplate(this.text.coins, { coins }));
     showCoins(availableCoins(this.registry.get('collection').wallet));
@@ -46,7 +54,16 @@ export class Hud extends Phaser.Scene {
 
   update() {
     const clock = this.registry.get(RUN_CLOCK_KEY);
-    if (clock) this.teamPanel.updateCooldowns(clock.now());
+    if (!clock) return;
+    const now = clock.now();
+    this.teamPanel.updateCooldowns(now);
+    this.attackBar.update(now);
+    this.strip.showTime(now);
+  }
+
+  follow(key, draw) {
+    draw(this.registry.get(key) ?? null);
+    this.listen(key, draw);
   }
 
   listen(key, draw) {
@@ -58,8 +75,19 @@ export class Hud extends Phaser.Scene {
     );
   }
 
+  drawTeam(team) {
+    this.teamPanel.draw(team);
+    if (team) this.map.showLeader(this.pokedex.getPokemon(team.members[team.leader].pokemonId));
+  }
+
+  showMap(isOpen) {
+    this.badge.setMapOpen(isOpen === true);
+    this.map.setOpen(isOpen === true);
+  }
+
   drawRoom(room) {
     if (!room) return;
+    this.map.draw(room);
     const floor = fillTemplate(this.text.floor, { floor: room.floor });
     this.badge.draw(room, fillTemplate(this.text.title, { floor, room: room.name }));
   }
