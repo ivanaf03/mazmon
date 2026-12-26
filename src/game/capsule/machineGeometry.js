@@ -14,16 +14,16 @@ export const MACHINE_PARTS = Object.freeze({
   ],
   eye: { width: 13, height: 9, pupil: 3 },
   mouth: { x: 46, y: 120, width: 36, height: 7 },
-  slot: { x: 88, y: 136, width: 12, height: 16 },
-  slit: { x: 93, y: 139, width: 3, height: 10 },
-  tray: { x: 44, y: 140, width: 40, height: 28, lip: 9 },
+  slot: { x: 20, y: 135, width: 18, height: 30 },
+  slit: { x: 27, y: 142, width: 4, height: 16 },
+  tray: { x: 47, y: 140, width: 34, height: 28, lip: 9 },
   trayRest: { x: 64, y: 162 },
-  gearWindow: { x: 30, y: 150, radius: 9 },
+  gearWindow: { x: 102, y: 150, radius: 10 },
   gears: [
-    { x: 28, y: 148, radius: 7, teeth: 8 },
-    { x: 36, y: 156, radius: 4, teeth: 6 },
+    { x: 102, y: 150, radius: 7, teeth: 8 },
+    { x: 94, y: 157, radius: 4, teeth: 6 },
   ],
-  crank: { x: 114, y: 128, length: 10, knob: 3, size: 27 },
+  crank: { x: 102, y: 150, length: 18, hub: 4, knob: 4, size: 45, reach: 25 },
 });
 
 export const LANTERN_SIZE = Object.freeze({ width: 12, height: 16, string: 3 });
@@ -48,25 +48,37 @@ export const MINI_MACHINE = Object.freeze({ width: 26, height: 34, frames: 2 });
 
 export const HELP_ICON_SIZE = 16;
 
-export const HELP_ICONS = Object.freeze([
-  'coin',
-  'crank',
-  'lantern',
-  'pulse',
-  'collection',
-  'save',
-]);
+export const HELP_POINTS = Object.freeze(['coin', 'crank', 'lantern', 'collection', 'earn']);
+
+export const HELP_ICONS = Object.freeze([...HELP_POINTS, 'done']);
+
+export const COIN_DISH = Object.freeze({ width: 36, height: 9, x: 166, y: 211 });
+
+export const LARGE_COIN = Object.freeze({ radius: 6, x: 166, y: 188 });
 
 export const WORKSHOP_SIZE = Object.freeze({ width: 480, height: 270 });
 
 export const WORKSHOP_LAMPS = Object.freeze([
-  { x: 150, y: 22 },
-  { x: 330, y: 22 },
+  { x: 160, y: 46 },
+  { x: 320, y: 46 },
 ]);
 
 export const CAPSULE_TEXTURES = Object.freeze({
   layers: ['glass-back', 'roof', 'body', 'face', 'slot', 'tray', 'glass-front'],
-  parts: ['crank', 'gear-large', 'gear-small', 'eye', 'pupil', 'slot-glow', 'coin'],
+  parts: [
+    'crank-arm',
+    'crank-knob',
+    'crank-cue',
+    'gear-large',
+    'gear-small',
+    'eye',
+    'pupil',
+    'slot-glow',
+    'coin',
+    'coin-large',
+    'coin-dish',
+    'coin-cue',
+  ],
   lantern: 'lantern',
   light: 'lantern-light',
   workshop: 'workshop',

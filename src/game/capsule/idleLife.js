@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import { toWorld } from './machineView.js';
 import { MACHINE_PARTS } from './machineGeometry.js';
-import { AMBIENT_LOOPS, CAPSULE_MACHINE } from '../ui/theme.js';
+import { AMBIENT_LOOPS, CAPSULE_MACHINE, DURATIONS } from '../ui/theme.js';
 
 const FOREVER = -1;
 const SWAY_EASE = 'Sine.easeInOut';
 const CLOSED_EYE = 0.1;
+const VERTICAL_REACH = 0.5;
 const GLOW_ALPHA = { low: 0.25, high: 0.8 };
 const SMOKE_SOURCE = { x: MACHINE_PARTS.roof.width / 2, y: 0 };
 const SMOKE_SPREAD = 6;
@@ -26,30 +27,47 @@ function swayLanterns(scene, lanterns, angle) {
 }
 
 function blinkEyes(scene, eyes, blinkMs) {
-  scene.time.addEvent({
-    delay: AMBIENT_LOOPS.blinkEvery,
-    loop: true,
-    callback: () =>
-      scene.tweens.add({
-        targets: eyes.flatMap(({ eye, pupil }) => [eye, pupil]),
-        scaleY: CLOSED_EYE,
-        duration: blinkMs,
-        yoyo: true,
-      }),
-  });
+  const lids = eyes.flatMap(({ eye, pupil }) => [eye, pupil]);
+  const blink = () => {
+    scene.tweens.killTweensOf(lids);
+    lids.forEach((lid) => lid.setScale(1));
+    scene.tweens.add({ targets: lids, scaleY: CLOSED_EYE, duration: blinkMs, yoyo: true });
+  };
+  scene.time.addEvent({ delay: AMBIENT_LOOPS.blinkEvery, loop: true, callback: blink });
+  return blink;
 }
 
-function followPointer(scene, view, reach) {
-  scene.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer) => {
+function createGaze(scene, view, reach) {
+  const lookAt = (point) =>
     view.eyes.forEach(({ center, pupil }) => {
       const eye = toWorld(view, center);
-      const angle = Math.atan2(pointer.worldY - eye.y, pointer.worldX - eye.x);
+      const angle = Math.atan2(point.y - eye.y, point.x - eye.x);
       pupil.setPosition(
         center.x + Math.round(Math.cos(angle) * reach),
-        center.y + Math.round(Math.sin(angle) * reach),
+        center.y + Math.round(Math.sin(angle) * reach * VERTICAL_REACH),
       );
     });
-  });
+  scene.input.on(Phaser.Input.Events.POINTER_MOVE, (pointer) =>
+    lookAt({ x: pointer.worldX, y: pointer.worldY }),
+  );
+  return lookAt;
+}
+
+function createCrankCue(scene, cue, reduced) {
+  const spin = reduced
+    ? null
+    : scene.tweens.add({
+        targets: cue,
+        rotation: { from: 0, to: Math.PI * 2 },
+        duration: AMBIENT_LOOPS.crankCue,
+        repeat: FOREVER,
+      });
+  return (visible) => {
+    if (visible === cue.visible) return;
+    cue.setVisible(visible).setAlpha(0);
+    spin?.restart();
+    if (visible) scene.tweens.add({ targets: cue, alpha: 1, duration: DURATIONS.medium });
+  };
 }
 
 function puffSmoke(scene, { view, effects, roll, count }) {
@@ -91,9 +109,13 @@ function createSlotGlow(scene, glow) {
 }
 
 export function startIdleLife(scene, { view, effects, roll, rules }) {
+  const reduced = effects.isReduced();
   swayLanterns(scene, view.lanterns.hanging, rules.swayAngle);
-  blinkEyes(scene, view.eyes, rules.blinkMs);
-  followPointer(scene, view, rules.pupilReach);
   puffSmoke(scene, { view, effects, roll, count: rules.smokeCount });
-  return { setCoinsReady: createSlotGlow(scene, view.slot.glow) };
+  return {
+    blink: blinkEyes(scene, view.eyes, rules.blinkMs),
+    lookAt: createGaze(scene, view, rules.pupilReach),
+    setSlotReady: createSlotGlow(scene, view.slot.glow),
+    setCrankReady: createCrankCue(scene, view.crank.cue, reduced),
+  };
 }

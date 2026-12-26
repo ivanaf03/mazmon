@@ -1,5 +1,5 @@
 import { createRandom } from '../random/rng.js';
-import { createAllyRoller } from '../recruit/recruit.js';
+import { createRarityPicker } from '../recruit/recruit.js';
 import { add, has } from '../run/collection.js';
 import { canSpend, spendCoins } from './wallet.js';
 
@@ -19,8 +19,8 @@ function rollFor(capsule) {
 
 export function pullCapsule(collection, { pool, recruit, cost }) {
   const { capsule } = collection;
-  const roller = createAllyRoller(pool, recruit);
-  const pokemonId = roller.rollGuaranteedAlly(rollFor(capsule));
+  const pickPokemon = createRarityPicker(pool, recruit.rarityWeights);
+  const pokemonId = pickPokemon(rollFor(capsule));
   const isNew = !has(collection, pokemonId);
   const obtained = isNew ? [...capsule.obtained, pokemonId] : capsule.obtained;
   const updated = {

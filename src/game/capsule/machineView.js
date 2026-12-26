@@ -12,9 +12,9 @@ import {
 import { CAPSULE_MACHINE } from '../ui/theme.js';
 
 const CENTER = 0.5;
-const SMALL_GEAR_RATIO = -1.75;
 const HOOK_OFFSET = 2;
 const LIGHT_LIFT = 8;
+const SLOT_TOUCH_MARGIN = 6;
 const BELOW_GLASS = ['glass-back'];
 const ABOVE_TRAY = ['glass-front', 'roof'];
 
@@ -74,15 +74,32 @@ function createTrayParts(scene) {
 }
 
 function createSlotParts(scene) {
-  const { slit } = PARTS;
+  const { slit, slot } = PARTS;
   const center = { x: slit.x + slit.width / 2, y: slit.y + slit.height / 2 };
   const glow = scene.add
     .image(center.x, center.y, capsuleKey('slot-glow'))
     .setTint(CAPSULE_MACHINE.slotGlow)
     .setBlendMode(Phaser.BlendModes.ADD)
     .setAlpha(0);
-  const coin = scene.add.image(center.x, center.y, capsuleKey('coin')).setVisible(false);
-  return { center, glow, coin };
+  const zone = scene.add
+    .zone(center.x, center.y, slot.width + SLOT_TOUCH_MARGIN, slot.height + SLOT_TOUCH_MARGIN)
+    .setInteractive({ useHandCursor: true });
+  return { center, glow, zone };
+}
+
+function createCrankParts(scene) {
+  const { x, y, reach } = PARTS.crank;
+  const arm = scene.add.image(x, y, capsuleKey('crank-arm'));
+  const knob = scene.add.image(x, y, capsuleKey('crank-knob'));
+  const cue = scene.add.image(x, y, capsuleKey('crank-cue')).setVisible(false);
+  const ring = scene.add.graphics({ x, y });
+  const zone = scene.add.zone(x, y, reach * 2, reach * 2).setInteractive({
+    hitArea: new Phaser.Geom.Circle(reach, reach, reach),
+    hitAreaCallback: Phaser.Geom.Circle.Contains,
+    draggable: true,
+    useHandCursor: true,
+  });
+  return { arm, knob, cue, ring, zone };
 }
 
 export function createMachineView(scene) {
@@ -97,7 +114,7 @@ export function createMachineView(scene) {
   const eyes = createEyes(scene);
   const slot = createSlotParts(scene);
   const tray = createTrayParts(scene);
-  const crank = scene.add.image(PARTS.crank.x, PARTS.crank.y, capsuleKey('crank'));
+  const crank = createCrankParts(scene);
   const container = scene.add.container(x, y, [
     ...gears,
     layer(scene, 'body'),
@@ -109,21 +126,18 @@ export function createMachineView(scene) {
     layer(scene, 'tray'),
     tray.light,
     ...ABOVE_TRAY.map((name) => layer(scene, name)),
-    crank,
-    slot.coin,
+    slot.zone,
+    crank.ring,
+    crank.cue,
+    crank.arm,
+    crank.knob,
+    crank.zone,
   ]);
   return { back, container, lanterns, gears, eyes, slot, tray, crank };
 }
 
 export function machineParts(view) {
   return [view.back, view.lanterns.group, view.container];
-}
-
-export function setCrankRotation(view, rotation) {
-  const [large, small] = view.gears;
-  view.crank.setRotation(rotation);
-  large.setRotation(rotation);
-  small.setRotation(rotation * SMALL_GEAR_RATIO);
 }
 
 export function toWorld(view, point) {

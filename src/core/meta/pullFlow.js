@@ -1,6 +1,7 @@
 export const PULL_STEPS = Object.freeze({
   idle: 'idle',
   coin: 'coin',
+  ready: 'ready',
   crank: 'crank',
   drop: 'drop',
   pulse: 'pulse',
@@ -8,10 +9,16 @@ export const PULL_STEPS = Object.freeze({
   reveal: 'reveal',
 });
 
-export const PRESS_ACTIONS = Object.freeze({ start: 'start', skip: 'skip', close: 'close' });
+export const PRESS_ACTIONS = Object.freeze({
+  insert: 'insert',
+  turn: 'turn',
+  skip: 'skip',
+  close: 'close',
+});
 
 const ORDER = [
   PULL_STEPS.coin,
+  PULL_STEPS.ready,
   PULL_STEPS.crank,
   PULL_STEPS.drop,
   PULL_STEPS.pulse,
@@ -19,23 +26,36 @@ const ORDER = [
   PULL_STEPS.reveal,
 ];
 
+const ACTION_WHILE_WAITING = {
+  [PULL_STEPS.idle]: PRESS_ACTIONS.insert,
+  [PULL_STEPS.ready]: PRESS_ACTIONS.turn,
+  [PULL_STEPS.reveal]: PRESS_ACTIONS.close,
+};
+
+const isWaiting = (flow) => flow.step in ACTION_WHILE_WAITING;
+
 export function createPullFlow() {
   return { step: PULL_STEPS.idle, pulse: 0 };
 }
 
 export function pressActionOf(flow) {
-  if (flow.step === PULL_STEPS.idle) return PRESS_ACTIONS.start;
-  if (flow.step === PULL_STEPS.reveal) return PRESS_ACTIONS.close;
-  return PRESS_ACTIONS.skip;
+  return ACTION_WHILE_WAITING[flow.step] ?? PRESS_ACTIONS.skip;
 }
 
-export function startFlow(flow) {
-  if (flow.step !== PULL_STEPS.idle) return flow;
-  return { step: PULL_STEPS.coin, pulse: 0 };
+export function insertCoinFlow(flow) {
+  return flow.step === PULL_STEPS.idle ? { step: PULL_STEPS.coin, pulse: 0 } : flow;
+}
+
+export function turnCrankFlow(flow) {
+  return flow.step === PULL_STEPS.ready ? { step: PULL_STEPS.crank, pulse: 0 } : flow;
+}
+
+export function closeFlow(flow) {
+  return flow.step === PULL_STEPS.reveal ? createPullFlow() : flow;
 }
 
 export function advanceFlow(flow, pulses) {
-  if (flow.step === PULL_STEPS.idle || flow.step === PULL_STEPS.reveal) return flow;
+  if (isWaiting(flow)) return flow;
   if (flow.step === PULL_STEPS.pulse && flow.pulse < pulses)
     return { ...flow, pulse: flow.pulse + 1 };
   const next = ORDER[ORDER.indexOf(flow.step) + 1];
@@ -43,9 +63,13 @@ export function advanceFlow(flow, pulses) {
 }
 
 export function skipFlow(flow, pulses) {
-  if (flow.step === PULL_STEPS.idle) return flow;
-  if (flow.step === PULL_STEPS.reveal) return createPullFlow();
+  if (isWaiting(flow)) return flow;
+  if (flow.step === PULL_STEPS.coin) return { step: PULL_STEPS.ready, pulse: 0 };
   return { step: PULL_STEPS.reveal, pulse: pulses };
+}
+
+export function holdsCoin(flow) {
+  return flow.step === PULL_STEPS.coin || flow.step === PULL_STEPS.ready;
 }
 
 export function isRarityShown(flow, pulses) {

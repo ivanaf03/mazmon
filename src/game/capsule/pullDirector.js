@@ -1,10 +1,11 @@
 import {
-  PULL_STEPS,
   advanceFlow,
+  closeFlow,
   createPullFlow,
+  insertCoinFlow,
   isRarityShown,
   skipFlow,
-  startFlow,
+  turnCrankFlow,
 } from '../../core/meta/pullFlow.js';
 import { STEP_ANIMATIONS } from './stepAnimations.js';
 
@@ -31,6 +32,7 @@ export function createPullDirector(scene, { pulses, context, onStep }) {
   let pull = null;
 
   function enter(next, { skipped = false } = {}) {
+    if (next === flow) return;
     tracker?.stop();
     tracker = createTracker(scene);
     flow = next;
@@ -51,11 +53,13 @@ export function createPullDirector(scene, { pulses, context, onStep }) {
 
   return {
     flow: () => flow,
-    isIdle: () => flow.step === PULL_STEPS.idle,
-    start(newPull) {
+    isIn: (step) => flow.step === step,
+    insertCoin: () => enter(insertCoinFlow(flow)),
+    turnCrank(newPull) {
       pull = newPull;
-      enter(startFlow(flow));
+      enter(turnCrankFlow(flow));
     },
+    close: () => enter(closeFlow(flow)),
     skip: () => enter(skipFlow(flow, pulses), { skipped: true }),
   };
 }
