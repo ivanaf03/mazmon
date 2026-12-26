@@ -384,7 +384,15 @@ export const text = {
     pairSeparator: ' y ',
     typeSeparator: ' / ',
     introHint: 'Pulsa cualquier tecla para empezar',
-    rage: '¡{name} se enfurece!',
+    cinematic: {
+      moments: {
+        intro: 'Pokémon legendario',
+        rage: '¡Se enfurece!',
+        defeat: 'Ha caído',
+        triumph: 'Ha ganado',
+      },
+      hint: 'Enter o clic para seguir',
+    },
     survivor: '¡{name} se queda solo y se enfurece!',
     victorySubtitle: 'El equipo recupera el {percent} de sus PS',
     triumphSubtitle: 'Tu equipo ha caído',

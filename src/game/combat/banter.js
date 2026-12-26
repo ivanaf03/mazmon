@@ -5,12 +5,12 @@ import { createSubtitles } from '../ui/subtitles.js';
 
 const PLAYER_TEAM = 'player';
 
-export function createBanter(scene, { speakers, events, rules, roll, now }) {
+export function createBanter(scene, { speaker, events, rules, roll, now }) {
   const subtitles = createSubtitles(scene);
-  const speakerFor = (fighter) => speakers.find((speaker) => speaker.fighter === fighter);
+  const { fighter, name, lines } = speaker;
   let memory = NOTHING_SAID;
 
-  function speak({ name, lines }, moment) {
+  function speak(moment) {
     const picked = pickLine(memory, { lines, moment, now: now() }, rules, roll);
     memory = picked.memory;
     if (picked.line === null) return false;
@@ -18,38 +18,27 @@ export function createBanter(scene, { speakers, events, rules, roll, now }) {
     return true;
   }
 
-  function isWeak({ combatant: { health } }) {
+  function isWeak() {
+    const { health } = fighter.combatant;
     return health.current / health.max <= rules.weakRatio;
   }
 
-  function complain(speaker) {
-    if (isDefeated(speaker.fighter.combatant)) return;
-    if (isWeak(speaker.fighter) && speak(speaker, MOMENTS.weak)) return;
-    speak(speaker, MOMENTS.hurt);
+  function complain() {
+    if (isDefeated(fighter.combatant)) return;
+    if (isWeak() && speak(MOMENTS.weak)) return;
+    speak(MOMENTS.hurt);
   }
 
   events.on(COMBAT_EVENTS.hurt, ({ attacker, target }) => {
-    const victim = speakerFor(target);
-    if (victim) {
-      complain(victim);
+    if (target === fighter) {
+      complain();
       return;
     }
-    const aggressor = speakerFor(attacker);
-    if (aggressor && target.team === PLAYER_TEAM) speak(aggressor, MOMENTS.hit);
+    if (attacker === fighter && target.team === PLAYER_TEAM) speak(MOMENTS.hit);
   });
   events.on(COMBAT_EVENTS.kill, ({ target }) => {
-    const fallen = speakerFor(target);
-    if (fallen) speak(fallen, MOMENTS.defeat);
+    if (target === fighter) speak(MOMENTS.defeat);
   });
 
-  return {
-    introduce() {
-      speakers.forEach((speaker, index) =>
-        scene.time.delayedCall(index * rules.introGapMs, () => {
-          if (speaker.fighter.alive) speak(speaker, MOMENTS.intro);
-        }),
-      );
-    },
-    say: (fighter, moment) => speak(speakerFor(fighter), moment),
-  };
+  return { introduce: () => speak(MOMENTS.intro) };
 }

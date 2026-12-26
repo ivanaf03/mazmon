@@ -143,8 +143,9 @@ export function createBossFight(scene, context) {
       director.finish(boss.id);
       boss.actor.behavior.hold();
       boss.shielded = true;
-      visuals.enterSecondPhase();
-      context.onSecondPhase();
+      context.onSecondPhase(() => {
+        if (!state.over) visuals.enterSecondPhase();
+      });
     },
     [BRAIN_COMMANDS.phaseReady]: () => {
       boss.shielded = false;

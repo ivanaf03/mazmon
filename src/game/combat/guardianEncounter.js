@@ -60,7 +60,7 @@ export function createGuardianEncounter(scene, context) {
     ],
   });
   const banter = createBanter(scene, {
-    speakers: [{ fighter, name, lines: text.run.guardianLines }],
+    speaker: { fighter, name, lines: text.run.guardianLines },
     events: context.combat.events,
     rules: balance.banter,
     roll: context.banterRoll,

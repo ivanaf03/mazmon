@@ -1,11 +1,12 @@
 import { MOMENTS } from '../../core/combat/banter.js';
 import { createDirector } from '../../core/combat/boss/director.js';
+import { pickOne } from '../../core/random/pick.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
-import { createBanter } from '../combat/banter.js';
 import { createSummons } from '../combat/summons.js';
 import { flashCamera, shakeCamera } from '../effects/cameraEffects.js';
 import { fillTemplate } from '../ui/format.js';
 import { DURATIONS } from '../ui/theme.js';
+import { createCinematics } from './cinematic/cinematics.js';
 import { createDuelist } from './duelist.js';
 import { playBossIntro } from './bossIntro.js';
 import { playBossTriumph, playBossVictory, victoryBanner } from './victory.js';
@@ -29,26 +30,16 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
   const { balance, pokedex, text, squad } = context;
   const rules = balance.boss;
   const director = createDirector(rules.pair);
+  const cinematics = createCinematics(scene);
   const duelists = opponents.map((opponent, index) =>
     createDuelist(scene, {
       ...context,
       opponent,
       director,
       seat: { index, count: opponents.length },
-      onRage: (boss) => banter.say(boss, MOMENTS.rage),
+      onRage: (onDone) => speak(opponent, MOMENTS.rage, onDone),
     }),
   );
-  const banter = createBanter(scene, {
-    speakers: duelists.map(({ boss, pokemon }, index) => ({
-      fighter: boss,
-      name: pokemon.name,
-      lines: opponents[index].data.lines,
-    })),
-    events: context.combat.events,
-    rules: balance.banter,
-    roll: context.banterRoll,
-    now: context.now,
-  });
   const summons = createSummons(scene, {
     ...context,
     rules: rules.summons,
@@ -60,6 +51,21 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
     name: duelists.map(({ pokemon }) => pokemon.name).join(text.boss.pairSeparator),
   };
   const fighting = () => duelists.filter((duelist) => duelist.isFighting());
+
+  function speak({ pokemon, data }, moment, onDone) {
+    cinematics.play({
+      pokemon,
+      moment,
+      line: pickOne(data.lines[moment], context.speechRoll),
+      onDone,
+    });
+  }
+
+  function introduce(onDone) {
+    const [first, ...others] = opponents;
+    speak(first, MOMENTS.intro, onDone);
+    others.forEach((opponent) => speak(opponent, MOMENTS.intro));
+  }
 
   function reveal() {
     shakeCamera(scene, rules.visuals.shakeMs, rules.visuals.shakeIntensity);
@@ -76,11 +82,11 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
       hint: text.boss.introHint,
       durationMs: rules.introMs,
       onReveal: reveal,
-      onDone: () => {
-        onIntro(false);
-        duelists.forEach((duelist) => duelist.begin());
-        banter.introduce();
-      },
+      onDone: () =>
+        introduce(() => {
+          onIntro(false);
+          duelists.forEach((duelist) => duelist.begin());
+        }),
     });
   }
 
@@ -93,6 +99,7 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
       banner: victoryBanner({ text, wording, ratio: rules.victory.healRatio, accent }),
       effects: context.effects,
       color: fallen.accent,
+      lastWords: (onDone) => speak(fallen, MOMENTS.defeat, onDone),
       onDone: onCleared,
     });
   }
@@ -114,9 +121,10 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
     onBossDefeat(boss, onCleared) {
       const fallen = duelists.find((duelist) => duelist.boss === boss);
       fallen.end();
-      const survivors = fighting();
-      if (survivors.length > 0) {
-        survivors.forEach((survivor) => survivor.fightAlone());
+      if (fighting().length > 0) {
+        speak(fallen, MOMENTS.defeat, () =>
+          fighting().forEach((survivor) => survivor.fightAlone()),
+        );
         return;
       }
       summons.dismiss();
@@ -125,7 +133,6 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
     triumph(onDone) {
       const [winner] = fighting();
       end();
-      banter.say(winner.boss, MOMENTS.triumph);
       playBossTriumph(scene, {
         triumph: rules.triumph,
         visuals: rules.visuals,
@@ -134,6 +141,7 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
           subtitle: text.boss.triumphSubtitle,
           accent,
         },
+        lastWords: (onSpoken) => speak(winner, MOMENTS.triumph, onSpoken),
         onDone,
       });
     },

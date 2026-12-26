@@ -10,6 +10,7 @@ import { parseSeed } from '../core/random/seed.js';
 import { attackTraits } from '../core/wiki/attackTraits.js';
 import { createFloorPlanner } from '../game/run/floorPlanner.js';
 import { Bag } from '../game/scenes/Bag.js';
+import { BossCinematic } from '../game/scenes/BossCinematic.js';
 import { Boot } from '../game/scenes/Boot.js';
 import { CapsuleMachine } from '../game/scenes/CapsuleMachine.js';
 import { Credits } from '../game/scenes/Credits.js';
@@ -131,6 +132,7 @@ export function createGameConfig() {
       FloorIntro,
       Dungeon,
       Hud,
+      BossCinematic,
       RecruitCard,
       GameOver,
       Credits,

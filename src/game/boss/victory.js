@@ -32,7 +32,7 @@ function showBriefly(scene, banner) {
 }
 
 export function playBossVictory(scene, context) {
-  const { boss, squad, victory, banner, effects, visuals, color, onDone } = context;
+  const { boss, squad, victory, banner, effects, visuals, color, lastWords, onDone } = context;
   const center = { x: boss.actor.x, y: boss.actor.y };
   setSlowMotion(scene, victory.slowMotionScale);
   flashCamera(scene, FLASH_MS);
@@ -40,22 +40,25 @@ export function playBossVictory(scene, context) {
   burstAround(scene, { effects, center, color, victory });
   scene.time.delayedCall(victory.slowMotionMs, () => {
     setSlowMotion(scene, NORMAL_SPEED);
-    if (squad.fighter.alive) {
-      squad.heal(victory.healRatio);
-      effects.heal(squad.fighter.actor);
-    }
-    showBriefly(scene, { ...banner, titleStyle: VICTORY_TITLE, place: BANNER_PLACES.top });
-    onDone();
+    lastWords(() => {
+      if (squad.fighter.alive) {
+        squad.heal(victory.healRatio);
+        effects.heal(squad.fighter.actor);
+      }
+      showBriefly(scene, { ...banner, titleStyle: VICTORY_TITLE, place: BANNER_PLACES.top });
+      onDone();
+    });
   });
 }
 
-export function playBossTriumph(scene, { triumph, banner, visuals, onDone }) {
+export function playBossTriumph(scene, { triumph, banner, visuals, lastWords, onDone }) {
   setSlowMotion(scene, triumph.slowMotionScale);
   shakeCamera(scene, visuals.shakeMs, visuals.shakeIntensity);
-  openBanner(scene, { ...banner, titleStyle: TRIUMPH_TITLE });
+  const shown = openBanner(scene, { ...banner, titleStyle: TRIUMPH_TITLE });
   scene.time.delayedCall(triumph.slowMotionMs, () => {
     setSlowMotion(scene, NORMAL_SPEED);
-    onDone();
+    shown.close();
+    scene.time.delayedCall(DURATIONS.medium, () => lastWords(onDone));
   });
 }
 

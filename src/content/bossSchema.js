@@ -4,7 +4,7 @@ import { TYPE_IDS } from './schemas.js';
 
 const PATTERN_ID = /^[a-z][a-zA-Z]*$/;
 const PHASES = ['first', 'second'];
-const MOMENT_IDS = ['intro', 'hurt', 'hit', 'rage', 'weak', 'defeat', 'triumph'];
+const MOMENT_IDS = ['intro', 'rage', 'defeat', 'triumph'];
 
 const positive = z.number().positive();
 
@@ -50,17 +50,9 @@ const phaseOverride = z.strictObject({
   moveSpeedRatio: z.number().min(0).max(1).optional(),
 });
 
-const LINE_LIMITS = { length: 60, minimum: 5, maximum: 10 };
-const speech = z.array(z.string().min(1).max(LINE_LIMITS.length)).min(1);
-
-function hasFairAmount(lines) {
-  const count = Object.values(lines).flat().length;
-  return count >= LINE_LIMITS.minimum && count <= LINE_LIMITS.maximum;
-}
-
-const bossLines = z
-  .strictObject(Object.fromEntries(MOMENT_IDS.map((moment) => [moment, speech])))
-  .refine(hasFairAmount, `A boss has ${LINE_LIMITS.minimum} to ${LINE_LIMITS.maximum} lines`);
+const MAX_LINE_LENGTH = 60;
+const speech = z.array(z.string().min(1).max(MAX_LINE_LENGTH)).min(1);
+const bossLines = z.strictObject(Object.fromEntries(MOMENT_IDS.map((moment) => [moment, speech])));
 
 export const bossSchema = z.strictObject({
   pokemonId: z.number().int().positive(),
