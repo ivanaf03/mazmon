@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Me construyeron para una princesa. ¿Y usted es...?"
+    ],
+    "hurt": [
+      "Disculpe, eso era latón del bueno.",
+      "Quinientos años y nadie me engrasa."
+    ],
+    "hit": [
+      "Permítame. Y perdone."
+    ],
+    "rage": [
+      "Protocolo de cortesía: desactivado."
+    ],
+    "weak": [
+      "Mi coralma va perdiendo cuerda."
+    ],
+    "defeat": [
+      "Guárdenme en mi Poké Ball, gracias."
+    ],
+    "triumph": [
+      "Ha sido un placer servirle. La derrota."
+    ]
+  }
 }

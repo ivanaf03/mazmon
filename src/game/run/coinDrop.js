@@ -3,7 +3,7 @@ import { has } from '../../core/run/collection.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { availableCoins } from '../../core/meta/wallet.js';
 import { HUD_KEYS } from './hudReport.js';
-import { coinAnchor } from '../ui/floorBadge.js';
+import { COIN_ANCHOR } from '../ui/floorStrip.js';
 import { DURATIONS, FILLS } from '../ui/theme.js';
 
 const COLLECTION_KEY = 'collection';
@@ -19,13 +19,12 @@ export function grantCoins(scene, { saves, amount }) {
   return updated;
 }
 
-function flyCoin(scene, { from, layout, grid, onLanded }) {
-  const target = coinAnchor(layout, grid);
+function flyCoin(scene, { from, onLanded }) {
   const coin = scene.add.circle(from.x, from.y, COIN_RADIUS, FILLS.coin).setDepth(COIN_DEPTH);
   scene.tweens.add({
     targets: coin,
-    x: target.x,
-    y: target.y,
+    x: COIN_ANCHOR.x,
+    y: COIN_ANCHOR.y,
     duration: DURATIONS.slow,
     ease: 'Quad.easeIn',
     onComplete: () => {
@@ -36,7 +35,7 @@ function flyCoin(scene, { from, layout, grid, onLanded }) {
 }
 
 export function dropDuplicateCoin(scene, context) {
-  const { pokemon, flow, saves, balance, from, layout, grid, onDropped } = context;
+  const { pokemon, flow, saves, balance, from, onDropped } = context;
   if (!has(scene.registry.get(COLLECTION_KEY), pokemon.id)) return;
   if (!flow.claimCoin()) return;
   const updated = grantCoins(scene, { saves, amount: balance.coins.perDuplicateAlly });
@@ -44,8 +43,6 @@ export function dropDuplicateCoin(scene, context) {
   context.effects.reward(from, FILLS.coin);
   flyCoin(scene, {
     from,
-    layout,
-    grid,
     onLanded: () => scene.registry.set(HUD_KEYS.coins, availableCoins(updated.wallet)),
   });
 }

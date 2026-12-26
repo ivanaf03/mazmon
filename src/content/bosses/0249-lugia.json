@@ -2,5 +2,29 @@
   "pokemonId": 249,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Aleteo y hay tormenta cuarenta días. Hoy, flojito."
+    ],
+    "hurt": [
+      "Vivo en el fondo del mar por visitas como la tuya.",
+      "¿Me despiertas para esto?"
+    ],
+    "hit": [
+      "Y eso solo era un bostezo."
+    ],
+    "rage": [
+      "Está bien. Abriré un poco más las alas."
+    ],
+    "weak": [
+      "Echo de menos mi fosa marina."
+    ],
+    "defeat": [
+      "Vuelvo al fondo. No toquéis el timbre."
+    ],
+    "triumph": [
+      "Cuarenta días de tormenta, de regalo."
+    ]
+  }
 }

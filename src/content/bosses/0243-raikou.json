@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Llego antes que mi propio trueno."
+    ],
+    "hurt": [
+      "Morí en un incendio. Esto es un masaje.",
+      "¿Me pegas en la nube? Qué grosería."
+    ],
+    "hit": [
+      "Primero el rayo. Luego, tu grito."
+    ],
+    "rage": [
+      "Ahora vas a oír el trueno de cerca."
+    ],
+    "weak": [
+      "Ho-Oh, ¿te queda alguna resurrección?"
+    ],
+    "defeat": [
+      "Me voy como vine: haciendo ruido."
+    ],
+    "triumph": [
+      "He ganado antes de que empezaras."
+    ]
+  }
 }

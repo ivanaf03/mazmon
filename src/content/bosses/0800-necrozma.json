@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Dame tu luz. Toda. Hasta la del móvil."
+    ],
+    "hurt": [
+      "Duele... pero eso ya era de antes.",
+      "¿Brillas o es el sudor?"
+    ],
+    "hit": [
+      "Una luz menos."
+    ],
+    "rage": [
+      "¡Aún está demasiado oscuro!"
+    ],
+    "weak": [
+      "Me roban la luz otra vez. Qué rabia."
+    ],
+    "defeat": [
+      "A oscuras de nuevo. ¿Alguien tiene una vela?"
+    ],
+    "triumph": [
+      "Apaga y vámonos."
+    ]
+  }
 }

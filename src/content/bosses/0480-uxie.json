@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Si abro los ojos, olvidas hasta tu nombre."
+    ],
+    "hurt": [
+      "Ya sabía que ibas a hacer eso.",
+      "Eso ha sido poco inteligente. Lo apunto."
+    ],
+    "hit": [
+      "Lección uno: agáchate."
+    ],
+    "rage": [
+      "No me hagas abrir los ojos."
+    ],
+    "weak": [
+      "Existe un dato que no conocía: esto duele."
+    ],
+    "defeat": [
+      "Hoy he aprendido algo. Qué fastidio."
+    ],
+    "triumph": [
+      "Suspenso. Vuelve en septiembre."
+    ]
+  }
 }

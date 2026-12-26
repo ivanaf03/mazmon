@@ -2,5 +2,29 @@
   "pokemonId": 792,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Buenas noches. Las últimas."
+    ],
+    "hurt": [
+      "Me das justo en la luna.",
+      "De pequeña era una nube. Hoy, una pesadilla."
+    ],
+    "hit": [
+      "¡A la cama!"
+    ],
+    "rage": [
+      "Luna llena. ¿Se oye algún aullido?"
+    ],
+    "weak": [
+      "Empiezo a verme en eclipse."
+    ],
+    "defeat": [
+      "Luna nueva. No se me ve."
+    ],
+    "triumph": [
+      "Que nadie encienda la luz."
+    ]
+  }
 }

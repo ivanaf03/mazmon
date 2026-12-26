@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¡Ponta! ¿Máscara o garrote? ¡Las dos!"
+    ],
+    "hurt": [
+      "¡Que no soy un ogro malo! ¡Bueno, hoy sí!",
+      "¡La máscara no, que ya me la robaron!"
+    ],
+    "hit": [
+      "¡Garrotazo de cariño!"
+    ],
+    "rage": [
+      "¡Me pongo la cara de enfadada!"
+    ],
+    "weak": [
+      "Se me cae la máscara."
+    ],
+    "defeat": [
+      "Poi... Me vuelvo a mi cueva."
+    ],
+    "triumph": [
+      "¡Poi! ¡Fiesta de máscaras!"
+    ]
+  }
 }

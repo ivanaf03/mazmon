@@ -4,6 +4,10 @@ export function countOf(bag, itemId) {
   return bag[itemId] ?? 0;
 }
 
+export function totalOf(bag) {
+  return Object.values(bag).reduce((total, count) => total + count, 0);
+}
+
 export function addItem(bag, itemId) {
   return { ...bag, [itemId]: countOf(bag, itemId) + 1 };
 }

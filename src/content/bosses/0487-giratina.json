@@ -2,5 +2,29 @@
   "pokemonId": 487,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Me echaron de clase por violento. De la Creación."
+    ],
+    "hurt": [
+      "En mi mundo, eso cuenta como caricia.",
+      "Arriba es abajo. Y eso ha sido un fallo."
+    ],
+    "hit": [
+      "Bienvenido al revés."
+    ],
+    "rage": [
+      "¡Más patas y menos paciencia!"
+    ],
+    "weak": [
+      "Se me está enderezando el mundo."
+    ],
+    "defeat": [
+      "Castigado otra vez. Qué novedad."
+    ],
+    "triumph": [
+      "¿Quién es ahora el expulsado?"
+    ]
+  }
 }

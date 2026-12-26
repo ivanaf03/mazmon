@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¡Gracias por venir! ¡Ahora, fuera!"
+    ],
+    "hurt": [
+      "¡No soy un erizo! Bueno, un poco.",
+      "¡Gracias por el golpe! Qué mala educación."
+    ],
+    "hit": [
+      "¡De nada!"
+    ],
+    "rage": [
+      "¡Primavera extrema!"
+    ],
+    "weak": [
+      "Regadme, por favor."
+    ],
+    "defeat": [
+      "Gracias... por nada."
+    ],
+    "triumph": [
+      "¡Gracias por participar!"
+    ]
+  }
 }

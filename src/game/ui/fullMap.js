@@ -1,116 +1,137 @@
-import { MAP_STATES } from '../../core/run/minimap.js';
+import { currentCell, revealedBounds } from '../../core/run/minimap.js';
 import { fillTemplate } from './format.js';
 import { createMapLegend } from './mapLegend.js';
-import { PIXEL_ICON_SIZE, drawPixelIcon } from './pixelIcons.js';
-import { AMBIENT_LOOPS, DURATIONS, FILLS, HUD_DEPTHS, TEXT_STYLES } from './theme.js';
+import { drawMapIcons, drawMapLink, drawMapRoom, mapIconsOf } from './mapRoom.js';
+import { AMBIENT_LOOPS, DURATIONS, FILLS, HUD_DEPTHS, SPACING, TEXT_STYLES } from './theme.js';
 import { usesReducedEffects } from './reducedEffects.js';
 import { centerOfArea, playAreaOf } from './viewport.js';
 
-const ROOM = { width: 56, height: 27, gapX: 6, gapY: 6 };
-const ROOMS_TOP = 54;
-const TITLE = { x: 8, y: 16 };
-const LEGEND_BOTTOM = 26;
+const ROOM = { width: 56, height: 27, gap: 6 };
+const HEADER_HEIGHT = 14;
 const LINK_WIDTH = 6;
 const BORDER_WIDTH = 1;
-const MARKER = { pixel: 2, gap: 1 };
+const ICON_PIXEL = 2;
 const PORTRAIT = { scale: 0.6, size: 24 };
 const EMPTY_TEXTURE = '__DEFAULT';
 const PULSE = { alpha: 0.25, ease: 'Sine.easeInOut' };
-const HERE = [MAP_STATES.current, MAP_STATES.combat];
 
-const isHere = ({ state }) => HERE.includes(state);
-const markerSize = PIXEL_ICON_SIZE * MARKER.pixel;
+function createHeader(scene) {
+  const addLabel = (originX, style) => scene.add.text(0, 0, '', style).setOrigin(originX, 0);
+  const title = addLabel(0, TEXT_STYLES.accent);
+  const progress = addLabel(0.5, TEXT_STYLES.body);
+  const close = addLabel(1, TEXT_STYLES.muted);
+  const labels = [title, progress, close];
+  return {
+    labels,
+    show(texts) {
+      labels.forEach((label, index) => label.setText(texts[index]));
+    },
+    width: () => progress.width + 2 * (Math.max(title.width, close.width) + SPACING.large),
+    place({ left, right, y }) {
+      title.setPosition(left, y);
+      progress.setPosition(Math.round((left + right) / 2), y);
+      close.setPosition(right, y);
+    },
+  };
+}
 
-function markersWidth({ length }) {
-  return length === 0 ? 0 : length * (markerSize + MARKER.gap) - MARKER.gap;
+function gridSizeOf({ columns, rows }) {
+  return {
+    width: columns * (ROOM.width + ROOM.gap) - ROOM.gap,
+    height: rows * (ROOM.height + ROOM.gap) - ROOM.gap,
+  };
 }
 
 export function createFullMap(scene, { text, portraits }) {
-  const area = playAreaOf(scene);
-  const center = centerOfArea(area);
-  const veil = scene.add
-    .rectangle(area.x, area.y, area.width, area.height, FILLS.map.veil.color, FILLS.map.veil.alpha)
-    .setOrigin(0);
-  const rooms = scene.add.graphics({ cleanAlpha: true }).setAlpha(FILLS.map.roomAlpha);
-  const title = scene.add.text(area.x + TITLE.x, area.y + TITLE.y, '', TEXT_STYLES.plate);
+  const center = centerOfArea(playAreaOf(scene));
+  const panel = scene.add
+    .rectangle(0, 0, 1, 1, FILLS.plate.color, FILLS.plate.alpha)
+    .setOrigin(0)
+    .setStrokeStyle(BORDER_WIDTH, FILLS.frame);
+  const rooms = scene.add.graphics();
+  const header = createHeader(scene);
   const portrait = scene.add.image(0, 0, EMPTY_TEXTURE).setOrigin(0).setScale(PORTRAIT.scale);
   const outline = scene.add
     .rectangle(0, 0, ROOM.width, ROOM.height)
     .setOrigin(0)
-    .setStrokeStyle(BORDER_WIDTH, FILLS.selection);
-  const legend = createMapLegend(scene, {
-    centerX: center.x,
-    bottom: area.y + area.height - LEGEND_BOTTOM,
-    text,
-  });
+    .setStrokeStyle(2 * BORDER_WIDTH, FILLS.selection);
+  const legend = createMapLegend(scene, text.legend);
   const container = scene.add
-    .container(0, 0, [veil, rooms, title, portrait, outline, ...legend])
+    .container(0, 0, [panel, rooms, ...header.labels, portrait, outline, legend.container])
     .setDepth(HUD_DEPTHS.map)
     .setVisible(false);
   let view = null;
   let leader = null;
+  let origin = null;
 
-  function cornerOf({ x, y }) {
-    const width = view.grid.width * (ROOM.width + ROOM.gapX) - ROOM.gapX;
+  function boxOf({ x, y }) {
     return {
-      x: center.x - width / 2 + x * (ROOM.width + ROOM.gapX),
-      y: ROOMS_TOP + y * (ROOM.height + ROOM.gapY),
+      x: origin.x + x * (ROOM.width + ROOM.gap),
+      y: origin.y + y * (ROOM.height + ROOM.gap),
+      width: ROOM.width,
+      height: ROOM.height,
     };
   }
 
   function middleOf(position) {
-    const corner = cornerOf(position);
-    return { x: corner.x + ROOM.width / 2, y: corner.y + ROOM.height / 2 };
+    const box = boxOf(position);
+    return { x: box.x + box.width / 2, y: box.y + Math.floor(box.height / 2) };
   }
 
-  function drawLink({ from, to }) {
-    const start = middleOf(from);
-    const end = middleOf(to);
-    rooms
-      .fillStyle(FILLS.map.link)
-      .fillRect(
-        Math.min(start.x, end.x) - LINK_WIDTH / 2,
-        Math.min(start.y, end.y) - LINK_WIDTH / 2,
-        Math.abs(end.x - start.x) + LINK_WIDTH,
-        Math.abs(end.y - start.y) + LINK_WIDTH,
-      );
-  }
-
-  function drawMarkers(cell, corner) {
-    const reserved = isHere(cell) ? PORTRAIT.size + BORDER_WIDTH : 0;
-    const free = ROOM.width - reserved - markersWidth(cell.markers);
-    const left = corner.x + reserved + Math.floor(free / 2);
-    const y = corner.y + Math.floor((ROOM.height - markerSize) / 2);
-    cell.markers.forEach((marker, index) =>
-      drawPixelIcon(rooms, marker, {
-        x: left + index * (markerSize + MARKER.gap),
-        y,
-        pixel: MARKER.pixel,
-        color: FILLS.minimap.markers[marker],
-      }),
-    );
+  function layOut() {
+    const bounds = revealedBounds(view.cells);
+    const grid = gridSizeOf(bounds);
+    const width = Math.max(grid.width, legend.width, header.width()) + 2 * SPACING.medium;
+    const height = HEADER_HEIGHT + grid.height + legend.height + 4 * SPACING.medium;
+    const left = Math.round(center.x - width / 2);
+    const top = Math.round(center.y - height / 2);
+    const gridTop = top + HEADER_HEIGHT + 2 * SPACING.medium;
+    panel.setPosition(left, top).setSize(width, height);
+    header.place({
+      left: left + SPACING.medium,
+      right: left + width - SPACING.medium,
+      y: top + SPACING.small,
+    });
+    legend.container.setPosition(center.x, gridTop + grid.height + SPACING.medium);
+    origin = {
+      x: Math.round(center.x - grid.width / 2) - bounds.x * (ROOM.width + ROOM.gap),
+      y: gridTop - bounds.y * (ROOM.height + ROOM.gap),
+    };
   }
 
   function drawRoom(cell) {
-    const corner = cornerOf(cell);
-    rooms
-      .fillStyle(FILLS.map.rooms[cell.state])
-      .fillRect(corner.x, corner.y, ROOM.width, ROOM.height)
-      .lineStyle(BORDER_WIDTH, FILLS.minimap.states[cell.state])
-      .strokeRect(corner.x, corner.y, ROOM.width, ROOM.height);
-    drawMarkers(cell, corner);
-    if (!isHere(cell)) return;
-    outline.setPosition(corner.x, corner.y);
+    const box = boxOf(cell);
+    drawMapRoom(rooms, cell.state, box);
+    const reserved = cell === currentCell(view.cells) ? PORTRAIT.size : 0;
+    drawMapIcons(rooms, mapIconsOf(cell), {
+      ...box,
+      x: box.x + reserved,
+      width: box.width - reserved,
+      pixel: ICON_PIXEL,
+    });
+  }
+
+  function placeLeader() {
+    const box = boxOf(currentCell(view.cells));
     const inset = Math.floor((ROOM.height - PORTRAIT.size) / 2);
-    portrait.setPosition(corner.x + inset, corner.y + inset);
+    outline.setPosition(box.x, box.y);
+    portrait.setPosition(box.x + inset, box.y + inset);
   }
 
   function redraw() {
     if (!view || !container.visible) return;
+    header.show([
+      fillTemplate(text.title, view),
+      fillTemplate(text.progress, view.progress),
+      text.closeHint,
+    ]);
+    layOut();
     rooms.clear();
-    view.links.forEach(drawLink);
+    view.links.forEach(({ from, to }) =>
+      drawMapLink(rooms, { start: middleOf(from), end: middleOf(to), thickness: LINK_WIDTH }),
+    );
     view.cells.forEach(drawRoom);
-    title.setText(fillTemplate(text.title, view.progress));
+    placeLeader();
   }
 
   function pulseOutline() {

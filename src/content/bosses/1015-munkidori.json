@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Antes era un mono normal. Ahora soy listo y malo."
+    ],
+    "hurt": [
+      "Eso lo tenía calculado. Casi.",
+      "Mi veneno mental te ha hecho fallar. ¿No?"
+    ],
+    "hit": [
+      "¿Te duele la cabeza? De nada."
+    ],
+    "rage": [
+      "¡Plan B! ¡El plan B es pegar más!"
+    ],
+    "weak": [
+      "Mis cálculos dicen: huye."
+    ],
+    "defeat": [
+      "Pecharunt no me paga para esto."
+    ],
+    "triumph": [
+      "Coeficiente intelectual: el doble que tu equipo."
+    ]
+  }
 }

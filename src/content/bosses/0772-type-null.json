@@ -2,5 +2,29 @@
   "pokemonId": 772,
   "floors": [
     8
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Con este casco no veo nada. ¿Dónde estás?"
+    ],
+    "hurt": [
+      "¡Clonc! El casco pesa más que tú.",
+      "Me hicieron de trozos. Ese era el bueno."
+    ],
+    "hit": [
+      "¿Te he dado? No veo bien."
+    ],
+    "rage": [
+      "¡Algún día me quitaré esto!"
+    ],
+    "weak": [
+      "Me pica la nariz y no llego."
+    ],
+    "defeat": [
+      "No veo el final. Ni nada más."
+    ],
+    "triumph": [
+      "¿Hemos ganado? ¿Hola?"
+    ]
+  }
 }

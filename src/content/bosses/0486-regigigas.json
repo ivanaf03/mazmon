@@ -2,5 +2,29 @@
   "pokemonId": 486,
   "floors": [
     8
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "He arrastrado continentes. Dame un momento y empiezo."
+    ],
+    "hurt": [
+      "¿Eh? Ah, que ya estábamos peleando.",
+      "Eso lo notaré en unos cinco turnos."
+    ],
+    "hit": [
+      "Movía continentes. Tú pesas menos."
+    ],
+    "rage": [
+      "¡Por fin he calentado!"
+    ],
+    "weak": [
+      "Llamad a los niños. A los tres."
+    ],
+    "defeat": [
+      "Me tumbo un rato. Unos milenios."
+    ],
+    "triumph": [
+      "Un continente más, a su sitio."
+    ]
+  }
 }

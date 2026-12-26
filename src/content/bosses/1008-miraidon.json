@@ -2,5 +2,29 @@
   "pokemonId": 1008,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Vengo del futuro. Sigue habiendo bocadillos."
+    ],
+    "hurt": [
+      "Daño leve. Autonomía: noventa por ciento.",
+      "Esa era la pintura metalizada."
+    ],
+    "hit": [
+      "Actualización de dolor instalada."
+    ],
+    "rage": [
+      "Modo máximo. Paseos no disponibles."
+    ],
+    "weak": [
+      "Buscando enchufe. O bocadillo."
+    ],
+    "defeat": [
+      "Entrando en reposo. Bip."
+    ],
+    "triumph": [
+      "Ha llegado a su destino: la derrota."
+    ]
+  }
 }

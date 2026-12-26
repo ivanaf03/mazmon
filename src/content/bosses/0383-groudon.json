@@ -2,5 +2,29 @@
   "pokemonId": 383,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Yo hice los continentes. Límpiate los pies."
+    ],
+    "hurt": [
+      "He dormido siglos en magma. Esto no me despierta.",
+      "¿Te manda Kyogre? Tiene sus aletas por todo."
+    ],
+    "hit": [
+      "Tierra firme. Muy firme."
+    ],
+    "rage": [
+      "¡Sol y sequía, sin crema solar!"
+    ],
+    "weak": [
+      "Necesito una siesta. De mil años."
+    ],
+    "defeat": [
+      "Me vuelvo al magma. No me llames."
+    ],
+    "triumph": [
+      "Ahora formas parte del paisaje."
+    ]
+  }
 }

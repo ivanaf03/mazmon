@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Despierto siete días cada mil años. Y me tocas tú."
+    ],
+    "hurt": [
+      "Pide un deseo. Menos ese.",
+      "¡Ay! Quedan seis días y ya quiero dormir."
+    ],
+    "hit": [
+      "Deseo concedido: un golpe."
+    ],
+    "rage": [
+      "¡Mil años de sueño y sigo de mal humor!"
+    ],
+    "weak": [
+      "Cinco minutitos más... o mil años."
+    ],
+    "defeat": [
+      "Buenas noches. Despertador en mil años."
+    ],
+    "triumph": [
+      "Yo pedí ganar. Funciona."
+    ]
+  }
 }

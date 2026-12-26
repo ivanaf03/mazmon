@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¡Kokooo! ¿Qué hacías yo aquí? ¡Ah, sí, pelear!"
+    ],
+    "hurt": [
+      "¡Me aburría! ¡Gracias por venir!",
+      "Protejo la isla. Cuando me acuerdo."
+    ],
+    "hit": [
+      "¡Chispa hawaiana! Digo, de Melemele."
+    ],
+    "rage": [
+      "¡Esto se pone divertido! ¡Más, más!"
+    ],
+    "weak": [
+      "Uy. Se me olvidó defenderme."
+    ],
+    "defeat": [
+      "¡Buen combate! ¿Quién eras?"
+    ],
+    "triumph": [
+      "¡Koko! ¿Contra quién he ganado?"
+    ]
+  }
 }

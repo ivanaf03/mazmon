@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Mu. Qué pereza de pelea."
+    ],
+    "hurt": [
+      "Mira, ni me levanto.",
+      "Suena la campana. ¿Es la hora de comer?"
+    ],
+    "hit": [
+      "Te presento a mi árbol."
+    ],
+    "rage": [
+      "Vaaale. Me levanto."
+    ],
+    "weak": [
+      "No me da la vida."
+    ],
+    "defeat": [
+      "Mejor. Me voy a dormir."
+    ],
+    "triumph": [
+      "Ya está. Siesta."
+    ]
+  }
 }

@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Entrené en una torre. Con muchas escaleras."
+    ],
+    "hurt": [
+      "Eso lo vimos el primer día.",
+      "El maestro pega más fuerte. Y es un abuelo."
+    ],
+    "hit": [
+      "Un solo golpe. ¿Ves?"
+    ],
+    "rage": [
+      "¡Ahora con la otra mano!"
+    ],
+    "weak": [
+      "Respira, Urshifu. Respira."
+    ],
+    "defeat": [
+      "Vuelvo a la torre. Otra vez las escaleras."
+    ],
+    "triumph": [
+      "Bien. Ahora, a barrer el dojo."
+    ]
+  }
 }

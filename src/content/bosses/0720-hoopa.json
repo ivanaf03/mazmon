@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¿Eso es un tesoro? ¡Pues ya es mío!"
+    ],
+    "hurt": [
+      "¡Ja! ¡Has pegado al aro!",
+      "Te cambio ese golpe por una montaña robada."
+    ],
+    "hit": [
+      "¡Alehop! ¡Salía por detrás!"
+    ],
+    "rage": [
+      "¡Más anillos! ¡Más manos! ¡Más de todo!"
+    ],
+    "weak": [
+      "¡Haré desaparecer algo! ¡A mí!"
+    ],
+    "defeat": [
+      "Vale, devuelvo el castillo."
+    ],
+    "triumph": [
+      "¡Y ahora desaparece tu equipo! ¡Tachán!"
+    ]
+  }
 }

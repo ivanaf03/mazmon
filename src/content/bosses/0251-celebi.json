@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Vengo del futuro. Allí pierdes."
+    ],
+    "hurt": [
+      "Ese golpe ya lo había visto ayer. O mañana.",
+      "¡Ay! Rebobino y lo esquivo."
+    ],
+    "hit": [
+      "Y eso que lo viste venir en otra época."
+    ],
+    "rage": [
+      "¡Ahora, en otra línea temporal!"
+    ],
+    "weak": [
+      "Este futuro no me gusta. ¿Cambiamos?"
+    ],
+    "defeat": [
+      "Volveré ayer a por la revancha."
+    ],
+    "triumph": [
+      "Tal como lo recordaba. Mañana."
+    ]
+  }
 }

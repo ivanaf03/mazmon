@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Vuelo más rápido que un avión. Y sin turbulencias."
+    ],
+    "hurt": [
+      "Eso lo ha visto mi hermana. En directo.",
+      "Compartimos visión. Ella se está riendo."
+    ],
+    "hit": [
+      "Pasajeros, abróchense los cinturones."
+    ],
+    "rage": [
+      "Subiendo a velocidad de crucero."
+    ],
+    "weak": [
+      "Que nadie se lo cuente a Latias."
+    ],
+    "defeat": [
+      "Aterrizaje de emergencia."
+    ],
+    "triumph": [
+      "Gracias por volar con nosotros."
+    ]
+  }
 }

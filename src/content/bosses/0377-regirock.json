@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "PUNTO. PUNTO. RAYA. (Traducción: hola.)"
+    ],
+    "hurt": [
+      "Si me rompes, me pongo otra piedra.",
+      "Cuidado, era una roca de familia."
+    ],
+    "hit": [
+      "Piedra gana a todo. Olvida el papel."
+    ],
+    "rage": [
+      "AHORA SOY UNA AVALANCHA."
+    ],
+    "weak": [
+      "¿Alguien tiene cemento?"
+    ],
+    "defeat": [
+      "Vuelvo a ser gravilla. Muy digna."
+    ],
+    "triumph": [
+      "Has tropezado con esta piedra. Dos veces."
+    ]
+  }
 }

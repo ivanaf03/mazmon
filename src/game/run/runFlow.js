@@ -27,17 +27,20 @@ import {
   takeStone,
   useRest,
 } from '../../core/run/runState.js';
+import { doorPreviews } from '../../core/run/minimap.js';
 import { rollRevive } from '../../core/run/revives.js';
 import { rollStone } from '../../core/run/stones.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { RUN_RESULTS } from '../../core/stats/playerStats.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
+import { showDoorSigns } from '../rooms/doorSigns.js';
 import { placeExit } from '../rooms/exitMarker.js';
 import { markFinaleDoors } from '../rooms/finaleDoors.js';
 import { feetOf } from '../rooms/navigator.js';
 import { lockAndFadeOut } from '../rooms/transition.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
+import { createExitGate } from './exitGate.js';
 import { HUD_SCENE, createHudReport } from './hudReport.js';
 import { isPeaceful } from './roomVisit.js';
 import { recordRunEnd } from './runRecord.js';
@@ -65,10 +68,6 @@ export function closeRun(scene, target, data) {
   scene.scene.start(target, data);
 }
 
-function isSameTile(first, second) {
-  return Boolean(first && second) && first.x === second.x && first.y === second.y;
-}
-
 export function createRunFlow(scene, context) {
   const { session, visit, room, planner, layout, balance, text, saves, audio } = context;
   const { pokedex } = context;
@@ -88,10 +87,28 @@ export function createRunFlow(scene, context) {
   if (brokenKeys.length > 0)
     room.change(room.model.rules.breakableLayer, removalFromKeys(room.model, brokenKeys));
   const exit = roomClass === ROOM_CLASSES.boss ? placeExit(scene, room, layout) : null;
+  const gate = exit && createExitGate(exit, { text: text.run.exit, pending: leftBehind });
   markFinaleDoors(scene, { room, layout, sides: finaleSides(plan, run, visit.planned) });
   if (!scene.scene.isActive(HUD_SCENE)) scene.scene.launch(HUD_SCENE);
   if (roomClass === ROOM_CLASSES.rest) rest();
   if (isPeaceful(visit) && !isCleared(run, cell)) settlePeacefulRoom();
+
+  function pendingAlly() {
+    const { ally } = visit.planned;
+    return ally === null || isAllyDecided(run, cell) ? null : ally;
+  }
+
+  function leftBehind() {
+    return {
+      ally: pendingAlly() !== null,
+      item: stoneAt(run, cell) !== null || hasReviveAt(run, cell),
+    };
+  }
+
+  function openWays() {
+    exit?.show();
+    showDoorSigns(scene, { room, layout, previews: doorPreviews(plan, run) });
+  }
 
   function settlePeacefulRoom() {
     run = clearRoom(run, cell);
@@ -151,7 +168,7 @@ export function createRunFlow(scene, context) {
   }
 
   function enter(squad) {
-    if (isCleared(run, cell)) exit?.show();
+    if (isCleared(run, cell)) openWays();
     saveRun();
     report.reportRoom(run);
     report.reportSquad(run, squad);
@@ -209,7 +226,7 @@ export function createRunFlow(scene, context) {
     report.reportSquad(run, squad);
     if (!isCleared(run, cell)) return;
     const tile = scene.terrain.tileAt(feetOf(squad.fighter.actor));
-    if (exit && isSameTile(tile, exit.tile)) return descend();
+    if (gate?.letsThrough(tile)) return descend();
     const side = doorSideAt(layout.doors, visit.sides, tile);
     if (side) leave(side);
   }
@@ -221,8 +238,10 @@ export function createRunFlow(scene, context) {
     update,
     isCleared: () => isCleared(run, cell),
     isAllyRoom: () => roomClass === ROOM_CLASSES.ally,
-    pendingAlly: () =>
-      visit.planned.ally === null || isAllyDecided(run, cell) ? null : visit.planned.ally,
+    pendingAlly,
+    confirmExit() {
+      if (gate?.isWaiting()) descend();
+    },
     decideAlly: (recruited) => {
       run = decideAlly(run, cell);
       if (recruited) run = countRecruit(run, visit.planned.ally);
@@ -267,7 +286,7 @@ export function createRunFlow(scene, context) {
       rollRoomStone();
       rollRoomRevive();
       saveRun();
-      exit?.show();
+      openWays();
       report.reportRoom(run);
     },
     onDefeat: () => finish(RUN_OUTCOMES.defeat),

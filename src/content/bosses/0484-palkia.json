@@ -2,5 +2,29 @@
   "pokemonId": 484,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Estás en mi espacio personal."
+    ],
+    "hurt": [
+      "¿Podrías pegarme desde otra dimensión?",
+      "El espacio es infinito, y te pones justo aquí."
+    ],
+    "hit": [
+      "Distancia: cero. Dolor: bastante."
+    ],
+    "rage": [
+      "Voy a doblarte el espacio. Y la espalda."
+    ],
+    "weak": [
+      "Necesito mi espacio."
+    ],
+    "defeat": [
+      "Me mudo a una dimensión paralela."
+    ],
+    "triumph": [
+      "Hay sitio de sobra. En el suelo."
+    ]
+  }
 }

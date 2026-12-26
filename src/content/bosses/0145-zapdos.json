@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Vivo en las nubes. Literalmente."
+    ],
+    "hurt": [
+      "Los rayos me curan. Tú solo me despeinas.",
+      "Eso ha sido estática, ¿verdad?"
+    ],
+    "hit": [
+      "¡Zas! Y sin pagar la luz."
+    ],
+    "rage": [
+      "¡Alta tensión! No tocar. Sobre todo tú."
+    ],
+    "weak": [
+      "Batería baja. Busco tormenta."
+    ],
+    "defeat": [
+      "Se ha ido la luz... la mía."
+    ],
+    "triumph": [
+      "Tormenta uno, turistas cero."
+    ]
+  }
 }

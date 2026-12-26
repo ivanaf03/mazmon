@@ -17,7 +17,9 @@ export const FONT_SIZES = {
 
 export const SIDE_PANEL_WIDTH = 72;
 
-export const HUD_BADGE = { inset: 4, minimumWidth: 60, coveredAlpha: 0.25 };
+export const HUD_MINIMAP = { inset: 4, coveredAlpha: 0.25 };
+
+export const FLOOR_STRIP = { blinkAlpha: 0.2, blinkRepeat: 3 };
 
 export const HUD_STRIP = { height: 12, textY: 4 };
 
@@ -50,7 +52,7 @@ export const DURATIONS = {
   loadingGrace: MEDIUM,
   barFill: SLOW,
   cardOpen: MEDIUM,
-  badgeFade: MEDIUM,
+  minimapFade: MEDIUM,
 };
 
 export const AMBIENT_LOOPS = {
@@ -144,7 +146,9 @@ export const FILLS = {
   bossIntro: { band: 0x0b0908, accent: 0xd85a45 },
   health: { good: 0x8cc66a, warning: 0xf09a3c, danger: 0xd85a45, trail: 0xfff1d6 },
   minimap: {
-    states: { current: 0xffe3b0, combat: 0xff8a75, cleared: 0xa8957d, unexplored: 0x4a3d33 },
+    states: { current: 0xffe3b0, combat: 0xff8a75, cleared: 0xa8957d, unexplored: 0x7d6a5a },
+    rooms: { current: 0x5a4526, combat: 0x5a2a20, cleared: 0x3a2c20, unexplored: 0x17120f },
+    link: 0xa8957d,
     markers: {
       boss: 0xd85a45,
       guardian: 0xffa23a,
@@ -153,12 +157,6 @@ export const FILLS = {
       item: 0x4fd6c8,
       ally: 0xff8ad0,
     },
-  },
-  map: {
-    veil: { color: 0x050403, alpha: 0.45 },
-    roomAlpha: 0.85,
-    link: 0xa8957d,
-    rooms: { current: 0x5a4526, combat: 0x5a2a20, cleared: 0x3a2c20, unexplored: 0x17120f },
   },
   matchups: {
     effective: 0x5fb34a,

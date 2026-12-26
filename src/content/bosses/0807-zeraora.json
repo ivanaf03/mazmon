@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "No genero electricidad. La cojo prestada."
+    ],
+    "hurt": [
+      "¿Me cargas tú? Gracias.",
+      "¡Las almohadillas no!"
+    ],
+    "hit": [
+      "¡Miau! De alto voltaje."
+    ],
+    "rage": [
+      "¡Batería al máximo! ¡No pestañees!"
+    ],
+    "weak": [
+      "¿Un enchufe? ¿Por favor?"
+    ],
+    "defeat": [
+      "Desenchufado. Ronroneo en espera."
+    ],
+    "triumph": [
+      "Más rápido que tu reacción."
+    ]
+  }
 }

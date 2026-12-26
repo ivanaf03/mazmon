@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Quien va conmigo siempre gana. Y voy conmigo."
+    ],
+    "hurt": [
+      "¡V de vaya golpe!",
+      "¡Eso no cuenta! ¡Estaba posando!"
+    ],
+    "hit": [
+      "¡V de victoria! ¿La ves? ¡En mi cabeza!"
+    ],
+    "rage": [
+      "¡Energía infinita, rival finito!"
+    ],
+    "weak": [
+      "¿V de... venga ya?"
+    ],
+    "defeat": [
+      "¿V de vencido? Eso no estaba previsto."
+    ],
+    "triumph": [
+      "¡Otra victoria! ¡Y con foto!"
+    ]
+  }
 }

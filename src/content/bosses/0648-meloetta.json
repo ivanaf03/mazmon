@@ -2,5 +2,30 @@
   "pokemonId": 648,
   "floors": [
     8
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Antes de empezar: NO soy de tipo Planta."
+    ],
+    "hurt": [
+      "El pelo es verde, pero no se riega. ¿Vale, Folagor?",
+      "¿Buscabas un golpe eficaz? Eso, con las de Planta.",
+      "¡Has desafinado!"
+    ],
+    "hit": [
+      "¿Tú ves alguna hoja? ¡Pues eso!"
+    ],
+    "rage": [
+      "¡Cambio de ritmo! ¡Y sigo sin ser de Planta!"
+    ],
+    "weak": [
+      "No me eches agua, que no soy una maceta."
+    ],
+    "defeat": [
+      "Apunta, Folagor: Normal y Psíquico."
+    ],
+    "triumph": [
+      "Y eso que no soy de Planta. ¡Imagínate!"
+    ]
+  }
 }

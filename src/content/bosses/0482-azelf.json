@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Querer es poder. Yo quiero ganar."
+    ],
+    "hurt": [
+      "¡Venga, con más ganas!",
+      "¿Eso es toda tu voluntad?"
+    ],
+    "hit": [
+      "Eso ha sido pura fuerza de voluntad."
+    ],
+    "rage": [
+      "¡Me he motivado yo solo!"
+    ],
+    "weak": [
+      "Puedo con esto. Puedo con esto. ¿Puedo?"
+    ],
+    "defeat": [
+      "Me faltaron ganas. Vuelvo al lago."
+    ],
+    "triumph": [
+      "Motivación: sobresaliente."
+    ]
+  }
 }

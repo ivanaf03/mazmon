@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { stoneKeyFor } from '../assets/stones.js';
 import { fitText } from './fitText.js';
 import { fillTemplate } from './format.js';
+import { usesLargerText } from './largerText.js';
 import { createMemberCard } from './memberCard.js';
 import { createSlotGlow } from './slotGlow.js';
 import { createSlotHealth } from './slotHealth.js';
@@ -12,6 +13,7 @@ const SLOT = { width: 68, height: 56, gap: 1 };
 const PORTRAIT = { size: 24, scale: 0.6, inset: 2, top: 2 };
 const INFO_X = 28;
 const ROWS = { key: 12, name: 24, health: 34, bar: 49, experience: 53, stripes: 4 };
+const LARGER_ROWS = { ...ROWS, key: 10, name: 21, health: 31 };
 const EXPERIENCE = { width: 64, height: 2 };
 const STONE = { x: 21, y: 8, scale: 0.5 };
 const LEVEL_BLINK = { alpha: 0.2, repeat: 3 };
@@ -31,11 +33,12 @@ function createStripe(scene, left, y) {
 }
 
 function createSlot(scene, { x, y, healthTemplate }) {
+  const rows = usesLargerText(scene) ? LARGER_ROWS : ROWS;
   const left = x + PORTRAIT.inset;
   const infoX = x + INFO_X;
   const portraitY = y + PORTRAIT.top;
   const stripes = Array.from({ length: MAX_TYPES }, (unused, index) =>
-    createStripe(scene, infoX, y + ROWS.stripes + index * (STRIPE.height + 1)),
+    createStripe(scene, infoX, y + rows.stripes + index * (STRIPE.height + 1)),
   );
   const frame = scene.add
     .rectangle(x, y, SLOT.width, SLOT.height, FILLS.panel, FRAME.alpha)
@@ -52,20 +55,20 @@ function createSlot(scene, { x, y, healthTemplate }) {
       .setOrigin(0),
     health: createSlotHealth(scene, {
       x: left,
-      textY: y + ROWS.health,
-      barY: y + ROWS.bar,
+      textY: y + rows.health,
+      barY: y + rows.bar,
       template: healthTemplate,
     }),
     experience: scene.add
-      .rectangle(left, y + ROWS.experience, EXPERIENCE.width, EXPERIENCE.height, FILLS.lantern.core)
+      .rectangle(left, y + rows.experience, EXPERIENCE.width, EXPERIENCE.height, FILLS.lantern.core)
       .setOrigin(0),
-    name: scene.add.text(left, y + ROWS.name, '', TEXT_STYLES.body),
-    level: scene.add.text(infoX, y + ROWS.key, '', TEXT_STYLES.chip),
+    name: scene.add.text(left, y + rows.name, '', TEXT_STYLES.body),
+    level: scene.add.text(infoX, y + rows.key, '', TEXT_STYLES.chip),
     stone: scene.add
       .image(x + STONE.x, y + STONE.y, EMPTY_TEXTURE)
       .setOrigin(0.5)
       .setScale(STONE.scale),
-    key: scene.add.text(left, y + ROWS.key, '', TEXT_STYLES.chip),
+    key: scene.add.text(left, y + rows.key, '', TEXT_STYLES.chip),
   };
   return { parts, stripes, glow, pokemonId: null, shownLevel: null };
 }

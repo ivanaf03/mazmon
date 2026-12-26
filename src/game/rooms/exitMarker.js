@@ -1,9 +1,10 @@
 import { spawnsNamed } from '../../core/rooms/spawns.js';
 import { centerOf } from '../../core/rooms/tiles.js';
-import { AMBIENT_LOOPS, DURATIONS, FILLS } from '../ui/theme.js';
+import { AMBIENT_LOOPS, DEPTHS, DURATIONS, FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { ROOM_DEPTHS } from './obstacleArt.js';
 
 const HOLE = { heightRatio: 0.7, rimWidth: 2, glowScale: 1.8, glowAlpha: 0.35, pulseScale: 1.3 };
+const PROMPT_GAP = 8;
 const HOLE_DEPTH = ROOM_DEPTHS.walls + 1;
 const OPEN_EASE = 'Back.easeOut';
 const PULSE_EASE = 'Sine.easeInOut';
@@ -48,9 +49,18 @@ export function placeExit(scene, room, layout) {
   const tile = { x: spawn.tileX, y: spawn.tileY };
   const center = room.toWorld(centerOf(room.model, tile));
   const parts = holeParts(scene, center, room.model.tileSize);
+  const prompt = scene.add
+    .text(center.x, center.y + PROMPT_GAP, '', { ...TEXT_STYLES.plate, align: 'center' })
+    .setOrigin(0.5, 0)
+    .setDepth(DEPTHS.interface)
+    .setVisible(false);
   let shown = false;
   return {
     tile,
+    setPrompt(message) {
+      prompt.setVisible(message !== null);
+      if (message !== null) prompt.setText(message);
+    },
     show() {
       if (shown) return;
       shown = true;

@@ -2,5 +2,29 @@
   "pokemonId": 717,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Vengo a quitarte la vida. La energía, digo."
+    ],
+    "hurt": [
+      "Gracias, tenía hambre.",
+      "Eso me lo como con patatas."
+    ],
+    "hit": [
+      "Ñam."
+    ],
+    "rage": [
+      "¡Se acabó la dieta!"
+    ],
+    "weak": [
+      "Me cierro en mi capullo y no salgo."
+    ],
+    "defeat": [
+      "Mil años de siesta. Con pesadillas."
+    ],
+    "triumph": [
+      "Estabas riquísimo."
+    ]
+  }
 }

@@ -2,5 +2,29 @@
   "pokemonId": 644,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Lucho por un ideal. Idealmente, sin ti."
+    ],
+    "hurt": [
+      "En un mundo ideal, eso habría fallado.",
+      "Mis ideales no se abollan. Mi cola, sí."
+    ],
+    "hit": [
+      "Ideal. Sencillamente ideal."
+    ],
+    "rage": [
+      "¡La cola a máxima potencia!"
+    ],
+    "weak": [
+      "Esto no era lo que idealizaba."
+    ],
+    "defeat": [
+      "Reshiram, ni una palabra."
+    ],
+    "triumph": [
+      "Todo ha salido ideal."
+    ]
+  }
 }

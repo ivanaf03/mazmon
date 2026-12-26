@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Galopo de noche. Nunca duermo bien."
+    ],
+    "hurt": [
+      "Lo has atravesado casi todo. Casi.",
+      "¿Oyes cascos? Tarde."
+    ],
+    "hit": [
+      "¡Buu! Digo, ¡hiii!"
+    ],
+    "rage": [
+      "¡Galope de medianoche!"
+    ],
+    "weak": [
+      "Se me transparenta el alma."
+    ],
+    "defeat": [
+      "Me desvanezco. Dadle avena a mi sombra."
+    ],
+    "triumph": [
+      "Una vida más para el establo."
+    ]
+  }
 }

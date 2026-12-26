@@ -21,7 +21,7 @@ export function createRecruiting(scene, context) {
     entrance: { ...balance.recruit.entrance[pokemon.rarity], color: RARITY_COLORS[pokemon.rarity] },
     feet: balance.actor.feet,
     interactDistance: balance.recruit.interactDistance,
-    promptText: text.run.allyPrompt,
+    promptText: fillTemplate(text.run.allyPrompt, { name: pokemon.name }),
     effects: context.effects,
   });
   if (flow.isCleared()) encounter.appear(false);

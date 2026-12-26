@@ -2,5 +2,29 @@
   "pokemonId": 889,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Traigo escudo. Pasa, pega, no te cortes."
+    ],
+    "hurt": [
+      "Bloqueado. Bueno, casi.",
+      "¿Ves el escudo? Ahí, hay que pegar ahí."
+    ],
+    "hit": [
+      "El escudo también sirve para esto."
+    ],
+    "rage": [
+      "La mejor defensa: aplastarte."
+    ],
+    "weak": [
+      "Se me ha abollado el escudo. Y el orgullo."
+    ],
+    "defeat": [
+      "Avisad a la de la espada."
+    ],
+    "triumph": [
+      "Defensa perfecta. Marcador a cero."
+    ]
+  }
 }

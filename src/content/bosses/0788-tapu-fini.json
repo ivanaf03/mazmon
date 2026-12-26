@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¿Entre la niebla y aún me encuentras?"
+    ],
+    "hurt": [
+      "Purifico agua. Contigo no doy abasto.",
+      "Era mi concha buena."
+    ],
+    "hit": [
+      "Una prueba más. Suspendida."
+    ],
+    "rage": [
+      "Se levanta la niebla. Y yo."
+    ],
+    "weak": [
+      "Me quedo sin agua mineral."
+    ],
+    "defeat": [
+      "Has superado la prueba. A regañadientes."
+    ],
+    "triumph": [
+      "Nadie pasa la prueba. Es el truco."
+    ]
+  }
 }

@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¿Jugamos? Tú corres y yo gano."
+    ],
+    "hurt": [
+      "¡Je! Llevo tu ADN, eso cuenta como familia.",
+      "Me sé todos los movimientos. Ese era feo."
+    ],
+    "hit": [
+      "¡Pillado! Ahora la llevas tú."
+    ],
+    "rage": [
+      "¡Segunda ronda! ¡Segunda ronda!"
+    ],
+    "weak": [
+      "Vale, vale, me hago invisible un rato."
+    ],
+    "defeat": [
+      "¡Otra, otra! ¿Mañana a la misma hora?"
+    ],
+    "triumph": [
+      "¡He ganado! ¿Quieres ver mi camión?"
+    ]
+  }
 }

@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "¡Todos para uno! ¿Dónde están los demás?"
+    ],
+    "hurt": [
+      "¡Mis maestros no enseñaron eso!",
+      "¡Al pelo no, que es para la capa!"
+    ],
+    "hit": [
+      "¡Touché!"
+    ],
+    "rage": [
+      "¡Es la hora de la espada secreta! Uy, ya no."
+    ],
+    "weak": [
+      "No se lo digáis a Terrakion."
+    ],
+    "defeat": [
+      "Más entrenamiento. Entendido."
+    ],
+    "triumph": [
+      "¡Maestros! ¿Lo habéis visto?"
+    ]
+  }
 }

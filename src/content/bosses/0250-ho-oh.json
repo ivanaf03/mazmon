@@ -2,5 +2,29 @@
   "pokemonId": 250,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Quien me ve es feliz para siempre. No hay devoluciones."
+    ],
+    "hurt": [
+      "Ojo, que esa pluma vale una fortuna.",
+      "¿Así saludas a un arcoíris?"
+    ],
+    "hit": [
+      "Tranquilo, luego te resucito. Quizá."
+    ],
+    "rage": [
+      "¡Los siete colores, y todos queman!"
+    ],
+    "weak": [
+      "Un poco de ceniza sagrada, por favor."
+    ],
+    "defeat": [
+      "Renaceré. Es más bien una costumbre."
+    ],
+    "triumph": [
+      "Dicha eterna... para mí."
+    ]
+  }
 }

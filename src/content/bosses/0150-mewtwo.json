@@ -2,5 +2,29 @@
   "pokemonId": 150,
   "floors": [
     10
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Me crearon para ser el más fuerte. Sin presión."
+    ],
+    "hurt": [
+      "He destruido laboratorios por menos que eso.",
+      "¿Quién soy? ¿Dónde estoy? ¿Por qué me pegas?"
+    ],
+    "hit": [
+      "Eso lo he hecho sin pestañear. Ni moverme."
+    ],
+    "rage": [
+      "Se acabó la existencia pacífica."
+    ],
+    "weak": [
+      "Mi clon habría esquivado esa."
+    ],
+    "defeat": [
+      "Volveré a preguntarme por qué existo. Con hielo."
+    ],
+    "triumph": [
+      "Copia superior a original. Otra vez."
+    ]
+  }
 }

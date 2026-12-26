@@ -18,6 +18,8 @@ export const MAP_MARKERS = Object.freeze({
   ally: 'ally',
 });
 
+const HERE = [MAP_STATES.current, MAP_STATES.combat];
+
 function stateOf(run, cell) {
   const cleared = isCleared(run, cell);
   if (cell === run.currentRoom) return cleared ? MAP_STATES.current : MAP_STATES.combat;
@@ -49,16 +51,32 @@ function revealedCells(plan, run) {
   return [...new Set([...run.visited, ...run.visited.flatMap((cell) => neighborsOf(plan, cell))])];
 }
 
+export function currentCell(cells) {
+  return cells.find(({ state }) => HERE.includes(state));
+}
+
+export function revealedBounds(cells) {
+  const columns = cells.map(({ x }) => x);
+  const rows = cells.map(({ y }) => y);
+  const x = Math.min(...columns);
+  const y = Math.min(...rows);
+  return { x, y, columns: Math.max(...columns) - x + 1, rows: Math.max(...rows) - y + 1 };
+}
+
+function cellView(plan, run, cell) {
+  const room = roomOf(plan, cell);
+  return { x: room.x, y: room.y, state: stateOf(run, cell), markers: markersOf(run, room) };
+}
+
 export function minimapCells(plan, run) {
-  return revealedCells(plan, run).map((cell) => {
-    const room = roomOf(plan, cell);
-    return {
-      x: room.x,
-      y: room.y,
-      state: stateOf(run, cell),
-      markers: markersOf(run, room),
-    };
-  });
+  return revealedCells(plan, run).map((cell) => cellView(plan, run, cell));
+}
+
+export function doorPreviews(plan, run) {
+  return Object.entries(roomOf(plan, run.currentRoom).doors).map(([side, cell]) => ({
+    side,
+    cell: cellView(plan, run, cell),
+  }));
 }
 
 export function minimapLinks(plan, run) {

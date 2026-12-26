@@ -10,5 +10,29 @@
     7,
     8,
     9
-  ]
+  ],
+  "lines": {
+    "intro": [
+      "Cuando ladro, un volcán erupciona. Hoy tengo tos."
+    ],
+    "hurt": [
+      "¿Eso era un golpe? Dile que ladre más alto.",
+      "Ojo con la melena, que es humo de diseño."
+    ],
+    "hit": [
+      "Perdona, se me ha escapado un volcán."
+    ],
+    "rage": [
+      "¡GUAU! Oh, no. Otro volcán."
+    ],
+    "weak": [
+      "Me queda poca mecha."
+    ],
+    "defeat": [
+      "Vuelvo a la torre. Esta vez, con extintor."
+    ],
+    "triumph": [
+      "Buen chico, Entei. Buen chico."
+    ]
+  }
 }
