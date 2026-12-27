@@ -1,0 +1,20 @@
+{
+  "pokemonId": 1024,
+  "floors": [
+    8
+  ],
+  "lines": {
+    "intro": [
+      "Llevo el mundo a cuestas. Hazme sitio."
+    ],
+    "rage": [
+      "¡Fuera el caparazón, dentro el brillo!"
+    ],
+    "defeat": [
+      "Me meto en casa. La llevo puesta."
+    ],
+    "triumph": [
+      "Lento, sí. Pero he llegado antes que tú."
+    ]
+  }
+}

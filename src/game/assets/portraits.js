@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { createFallbackDisc } from './fallbackDisc.js';
 import { pokemonNumber } from './pokemonSprites.js';
 
 const PORTRAIT_PREFIX = 'portrait-';
@@ -10,14 +11,6 @@ function portraitKeyFor(pokemonId) {
 
 function portraitUrlFor(pokemonId) {
   return `assets/pokemon/${pokemonNumber(pokemonId)}/portrait.png`;
-}
-
-function createFallback(scene, textureKey, color) {
-  const texture = scene.textures.createCanvas(textureKey, PORTRAIT_SIZE, PORTRAIT_SIZE);
-  const context = texture.getContext();
-  context.fillStyle = color;
-  context.fillRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
-  texture.refresh();
 }
 
 export function createPortraitLoader(scene, typeChart) {
@@ -33,15 +26,16 @@ export function createPortraitLoader(scene, typeChart) {
     if (waiting.has(key)) finish(key);
   }
 
-  function onFileError(file) {
-    if (!waiting.has(file.key)) return;
-    const { pokemon } = waiting.get(file.key);
-    createFallback(scene, file.key, typeChart[pokemon.types[0]].color);
-    finish(file.key);
+  function onLoaderComplete() {
+    for (const [textureKey, { pokemon }] of [...waiting]) {
+      const { color } = typeChart[pokemon.types[0]];
+      createFallbackDisc(scene, textureKey, { size: PORTRAIT_SIZE, color });
+      finish(textureKey);
+    }
   }
 
   scene.load.on(Phaser.Loader.Events.FILE_COMPLETE, onFileComplete);
-  scene.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onFileError);
+  scene.load.on(Phaser.Loader.Events.COMPLETE, onLoaderComplete);
 
   function request(pokemon, onReady) {
     const textureKey = portraitKeyFor(pokemon.id);
@@ -60,7 +54,7 @@ export function createPortraitLoader(scene, typeChart) {
 
   function stop() {
     scene.load.off(Phaser.Loader.Events.FILE_COMPLETE, onFileComplete);
-    scene.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onFileError);
+    scene.load.off(Phaser.Loader.Events.COMPLETE, onLoaderComplete);
     waiting.clear();
   }
 

@@ -1,0 +1,28 @@
+{
+  "pokemonId": 808,
+  "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "lines": {
+    "intro": [
+      "Hola. ¿Eso que llevas es de hierro? Tengo hambre."
+    ],
+    "rage": [
+      "¡Me he comido tres tuercas! ¡Tiembla!"
+    ],
+    "defeat": [
+      "Se me ha aflojado algo. Todo, creo."
+    ],
+    "triumph": [
+      "Ñam. Buena armadura."
+    ]
+  }
+}

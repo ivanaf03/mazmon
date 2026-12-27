@@ -1,8 +1,1 @@
-{
-  "id": 626,
-  "image": "assets/pokemon/0626/token.png",
-  "directions": 1,
-  "animations": {
-    "idle": { "x": 0, "y": 0, "frameWidth": 26, "frameHeight": 26, "durations": [1000] }
-  }
-}
+{"id":626,"image":"assets/pokemon/0626/drawn.png","directions":8,"animations":{"idle":{"x":896,"y":0,"frameWidth":32,"frameHeight":32,"durations":[500,133,200,133]},"walk":{"x":448,"y":0,"frameWidth":32,"frameHeight":40,"durations":[133,100,133,100]},"attack":{"x":0,"y":0,"frameWidth":56,"frameHeight":48,"durations":[67,67,33,33,67,50,50,50]},"shoot":{"x":576,"y":0,"frameWidth":40,"frameHeight":40,"durations":[83,83,50,100,67,50]},"charge":{"x":1024,"y":0,"frameWidth":32,"frameHeight":32,"durations":[33,33,33,33,33,33,33,33,33,33]},"hurt":{"x":816,"y":0,"frameWidth":40,"frameHeight":40,"durations":[33,133]}}}

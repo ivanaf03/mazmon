@@ -1,0 +1,28 @@
+{
+  "pokemonId": 790,
+  "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "lines": {
+    "intro": [
+      "..."
+    ],
+    "rage": [
+      "... (pero muy enfadado)"
+    ],
+    "defeat": [
+      "... (se le ha caído un poco de cosmos)"
+    ],
+    "triumph": [
+      "... (gané sin moverme)"
+    ]
+  }
+}

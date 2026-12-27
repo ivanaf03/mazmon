@@ -1,0 +1,28 @@
+{
+  "pokemonId": 1002,
+  "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "lines": {
+    "intro": [
+      "Mis colmillos son espadas. El dentista, encantado."
+    ],
+    "rage": [
+      "¡Alud a la vista! Lo he traído yo."
+    ],
+    "defeat": [
+      "Me derrito... de rabia, que conste."
+    ],
+    "triumph": [
+      "Te dejo en hielo hasta la próxima."
+    ]
+  }
+}

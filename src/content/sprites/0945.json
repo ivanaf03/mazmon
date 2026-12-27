@@ -1,8 +1,1 @@
-{
-  "id": 945,
-  "image": "assets/pokemon/0945/sheet.png",
-  "directions": 8,
-  "animations": {
-    "idle": { "x": 0, "y": 0, "frameWidth": 56, "frameHeight": 48, "durations": [133] }
-  }
-}
+{"id":945,"image":"assets/pokemon/0945/sheet.png","directions":8,"animations":{"idle":{"x":1056,"y":640,"frameWidth":56,"frameHeight":48,"durations":[133]},"walk":{"frameWidth":88,"frameHeight":80,"durations":[133,100,133,100],"x":0,"y":0},"attack":{"frameWidth":88,"frameHeight":80,"durations":[67,67,33,33,67,50,50,50],"x":352,"y":0},"shoot":{"frameWidth":88,"frameHeight":80,"durations":[83,83,50,100,67,50],"x":1056,"y":0},"charge":{"frameWidth":88,"frameHeight":80,"durations":[33,33,33,33,33,33,33,33,33,33],"x":0,"y":640},"hurt":{"frameWidth":88,"frameHeight":80,"durations":[33,133],"x":880,"y":640}}}

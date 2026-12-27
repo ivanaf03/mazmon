@@ -5,7 +5,6 @@ import { TYPE_IDS } from './schemas.js';
 const BOSSES_FOLDER = 'bosses/';
 const PATTERNS_FOLDER = 'bossPatterns/';
 const BOSS_RARITY = 'legendary';
-const MISSING_SPRITES = 'missing';
 
 function readValid(files, folder, schema, errors) {
   return filesIn(files, folder).flatMap(([location, data]) => {
@@ -37,7 +36,6 @@ function bossProblem(boss, { pokemonById, floors }) {
   const pokemon = pokemonById.get(boss.pokemonId);
   if (!pokemon) return `pokemonId: No Pokémon with id ${boss.pokemonId}`;
   if (pokemon.rarity !== BOSS_RARITY) return `pokemonId: ${pokemon.name} is not legendary`;
-  if (pokemon.spriteStatus === MISSING_SPRITES) return `pokemonId: ${pokemon.name} has no sprites`;
   const floorIds = floors.map((floor) => floor.id);
   const unknownFloor = boss.floors.find((floor) => !floorIds.includes(floor));
   return unknownFloor ? `floors: No floor ${unknownFloor}` : null;

@@ -9,25 +9,29 @@ import {
   replaceSpriteCredits,
 } from './sprites/credits.js';
 import { download, downloadText, downloadTo } from './sprites/download.js';
+import { drawSheets } from './sprites/drawn/drawSheets.js';
+import { modelFor } from './sprites/drawn/models/index.js';
 import { packSheets, readPng } from './sprites/packSheet.js';
 import { buildTokenSheet, tokenAnimations } from './sprites/portraitToken.js';
+import {
+  DRAWN_FILE,
+  MANIFEST_FOLDER,
+  SHEET_FILE,
+  TOKEN_FILE,
+  completeSavedSheet,
+  ensurePortrait,
+  padNumber,
+  pathsFor,
+  readJson,
+  writeManifest,
+} from './sprites/spriteFiles.js';
 
 const POKEMON_FILE = 'src/content/pokemon.json';
 const TYPES_FOLDER = 'src/content/types';
-const MANIFEST_FOLDER = 'src/content/sprites';
-const ASSET_FOLDER = 'public/assets/pokemon';
 const CREDITS_FILE = 'public/assets/CREDITS.md';
-const SHEET_FILE = 'sheet.png';
-const TOKEN_FILE = 'token.png';
-const PORTRAIT_FILE = 'portrait.png';
 const SHEET_DIRECTIONS = 8;
 const TOKEN_DIRECTIONS = 1;
 const MAX_TEXTURE_SIZE = 4096;
-const ALTERNATE_FORM_FOLDERS = { 668: '0668/0000/0000/0002' };
-
-function padNumber(id) {
-  return String(id).padStart(4, '0');
-}
 
 function expandArgument(argument) {
   const [first, last = first] = argument.split('-').map(Number);
@@ -38,29 +42,6 @@ function selectPokemon(pokemonList, args) {
   if (args.length === 0) return pokemonList;
   const wanted = new Set(args.flatMap(expandArgument));
   return pokemonList.filter((pokemon) => wanted.has(pokemon.id));
-}
-
-function readJson(path) {
-  return JSON.parse(readFileSync(path, 'utf8'));
-}
-
-function pathsFor(pokemon) {
-  const number = padNumber(pokemon.id);
-  const assetFolder = join(ASSET_FOLDER, number);
-  return {
-    number,
-    sourceFolder: pokemon.spriteFolder ?? ALTERNATE_FORM_FOLDERS[pokemon.id] ?? number,
-    assetFolder,
-    sheet: join(assetFolder, SHEET_FILE),
-    token: join(assetFolder, TOKEN_FILE),
-    manifest: join(MANIFEST_FOLDER, `${number}.json`),
-  };
-}
-
-function writeManifest(pokemon, paths, sprite) {
-  const image = `assets/pokemon/${paths.number}/${sprite.file}`;
-  const manifest = { id: pokemon.id, image, ...sprite.layout };
-  writeFileSync(paths.manifest, `${JSON.stringify(manifest)}\n`);
 }
 
 async function downloadSheets(sourceFolder, actions) {
@@ -99,17 +80,6 @@ function sheetAnimations(actions, offsets) {
   return Object.fromEntries(animations);
 }
 
-async function downloadPortrait({ sourceFolder, number, assetFolder }) {
-  for (const folder of new Set([sourceFolder, number])) {
-    if (!(await downloadTo(`portrait/${folder}/Normal.png`, join(assetFolder, PORTRAIT_FILE)))) {
-      continue;
-    }
-    await downloadTo(`portrait/${folder}/credits.txt`, join(assetFolder, 'portrait-credits.txt'));
-    return true;
-  }
-  return false;
-}
-
 async function readUsableActions(sourceFolder) {
   const xml = await downloadText(`sprite/${sourceFolder}/AnimData.xml`);
   if (!xml) return { reason: 'no AnimData.xml' };
@@ -131,25 +101,42 @@ async function saveSheet(pokemon, paths, { actions, images }) {
   mkdirSync(paths.assetFolder, { recursive: true });
   writeFileSync(paths.sheet, sheet.buffer);
   rmSync(paths.token, { force: true });
+  rmSync(paths.drawn, { force: true });
   await downloadTo(
     `sprite/${paths.sourceFolder}/credits.txt`,
     join(paths.assetFolder, 'credits.txt'),
   );
-  await downloadPortrait(paths);
+  await ensurePortrait(paths);
   const layout = {
     directions: SHEET_DIRECTIONS,
     animations: sheetAnimations(actions, sheet.offsets),
   };
   writeManifest(pokemon, paths, { file: SHEET_FILE, layout });
-  return `downloaded (${Object.keys(actions).join(', ')})${sizeWarning(sheet)}`;
+  const derived = completeSavedSheet(pokemon, paths);
+  return `downloaded (${Object.keys(actions).join(', ')})${derived}${sizeWarning(sheet)}`;
+}
+
+async function saveDrawn(pokemon, paths, { model, reason }) {
+  mkdirSync(paths.assetFolder, { recursive: true });
+  await ensurePortrait(paths);
+  const { actions, images } = drawSheets(model);
+  const sheet = packSheets(images);
+  writeFileSync(paths.drawn, sheet.buffer);
+  rmSync(paths.token, { force: true });
+  const layout = {
+    directions: SHEET_DIRECTIONS,
+    animations: sheetAnimations(actions, sheet.offsets),
+  };
+  writeManifest(pokemon, paths, { file: DRAWN_FILE, layout });
+  return `drawn from its model (${reason})${sizeWarning(sheet)}`;
 }
 
 async function saveToken(pokemon, paths, reason) {
   if (existsSync(paths.manifest) && existsSync(paths.token)) return `token kept (${reason})`;
   mkdirSync(paths.assetFolder, { recursive: true });
-  if (!(await downloadPortrait(paths))) return `not usable: ${reason}, no portrait`;
+  if (!(await ensurePortrait(paths))) return `not usable: ${reason}, no portrait`;
   const ringColor = readJson(join(TYPES_FOLDER, `${pokemon.types[0]}.json`)).color;
-  const portrait = readFileSync(join(paths.assetFolder, PORTRAIT_FILE));
+  const portrait = readFileSync(paths.portrait);
   writeFileSync(paths.token, buildTokenSheet(portrait, ringColor));
   const layout = { directions: TOKEN_DIRECTIONS, animations: tokenAnimations() };
   writeManifest(pokemon, paths, { file: TOKEN_FILE, layout });
@@ -158,10 +145,15 @@ async function saveToken(pokemon, paths, reason) {
 
 async function fetchPokemon(pokemon) {
   const paths = pathsFor(pokemon);
-  if (existsSync(paths.manifest) && existsSync(paths.sheet)) return 'already downloaded';
+  if (existsSync(paths.manifest) && existsSync(paths.sheet)) {
+    await ensurePortrait(paths);
+    return `already downloaded${completeSavedSheet(pokemon, paths)}`;
+  }
   const usable = await readUsableActions(paths.sourceFolder);
-  if (!usable.actions) return saveToken(pokemon, paths, usable.reason);
-  return saveSheet(pokemon, paths, usable);
+  if (usable.actions) return saveSheet(pokemon, paths, usable);
+  const model = modelFor(pokemon.id);
+  if (model) return saveDrawn(pokemon, paths, { model, reason: usable.reason });
+  return saveToken(pokemon, paths, usable.reason);
 }
 
 function creditEntries(pokemonList) {

@@ -12,7 +12,7 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 
 - `src/content/pokemon.json` comes from the resource pack and is never edited by hand. Only scripts write to it: `npm run fetch-evolutions` the evolutions `e`, and `npm run make-ratings` the four ratings `n` (attack, health, defense, speed) from the original stats `b`, with the limits in `tools/pokemon/ratings.js`. It keeps its compact keys; `schemas.js` (zod) converts them to English fields. Field meanings are in the guide, "The pokemon.json file".
 - Ratings and rarity are read from the JSON (`n` and `r`) and used as they are. If a number looks unfair, say so and propose a formula change instead of patching the JSON.
-- Every Pokémon is playable: with its sheet, or with a portrait token when SpriteCollab has no usable sheet. The `s` field is a snapshot; `pokemon.sprite` is the truth.
+- Every Pokémon is playable: with its sheet, or with our own drawing when SpriteCollab has no usable sheet. The `s` field is a snapshot; `pokemon.sprite` is the truth.
 
 ## Steps
 
@@ -39,8 +39,9 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 - Convert `AnimData.xml` to the manifest `src/content/sprites/0001.json` (`spriteSchema`): per animation its offset in the sheet, frame width, height and durations in milliseconds (value * 1000 / 60). The registry validates it at startup and attaches it as the Pokémon's `sprite`.
 - Check that image width = frame width * number of durations, and that there are 8 rows.
 - Join the sheets into one `sheet.png` per Pokémon.
-- SpriteCollab is the only source of Pokémon sprites and portraits. Never use other packs, game rips, or work-in-progress links from the tracker. What is missing stays still until SpriteCollab publishes it.
-- A sheet is usable when it has at least `Idle`. Without one, the script builds `token.png` from the portrait (a still 26 px circle, ring in the first type's color, 1 direction) and writes its manifest. Tokens are retried on every run and replaced when a real sheet appears.
+- SpriteCollab is the only source of Pokémon sprites and portraits. Never use other packs, game rips, or work-in-progress links from the tracker. What is missing is drawn or derived by our own tools, as below, until SpriteCollab publishes it.
+- A sheet is usable when it has at least `Idle`. Actions missing from a usable sheet are derived from its `Idle` by `tools/sprites/completeSheet.js`, with the movements in `tools/sprites/motions.js`.
+- Without a usable sheet, the script draws `drawn.png` from the Pokémon's model in `tools/sprites/drawn/models` (8 directions, six actions). With no model either, it builds `token.png` from the portrait (a still 26 px circle, ring in the first type's color, 1 direction). Add a model instead of leaving a token. Drawings and tokens are retried on every run and replaced when a real sheet appears.
 - Alternate form folders that the JSON does not carry (like Pyroar's female form) go in `ALTERNATE_FORM_FOLDERS` in the script.
 - Destination: `public/assets/pokemon/0001/` for `sheet.png`, `portrait.png`, `credits.txt` and `portrait-credits.txt`. Re-running must skip what already exists.
 - Usage: `node tools/fetch-pokemon.js` for all, or `node tools/fetch-pokemon.js 1 4 19-25`.
