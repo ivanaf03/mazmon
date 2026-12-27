@@ -37,11 +37,10 @@ export function createAltarStop(scene, context) {
     isOpen = false;
     squad.apply((team) => payAltar(team, rules));
     flow.sealPact();
-    host.leave();
+    host.explode(releaseRewards);
     effects.defeat(squad.fighter.actor, color);
     audio.play(SOUND_EVENTS.hurt);
     showNotice(scene, paid);
-    releaseRewards();
   }
 
   return {

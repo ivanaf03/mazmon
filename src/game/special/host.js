@@ -1,5 +1,8 @@
 import { createAllyEncounter } from '../run/allyEncounter.js';
+import { playBlast } from '../effects/blast.js';
 import { DURATIONS } from '../ui/theme.js';
+
+const NOTHING = () => {};
 
 export function createHost(scene, context, { color, promptText = '' }) {
   const { room, visit, balance, effects } = context;
@@ -13,5 +16,13 @@ export function createHost(scene, context, { color, promptText = '' }) {
     effects,
   });
   host.appear(false);
-  return host;
+
+  function explode(onDone = NOTHING) {
+    const { position } = host;
+    host.leave();
+    effects.defeat(position, color);
+    playBlast(scene, { target: position, color, effects, rules: balance.boss, onDone });
+  }
+
+  return { ...host, explode };
 }

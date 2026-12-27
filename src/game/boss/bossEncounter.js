@@ -94,8 +94,7 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
     playBossVictory(scene, {
       boss: fallen.boss,
       squad,
-      victory: rules.victory,
-      visuals: rules.visuals,
+      rules,
       banner: victoryBanner({ text, wording, ratio: rules.victory.healRatio, accent }),
       effects: context.effects,
       color: fallen.accent,

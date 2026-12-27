@@ -16,6 +16,7 @@ import { createGuardianEncounter } from '../combat/guardianEncounter.js';
 import { spawnRoomFighters } from '../combat/roomSpawns.js';
 import { createSenses } from '../combat/senses.js';
 import { createWaveDirector } from '../combat/waveDirector.js';
+import { playBlast } from '../effects/blast.js';
 import { createEffectKit } from '../effects/effectKit.js';
 import { createRestStop } from '../rest/restStop.js';
 import { watchDoors } from '../rooms/doorWatch.js';
@@ -600,7 +601,20 @@ export class Dungeon extends Phaser.Scene {
     }
     if (fighter.isGuardian) this.guardian.onDefeat();
     if (fighter.isRival) this.special.onRivalDefeat();
-    this.onEnemyDefeat();
+    if (fighter.isGuardian || fighter.isRival) this.explodeElite(fighter);
+    else this.onEnemyDefeat();
+  }
+
+  explodeElite({ actor, combatant }) {
+    playBlast(this, {
+      target: actor,
+      color: this.colorOf(combatant.types[0]),
+      effects: this.effects,
+      rules: this.balance.boss,
+      onDone: () => {
+        if (this.player.alive) this.onEnemyDefeat();
+      },
+    });
   }
 
   vanish(fighter) {
