@@ -30,6 +30,9 @@ export const effectSchema = z.discriminatedUnion('id', [
     radius: positive,
     damageRatio: fraction,
   }),
+  statusEffect('evade', {}),
+  statusEffect('brace', {}),
+  z.strictObject({ id: z.literal('rampage') }),
 ]);
 
 function hasUniqueIds(effects) {
@@ -101,6 +104,26 @@ const lobSettings = z.strictObject({
   zone: zoneSettings,
 });
 
+const uniqueEffects = z.array(effectSchema).default([]).refine(hasUniqueIds, 'Repeated effect');
+
+function finisherWith(settings) {
+  return z
+    .strictObject({
+      every: z.number().int().min(2),
+      windowMs: milliseconds.optional(),
+      power: positive,
+      matchesWeakness: z.boolean().default(false),
+      effects: uniqueEffects,
+      settings: z.strictObject(settings),
+    })
+    .optional();
+}
+
+const executeRule = z.strictObject({
+  healthRatio: fraction,
+  damageMultiplier: z.number().gt(1),
+});
+
 const dashSettings = z.strictObject({ radius: positive, durationMs: milliseconds });
 
 const fissureSettings = z.strictObject({
@@ -124,23 +147,34 @@ const commonFields = {
   cooldownMs: milliseconds,
   range: positive,
   critChance: chance.optional(),
+  execute: executeRule.optional(),
   impact: fraction.default(1),
   expectedHits: positive.default(1),
-  effects: z.array(effectSchema).default([]).refine(hasUniqueIds, 'Repeated effect'),
+  effects: uniqueEffects,
 };
 
 const travelingObstacles = z.enum(['block', 'pass', 'break']);
 const reachingObstacles = z.enum(['block', 'pass']);
 
-function attackWith(shape, settings, obstacles) {
-  return z.strictObject({ ...commonFields, shape: z.literal(shape), obstacles, settings });
+function attackWith(shape, settings, obstacles, ownFields = {}) {
+  return z.strictObject({
+    ...commonFields,
+    ...ownFields,
+    shape: z.literal(shape),
+    obstacles,
+    settings,
+  });
 }
 
 export const attackSchema = z.discriminatedUnion('shape', [
-  attackWith('projectile', projectileSettings, travelingObstacles),
+  attackWith('projectile', projectileSettings, travelingObstacles, {
+    finisher: finisherWith({ radius: positive }),
+  }),
   attackWith('stream', streamSettings, travelingObstacles),
   attackWith('lob', lobSettings, reachingObstacles),
-  attackWith('dash', dashSettings, reachingObstacles),
+  attackWith('dash', dashSettings, reachingObstacles, {
+    finisher: finisherWith({ slamRadius: positive }),
+  }),
   attackWith('fissure', fissureSettings, reachingObstacles),
   attackWith('shadowStep', shadowStepSettings, reachingObstacles),
   attackWith('wave', waveSettings, reachingObstacles),

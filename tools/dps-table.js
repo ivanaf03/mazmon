@@ -44,7 +44,7 @@ function printTable({ average, limit, rows }) {
   );
   console.log(`Average ${average.toFixed(DECIMALS)} DPS, limit ${limit.toFixed(DECIMALS)} DPS`);
   console.log(
-    'Attack rating 50 at level 1, neutral matchup, every hit lands, statuses at full uptime.',
+    'Attack rating 50 at level 1, neutral matchup, every hit lands, statuses at full uptime, combos never dropped.',
   );
 }
 

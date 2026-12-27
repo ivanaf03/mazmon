@@ -1,6 +1,8 @@
 import { chain } from './chain.js';
 import { heal } from './heal.js';
+import { brace, evade } from './protection.js';
 import { push } from './push.js';
+import { rampage } from './rampage.js';
 import { stagger } from './stagger.js';
 import { statusEffect } from './statusEffect.js';
 
@@ -15,6 +17,9 @@ export const EFFECT_HANDLERS = Object.freeze({
   push,
   heal,
   chain,
+  evade,
+  brace,
+  rampage,
 });
 
 export function findUnhandledEffects(attacks) {

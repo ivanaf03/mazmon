@@ -1,11 +1,95 @@
 {
   "type": "normal",
-  "name": "Copia",
+  "name": "Fuerza bruta",
   "patterns": [
+    {
+      "id": "bodySlam",
+      "name": "Golpe Cuerpo",
+      "description": "Se deja caer sobre ti y levanta una onda con una abertura.",
+      "formation": "leap",
+      "power": 16,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 2,
+          "intervalMs": 1900,
+          "warnMs": 750,
+          "landingRadius": 44,
+          "innerRadius": 44,
+          "maxRadius": 200,
+          "speed": 130,
+          "thickness": 18,
+          "gapDegrees": 58
+        },
+        "second": {
+          "waves": 4,
+          "intervalMs": 1350,
+          "warnMs": 650,
+          "landingRadius": 44,
+          "innerRadius": 44,
+          "maxRadius": 200,
+          "speed": 150,
+          "thickness": 18,
+          "gapDegrees": 56
+        }
+      }
+    },
+    {
+      "id": "hyperBeam",
+      "name": "Hiperrayo",
+      "description": "Un rayo enorme barre la sala girando desde el jefe. Ve por detrás de él.",
+      "formation": "spokes",
+      "power": 16,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 20,
+          "intervalMs": 180,
+          "warnMs": 800,
+          "count": 1,
+          "width": 34,
+          "turnDegrees": 15
+        },
+        "second": {
+          "waves": 30,
+          "intervalMs": 150,
+          "warnMs": 680,
+          "count": 1,
+          "width": 40,
+          "turnDegrees": 15
+        }
+      }
+    },
+    {
+      "id": "doubleEdge",
+      "name": "Doble Filo",
+      "description": "Carga con todo su peso y rebota en las paredes. Las marcas enseñan el recorrido.",
+      "formation": "ricochet",
+      "power": 15,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 1900,
+          "warnMs": 850,
+          "bounces": 2,
+          "width": 36,
+          "dashMs": 280
+        },
+        "second": {
+          "waves": 2,
+          "intervalMs": 2000,
+          "warnMs": 720,
+          "bounces": 4,
+          "width": 34,
+          "dashMs": 220
+        }
+      }
+    },
     {
       "id": "copy",
       "name": "Copia",
-      "description": "Primero copia el ataque de tu líder. Después cambia de tipo cada 5 s y usa sus patrones.",
+      "description": "Copia el ataque de tu líder. Con media vida, cambia de tipo cada poco y usa sus patrones.",
       "formation": "copy",
       "power": 12,
       "effects": [],

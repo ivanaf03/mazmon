@@ -92,6 +92,17 @@ function criticalTraits(attack) {
   return [{ id: 'critical', values: { critChance: attack.critChance } }];
 }
 
+function executeTraits({ execute }) {
+  return execute ? [{ id: 'execute', values: { ...execute } }] : [];
+}
+
+function finisherTraits({ finisher }) {
+  if (!finisher) return [];
+  const { every, power, matchesWeakness, settings } = finisher;
+  if (matchesWeakness) return [{ id: 'adaptiveShot', values: { every, power } }];
+  return [{ id: 'combo', values: { every, power, radius: settings.slamRadius } }];
+}
+
 const OBSTACLE_TRAITS = { pass: 'passesObstacles', break: 'breaksObstacles' };
 
 function obstacleTraits(attack) {
@@ -108,6 +119,8 @@ export function attackTraits(attack) {
     ...settingTraits(attack),
     ...obstacleTraits(attack),
     ...criticalTraits(attack),
+    ...executeTraits(attack),
+    ...finisherTraits(attack),
     ...effectTraits(attack.effects),
   ];
 }

@@ -722,6 +722,15 @@ export const text = {
         erasesShots: 'Borra proyectiles enemigos (no los de los jefes)',
         zone: 'Deja una zona que hace {power} de daño cada {tickMs} s durante {durationMs} s',
         critical: 'Probabilidad de crítico: {critChance}',
+        execute:
+          'Hace el {damageMultiplier} del daño a quien tiene menos del {healthRatio} de vida',
+        combo:
+          'Cada {every} golpes seguidos remata con {power} de potencia, golpea a {radius} casillas y empuja',
+        adaptiveShot:
+          'Cada {every} disparos lanza una estrella grande de {power} de potencia, siempre eficaz',
+        evade: 'Nada te golpea durante {durationMs} s al atacar',
+        brace: 'Si aciertas, nada te golpea durante {durationMs} s',
+        rampage: 'Si derrota al rival, recarga al instante',
         burn: 'Quema: {power} de daño cada {tickMs} s durante {durationMs} s',
         slow: 'Ralentiza: velocidad al {speedMultiplier} durante {durationMs} s',
         stun: 'Aturde durante {durationMs} s',

@@ -1,20 +1,52 @@
 {
   "pokemonId": 493,
-  "floors": [
-    10
-  ],
+  "floors": [10],
+  "typeCycle": {
+    "cycleMs": {
+      "first": 6000,
+      "second": 3500
+    },
+    "wave": {
+      "id": "plates",
+      "name": "Tablas",
+      "description": "Cada vez que cambia de tipo suelta una onda de ese tipo con una abertura.",
+      "formation": "ring",
+      "power": 14,
+      "effects": [],
+      "phases": {
+        "first": {
+          "waves": 1,
+          "intervalMs": 1500,
+          "warnMs": 750,
+          "count": 1,
+          "spacingMs": 0,
+          "speed": 130,
+          "thickness": 18,
+          "innerRadius": 16,
+          "maxRadius": 260,
+          "gapDegrees": 60,
+          "gapShiftDegrees": 0
+        },
+        "second": {
+          "waves": 1,
+          "intervalMs": 1500,
+          "warnMs": 650,
+          "count": 2,
+          "spacingMs": 520,
+          "speed": 135,
+          "thickness": 18,
+          "innerRadius": 16,
+          "maxRadius": 260,
+          "gapDegrees": 56,
+          "gapShiftDegrees": 36
+        }
+      }
+    }
+  },
   "lines": {
-    "intro": [
-      "Hice el universo. Tú eres un borrador."
-    ],
-    "rage": [
-      "Al séptimo día descansé. Hoy no."
-    ],
-    "defeat": [
-      "Vale. Mañana hago otro universo. Sin ti."
-    ],
-    "triumph": [
-      "Todo según el plan. Es que es mi plan."
-    ]
+    "intro": ["Hice el universo. Tú eres un borrador."],
+    "rage": ["Al séptimo día descansé. Hoy no."],
+    "defeat": ["Vale. Mañana hago otro universo. Sin ti."],
+    "triumph": ["Todo según el plan. Es que es mi plan."]
   }
 }

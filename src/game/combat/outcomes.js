@@ -1,4 +1,9 @@
-import { addStatus, healCombatant, wearCombatant } from '../../core/combat/combatant.js';
+import {
+  addStatus,
+  healCombatant,
+  protectCombatant,
+  wearCombatant,
+} from '../../core/combat/combatant.js';
 import {
   fighterEffects,
   healingMultiplier,
@@ -65,6 +70,18 @@ export function createOutcomeHandlers(context) {
       target.combatant = addStatus(target.combatant, mitigatedEffect(target, adapted));
       const color = FEEDBACK_COLORS.statuses[adapted.id];
       if (color !== undefined) effects.status(target.actor, color);
+    },
+    protect({ targetId, durationMs }) {
+      const target = livingFighter(fighters, targetId);
+      if (!target || target.isBoss) return;
+      target.combatant = protectCombatant(target.combatant, now() + durationMs);
+    },
+    recharge({ targetId }) {
+      const target = livingFighter(fighters, targetId);
+      if (!target) return;
+      target.slots.forEach((slot) => {
+        slot.readyAt = now();
+      });
     },
     heal({ targetId, amount }) {
       const target = livingFighter(fighters, targetId);

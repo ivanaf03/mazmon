@@ -3,11 +3,19 @@
   "name": "Ultrapuño",
   "type": "fighting",
   "shape": "dash",
-  "power": 19,
+  "power": 15,
   "cooldownMs": 700,
   "range": 84,
   "obstacles": "block",
   "effects": [
+    {
+      "id": "evade",
+      "durationMs": 170
+    },
+    {
+      "id": "brace",
+      "durationMs": 200
+    },
     {
       "id": "stun",
       "durationMs": 300
@@ -16,5 +24,20 @@
   "settings": {
     "radius": 18,
     "durationMs": 170
+  },
+  "finisher": {
+    "every": 3,
+    "windowMs": 1500,
+    "power": 28,
+    "effects": [
+      {
+        "id": "push",
+        "speed": 200,
+        "durationMs": 150
+      }
+    ],
+    "settings": {
+      "slamRadius": 40
+    }
   }
 }

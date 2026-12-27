@@ -10,7 +10,7 @@ export const balance = {
   enemy: {
     pokemonId: 19,
     count: 1,
-    contactPower: 10,
+    contactPower: 7,
     knockback: { speed: 140, durationMs: 100 },
     warningMs: 400,
     turns: { maxAttackers: 2, pauseMs: 1600, turnMs: 3000 },

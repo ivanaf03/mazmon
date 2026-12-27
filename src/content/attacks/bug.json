@@ -16,7 +16,7 @@
       "durationMs": 3500,
       "tickMs": 250,
       "maxActive": 2,
-      "preyMultiplier": 1.6,
+      "preyMultiplier": 2.2,
       "effects": [
         {
           "id": "slow",

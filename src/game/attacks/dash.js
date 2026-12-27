@@ -10,10 +10,9 @@ function destinationOf(from, aim, { range, settings }) {
 }
 
 export function createDashShape(kit) {
-  function strikeOnPath(cast) {
-    const { fighter, attack, hitIds } = cast;
+  function strikeWithin({ fighter, attack, hitIds }, radius) {
     const position = positionOf(fighter);
-    const reach = attack.settings.radius + kit.hurtRadius;
+    const reach = radius + kit.hurtRadius;
     for (const foe of kit.foesOf(fighter)) {
       if (hitIds.has(foe.id) || distanceBetween(position, foe.actor) > reach) continue;
       if (!canReach(kit, position, foe, attack)) continue;
@@ -22,11 +21,27 @@ export function createDashShape(kit) {
     }
   }
 
+  function slam(cast) {
+    const { slamRadius } = cast.attack.settings;
+    if (slamRadius === undefined) return;
+    const center = positionOf(cast.fighter);
+    const color = kit.colorOf(cast.attack.type);
+    kit.effects.flash(center, { color, radius: slamRadius / 2 });
+    kit.effects.burst(center, {
+      color,
+      count: kit.effectRules.defeat.count,
+      distance: slamRadius,
+    });
+    strikeWithin(cast, slamRadius);
+  }
+
   const casts = createCasts(kit, {
     advance(cast) {
-      strikeOnPath(cast);
+      strikeWithin(cast, cast.attack.settings.radius);
       kit.effects.trail(positionOf(cast.fighter), kit.colorOf(cast.attack.type));
-      return cast.elapsedMs < cast.attack.settings.durationMs;
+      if (cast.elapsedMs < cast.attack.settings.durationMs) return true;
+      slam(cast);
+      return false;
     },
     draw(graphics, { fighter, attack }) {
       const style = styleFor(kit, attack, kit.visuals.zoneAlpha);

@@ -10,5 +10,13 @@
   "settings": {
     "speed": 265,
     "radius": 3
+  },
+  "finisher": {
+    "every": 5,
+    "power": 11.7,
+    "matchesWeakness": true,
+    "settings": {
+      "radius": 6
+    }
   }
 }

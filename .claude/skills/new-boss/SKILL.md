@@ -10,9 +10,10 @@ Design reference: `docs/guide.md`, "Bosses" and "Difficulty: floors and levels".
 
 ## Model
 
-- Each **type** has a set of patterns: `src/content/bossPatterns/{type}.json`, validated by `src/content/bossSchema.js` and `src/content/bossFormationSchema.js`. Four per type, three in both phases and one only in phase 2. Each has a formation, power, effects, Spanish name, wiki description and settings per phase. Normal has a single `copy`.
+- Each **type** has a set of patterns: `src/content/bossPatterns/{type}.json`, validated by `src/content/bossSchema.js` and `src/content/bossFormationSchema.js`. Four per type, three in both phases and one only in phase 2. Each has a formation, power, effects, Spanish name, wiki description and settings per phase. Normal has three patterns of its own, in both phases, plus `copy`.
 - 21 **formations** in `src/core/combat/boss/formations` turn settings into timed steps: scatter, bands, spokes, dash, ring, cone, ambush, spiral, trail, volley, march, leap, ricochet, slashes, implosion, curtain, creep, orbit, roamers, clones and cocoon, plus copy (Normal), which reuses the leader's move or another type's patterns.
 - Pattern files hold the base rhythm. `balance.boss.attackSlowdown` stretches it per phase in play (`formations/slowdown.js`): times × slowdown, ring and shot speeds ÷ slowdown, `linger` untouched. To make every boss slower or faster, change only that. A new timing or speed setting must be added there.
+- `typeCycle` in a boss file (only Arceus) makes it change type from phase 1: `cycleMs` per phase and a `wave`, a ring pattern of the new type that is always its next attack after a change. The clock stops until the wave ends (`game/boss/typeCycle.js`).
 - `linger` in the settings of a pattern leaves its areas on the floor for a while (lava, ice, acid). Only some formations accept it: see the schema.
 - Every type also gives the boss a scaled version of the type's move (`balance.boss.move`), announced only by the charge animation, like enemy moves. A boss's attacks are its types' patterns plus its types' moves.
 - A boss is one file in `src/content/bosses`: `pokemonId`, `floors` and optional per-phase `waitMs` and `moveSpeedRatio`. `npm run make-bosses` writes or updates the `floors` of every file from the tiers in `balance.boss.floorTiers` (type and stat sum). Floors that share a pool take a seeded shuffle without repeats, weakest first. The Pokémon's own record never holds boss attacks.
@@ -37,7 +38,7 @@ Design reference: `docs/guide.md`, "Bosses" and "Difficulty: floors and levels".
 - `isEscapable` receives the settings of each phase that has them. A pattern that only exists in phase 2 has `phases.first: null`.
 - Boss tactics live in `core/combat/boss/tactics.js` with numbers in `balance.boss.tactics`. A new formation goes in one of its lists (`near`, `far` or `cornered`) if it suits that situation.
 - Two phases: below half health, 1 s pause, attacks cleared, boss invulnerable, visible change.
-- Never the same attack twice in a row (`balance.boss.maxRepeats`), except the Normal copy.
+- Never the same attack twice in a row (`balance.boss.maxRepeats`), except the Normal copy and the type wave.
 - Timed effects update with `delta` and are cleaned up when the boss or the team falls.
 - Slow at half strength on bosses, no stun, paralysis, stagger or push. Boss patterns never use stun, paralyze, stagger or chain on the player.
 - Bosses summon `balance.boss.summons.count` (2) wild Pokémon next to themselves after `firstDelayMs` (4 s) and then every `intervalMs` (14 s) × the floor's `boss.waitMultiplier`, up to `maxAlive` (3) in the room. Two bosses take turns with that same rhythm and limit, and the survivor goes on (`game/combat/summons.js`, shared with guardians). They have the level of the floor's rooms and give no experience. The pool comes from `core/combat/boss/summons.js`: the floor's enemies that share a type with the boss, or any of them. Summons flee when the last boss falls.

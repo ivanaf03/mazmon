@@ -11,5 +11,22 @@
   "settings": {
     "slashRange": 36,
     "arcDegrees": 150
-  }
+  },
+  "execute": {
+    "healthRatio": 0.35,
+    "damageMultiplier": 1.75
+  },
+  "effects": [
+    {
+      "id": "evade",
+      "durationMs": 120
+    },
+    {
+      "id": "brace",
+      "durationMs": 200
+    },
+    {
+      "id": "rampage"
+    }
+  ]
 }
