@@ -2,6 +2,7 @@ import { ROOM_CLASSES } from '../../core/dungeon/layout.js';
 import { rollOffers } from '../../core/run/offers.js';
 import {
   FLOOR_USES,
+  harvestBerry,
   isUsed,
   markUsed,
   recordTrade,
@@ -11,8 +12,9 @@ import {
 export function createSpecialFlow({ session, planned, pokedex, balance, readRun, settle }) {
   const { plan } = session;
   const { cell, roomClass } = planned;
-  const { treasure, trade } = balance.specialRooms;
+  const { treasure, trade, garden } = balance.specialRooms;
   const itemIds = pokedex.allHeldItems().map(({ id }) => id);
+  const berryIds = pokedex.allBerries().map(({ id }) => id);
   const stoneTypes = pokedex.allStones().map(({ type }) => type);
   const tradedIds = { [FLOOR_USES.stoneTrade]: stoneTypes, [FLOOR_USES.itemTrade]: itemIds };
 
@@ -21,7 +23,24 @@ export function createSpecialFlow({ session, planned, pokedex, balance, readRun,
     return rollOffers({ seed, floor, cell, kind, ids }, count);
   }
 
+  function gardenBerries() {
+    if (roomClass !== ROOM_CLASSES.garden) return [];
+    const { harvested } = readRun();
+    return offersOf(FLOOR_USES.garden, berryIds, garden.trees).map((id) => ({
+      id,
+      isHarvested: harvested.includes(id),
+    }));
+  }
+
+  function harvest(berryId) {
+    const isLast = gardenBerries().every(({ id, isHarvested }) => isHarvested || id === berryId);
+    const run = harvestBerry(readRun(), berryId);
+    settle(isLast ? markUsed(run, FLOOR_USES.garden) : run);
+  }
+
   return {
+    gardenBerries,
+    harvestBerry: harvest,
     treasureOffers() {
       const isTaken = isUsed(readRun(), FLOOR_USES.treasure);
       if (roomClass !== ROOM_CLASSES.treasure || isTaken) return [];

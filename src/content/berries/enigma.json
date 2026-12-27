@@ -1,0 +1,9 @@
+{
+  "id": "enigma",
+  "name": "Baya Enigma",
+  "image": "berries/enigma.png",
+  "tree": "trees/enigma.gif",
+  "effects": [
+    { "id": "healOnWeakness", "amount": 8, "restMs": 5000 }
+  ]
+}

@@ -40,10 +40,10 @@ export function playerTraits(balance) {
   };
 }
 
-function memberOf(fighter, { experience, heldItem }) {
+function memberOf(fighter, { experience, heldItem, heldBerry }) {
   const { pokemonId, level, health, statuses } = fighter.combatant;
   const cooldowns = fighter.slots.map((slot) => slot.readyAt);
-  return { pokemonId, level, experience, health, statuses, cooldowns, heldItem };
+  return { pokemonId, level, experience, health, statuses, cooldowns, heldItem, heldBerry };
 }
 
 function bodyOf({ actor, aim, overhead }) {
@@ -52,7 +52,8 @@ function bodyOf({ actor, aim, overhead }) {
 
 export function createSquad(initialTeam, context) {
   const { pokedex, balance, fighters, hazard, settle, immortal = false } = context;
-  const { effectsOf, healingOf } = createHeldLookup(pokedex.getItem);
+  const lookup = createHeldLookup(pokedex, balance.formulas);
+  const { effectsOf, healingOf, boostedPokemonOf, maxHealthOf } = lookup;
   const heldMemories = new Map();
   let team = initialTeam;
   let fighter = null;
@@ -95,7 +96,7 @@ export function createSquad(initialTeam, context) {
 
   function mountLeader() {
     const member = leaderOf(team);
-    const pokemon = pokedex.getPokemon(member.pokemonId);
+    const pokemon = boostedPokemonOf(member);
     const held = heldOf(pokemon, member);
     const traits = playerTraits(balance);
     const fresh = combatantFor(pokemon, { ...traits, level: member.level }, balance.formulas);
@@ -123,9 +124,10 @@ export function createSquad(initialTeam, context) {
   }
 
   function relevelLeader() {
-    const { pokemonId, level } = leaderOf(team);
+    const member = leaderOf(team);
+    const { level } = member;
     if (fighter.combatant.level === level) return;
-    const pokemon = pokedex.getPokemon(pokemonId);
+    const pokemon = boostedPokemonOf(member);
     fighter.combatant = relevelCombatant(fighter.combatant, { pokemon, level }, balance.formulas);
   }
 
@@ -133,8 +135,7 @@ export function createSquad(initialTeam, context) {
     return {
       cap,
       rules: balance.experience,
-      maxHealthOf: (pokemonId, level) =>
-        maxHealthAt(pokedex.getPokemon(pokemonId).stats.health, level, balance.formulas),
+      maxHealthOf,
     };
   }
 

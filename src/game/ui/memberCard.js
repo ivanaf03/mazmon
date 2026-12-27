@@ -38,7 +38,7 @@ function createStatRow(scene, { y, label }) {
     parts: [name, value, track, fill],
     show(text, rating) {
       value.setText(text);
-      fill.setScale(rating / FULL_RATING, 1);
+      fill.setScale(Math.min(1, rating / FULL_RATING), 1);
     },
   };
 }
@@ -118,17 +118,21 @@ export function createMemberCard(scene, { x, pokedex, text }) {
     });
   }
 
-  function drawStats(member, pokemon) {
+  function drawStats(member) {
     const values = { ...member.stats, health: fillTemplate(text.run.slotHealth, member) };
-    STAT_IDS.forEach((stat, index) => statRows[index].show(values[stat], pokemon.stats[stat]));
+    STAT_IDS.forEach((stat, index) => statRows[index].show(values[stat], member.ratings[stat]));
   }
 
-  function drawHeld({ heldItem }, y) {
-    held.setY(y).setVisible(heldItem !== null);
-    if (heldItem === null) return y;
-    const item = pokedex.getItem(heldItem);
+  function describeHeld(id) {
+    const item = pokedex.getItem(id);
     const title = fillTemplate(text.run.holds, { name: item.name });
-    held.setText(`${title}\n${describeEffects(item, { text, typeChart })}`);
+    return `${title}\n${describeEffects(item, { text, typeChart })}`;
+  }
+
+  function drawHeld({ heldIds }, y) {
+    held.setY(y).setVisible(heldIds.length > 0);
+    if (heldIds.length === 0) return y;
+    held.setText(heldIds.map(describeHeld).join('\n'));
     return y + held.height;
   }
 
@@ -157,7 +161,7 @@ export function createMemberCard(scene, { x, pokedex, text }) {
       .setText(fillTemplate(text.run.level, member))
       .setColor(member.isMaxLevel ? COLORS.highlight : COLORS.text);
     drawTypes(pokemon);
-    drawStats(member, pokemon);
+    drawStats(member);
     drawStone(member, heldBottom);
   }
 

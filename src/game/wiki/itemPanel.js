@@ -31,6 +31,16 @@ export function createItemPanel(scene, config) {
     return [fillTemplate(itemsText.revive, values), where, ''];
   }
 
+  function berryParagraphs(berry) {
+    const [effect] = heldParagraphs(berry);
+    return [effect, itemsText.berryRules, itemsText.berryWhere];
+  }
+
+  function paragraphsOf(item) {
+    if (item.tree) return berryParagraphs(item);
+    return item.effects ? heldParagraphs(item) : reviveParagraphs(item);
+  }
+
   function stack(contents) {
     let top = y + LAYOUT.effectY;
     paragraphs.forEach((paragraph, index) => {
@@ -46,7 +56,7 @@ export function createItemPanel(scene, config) {
         .setDisplaySize(LAYOUT.iconSize, LAYOUT.iconSize)
         .setVisible(true);
       name.setText(item.name);
-      stack(item.effects ? heldParagraphs(item) : reviveParagraphs(item));
+      stack(paragraphsOf(item));
     },
   };
 }

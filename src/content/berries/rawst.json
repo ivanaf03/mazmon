@@ -1,0 +1,9 @@
+{
+  "id": "rawst",
+  "name": "Baya Safre",
+  "image": "berries/rawst.png",
+  "tree": "trees/rawst.gif",
+  "effects": [
+    { "id": "immunity", "statuses": ["burn"] }
+  ]
+}

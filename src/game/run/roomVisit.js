@@ -18,7 +18,9 @@ const PEACEFUL_CLASSES = [
   ROOM_CLASSES.secret,
   ROOM_CLASSES.lookout,
   ROOM_CLASSES.elder,
+  ROOM_CLASSES.garden,
 ];
+const CLASS_ENVIRONMENTS = { [ROOM_CLASSES.garden]: 'garden' };
 const REST_LIKE_CLASSES = [...PEACEFUL_CLASSES, ROOM_CLASSES.dojo];
 
 function templateOf(pokedex, { encounter, roomClass }) {
@@ -27,8 +29,9 @@ function templateOf(pokedex, { encounter, roomClass }) {
   return pokedex.roomsOfClass(templateClass)[0];
 }
 
-function environmentOf(pokedex, plan, { encounter }) {
-  return pokedex.getEnvironment(encounter?.environment ?? plan.environment);
+function environmentOf(pokedex, plan, { encounter, roomClass }) {
+  const own = encounter?.environment ?? CLASS_ENVIRONMENTS[roomClass];
+  return pokedex.getEnvironment(own ?? plan.environment);
 }
 
 function opponentOf({ pokedex, balance }, { pokemonId, floor, helpers, startInSecondPhase }) {

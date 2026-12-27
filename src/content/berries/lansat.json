@@ -1,0 +1,9 @@
+{
+  "id": "lansat",
+  "name": "Baya Zonlan",
+  "image": "berries/lansat.png",
+  "tree": "trees/lansat.gif",
+  "effects": [
+    { "id": "critChance", "bonus": 0.05 }
+  ]
+}

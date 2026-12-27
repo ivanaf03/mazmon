@@ -27,7 +27,7 @@ export class WikiItems extends Phaser.Scene {
     const pokedex = this.registry.get('pokedex');
     const { rewards, revives } = this.registry.get('balance');
     const usable = pokedex.allItems().filter(({ effects }) => effects === undefined);
-    const items = [...pokedex.allHeldItems(), ...usable];
+    const items = [...pokedex.allHeldItems(), ...usable, ...pokedex.allBerries()];
     addWikiTabs(this, { ...WIKI_LAYOUT.tabs, text, current: 'items' });
     addBackControl(this, {
       ...WIKI_LAYOUT.back,

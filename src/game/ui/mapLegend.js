@@ -22,6 +22,7 @@ const SPECIAL_MARKERS = [
   MAP_MARKERS.altar,
   MAP_MARKERS.dojo,
   MAP_MARKERS.lookout,
+  MAP_MARKERS.garden,
 ];
 const COMMON_MARKERS = Object.values(MAP_MARKERS).filter(
   (marker) => !SPECIAL_MARKERS.includes(marker),

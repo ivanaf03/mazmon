@@ -1,4 +1,5 @@
 import { statsAt } from '../../core/combat/stats.js';
+import { createHeldLookup } from '../../core/run/heldItems.js';
 import { targetsWith } from '../../core/run/evolve.js';
 import { fillTemplate } from '../ui/format.js';
 import { createEquipModel } from './equipModel.js';
@@ -11,6 +12,7 @@ export const TAB_ORDER = Object.values(BAG_TABS);
 export function createBagModel(context) {
   const { access, pokedex, balance, text } = context;
   const labels = text.bag;
+  const { boostedPokemonOf } = createHeldLookup(pokedex, balance.formulas);
   const models = {
     [BAG_TABS.use]: createUseModel(context),
     [BAG_TABS.equip]: createEquipModel(context),
@@ -40,13 +42,17 @@ export function createBagModel(context) {
     tabLabels: () =>
       TAB_ORDER.map((tab) =>
         fillTemplate(labels.tabs[tab], {
-          count: models[tab].items().filter(({ id }) => id !== null).length,
+          count: models[tab].items().filter(({ isRemoval }) => !isRemoval).length,
         }),
       ),
     idleRows: () => access.team().members.map(idleRow),
     rows: (tab, itemId) => access.team().members.map((member) => memberRow(tab, member, itemId)),
     targetsOf: ({ pokemon }, stoneType) =>
       targetsWith(pokemon, stoneType).map((id) => pokedex.getPokemon(id)),
-    statsOf: (pokemon, level) => statsAt(pokemon, level, balance.formulas),
+    statsOf(member, pokemon) {
+      const evolved = boostedPokemonOf({ ...member, pokemonId: pokemon.id });
+      return statsAt(evolved, member.level, balance.formulas);
+    },
+    equipChange: models[BAG_TABS.equip].changeOf,
   };
 }

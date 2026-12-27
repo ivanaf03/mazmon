@@ -9,7 +9,7 @@ const FULL_PERCENT = 100;
 
 export function createRestStop(scene, { flow, squad, pokedex, balance, text, room, effects }) {
   const light = flow.restLight();
-  const { healingOf } = createHeldLookup(pokedex.getItem);
+  const { healingOf } = createHeldLookup(pokedex, balance.formulas);
   const lantern = createRestLantern(scene, {
     room,
     visitor: squad.fighter.actor,

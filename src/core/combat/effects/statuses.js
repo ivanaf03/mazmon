@@ -1,4 +1,5 @@
 export const NO_STATUSES = Object.freeze({});
+export const AILMENTS = Object.freeze(['burn', 'slow', 'stun', 'paralyze', 'weaken', 'rend']);
 
 export function applyStatus(statuses, effect) {
   const { id, ...settings } = effect;

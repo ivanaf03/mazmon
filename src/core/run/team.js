@@ -13,6 +13,7 @@ export function createMember(pokemonId, { level, maxHealth }) {
     statuses: NO_STATUSES,
     cooldowns: [],
     heldItem: null,
+    heldBerry: null,
   };
 }
 

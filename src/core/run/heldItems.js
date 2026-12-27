@@ -1,20 +1,45 @@
-import { NO_EFFECTS, benchShareOf, healingMultiplier } from '../combat/held/heldEffects.js';
+import { benchShareOf, boostedRatings, healingMultiplier } from '../combat/held/heldEffects.js';
+import { resizeHealth } from '../combat/health.js';
+import { maxHealthAt } from '../combat/stats.js';
 import { createRandom } from '../random/rng.js';
 import { pickOne } from '../random/pick.js';
 import { replace } from './team.js';
+
+export const HELD_SLOTS = Object.freeze({ item: 'heldItem', berry: 'heldBerry' });
 
 export function rollHeldItem({ seed, floor, cell, itemIds }) {
   return pickOne(itemIds, createRandom(seed).channel(`item/${floor}/${cell}`));
 }
 
-export function holdItem(team, index, itemId) {
-  const member = team.members[index];
-  return member ? replace(team, index, { ...member, heldItem: itemId }) : team;
+export function heldIdsOf(member) {
+  return Object.values(HELD_SLOTS)
+    .map((slot) => member[slot])
+    .filter((id) => id !== null);
 }
 
-export function createHeldLookup(getItem) {
-  const effectsOf = ({ heldItem }) => (heldItem === null ? NO_EFFECTS : getItem(heldItem).effects);
-  return { effectsOf, healingOf: (member) => healingMultiplier(effectsOf(member)) };
+export function holdItem(team, index, { slot, itemId, maxHealthOf }) {
+  const member = team.members[index];
+  if (!member) return team;
+  const holder = { ...member, [slot]: itemId };
+  const health = resizeHealth(member.health, maxHealthOf(holder));
+  return replace(team, index, { ...holder, health });
+}
+
+export function createHeldLookup({ getItem, getPokemon }, formulas) {
+  const effectsOf = (member) => heldIdsOf(member).flatMap((id) => getItem(id).effects);
+
+  function boostedPokemonOf(member) {
+    const pokemon = getPokemon(member.pokemonId);
+    return { ...pokemon, stats: boostedRatings(pokemon.stats, effectsOf(member), formulas) };
+  }
+
+  return {
+    effectsOf,
+    boostedPokemonOf,
+    healingOf: (member) => healingMultiplier(effectsOf(member)),
+    maxHealthOf: (member) =>
+      maxHealthAt(boostedPokemonOf(member).stats.health, member.level, formulas),
+  };
 }
 
 export function bestBenchShare(members, effectsOf) {

@@ -1,4 +1,5 @@
 import { add as addToCollection } from '../../core/run/collection.js';
+import { heldIdsOf } from '../../core/run/heldItems.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { add as addMember, replace } from '../../core/run/team.js';
 import { allySound } from '../audio/soundEvents.js';
@@ -39,14 +40,18 @@ export function createRecruiting(scene, context) {
 
   function joinedNotice(returned) {
     const { name } = pokemon;
-    if (returned === null) return fillTemplate(text.run.joined, { name });
-    return fillTemplate(text.run.joinedReturning, { name, item: pokedex.getItem(returned).name });
+    const { joined, joinedReturning } = text.run;
+    if (returned.length === 0) return fillTemplate(joined, { name });
+    const items = returned.map((id) => pokedex.getItem(id).name).join(joinedReturning.separator);
+    const template = returned.length > 1 ? joinedReturning.other : joinedReturning.one;
+    return fillTemplate(template, { name, items });
   }
 
   function join(member, replaceIndex) {
     const maxSize = balance.team.maxSize;
-    const returned = squad.team().members[replaceIndex]?.heldItem ?? null;
-    flow.returnItem(returned);
+    const replaced = squad.team().members[replaceIndex];
+    const returned = replaced ? heldIdsOf(replaced) : [];
+    returned.forEach(flow.returnItem);
     squad.apply((team) =>
       replaceIndex === null
         ? addMember(team, member, maxSize)

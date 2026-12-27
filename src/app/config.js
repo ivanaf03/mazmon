@@ -75,7 +75,9 @@ function assertTraitsDescribed() {
 }
 
 function assertHeldEffectsDescribed() {
-  const ids = pokedex.allHeldItems().flatMap(({ effects }) => effects.map(({ id }) => id));
+  const ids = [...pokedex.allHeldItems(), ...pokedex.allBerries()].flatMap(({ effects }) =>
+    effects.map(({ id }) => id),
+  );
   const missing = [...new Set(ids)].filter((id) => !text.heldEffects[id]);
   if (missing.length > 0) throw new Error(`text.js heldEffects: missing ${missing.join(', ')}`);
 }

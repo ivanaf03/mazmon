@@ -1,0 +1,9 @@
+{
+  "id": "salac",
+  "name": "Baya Aslac",
+  "image": "berries/salac.png",
+  "tree": "trees/salac.gif",
+  "effects": [
+    { "id": "speed", "multiplier": 1.1 }
+  ]
+}

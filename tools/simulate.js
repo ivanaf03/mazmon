@@ -81,7 +81,8 @@ function grantExperience(team, leader, amount, plan) {
       floorLevel: plan.levels.first,
       cap: plan.levels.boss,
       rules: balance.experience,
-      maxHealthOf: (id, level) => model.creature(pokemonById.get(id), level).maxHealth,
+      maxHealthOf: ({ pokemonId, level }) =>
+        model.creature(pokemonById.get(pokemonId), level).maxHealth,
     },
   );
   shared.team.members.forEach(({ level, experience, health }, index) => {

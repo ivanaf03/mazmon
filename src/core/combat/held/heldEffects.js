@@ -1,3 +1,4 @@
+import { AILMENTS } from '../effects/statuses.js';
 import { MATCHUPS } from '../effectiveness.js';
 
 export const NO_EFFECTS = Object.freeze([]);
@@ -20,6 +21,10 @@ function multiplierOf(effects, id) {
   return effectsWith(effects, id).reduce((total, { multiplier }) => total * multiplier, 1);
 }
 
+function amountOf(effects, id) {
+  return effectsWith(effects, id).reduce((total, { amount }) => total + amount, 0);
+}
+
 export function hasEffect(effects, id) {
   return effects.some((effect) => effect.id === id);
 }
@@ -34,6 +39,22 @@ export function resistanceModifiers(fighter) {
   const effects = fighterEffects(fighter);
   const evolving = fighter.held?.canEvolve ? multiplierOf(effects, 'evolvingResist') : 1;
   return [{ multiply: multiplierOf(effects, 'resist') * evolving }];
+}
+
+export function boostedRatings(ratings, effects, formulas) {
+  return {
+    ...ratings,
+    attack: ratings.attack + amountOf(effects, 'attack'),
+    defense: ratings.defense + amountOf(effects, 'defense'),
+    health: ratings.health + amountOf(effects, 'maxHealth') / formulas.health.perPoint,
+  };
+}
+
+export function resistedStatus(effects, status) {
+  if (!AILMENTS.includes(status.id)) return status;
+  const immunities = effectsWith(effects, 'immunity').flatMap(({ statuses }) => statuses);
+  if (immunities.includes(status.id)) return null;
+  return { ...status, durationMs: status.durationMs * multiplierOf(effects, 'ailmentDuration') };
 }
 
 export function criticalBonus(effects) {

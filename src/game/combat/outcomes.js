@@ -1,5 +1,9 @@
 import { addStatus, healCombatant, wearCombatant } from '../../core/combat/combatant.js';
-import { fighterEffects, healingMultiplier } from '../../core/combat/held/heldEffects.js';
+import {
+  fighterEffects,
+  healingMultiplier,
+  resistedStatus,
+} from '../../core/combat/held/heldEffects.js';
 import { mitigatedDamage, unmitigatedDamage } from '../../core/combat/damage.js';
 import { chainPath } from '../../core/combat/effects/chainPath.js';
 import { drawBeam } from '../attacks/drawing.js';
@@ -33,7 +37,8 @@ export function createOutcomeHandlers(context) {
   }
 
   function adaptedEffect(target, effect) {
-    return target.adaptStatus ? target.adaptStatus(effect) : effect;
+    const resisted = resistedStatus(fighterEffects(target), effect);
+    return resisted && target.adaptStatus ? target.adaptStatus(resisted) : resisted;
   }
 
   function mitigatedEffect({ combatant }, effect) {

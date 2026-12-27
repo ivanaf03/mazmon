@@ -1,0 +1,9 @@
+{
+  "id": "persim",
+  "name": "Baya Caquic",
+  "image": "berries/persim.png",
+  "tree": "trees/persim.gif",
+  "effects": [
+    { "id": "immunity", "statuses": ["weaken", "rend"] }
+  ]
+}

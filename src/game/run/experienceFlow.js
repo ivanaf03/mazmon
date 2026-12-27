@@ -1,4 +1,6 @@
 import { statsAt } from '../../core/combat/stats.js';
+import { createHeldLookup } from '../../core/run/heldItems.js';
+import { leaderOf } from '../../core/run/team.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { fillTemplate } from '../ui/format.js';
 import { AMBIENT_LOOPS, DEPTHS, DURATIONS, FILLS, TEXT_STYLES } from '../ui/theme.js';
@@ -45,6 +47,7 @@ function floatLabel(scene, actor, content) {
 export function createExperienceFlow(scene, context) {
   const { plan, squad, pokedex, balance, effects, audio, text } = context;
   const { perEnemyLevel, perGuardian, perBoss } = plan.experience;
+  const { boostedPokemonOf } = createHeldLookup(pokedex, balance.formulas);
   const sharing = { floorLevel: plan.levels.first, cap: plan.levels.boss };
 
   function experienceFrom({ isBoss, isGuardian, combatant }) {
@@ -53,8 +56,8 @@ export function createExperienceFlow(scene, context) {
   }
 
   function celebrate(levelUp) {
-    const { actor, combatant } = squad.fighter;
-    const pokemon = pokedex.getPokemon(combatant.pokemonId);
+    const { actor } = squad.fighter;
+    const pokemon = boostedPokemonOf(leaderOf(squad.team()));
     const gains = describeGains(gainedStats(pokemon, levelUp, balance.formulas), text);
     effects.reward(actor, FILLS.lantern.core);
     floatLabel(scene, actor, fillTemplate(text.run.levelUp, { level: levelUp.to, gains }));

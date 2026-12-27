@@ -1,11 +1,12 @@
 import { statsAt } from '../../core/combat/stats.js';
+import { createHeldLookup, heldIdsOf } from '../../core/run/heldItems.js';
 import { experienceRatio } from '../../core/run/experience.js';
 import { usableStoneFor } from '../../core/run/evolve.js';
 import { isMemberDefeated } from '../../core/run/team.js';
 
 function memberView(member, { bag, cap, pokedex, balance }) {
   const isMaxLevel = member.level >= cap;
-  const pokemon = pokedex.getPokemon(member.pokemonId);
+  const pokemon = createHeldLookup(pokedex, balance.formulas).boostedPokemonOf(member);
   return {
     pokemonId: member.pokemonId,
     current: member.health.current,
@@ -15,7 +16,10 @@ function memberView(member, { bag, cap, pokedex, balance }) {
     isMaxLevel,
     experience: isMaxLevel ? 1 : experienceRatio(member, balance.experience),
     stats: statsAt(pokemon, member.level, balance.formulas),
+    ratings: pokemon.stats,
+    heldIds: heldIdsOf(member),
     heldItem: member.heldItem,
+    heldBerry: member.heldBerry,
     stoneType: usableStoneFor(member, pokemon, bag),
   };
 }

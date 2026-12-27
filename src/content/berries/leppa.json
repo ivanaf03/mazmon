@@ -1,0 +1,9 @@
+{
+  "id": "leppa",
+  "name": "Baya Zanama",
+  "image": "berries/leppa.png",
+  "tree": "trees/leppa.gif",
+  "effects": [
+    { "id": "cooldown", "multiplier": 0.92 }
+  ]
+}

@@ -178,7 +178,7 @@ export class Bag extends Phaser.Scene {
 
   equip(index) {
     this.closed = true;
-    this.request.access.equip({ index, itemId: this.itemId });
+    this.request.access.equip({ index, ...this.model.equipChange(this.itemId) });
     this.registry.get('audio').play(SOUND_EVENTS.itemFound);
     this.scene.restart({ ...this.request, tab: this.tab, itemId: this.itemId });
   }

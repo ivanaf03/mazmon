@@ -2,10 +2,18 @@ import { fillTemplate, formatNumber, formatPercent } from './format.js';
 
 const FULL_PERCENT = 100;
 const MS_PER_SECOND = 1000;
-const GROWING_EFFECTS = ['regen', 'typeRegen', 'typeWear', 'healOnHit', 'thorns'];
+const GROWING_EFFECTS = [
+  'regen',
+  'typeRegen',
+  'typeWear',
+  'healOnHit',
+  'thorns',
+  'maxHealth',
+  'healOnWeakness',
+];
 
 export function describeEffects({ effects }, { text, typeChart }) {
-  const { separator, ...templates } = text.heldEffects;
+  const { separator, statusSeparator, statusNames, ...templates } = text.heldEffects;
   const percent = (ratio) => formatPercent(ratio * FULL_PERCENT, text);
   const seconds = (milliseconds) => formatNumber(milliseconds / MS_PER_SECOND, text);
   const signed = (change) => `${change > 0 ? '+' : '-'}${percent(Math.abs(change))}`;
@@ -19,6 +27,7 @@ export function describeEffects({ effects }, { text, typeChart }) {
       chance = 0,
       healthRatio = 0,
       share = 0,
+      statuses = [],
     } = effect;
     return {
       type: typeChart[type]?.name,
@@ -29,6 +38,7 @@ export function describeEffects({ effects }, { text, typeChart }) {
       chance: percent(chance),
       ratio: percent(healthRatio),
       share: percent(share),
+      statuses: statuses.map((id) => statusNames[id]).join(statusSeparator),
       every: seconds(effect.everyMs ?? 0),
       rest: seconds(effect.restMs ?? 0),
       duration: seconds(effect.durationMs ?? 0),

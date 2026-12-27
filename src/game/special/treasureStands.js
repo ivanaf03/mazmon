@@ -1,4 +1,3 @@
-import { distanceBetween } from '../../core/combat/geometry.js';
 import { REWARD_KINDS } from '../../core/dungeon/rewards.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { centerPosition } from '../rooms/placement.js';
@@ -6,6 +5,7 @@ import { rewardLook } from '../run/rewardDrop.js';
 import { fillTemplate } from '../ui/format.js';
 import { describeEffects } from '../ui/itemText.js';
 import { showNotice } from '../ui/notice.js';
+import { nearestSpot } from './nearestSpot.js';
 import { createPedestal } from './pedestal.js';
 import { createPrompt } from './prompt.js';
 
@@ -23,15 +23,6 @@ export function createTreasureStands(scene, context) {
     const look = rewardLook(REWARD_KINDS.item, id, context);
     const spot = { x: center.x + step * treasure.spacing, y: center.y };
     return { id, look, ...createPedestal(scene, { spot, look, scale: balance.itemDrop.scale }) };
-  }
-
-  function nearest(actor) {
-    const near = stands.filter((stand) => distanceBetween(actor, stand) <= interactDistance);
-    return near.length === 0
-      ? null
-      : near.reduce((best, stand) =>
-          distanceBetween(actor, stand) < distanceBetween(actor, best) ? stand : best,
-        );
   }
 
   function describe({ id }) {
@@ -52,12 +43,12 @@ export function createTreasureStands(scene, context) {
 
   return {
     update(actor) {
-      const stand = nearest(actor);
+      const stand = nearestSpot(stands, actor, interactDistance);
       if (stand) prompt.show({ x: stand.x, y: stand.y + PROMPT_DROP }, describe(stand));
       else prompt.hide();
     },
     interact() {
-      const stand = nearest(squad.fighter.actor);
+      const stand = nearestSpot(stands, squad.fighter.actor, interactDistance);
       if (stand) take(stand);
     },
   };

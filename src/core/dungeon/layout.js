@@ -16,6 +16,7 @@ export const ROOM_CLASSES = Object.freeze({
   dojo: 'dojo',
   lookout: 'lookout',
   elder: 'elder',
+  garden: 'garden',
 });
 
 const STEPS = Object.freeze({

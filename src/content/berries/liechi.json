@@ -1,0 +1,9 @@
+{
+  "id": "liechi",
+  "name": "Baya Lichi",
+  "image": "berries/liechi.png",
+  "tree": "trees/liechi.gif",
+  "effects": [
+    { "id": "attack", "amount": 20 }
+  ]
+}

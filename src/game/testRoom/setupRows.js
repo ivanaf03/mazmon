@@ -67,6 +67,17 @@ function doorsRow({ text, getSetup, save, doorSides }) {
   };
 }
 
+function heldRow(context, { key, label, ids }) {
+  const { describe } = context;
+  return choiceRow(context, {
+    key,
+    label,
+    ids,
+    optionOf: describe.heldItemOption,
+    describe: (setup) => describe.heldItem(setup[key]),
+  });
+}
+
 function pokemonRows(context) {
   const { text, choices, describe, maxLevel } = context;
   const { pokemonIds } = choices;
@@ -79,13 +90,8 @@ function pokemonRows(context) {
       describe: describe.pokemon,
     }),
     rangeRow(context, 'playerLevel', { label: text.playerLevel, maximum: maxLevel }),
-    choiceRow(context, {
-      key: 'heldItem',
-      label: text.heldItem,
-      ids: choices.heldItemIds,
-      optionOf: describe.heldItemOption,
-      describe: (setup) => describe.heldItem(setup.heldItem),
-    }),
+    heldRow(context, { key: 'heldItem', label: text.heldItem, ids: choices.heldItemIds }),
+    heldRow(context, { key: 'heldBerry', label: text.heldBerry, ids: choices.heldBerryIds }),
     pokemonRow(context, {
       key: 'enemyId',
       label: text.enemy,

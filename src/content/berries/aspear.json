@@ -1,0 +1,9 @@
+{
+  "id": "aspear",
+  "name": "Baya Perasi",
+  "image": "berries/aspear.png",
+  "tree": "trees/aspear.gif",
+  "effects": [
+    { "id": "defense", "amount": 10 }
+  ]
+}

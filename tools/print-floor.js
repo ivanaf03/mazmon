@@ -22,6 +22,7 @@ const CELL_MARKS = {
   dojo: 'D',
   lookout: 'X',
   elder: 'O',
+  garden: 'J',
 };
 
 function drawGrid(plan) {
