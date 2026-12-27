@@ -60,14 +60,18 @@ export function createExperienceFlow(scene, context) {
     floatLabel(scene, actor, fillTemplate(text.run.levelUp, { level: levelUp.to, gains }));
   }
 
+  function announce(levelUps) {
+    if (levelUps.length === 0) return;
+    audio.play(SOUND_EVENTS.levelUp);
+    const leaderUp = levelUps.find(({ index }) => index === squad.leaderIndex());
+    if (leaderUp) celebrate(leaderUp);
+  }
+
   return {
     onDefeat(fighter) {
-      if (fighter.isSummon) return;
-      const levelUps = squad.gainExperience(experienceFrom(fighter), sharing);
-      if (levelUps.length === 0) return;
-      audio.play(SOUND_EVENTS.levelUp);
-      const leaderUp = levelUps.find(({ index }) => index === squad.leaderIndex());
-      if (leaderUp) celebrate(leaderUp);
+      if (fighter.isSummon || fighter.isRival) return;
+      announce(squad.gainExperience(experienceFrom(fighter), sharing));
     },
+    train: (levels) => announce(squad.train(levels, sharing)),
   };
 }

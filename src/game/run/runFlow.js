@@ -1,10 +1,11 @@
 import { roomOf } from '../../core/dungeon/floorPlan.js';
 import { ROOM_CLASSES, oppositeSide } from '../../core/dungeon/layout.js';
 import { REWARD_KINDS } from '../../core/dungeon/rewards.js';
-import { doorSideAt } from '../../core/rooms/doors.js';
+import { DOOR_STATES, doorChanges, doorSideAt } from '../../core/rooms/doors.js';
 import { removalFromKeys, removalKeys } from '../../core/rooms/obstacles.js';
 import { rollHeldItem } from '../../core/run/heldItems.js';
 import {
+  FLOOR_USES,
   addDrops,
   brokenTilesOf,
   clearRoom,
@@ -15,16 +16,22 @@ import {
   countDefeat,
   countRecruit,
   decideAlly,
+  doorsOf,
   dropsAt,
   enterRoom,
   isAllyDecided,
+  isCalm,
   isCleared,
+  isUsed,
+  markUsed,
   recordBroken,
   recordEquip,
   recordEvolution,
   recordProgress,
   recordRevive,
+  resetFight,
   returnItem,
+  startFight,
   takeDrop,
   useRest,
 } from '../../core/run/runState.js';
@@ -44,6 +51,7 @@ import { createExitGate } from './exitGate.js';
 import { HUD_SCENE, createHudReport } from './hudReport.js';
 import { isPeaceful } from './roomVisit.js';
 import { recordRunEnd } from './runRecord.js';
+import { createSpecialFlow } from './specialFlow.js';
 
 export const RUN_OUTCOMES = Object.freeze({
   victory: RUN_RESULTS.victory,
@@ -51,6 +59,7 @@ export const RUN_OUTCOMES = Object.freeze({
 });
 const ENEMY_TEAM = 'enemy';
 const FLOOR_INTRO_SCENE = 'FloorIntro';
+const ALLY_GIFT_CLASSES = [ROOM_CLASSES.ally, ROOM_CLASSES.secret];
 const OUTCOME_SOUNDS = { victory: SOUND_EVENTS.victory, defeat: SOUND_EVENTS.defeat };
 
 function finaleSides(plan, run, planned) {
@@ -71,7 +80,10 @@ export function createRunFlow(scene, context) {
   const { plan } = session;
   const { cell, roomClass } = visit.planned;
   const fadeMs = balance.dungeon.transitionFadeMs;
-  let run = session.run;
+  const isAltar = roomClass === ROOM_CLASSES.altar;
+  let run = resetFight(session.run, roomClass);
+  let sides = visit.sides;
+  let signs = null;
   const rewardRolls = {
     [REWARD_KINDS.stone]: rollRoomStone,
     [REWARD_KINDS.item]: rollRoomItem,
@@ -90,7 +102,8 @@ export function createRunFlow(scene, context) {
 
   function pendingAlly() {
     const { ally } = visit.planned;
-    return ally === null || isAllyDecided(run, cell) ? null : ally;
+    const isUnpaid = isAltar && !isUsed(run, FLOOR_USES.altar);
+    return isUnpaid || isAllyDecided(run, cell) ? null : ally;
   }
 
   function leftBehind() {
@@ -100,14 +113,19 @@ export function createRunFlow(scene, context) {
     };
   }
 
+  function showSigns() {
+    signs?.destroy();
+    signs = showDoorSigns(scene, { room, layout, previews: doorPreviews(plan, run) });
+  }
+
   function openWays() {
     exit?.show();
-    showDoorSigns(scene, { room, layout, previews: doorPreviews(plan, run) });
+    showSigns();
   }
 
   function settlePeacefulRoom() {
     run = clearRoom(run, cell);
-    dropRewards();
+    if (!isAltar) dropRewards();
   }
 
   function saveRun() {
@@ -123,7 +141,40 @@ export function createRunFlow(scene, context) {
     saveRun();
   }
 
+  function settle(nextRun) {
+    run = nextRun;
+    saveProgress();
+    report.forgetSquad();
+    report.reportRoom(run);
+  }
+
+  function crackSide() {
+    if (isUsed(run, FLOOR_USES.secret)) return null;
+    return Object.keys(visit.planned.cracks)[0] ?? null;
+  }
+
+  function openCrack() {
+    const opened = { [crackSide()]: DOOR_STATES.open };
+    sides = { ...sides, ...opened };
+    room.change(layout.outerLayer, doorChanges(layout.doors, opened));
+    settle(markUsed(run, FLOOR_USES.secret));
+    showSigns();
+  }
+
+  function springFight() {
+    signs?.destroy();
+    signs = null;
+    settle(startFight(run, roomClass));
+  }
+
+  function sealPact() {
+    run = markUsed(run, FLOOR_USES.altar);
+    dropRewards();
+    settle(run);
+  }
+
   function rollRoomStone() {
+    const { stoneTeamBias, secretTeamBias } = balance.stones;
     return rollStone(
       {
         seed: run.seed,
@@ -132,7 +183,7 @@ export function createRunFlow(scene, context) {
         types: pokedex.allStones().map((stone) => stone.type),
         team: run.team.members.map((member) => pokedex.getPokemon(member.pokemonId)),
       },
-      balance.stones,
+      { stoneTeamBias: roomClass === ROOM_CLASSES.secret ? secretTeamBias : stoneTeamBias },
     );
   }
 
@@ -142,11 +193,14 @@ export function createRunFlow(scene, context) {
     return rollHeldItem({ seed, floor, cell, itemIds });
   }
 
-  function dropRewards() {
-    const drops = visit.planned.rewards
+  function roomDrops() {
+    return visit.planned.rewards
       .filter((kind) => rewardRolls[kind])
       .map((kind) => ({ kind, id: rewardRolls[kind]() }));
-    run = addDrops(run, cell, drops);
+  }
+
+  function dropRewards() {
+    run = addDrops(run, cell, roomDrops());
   }
 
   function pickUp(kind) {
@@ -157,7 +211,7 @@ export function createRunFlow(scene, context) {
   }
 
   function enter(squad) {
-    if (isCleared(run, cell)) openWays();
+    if (isCalm(run, visit.planned)) openWays();
     saveRun();
     report.reportRoom(run);
     report.reportSquad(run, squad);
@@ -196,7 +250,7 @@ export function createRunFlow(scene, context) {
 
   function leave(side) {
     moveOn((current) => ({
-      run: enterRoom(current, visit.planned.doors[side]),
+      run: enterRoom(current, doorsOf(run, visit.planned)[side]),
       plan,
       entrySide: oppositeSide(side),
       newFloor: false,
@@ -213,10 +267,10 @@ export function createRunFlow(scene, context) {
 
   function update(squad) {
     report.reportSquad(run, squad);
-    if (!isCleared(run, cell)) return;
+    if (!isCalm(run, visit.planned)) return;
     const tile = scene.terrain.tileAt(feetOf(squad.fighter.actor));
     if (gate?.letsThrough(tile)) return descend();
-    const side = doorSideAt(layout.doors, visit.sides, tile);
+    const side = doorSideAt(layout.doors, sides, tile);
     if (side) leave(side);
   }
 
@@ -225,7 +279,15 @@ export function createRunFlow(scene, context) {
     enter,
     update,
     isCleared: () => isCleared(run, cell),
-    isAllyRoom: () => roomClass === ROOM_CLASSES.ally,
+    isCalm: () => isCalm(run, visit.planned),
+    isAllyGift: () => ALLY_GIFT_CLASSES.includes(roomClass),
+    sides: () => sides,
+    special: createSpecialFlow({ ...context, planned: visit.planned, readRun: () => run, settle }),
+    roomDrops,
+    crackSide,
+    openCrack,
+    springFight,
+    sealPact,
     pendingAlly,
     restLight() {
       if (roomClass !== ROOM_CLASSES.rest) return null;

@@ -25,7 +25,7 @@ export function createRecruiting(scene, context) {
     effects: context.effects,
   });
   if (flow.isCleared()) encounter.appear(false);
-  if (flow.isAllyRoom()) payForDuplicate();
+  if (flow.isAllyGift()) payForDuplicate();
 
   function payForDuplicate() {
     dropDuplicateCoin(scene, {

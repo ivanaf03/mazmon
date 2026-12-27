@@ -30,4 +30,5 @@ export function showDoorSigns(scene, { room, layout, previews }) {
     alpha: { from: 0, to: 1 },
     duration: DURATIONS.medium,
   });
+  return graphics;
 }

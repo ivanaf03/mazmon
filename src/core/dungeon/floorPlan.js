@@ -1,18 +1,26 @@
 import { floorRandom } from '../random/rng.js';
-import { createAllyRoller } from '../recruit/recruit.js';
+import { createAllyRollers } from '../recruit/recruit.js';
 import { floorExperience } from '../run/experience.js';
+import { addElderRoom } from './elderRoom.js';
 import { encounterPokemonIds, generateEncounters, waveEnemyIds } from './encounters.js';
 import { draftBosses } from './finale.js';
 import { ROOM_CLASSES, generateLayout } from './layout.js';
 import { assignRoomLevels, floorProgress, startLevelOf } from './levels.js';
 import { planRewards } from './rewards.js';
+import { addSecretRoom } from './secretRoom.js';
 import { assignSpecialRooms } from './specialRooms.js';
 
-const FIGHT_CLASSES = [ROOM_CLASSES.combat, ROOM_CLASSES.guardian];
-const FIXED_CLASSES = [ROOM_CLASSES.start, ROOM_CLASSES.rest, ROOM_CLASSES.boss];
+const FIGHT_CLASSES = [ROOM_CLASSES.combat, ROOM_CLASSES.guardian, ROOM_CLASSES.horde];
+const FIXED_CLASSES = [
+  ROOM_CLASSES.start,
+  ROOM_CLASSES.rest,
+  ROOM_CLASSES.boss,
+  ROOM_CLASSES.elder,
+];
 
 const isFight = ({ roomClass }) => FIGHT_CLASSES.includes(roomClass);
 const isGuardian = ({ roomClass }) => roomClass === ROOM_CLASSES.guardian;
+const isHorde = ({ roomClass }) => roomClass === ROOM_CLASSES.horde;
 
 function neighborLookup(rooms) {
   const doorsByCell = new Map(rooms.map((room) => [room.cell, Object.values(room.doors)]));
@@ -38,11 +46,14 @@ export function generateFloorPlan(context) {
   const settings = floors[floor - 1];
   const random = floorRandom(seed, floor);
   const layout = generateLayout({ ...rules.layout, roomCount: settings.rooms }, random.map);
-  const rooms = assignSpecialRooms(
+  const placed = assignSpecialRooms(
     layout.rooms,
-    { guardianCount: settings.guardians, rules: rules.specials },
+    { floor, guardianCount: settings.guardians, rules: rules.specials },
     random.specials,
   );
+  const { grid } = layout;
+  const visible = addElderRoom({ grid, rooms: placed }, rules.specials, random.elder);
+  const rooms = addSecretRoom({ grid, rooms: visible }, random.secret);
   const leveledRooms = rooms.filter((room) => !FIXED_CLASSES.includes(room.roomClass));
   const roomLevels = assignRoomLevels(leveledRooms, settings.levels);
   const encounters = generateEncounters(
@@ -55,17 +66,21 @@ export function generateFloorPlan(context) {
       environments,
       rules: rules.encounters,
       guardians: rules.guardians,
+      horde: rules.horde,
       isGuardian,
+      isHorde,
       progress: floorProgress(floor, floors.length),
       roleOf,
       neighborsOf: neighborLookup(rooms),
     },
     random.encounters,
   );
+  const hordeCells = rooms.filter(isHorde).map(({ cell }) => cell);
+  const requiredFights = encounters.filter(({ cell }) => !hordeCells.includes(cell));
   const byCell = new Map(encounters.map((encounter) => [encounter.cell, encounter]));
   const rewardsByCell = planRewards(
     rooms,
-    { rules: rewards, rollAlly: createAllyRoller({ pool, floor, floors }, allies) },
+    { rules: rewards, rollers: createAllyRollers({ pool, floor, floors }, allies) },
     random.allies,
   );
   const bosses = draftBosses(context)[floor - 1];
@@ -80,8 +95,8 @@ export function generateFloorPlan(context) {
     floor,
     environment: settings.environment,
     levels: settings.levels,
-    experience: shareExperience(encounters, progress, context.experience),
-    grid: layout.grid,
+    experience: shareExperience(requiredFights, progress, context.experience),
+    grid,
     startCell: layout.startCell,
     bosses,
     rooms: rooms.map((room) => ({

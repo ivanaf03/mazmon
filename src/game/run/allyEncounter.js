@@ -48,7 +48,10 @@ export function createAllyEncounter(scene, config) {
     .setDepth(position.y)
     .setVisible(false);
   const prompt = scene.add
-    .text(position.x, position.y + feet.belowCenter + PROMPT_GAP, promptText, TEXT_STYLES.plate)
+    .text(position.x, position.y + feet.belowCenter + PROMPT_GAP, promptText, {
+      ...TEXT_STYLES.plate,
+      align: 'center',
+    })
     .setOrigin(0.5, 0)
     .setDepth(DEPTHS.interface)
     .setVisible(false);
@@ -87,6 +90,7 @@ export function createAllyEncounter(scene, config) {
     appear,
     isNear,
     leave,
+    setPrompt: (content) => prompt.setText(content),
     update: (actor) => prompt.setVisible(isNear(actor)),
   };
 }

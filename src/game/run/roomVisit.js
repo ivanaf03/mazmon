@@ -2,17 +2,28 @@ import { allyIdsOf, enemyIdsOf, roomOf } from '../../core/dungeon/floorPlan.js';
 import { summonPool } from '../../core/combat/boss/summons.js';
 import { ROOM_CLASSES } from '../../core/dungeon/layout.js';
 import { sidesFromNeighbors } from '../../core/rooms/doors.js';
-import { isCleared } from '../../core/run/runState.js';
+import { hostIdOf } from '../../core/run/hosts.js';
+import { doorsOf, isCleared } from '../../core/run/runState.js';
 import { leaderOf } from '../../core/run/team.js';
 import { choosePlace, sideNames } from '../rooms/place.js';
 import { runRoomBuild, testRoomBuild } from '../rooms/roomBuild.js';
 
 const SEED_RANGE = 2 ** 32;
-const REWARD_CLASSES = [ROOM_CLASSES.stone, ROOM_CLASSES.ally];
+const PEACEFUL_CLASSES = [
+  ROOM_CLASSES.stone,
+  ROOM_CLASSES.ally,
+  ROOM_CLASSES.treasure,
+  ROOM_CLASSES.trade,
+  ROOM_CLASSES.altar,
+  ROOM_CLASSES.secret,
+  ROOM_CLASSES.lookout,
+  ROOM_CLASSES.elder,
+];
+const REST_LIKE_CLASSES = [...PEACEFUL_CLASSES, ROOM_CLASSES.dojo];
 
 function templateOf(pokedex, { encounter, roomClass }) {
   if (encounter) return pokedex.getRoom(encounter.template);
-  const templateClass = REWARD_CLASSES.includes(roomClass) ? ROOM_CLASSES.rest : roomClass;
+  const templateClass = REST_LIKE_CLASSES.includes(roomClass) ? ROOM_CLASSES.rest : roomClass;
   return pokedex.roomsOfClass(templateClass)[0];
 }
 
@@ -56,15 +67,24 @@ function guardianOf(pokedex, { run, planned }) {
   };
 }
 
-export function isPeaceful({ bosses, enemies, guardian }) {
-  return bosses.length === 0 && enemies.length === 0 && guardian === null;
+export function isPeaceful({ bosses, enemies, guardian, ambush, awaitsDuel }) {
+  const isEmpty = [bosses, enemies, ambush].every((foes) => foes.length === 0);
+  return isEmpty && guardian === null && !awaitsDuel;
+}
+
+function hostOf({ pokedex, balance }, { run, planned }) {
+  const { seed, floor } = run;
+  const id = hostIdOf({ seed, floor, ...planned }, balance.specialRooms.hosts);
+  return id === null ? null : pokedex.getPokemon(id);
 }
 
 export function runVisit(context, { plan, run }) {
   const { pokedex, layout } = context;
   const planned = roomOf(plan, run.currentRoom);
   const situation = { plan, run, planned };
-  const waves = wavesOf(pokedex, situation);
+  const plannedWaves = wavesOf(pokedex, situation);
+  const isAmbush = planned.roomClass === ROOM_CLASSES.horde;
+  const waves = isAmbush ? [] : plannedWaves;
   return {
     bosses: bossesOf(context, situation),
     guardian: guardianOf(pokedex, situation),
@@ -72,11 +92,14 @@ export function runVisit(context, { plan, run }) {
     planned,
     room: templateOf(pokedex, planned),
     environment: environmentOf(pokedex, plan, planned),
-    sides: sidesFromNeighbors(sideNames(layout), planned.doors),
+    sides: sidesFromNeighbors(sideNames(layout), doorsOf(run, planned)),
     player: pokedex.getPokemon(leaderOf(run.team).pokemonId),
     playerLevel: leaderOf(run.team).level,
     level: planned.level,
     waves,
+    ambush: isAmbush ? plannedWaves : [],
+    awaitsDuel: planned.roomClass === ROOM_CLASSES.dojo && !isCleared(run, planned.cell),
+    host: hostOf(context, situation),
     enemies: waves.flat(),
     build: runRoomBuild(context, { seed: run.seed, floor: run.floor, cell: planned.cell }),
   };
@@ -115,14 +138,27 @@ export function testVisit(context, setup, roll) {
     playerLevel: setup.playerLevel,
     level: setup.enemyLevel,
     waves,
+    ambush: [],
+    awaitsDuel: false,
+    host: null,
     enemies: waves.flat(),
     build: testRoomBuild(context, Math.floor(roll() * SEED_RANGE)),
   };
 }
 
-export function floorPokemon(pokedex, { plan, run }) {
+function hostIds({ seed, floor, rooms }, hosts) {
+  return rooms.map((room) => hostIdOf({ seed, floor, ...room }, hosts)).filter((id) => id !== null);
+}
+
+export function floorPokemon(pokedex, { plan, run }, hosts) {
   const teamIds = run.team.members.map((member) => member.pokemonId);
-  const ids = new Set([...teamIds, ...enemyIdsOf(plan), ...allyIdsOf(plan), ...plan.bosses]);
+  const ids = new Set([
+    ...teamIds,
+    ...enemyIdsOf(plan),
+    ...allyIdsOf(plan),
+    ...plan.bosses,
+    ...hostIds(plan, hosts),
+  ]);
   return [...ids].map((id) => pokedex.getPokemon(id));
 }
 

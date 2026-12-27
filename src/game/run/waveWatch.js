@@ -14,7 +14,7 @@ export function createWaveWatch(scene, { waves, fighters, isCleared }) {
     const enemies = fighters.team(ENEMY_TEAM).length;
     if (wave === shown.wave && enemies === shown.enemies) return;
     shown = { wave, enemies };
-    publish(wave === null ? null : { wave, enemies, total: waves.total });
+    publish(wave === null ? null : { wave, enemies, total: waves.total() });
   }
 
   publish(null);

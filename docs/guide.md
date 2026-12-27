@@ -27,7 +27,7 @@ Nothing is pending. Each row says what was chosen and what it implies. Changing 
 | The three starters          | You own all three but pick one to start a run                                                                                | You enter the dungeon with a single Pokémon, so recruiting feels exciting                                                                 | 8      | Decided |
 | Where recruits come from | Any type, by rarity, within the strength band of the floor | 5 % of allies come from up to two floors ahead. Legendaries only from floor 6. The wiki shows on which floors each one can appear | 8 and 14 | Decided |
 | Types in a room | A main type and three related ones | Every combat room has at least 3 enemies and 3 types | 14 | Decided |
-| Ally from the boss          | One guaranteed per boss, plus 25 % of combat rooms (see [Room rewards](#room-rewards))                                                                             | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
+| Ally from the boss          | One guaranteed per boss, plus 28 % of combat rooms (see [Room rewards](#room-rewards))                                                                             | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
 | Duplicate ally | Usable for that run, and worth one coin | The card says you already own it. Coins go to the capsule machine | 8 and 12 | Decided |
 | On death                    | Recruits stay in your collection forever                                                                                     | A reason to play again. The alternative, losing them, is harsher                                                                          | 8 and 10 | Decided |
 | Evolutions | With stones found in the run | One stone per type. The new form keeps its level and joins the collection | 14 | Decided |
@@ -157,15 +157,17 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 
 ### Room rewards
 
-- Every cleared room gives something. `core/dungeon/rewards.js` decides it with the floor plan, from the seed.
-- A combat room gives exactly one reward: item 35 %, stone 30 %, ally 25 %, Revivir 10 % (`balance.rewards.weights`).
-- The other rooms give what `balance.rewards.fixed` says: a guardian a stone and an item, a boss an ally and an item, a stone room a stone, an ally room an ally. Start and rest rooms have no fight and give nothing.
+- Every fight won gives something. `core/dungeon/rewards.js` decides it with the floor plan, from the seed.
+- A combat room gives exactly one reward: stone 60 %, ally 28 %, item 8 %, Revivir 4 % (`balance.rewards.weights`). Items and Revivir are rare here because the special rooms give them.
+- The other rooms give what `balance.rewards.fixed` says: a guardian a stone and an item, a boss an ally and an item, a stone room a stone, an ally room an ally, a monster house an item, a stone and a Revivir. Start and rest rooms have no fight and give nothing.
+- A hidden room and an altar give one reward each, drawn from `balance.rewards.specialWeights`. Treasure and trade are explained in [Special rooms](#special-rooms).
+- Over 60 seeds, a full run that takes everything offers about 47 items (37 from rewards and 10 from treasure rooms), 57 stones, 29 allies and 9 Revivir. Before the special rooms it was 44, 32, 24 and 6.
 - What was not picked up stays in the room (`drops` in the run) and the map marks it.
 
 ### Stones and evolution
 
 - 18 stones, one per type, drawn with items from the Pokémon games (`src/content/stones`). When a type has no stone of its own, another item stands for it: Flecha Venenosa for Poison, Revestimiento Metálico for Steel, and so on. The _Piedras_ tab of the wiki lists them all.
-- When a room gives a stone (see [Room rewards](#room-rewards)), the seed picks its type. `balance.stones.stoneTeamBias` is the share of drops that favor the team; it is 0.
+- When a room gives a stone (see [Room rewards](#room-rewards)), the seed picks its type. `balance.stones.stoneTeamBias` is the share of drops that favor the team; it is 0, except in hidden rooms (`secretTeamBias`), where the stone always suits someone.
 - Stones go to a bag that belongs to the run. Tab, or the pause menu, opens it.
 - A creature evolves with a stone of any of its current types, out of combat and not defeated. With several evolutions you choose which one.
 - Before evolving, the bag compares both forms and asks for confirmation. The new form keeps its level and its share of health, and joins the collection.
@@ -174,7 +176,7 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 
 ### Revive
 
-- One of the four rewards of a combat room (see [Room rewards](#room-rewards)).
+- One of the four rewards of a combat room, and more likely in hidden rooms, altars and monster houses (see [Room rewards](#room-rewards)).
 - It goes to the same bag as the stones. Out of combat, it brings back a defeated creature with 50 % of its health (`balance.revives.healthRatio`).
 - The map marks a room with a stone or an item left behind with the same icon.
 
@@ -257,7 +259,7 @@ Build **Ember, Water Gun and Razor Leaf** first (Ascuas, Pistola Agua and Hoja A
 Draw the structure of each room by hand in Tiled and let a seeded assembler fill it with obstacle pieces. A room generated entirely by code tends to feel bland or unfair; a fixed room gets repetitive. Mixing both is what _Isaac_ does with its room pools.
 
 ```text
-A floor of 8 rooms                   A room structure: 35 × 21 tiles
+Part of a floor                      A room structure: 35 × 21 tiles
 
         [Rest]--[Water]                   +-------------[N]-------------+
                   |                       |  [slot]   path   [slot]     |
@@ -279,7 +281,7 @@ A floor of 8 rooms                   A room structure: 35 × 21 tiles
 - **Tile properties** in the embedded tileset `room-template`: `collides` (walls, closed doors, obstacles, water, lava and pits), `breakable` (piece 25), `anchorX`/`anchorY` (offset from each piece of a large obstacle to its top-left piece) and `baseOffset` (rows from a tree top down to its base, used for drawing order). Walkers stop at any solid tile, except the types that can cross it. Attacks stop only at solid tiles in `walls` and `obstacles`, so hazards on the floor never block a shot.
 - **Keep two tiles free in front of each door**, so nobody hits you on arrival, and a path two tiles wide between every door and spawn point even with every slot full.
 - **Between 10 and 14 enemy spots** in combat rooms, 3 tiles or more from any door. Enemies are placed by role, never closer than 7 tiles to the player.
-- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (a green lantern that heals the team once per floor), _guardian_, _stone_, _ally_ and _boss_. Guardian rooms use combat structures; stone and ally rooms use the rest structure.
+- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (a green lantern that heals the team once per floor), _guardian_, _stone_, _ally_, _boss_ and the eight of [Special rooms](#special-rooms). Guardian rooms and monster houses use combat structures; all the others use the rest structure.
 
 **Obstacle pieces** live in `src/content/pieces/`, one file each, with a `tag` (cover, block, hazard, breakable or decoration), `rows` drawn with the legend of `src/content/roomLayout.js` and optional `mirrors` (horizontal, vertical, both). `r` is a sturdy rock (piece 24), `b` a breakable one (25), `[]` over `{}` a tree whose top can be walked behind (26, 27, 32 and 33), `d` decoration (28), `~` a hazard (29 and 30) and `#` a wall block. `core/rooms/assembly.js` fills the slots from the seed: tag weights move from cover to hazards as floors go deeper, combat rooms end with 12 % to 22 % of their floor taken, and a piece that breaks the two-tile path is removed. Decoration only fills slots left over. Pieces are placed in mirrored pairs (`core/rooms/symmetry.js`), and each combat room favors one tag so it has a theme. **Boss rooms have no pieces at all**, not even decoration: obstacles trapped the bosses.
 
@@ -368,7 +370,28 @@ A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.c
 5. The farthest dead end is the boss. Another dead end is the rest room, with the lantern that heals the team.
 6. If rooms are missing or the boss touches the start, discard the map and repeat. It takes milliseconds.
 
-Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one guardian on floors 1 to 5 and two on floors 6 to 10, in dead ends when possible and never next to each other; and each remaining combat room has a 2.5 % chance of holding only a stone and another 2.5 % of holding only an ally.
+Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one guardian on floors 1 to 5 and two on floors 6 to 10, in dead ends when possible and never next to each other; and each remaining combat room has a 2.5 % chance of holding only a stone and another 2.5 % of holding only an ally. In between it places the extras of `balance.dungeon.specials.extras`, also in dead ends when possible. Last, `core/dungeon/elderRoom.js` may add the old Pikachu and `core/dungeon/secretRoom.js` adds the hidden room.
+
+### Special rooms
+
+| Room | Class | Appears | What happens |
+| ---- | ----- | ------- | ------------ |
+| Sala del tesoro | `treasure` | Every floor | Three held items on pedestals. Taking one makes the others vanish |
+| Trueque de Kecleon | `trade` | 50 % from floor 2 | Two stones for one of three, and one item for one of three. Each trade once per floor. It never uses coins |
+| Casa de monstruos | `horde` | 40 % from floor 3 | Quiet until the loot is touched. Then the doors close and 160 % of the usual enemies come in waves. Winning gives an item, a stone and a Revivir |
+| Altar de Spiritomb | `altar` | 30 % from floor 4 | The leader pays 50 % of its full health for the reward shown. It is refused when the leader would not survive. An altar ally is always rare, very rare or epic |
+| Mirador de Xatu | `lookout` | 35 % from floor 2 | Once per floor, shows the whole map and the types of the boss. It never shows the hidden room |
+| Dojo | `dojo` | 30 % from floor 3 | A duel of the leader alone against a master of its level. Winning gives the leader two levels; losing leaves it with 1 HP |
+| Sala oculta | `secret` | Every floor | Behind a cracked wall, on top of the room count of the floor |
+| Un rincón tranquilo | `elder` | 1 % of the floors | Ash's Pikachu, now old, remembers his travels in a short cinematic. No reward |
+
+- **Hidden room:** it takes the empty cell that touches the most rooms, at least two and never the boss. Each of those rooms shows a small crack in the wall. Any attack of the leader that reaches the crack opens it, once the room is calm. No text mentions it, and the count of cleared rooms ignores it.
+- **Monster house:** the player may leave without fighting. Its experience is added to that of the floor, so skipping it never leaves the team behind. A run closed in the middle of the fight finds the room quiet again.
+- **Dojo:** nobody can switch or use the bag during the duel, and the leader never falls (`squad.setDueling`). The master has the level of the leader and the multipliers of `balance.specialRooms.dojo`. The two levels stop at the level of the floor boss: a leader already there is turned away. The fight is `game/combat/duel.js`.
+- **Old Pikachu:** an extra room with a single door, on top of the room count. It looks like any unexplored room on the map, even after a vision of Xatu.
+- **Who waits in each room** is picked by the seed from `balance.specialRooms.hosts` (`core/run/hosts.js`).
+- **What was used** on a floor is kept in `used`, inside the run (`FLOOR_USES` in `core/run/runState.js`). Offers come from the seed (`core/run/offers.js`), so leaving and coming back never changes them.
+- Numbers in `balance.specialRooms` and `balance.dungeon.horde`; the code of each room is in `game/special/`.
 
 Every combat room gets a template and a biome. Biomes are drawn from a bag: all of them appear once before any repeats. The room gets a level by its distance to the start and is filled from the biome: about 40 % of the main type and the rest shared between its kin, with at least three enemies of three types. The reward roll (see [Room rewards](#room-rewards)) is made per combat room, at generation time, so the same seed always gives the same allies.
 
@@ -378,17 +401,18 @@ Difficulty comes from levels, species and behavior, never from hidden multiplier
 
 | Floor | Rooms | Enemy levels | Boss level | Bosses | Environment | Boss health × | Boss wait × |
 | ----- | ----- | ------------ | ---------- | ------ | ----------- | ------------- | ----------- |
-| 1 | 8 | 1 to 8 | 10 | 1 | meadow | 5 | 1.2 |
-| 2 | 8 | 10 to 18 | 20 | 1 | forest | 6 | 1.1 |
-| 3 | 9 | 20 to 28 | 30 | 1 | coast | 7 | 1 |
-| 4 | 9 | 30 to 38 | 40 | 1 | cave | 8 | 0.95 |
-| 5 | 10 | 40 to 48 | 50 | 2 | snow | 6 | 0.9 |
-| 6 | 10 | 50 to 58 | 60 | 2 | volcano | 6.5 | 0.86 |
-| 7 | 11 | 60 to 68 | 70 | 2 | swamp | 7 | 0.83 |
-| 8 | 11 | 70 to 78 | 80 | 2 | ruins | 7.5 | 0.8 |
-| 9 | 12 | 80 to 88 | 90 | 2 | crypt | 8 | 0.77 |
-| 10 | 12 | 90 to 98 | 100 | 2 | lair | 9, Arceus 10 | 0.74, Arceus 0.7 |
+| 1 | 11 | 1 to 8 | 10 | 1 | meadow | 5 | 1.2 |
+| 2 | 11 | 10 to 18 | 20 | 1 | forest | 6 | 1.1 |
+| 3 | 12 | 20 to 28 | 30 | 1 | coast | 7 | 1 |
+| 4 | 12 | 30 to 38 | 40 | 1 | cave | 8 | 0.95 |
+| 5 | 13 | 40 to 48 | 50 | 2 | snow | 6 | 0.9 |
+| 6 | 13 | 50 to 58 | 60 | 2 | volcano | 6.5 | 0.86 |
+| 7 | 14 | 60 to 68 | 70 | 2 | swamp | 7 | 0.83 |
+| 8 | 14 | 70 to 78 | 80 | 2 | ruins | 7.5 | 0.8 |
+| 9 | 15 | 80 to 88 | 90 | 2 | crypt | 8 | 0.77 |
+| 10 | 15 | 90 to 98 | 100 | 2 | lair | 9, Arceus 10 | 0.74, Arceus 0.7 |
 
+- **Rooms:** the hidden room and the old Pikachu are not counted in the table.
 - **Room level:** rises with the distance to the start, from the floor's first level to its last.
 - **Who appears:** species whose average rating is inside the strength band of the floor (`strength` in its file), for enemies and allies alike. The band rises on every floor: 8 to 27, 13 to 32, 18 to 37, 23 to 42, 28 to 47, 33 to 51, 37 to 55, 41 to 60, 45 to 66 and 49 to 100. Evolved forms from level 20 and final forms from level 40.
 - **How many:** 2.6 + 0.06 × level, times the rhythm, between 3 and 12.
@@ -408,7 +432,7 @@ Difficulty comes from levels, species and behavior, never from hidden multiplier
 - **Guardians:** a room with one strong species of its biome that glows red. It has × 4 health, × 1.4 damage, × 1.3 defense and × 1.1 speed, its own health bar, and resists statuses like a boss. It calls two escorts at the start and more every 12 s, up to two alive; they flee when it falls. It leaves a guaranteed stone and item, and extra experience. Numbers in `balance.dungeon.guardians`.
 - **Recovery:** boss 25 %, a room cleared without being hit 5 %, and the rest room lantern.
 - **Rest room lantern:** the Farol Brote stands in the middle of the room and is used once per floor with `E`. Its light, visible from the door, comes from the seed: dim heals 25 % (60 of 100 rooms), strong 50 % (30) and very strong 100 % (10). Only the very strong one brings back defeated creatures. Until it is used it keeps its mark on the map, so the player can come back later. Weights and healing are in `balance.rest.lights`. Using it plays a cinematic in the style of the bosses, saved before it starts.
-- **Allies:** 25 % of combat rooms (see [Room rewards](#room-rewards)). One guaranteed ally per floor boss, also when there are two.
+- **Allies:** 28 % of combat rooms (see [Room rewards](#room-rewards)). One guaranteed ally per floor boss, also when there are two.
 
 Of the 90 usable legendaries, 57 can be bosses on floors 1 to 9 (stat sum 534 to 659), four Normal ones on floor 8 (the copy pattern) and 22 on floor 10 (660 or more), next to Arceus. The shared pool is dealt from a seeded shuffle, weakest first, so no boss repeats in a run. Two bosses that fight together never share a type. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.
 
@@ -1160,7 +1184,7 @@ Rules: the coin is charged and the result saved when the lever completes its tur
 5. When a room is clear, each door shows the icon of the room behind it, the same one as the map (`rooms/doorSigns.js`).
 6. Stepping on the exit goes down at once, unless an ally or an item is left in the room: then it says so and waits for `E` (`run/exitGate.js`).
 7. Notices are drawn by `Hud`, above the map.
-8. `core/run/minimap.js` gives each revealed room a state (here, in combat, cleared, unexplored) and its markers (boss, guardian, exit, unused rest, stone, ally to decide); special rooms show theirs as soon as they are next to a visited one. The minimap, the map and its legend draw them with `ui/mapRoom.js`; an unexplored room with no marker shows a question mark.
+8. `core/run/minimap.js` gives each revealed room a state (here, in combat, cleared, unexplored) and its markers (boss, guardian, exit, unused rest, stone, ally to decide, treasure, trade, monster house, altar, dojo, lookout); special rooms show theirs as soon as they are next to a visited one. The minimap, the map and its legend draw them with `ui/mapRoom.js`; an unexplored room with no marker shows a question mark.
 9. Resting the mouse on a creature of the team opens a card with attack, health, defense, speed, types and moves. It never opens while a mouse button is down.
 10. The health bar turns amber at 50 % and red at 25 %, and leaves a light trail when health drops. The leader's blinks when it is red.
 

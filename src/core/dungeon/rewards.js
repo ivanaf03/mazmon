@@ -15,16 +15,26 @@ export function rewardChance(kind, { weights }) {
   return weights[kind] / total;
 }
 
-function rewardsFor({ roomClass }, { weights, fixed }, roll) {
-  if (roomClass !== ROOM_CLASSES.combat) return fixed[roomClass] ?? NO_REWARDS;
+function weightsOf(roomClass, { weights, specialWeights }) {
+  return roomClass === ROOM_CLASSES.combat ? weights : specialWeights[roomClass];
+}
+
+function rewardsFor({ roomClass }, rules, roll) {
+  const weights = weightsOf(roomClass, rules);
+  if (!weights) return rules.fixed[roomClass] ?? NO_REWARDS;
   return [pickWeighted(Object.keys(weights), (kind) => weights[kind], roll)];
 }
 
-export function planRewards(rooms, { rules, rollAlly }, roll) {
+function allyRollerFor({ roomClass }, { usual, ahead, rare }) {
+  if (roomClass === ROOM_CLASSES.secret) return ahead;
+  return roomClass === ROOM_CLASSES.altar ? rare : usual;
+}
+
+export function planRewards(rooms, { rules, rollers }, roll) {
   return new Map(
     rooms.map((room) => {
       const rewards = rewardsFor(room, rules, roll);
-      const ally = rewards.includes(REWARD_KINDS.ally) ? rollAlly(roll) : null;
+      const ally = rewards.includes(REWARD_KINDS.ally) ? allyRollerFor(room, rollers)(roll) : null;
       return [room.cell, { rewards, ally }];
     }),
   );

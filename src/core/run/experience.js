@@ -46,6 +46,22 @@ function gainExperience(member, amount, { cap, rules, maxHealthOf }) {
   return { ...member, ...climbed, health };
 }
 
+function levelUpsBetween(before, after) {
+  return after.flatMap((member, index) => {
+    const from = before[index].level;
+    return member.level > from ? [{ index, from, to: member.level }] : [];
+  });
+}
+
+export function trainLeader(team, levels, context) {
+  const members = team.members.map((member, index) => {
+    if (index !== team.leader) return member;
+    const amount = levelsCost(member.level, member.level + levels, context.rules);
+    return gainExperience(member, amount, context);
+  });
+  return { team: { ...team, members }, levelUps: levelUpsBetween(team.members, members) };
+}
+
 export function shareExperience(team, amount, context) {
   const { floorLevel, rules, effectsOf = NOTHING_HELD } = context;
   const living = team.members.filter((member) => !isMemberDefeated(member));
@@ -55,11 +71,7 @@ export function shareExperience(team, amount, context) {
     const earned = shareFor(member, { share, floorLevel, effects: effectsOf(member) }, rules);
     return gainExperience(member, amount * earned, context);
   });
-  const levelUps = members.flatMap((member, index) => {
-    const from = team.members[index].level;
-    return member.level > from ? [{ index, from, to: member.level }] : [];
-  });
-  return { team: { ...team, members }, levelUps };
+  return { team: { ...team, members }, levelUps: levelUpsBetween(team.members, members) };
 }
 
 export function experienceRatio({ level, experience }, rules) {

@@ -1,0 +1,32 @@
+import { adaptStatusForBoss } from '../../core/combat/boss/bossStats.js';
+import { createGuardianCombatant } from '../../core/combat/guardianStats.js';
+import { centerPosition } from '../rooms/placement.js';
+import { createEnemyGroup, spawnEnemy } from './roomSpawns.js';
+
+export function spawnElite(scene, context, { pokemon, level, multipliers, traits }) {
+  const { balance, spawnContext, squad } = context;
+  const position = centerPosition(spawnContext.room, balance.actor.feet);
+  const fighter = spawnEnemy(
+    scene,
+    spawnContext,
+    {
+      position,
+      pokemon,
+      level,
+      traits: {
+        ...traits,
+        knockback: null,
+        adaptStatus: (effect) => adaptStatusForBoss(effect, balance.boss.statusResistance),
+      },
+    },
+    squad.fighter,
+  );
+  fighter.combatant = createGuardianCombatant(
+    { pokemon, level, immortal: spawnContext.immortal },
+    multipliers,
+    balance.formulas,
+  );
+  fighter.actor.setPushable(false);
+  createEnemyGroup(scene, spawnContext, squad.fighter).add(fighter.actor);
+  return fighter;
+}

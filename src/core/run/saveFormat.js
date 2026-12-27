@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { REWARD_KINDS } from '../dungeon/rewards.js';
 import { RUN_RESULTS } from '../stats/playerStats.js';
+import { FLOOR_USES } from './runState.js';
 import { MIGRATIONS } from './saveMigrations.js';
 
 export const SAVE_KINDS = Object.freeze({
@@ -58,6 +59,7 @@ const runSchema = z.object({
   broken: z.record(z.string().regex(NUMERIC_KEY), z.array(count)),
   alliesDecided: cellList,
   restUsed: z.boolean(),
+  used: z.array(z.enum(Object.values(FLOOR_USES))),
   team: teamSchema,
   roster: z.array(pokemonId).min(1),
   rolls: z.record(z.string(), z.number().int()),
@@ -135,7 +137,7 @@ const FORMATS = {
     migrations: MIGRATIONS.collection,
   },
   [SAVE_KINDS.run]: {
-    version: 8,
+    version: 10,
     schema: z.union([
       z.object({ run: runSchema, entrySide: z.string().nullable() }),
       z.object({ legacyRun: legacyRunSchema }),

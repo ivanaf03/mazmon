@@ -6,10 +6,14 @@ import { spawnWave, wavePositions } from './roomSpawns.js';
 
 const FIRST_LATER_WAVE = 1;
 
-export function createWaveDirector(scene, { context, waves, player, group, effects, telegraphs }) {
+export function createWaveDirector(
+  scene,
+  { context, waves: firstWaves, player, group, effects, telegraphs },
+) {
   const { reinforcements, enemies: limits } = context.balance.dungeon.encounters;
   const { markMs, markRadius } = reinforcements;
   const callAt = reinforceAt(context.visit.level, reinforcements);
+  let waves = firstWaves;
   let next = FIRST_LATER_WAVE;
   let reserve = [];
   let pending = false;
@@ -40,18 +44,28 @@ export function createWaveDirector(scene, { context, waves, player, group, effec
     scene.time.delayedCall(markMs, () => arrive(wave, positions));
   }
 
+  function callNext(free) {
+    if (reserve.length === 0) {
+      reserve = waves[next];
+      next += 1;
+    }
+    callIn(free);
+  }
+
   return {
-    total: waves.length,
+    total: () => waves.length,
     current: () => (waves.length > 0 ? next : null),
     isDone: () => !pending && reserve.length === 0 && next >= waves.length,
     onDefeat(alive) {
       if (pending) return;
-      if (reserve.length === 0 && next < waves.length && alive <= callAt) {
-        reserve = waves[next];
-        next += 1;
-      }
+      const isWaveDue = next < waves.length && alive <= callAt;
       const free = limits.maxAlive - alive;
-      if (reserve.length > 0 && free > 0) callIn(free);
+      if (free > 0 && (reserve.length > 0 || isWaveDue)) callNext(free);
+    },
+    ambush(ambushWaves) {
+      waves = ambushWaves;
+      next = 0;
+      callNext(limits.maxAlive);
     },
   };
 }

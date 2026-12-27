@@ -38,7 +38,7 @@ export function createBagAccess(scene, { flow, squad, pokedex, balance, saves })
   return {
     team: () => squad.team(),
     bag: () => flow.bag(),
-    canUseItems: () => flow.isCleared(),
+    canUseItems: () => flow.isCalm(),
     evolve,
     revive,
     equip,

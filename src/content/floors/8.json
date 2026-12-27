@@ -1,6 +1,6 @@
 {
   "id": 8,
-  "rooms": 11,
+  "rooms": 14,
   "levels": { "first": 70, "last": 78, "boss": 80 },
   "strength": { "minimum": 41, "maximum": 60 },
   "guardians": 2,

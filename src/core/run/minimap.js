@@ -1,6 +1,14 @@
 import { roomOf } from '../dungeon/floorPlan.js';
 import { ROOM_CLASSES } from '../dungeon/layout.js';
-import { dropsAt, isAllyDecided, isCleared } from './runState.js';
+import {
+  FLOOR_USES,
+  doorsOf,
+  dropsAt,
+  isAllyDecided,
+  isCalm,
+  isCleared,
+  isUsed,
+} from './runState.js';
 
 export const MAP_STATES = Object.freeze({
   current: 'current',
@@ -16,17 +24,34 @@ export const MAP_MARKERS = Object.freeze({
   rest: 'rest',
   item: 'item',
   ally: 'ally',
+  treasure: 'treasure',
+  trade: 'trade',
+  horde: 'horde',
+  altar: 'altar',
+  dojo: 'dojo',
+  lookout: 'lookout',
 });
 
+const UNCOUNTED_CLASSES = [ROOM_CLASSES.secret, ROOM_CLASSES.elder];
 const HERE = [MAP_STATES.current, MAP_STATES.combat];
 
-function stateOf(run, cell) {
-  const cleared = isCleared(run, cell);
-  if (cell === run.currentRoom) return cleared ? MAP_STATES.current : MAP_STATES.combat;
-  return cleared ? MAP_STATES.cleared : MAP_STATES.unexplored;
+function stateOf(run, room) {
+  if (room.cell === run.currentRoom)
+    return isCalm(run, room) ? MAP_STATES.current : MAP_STATES.combat;
+  return isCleared(run, room.cell) ? MAP_STATES.cleared : MAP_STATES.unexplored;
 }
 
-function markersOf(run, { cell, roomClass, ally }) {
+function isTradeOpen(run) {
+  return !isUsed(run, FLOOR_USES.stoneTrade) || !isUsed(run, FLOOR_USES.itemTrade);
+}
+
+function pendingAllyAt(run, { cell, roomClass, ally }) {
+  const isUnpaid = roomClass === ROOM_CLASSES.altar && !isUsed(run, FLOOR_USES.altar);
+  return ally !== null && !isUnpaid && !isAllyDecided(run, cell);
+}
+
+function markersOf(run, room) {
+  const { cell, roomClass } = room;
   const cleared = isCleared(run, cell);
   const isFinale = roomClass === ROOM_CLASSES.boss;
   const awaits = (awaitedClass) => roomClass === awaitedClass && !cleared;
@@ -36,18 +61,31 @@ function markersOf(run, { cell, roomClass, ally }) {
     [MAP_MARKERS.exit]: isFinale && cleared,
     [MAP_MARKERS.rest]: roomClass === ROOM_CLASSES.rest && !run.restUsed,
     [MAP_MARKERS.item]: awaits(ROOM_CLASSES.stone) || dropsAt(run, cell).length > 0,
-    [MAP_MARKERS.ally]:
-      awaits(ROOM_CLASSES.ally) || (cleared && ally !== null && !isAllyDecided(run, cell)),
+    [MAP_MARKERS.ally]: awaits(ROOM_CLASSES.ally) || (cleared && pendingAllyAt(run, room)),
+    [MAP_MARKERS.treasure]:
+      roomClass === ROOM_CLASSES.treasure && !isUsed(run, FLOOR_USES.treasure),
+    [MAP_MARKERS.trade]: roomClass === ROOM_CLASSES.trade && isTradeOpen(run),
+    [MAP_MARKERS.horde]: awaits(ROOM_CLASSES.horde),
+    [MAP_MARKERS.altar]: roomClass === ROOM_CLASSES.altar && !isUsed(run, FLOOR_USES.altar),
+    [MAP_MARKERS.dojo]: awaits(ROOM_CLASSES.dojo),
+    [MAP_MARKERS.lookout]: roomClass === ROOM_CLASSES.lookout && !isUsed(run, FLOOR_USES.lookout),
   };
   return Object.values(MAP_MARKERS).filter((marker) => isPresent[marker]);
 }
 
-function neighborsOf(plan, cell) {
-  return Object.values(roomOf(plan, cell).doors);
+function neighborsOf(plan, run, cell) {
+  return Object.values(doorsOf(run, roomOf(plan, cell)));
+}
+
+function knownCells(plan, run) {
+  if (!isUsed(run, FLOOR_USES.lookout)) return run.visited;
+  const seen = plan.rooms.filter(({ roomClass }) => roomClass !== ROOM_CLASSES.secret);
+  return [...new Set([...run.visited, ...seen.map(({ cell }) => cell)])];
 }
 
 function revealedCells(plan, run) {
-  return [...new Set([...run.visited, ...run.visited.flatMap((cell) => neighborsOf(plan, cell))])];
+  const known = knownCells(plan, run);
+  return [...new Set([...known, ...known.flatMap((cell) => neighborsOf(plan, run, cell))])];
 }
 
 export function currentCell(cells) {
@@ -64,7 +102,7 @@ export function revealedBounds(cells) {
 
 function cellView(plan, run, cell) {
   const room = roomOf(plan, cell);
-  return { x: room.x, y: room.y, state: stateOf(run, cell), markers: markersOf(run, room) };
+  return { x: room.x, y: room.y, state: stateOf(run, room), markers: markersOf(run, room) };
 }
 
 export function minimapCells(plan, run) {
@@ -72,7 +110,7 @@ export function minimapCells(plan, run) {
 }
 
 export function doorPreviews(plan, run) {
-  return Object.entries(roomOf(plan, run.currentRoom).doors).map(([side, cell]) => ({
+  return Object.entries(doorsOf(run, roomOf(plan, run.currentRoom))).map(([side, cell]) => ({
     side,
     cell: cellView(plan, run, cell),
   }));
@@ -83,13 +121,16 @@ export function minimapLinks(plan, run) {
     const { x, y } = roomOf(plan, cell);
     return { x, y };
   };
-  return run.visited.flatMap((cell) =>
-    neighborsOf(plan, cell)
-      .filter((neighbor) => cell < neighbor || !run.visited.includes(neighbor))
+  const known = knownCells(plan, run);
+  return known.flatMap((cell) =>
+    neighborsOf(plan, run, cell)
+      .filter((neighbor) => cell < neighbor || !known.includes(neighbor))
       .map((neighbor) => ({ from: positionOf(cell), to: positionOf(neighbor) })),
   );
 }
 
 export function floorProgress(plan, run) {
-  return { cleared: run.cleared.length, total: plan.rooms.length };
+  const counted = plan.rooms.filter(({ roomClass }) => !UNCOUNTED_CLASSES.includes(roomClass));
+  const cleared = counted.filter(({ cell }) => isCleared(run, cell));
+  return { cleared: cleared.length, total: counted.length };
 }

@@ -20,7 +20,7 @@ Design reference: `docs/guide.md`, "Rooms, floors and bosses". The tile pieces a
 - Slots: rectangle objects named `slot` of 3 x 3, 5 x 3 or 5 x 5 tiles, 6 to 9 per structure.
 - Spawn points: point objects named `enemy` (10 to 14 in combat rooms, 3 tiles or more from any door), `boss` and `exit` (boss rooms).
 - The room never mentions a Pokémon type. The biome (`src/content/environments`) decides the tileset, the enemy types and the living terrain.
-- Guardian rooms use combat structures; stone and ally rooms use the rest structure.
+- Guardian rooms and monster houses (`horde`) use combat structures; stone, ally, treasure, trade, altar, dojo, lookout, elder and secret rooms use the rest structure. What stands in the middle of them is placed by `game/special/`, so keep the center free.
 - Boss rooms get no pieces: `balance.rooms.classTags.boss` is empty. Never add obstacles there, they trap the bosses.
 
 ## Piece format

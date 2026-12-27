@@ -2,7 +2,7 @@ import { relevelCombatant } from '../../core/combat/combatant.js';
 import { cooldownMultiplier } from '../../core/combat/held/heldEffects.js';
 import { createHeldMemory, createHeldState } from '../../core/combat/held/heldState.js';
 import { maxHealthAt } from '../../core/combat/stats.js';
-import { shareExperience } from '../../core/run/experience.js';
+import { shareExperience, trainLeader } from '../../core/run/experience.js';
 import { createHeldLookup } from '../../core/run/heldItems.js';
 import {
   createMember,
@@ -57,14 +57,18 @@ export function createSquad(initialTeam, context) {
   let team = initialTeam;
   let fighter = null;
   let version = 0;
+  let isDueling = false;
 
   function sync() {
     team = replace(team, team.leader, memberOf(fighter, leaderOf(team)));
   }
 
   function healthOf(member, held) {
-    const minimum = immortal || held.has('endure') ? STANDING_MINIMUM_HEALTH : NO_MINIMUM_HEALTH;
-    return { ...member.health, minimum };
+    const endures = immortal || isDueling || held.has('endure');
+    return {
+      ...member.health,
+      minimum: endures ? STANDING_MINIMUM_HEALTH : NO_MINIMUM_HEALTH,
+    };
   }
 
   function memoryOf(index) {
@@ -125,6 +129,24 @@ export function createSquad(initialTeam, context) {
     fighter.combatant = relevelCombatant(fighter.combatant, { pokemon, level }, balance.formulas);
   }
 
+  function growthRules(cap) {
+    return {
+      cap,
+      rules: balance.experience,
+      maxHealthOf: (pokemonId, level) =>
+        maxHealthAt(pokedex.getPokemon(pokemonId).stats.health, level, balance.formulas),
+    };
+  }
+
+  function grow(change) {
+    sync();
+    const grown = change(team);
+    team = grown.team;
+    relevelLeader();
+    version += 1;
+    return grown.levelUps;
+  }
+
   return {
     get fighter() {
       return fighter;
@@ -150,22 +172,18 @@ export function createSquad(initialTeam, context) {
     heal(ratio) {
       this.apply((current) => healLiving(current, ratio, healingOf));
     },
-    gainExperience(amount, { floorLevel, cap }) {
+    gainExperience: (amount, { floorLevel, cap }) =>
+      grow((current) =>
+        shareExperience(current, amount, { ...growthRules(cap), floorLevel, effectsOf }),
+      ),
+    train: (levels, { cap }) => grow((current) => trainLeader(current, levels, growthRules(cap))),
+    setDueling(value) {
       sync();
-      const shared = shareExperience(team, amount, {
-        floorLevel,
-        cap,
-        rules: balance.experience,
-        effectsOf,
-        maxHealthOf: (pokemonId, level) =>
-          maxHealthAt(pokedex.getPokemon(pokemonId).stats.health, level, balance.formulas),
-      });
-      team = shared.team;
-      relevelLeader();
-      version += 1;
-      return shared.levelUps;
+      isDueling = value;
+      mountLeader();
     },
     switchTo(index, now) {
+      if (isDueling) return false;
       sync();
       const { switchCooldownMs, switchInvulnerabilityMs } = balance.team;
       return commit(

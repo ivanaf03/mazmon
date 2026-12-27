@@ -1,6 +1,23 @@
+import { ROOM_CLASSES } from '../dungeon/layout.js';
 import { REWARD_KINDS } from '../dungeon/rewards.js';
 import { EMPTY_BAG, addItem, removeItem } from './bag.js';
 import { REVIVE_ID } from './revives.js';
+
+export const FLOOR_USES = Object.freeze({
+  treasure: 'treasure',
+  altar: 'altar',
+  horde: 'horde',
+  secret: 'secret',
+  stoneTrade: 'stoneTrade',
+  itemTrade: 'itemTrade',
+  dojo: 'dojo',
+  lookout: 'lookout',
+});
+
+const OPTIONAL_FIGHTS = Object.freeze({
+  [ROOM_CLASSES.horde]: FLOOR_USES.horde,
+  [ROOM_CLASSES.dojo]: FLOOR_USES.dojo,
+});
 
 function withUnique(list, value) {
   return list.includes(value) ? list : [...list, value];
@@ -16,6 +33,7 @@ function freshFloor(startCell) {
     coinCells: [],
     drops: {},
     restUsed: false,
+    used: [],
   };
 }
 
@@ -87,6 +105,32 @@ export function isCleared(run, cell) {
   return run.cleared.includes(cell);
 }
 
+export function isUsed(run, use) {
+  return run.used.includes(use);
+}
+
+export function markUsed(run, use) {
+  return { ...run, used: withUnique(run.used, use) };
+}
+
+export function startFight(run, roomClass) {
+  return markUsed(run, OPTIONAL_FIGHTS[roomClass]);
+}
+
+export function resetFight(run, roomClass) {
+  return { ...run, used: run.used.filter((use) => use !== OPTIONAL_FIGHTS[roomClass]) };
+}
+
+export function isCalm(run, { cell, roomClass }) {
+  const fight = OPTIONAL_FIGHTS[roomClass];
+  const isWaiting = fight !== undefined && !isUsed(run, fight);
+  return isWaiting || isCleared(run, cell);
+}
+
+export function doorsOf(run, { doors, cracks }) {
+  return isUsed(run, FLOOR_USES.secret) ? { ...doors, ...cracks } : doors;
+}
+
 export function brokenTilesOf(run, cell) {
   return run.broken[cell] ?? [];
 }
@@ -130,6 +174,14 @@ export function takeDrop(run, cell, kind) {
     drops: { ...run.drops, [cell]: left },
     bag: addItem(run.bag, taken.id),
   };
+}
+
+export function takeTreasure(run, itemId) {
+  return { ...markUsed(run, FLOOR_USES.treasure), bag: addItem(run.bag, itemId) };
+}
+
+export function recordTrade(run, { use, given, received }) {
+  return { ...markUsed(run, use), bag: addItem(given.reduce(removeItem, run.bag), received) };
 }
 
 export function returnItem(run, itemId) {
