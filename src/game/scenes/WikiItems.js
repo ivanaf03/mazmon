@@ -46,7 +46,7 @@ export class WikiItems extends Phaser.Scene {
     const grid = createItemGrid(this, {
       ...LAYOUT.grid,
       items: items.map(({ id }) => ({ textureKey: itemKeyFor(id), caption: NO_CAPTION })),
-      onFocus: (index) => panel.show(items[index]),
+      onPreview: (index) => panel.show(items[index]),
     });
     grid.focus(0);
     this.listenKeys(grid);

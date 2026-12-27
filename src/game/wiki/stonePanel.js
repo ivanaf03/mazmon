@@ -9,31 +9,27 @@ const LAYOUT = {
   nameY: 6,
   chip: { width: 80, height: 13, y: 26 },
   whereY: 66,
-  usersTitleY: 124,
-  usersY: 142,
   portrait: { size: 26, gap: 2, columns: 10, rows: 3 },
 };
 const FULL_PERCENT = 100;
 const EMPTY_TEXTURE = '__DEFAULT';
 
-function createPortraitPool(scene, { x, y, portraits }) {
+function createPortraitPool(scene, { x, portraits }) {
   const { size, gap, columns, rows } = LAYOUT.portrait;
   const images = Array.from({ length: columns * rows }, (_, index) =>
     scene.add
-      .image(
-        x + (index % columns) * (size + gap),
-        y + Math.floor(index / columns) * (size + gap),
-        EMPTY_TEXTURE,
-      )
+      .image(x + (index % columns) * (size + gap), 0, EMPTY_TEXTURE)
       .setOrigin(0)
       .setVisible(false),
   );
   let shown = [];
   return {
     capacity: images.length,
-    show(pokemonList) {
+    show(pokemonList, y) {
       shown = pokemonList.slice(0, images.length);
-      images.forEach((image) => image.setVisible(false));
+      images.forEach((image, index) =>
+        image.setY(y + Math.floor(index / columns) * (size + gap)).setVisible(false),
+      );
       shown.forEach((pokemon, index) =>
         portraits.request(pokemon, (textureKey) => {
           if (shown[index] !== pokemon) return;
@@ -57,17 +53,19 @@ export function createStonePanel(scene, config) {
     height: LAYOUT.chip.height,
   });
   const where = scene.add.text(x, y + LAYOUT.whereY, '', { ...TEXT_STYLES.body, ...wrapped });
-  const title = scene.add.text(x, y + LAYOUT.usersTitleY, '', TEXT_STYLES.accent);
-  const pool = createPortraitPool(scene, { x, y: y + LAYOUT.usersY, portraits });
-  const { size, gap, rows } = LAYOUT.portrait;
-  const noteY = y + LAYOUT.usersY + rows * (size + gap) + SPACING.tiny;
-  const note = scene.add.text(x, noteY, '', { ...TEXT_STYLES.muted, ...wrapped });
+  const title = scene.add.text(x, 0, '', TEXT_STYLES.accent);
+  const note = scene.add.text(x, 0, stonesText.noUsers, { ...TEXT_STYLES.muted, ...wrapped });
+  const pool = createPortraitPool(scene, { x, portraits });
 
-  function noteFor(count) {
-    if (count === 0) return stonesText.noUsers;
-    return count > pool.capacity
-      ? fillTemplate(stonesText.more, { count: count - pool.capacity })
-      : '';
+  function showUsers(users) {
+    const titleY = where.y + where.height + SPACING.small;
+    const usersY = titleY + title.height + SPACING.tiny;
+    const template = users.length > pool.capacity ? stonesText.someUsers : stonesText.users;
+    title
+      .setText(fillTemplate(template, { count: users.length, shown: pool.capacity }))
+      .setY(titleY);
+    note.setY(usersY).setVisible(users.length === 0);
+    pool.show(users, usersY);
   }
 
   return {
@@ -84,9 +82,7 @@ export function createStonePanel(scene, config) {
       name.setText(stone.name);
       chip.show(typeChart, stone.type);
       where.setText(fillTemplate(stonesText.where, values));
-      title.setText(fillTemplate(stonesText.users, { count: users.length }));
-      pool.show(users);
-      note.setText(noteFor(users.length));
+      showUsers(users);
     },
   };
 }

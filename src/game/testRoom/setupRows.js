@@ -1,107 +1,141 @@
 import Phaser from 'phaser';
+import { CONTROLS } from '../ui/kit/formControls.js';
 import { DOOR_COMBINATIONS, stepThrough } from './setupOptions.js';
 
-function pokemonRows(context) {
-  const { text, choices, describe, getSetup, save, openPicker } = context;
-  const pokemonRow = (key, label) => ({
+const FIRST = 1;
+
+function pokemonRow(context, { key, label, pokemonIds, allowNone, describe }) {
+  const { getSetup, save, openPicker } = context;
+  const stepIds = allowNone ? [null, ...pokemonIds] : pokemonIds;
+  return {
+    control: CONTROLS.select,
     label,
-    pick: () => openPicker(key, label),
-    change: (step) => save({ [key]: stepThrough(choices.pokemonIds, getSetup()[key], step) }),
-    describe: () => describe.pokemon(getSetup()[key]),
-  });
-  return [
-    pokemonRow('playerId', text.player),
-    levelRow(context, 'playerLevel', text.playerLevel),
-    optionRow(context, {
-      key: 'heldItem',
-      label: text.heldItem,
-      options: choices.heldItemIds,
-      describeValue: (setup) => describe.heldItem(setup.heldItem),
-    }),
-    pokemonRow('enemyId', text.enemy),
-    levelRow(context, 'enemyLevel', text.enemyLevel),
-  ];
+    open: () => openPicker({ key, role: label, pokemonIds, allowNone }),
+    change: (step) => save({ [key]: stepThrough(stepIds, getSetup()[key], step) }),
+    describe: () => describe(getSetup()[key]),
+  };
 }
 
-function levelRow({ getSetup, save, maxLevel }, key, label) {
+function choiceRow({ getSetup, save, openChoices }, { key, label, ids, optionOf, describe }) {
   return {
+    control: CONTROLS.select,
     label,
-    change: (step) =>
-      save({ [key]: Phaser.Math.Wrap(getSetup()[key] - 1 + step, 0, maxLevel) + 1 }),
+    open: () =>
+      openChoices({
+        title: label,
+        options: ids.map((id) => ({ value: id, ...optionOf(id, getSetup()) })),
+        current: getSetup()[key],
+        onPick: (value) => save({ [key]: value }),
+      }),
+    change: (step) => save({ [key]: stepThrough(ids, getSetup()[key], step) }),
+    describe: () => describe(getSetup()),
+  };
+}
+
+function rangeRow({ getSetup, save }, key, { label, maximum }) {
+  return {
+    control: CONTROLS.range,
+    label,
+    minimum: FIRST,
+    maximum,
+    get: () => getSetup()[key],
+    set: (value) => save({ [key]: value }),
     describe: () => String(getSetup()[key]),
   };
 }
 
-function optionRow({ getSetup, save }, { key, label, options, describeValue }) {
+function toggleRow({ text, getSetup, save }, key, label) {
   return {
+    control: CONTROLS.toggle,
     label,
-    change: (step) => save({ [key]: stepThrough(options, getSetup()[key], step) }),
-    describe: () => describeValue(getSetup()),
+    labels: { on: text.yes, off: text.no },
+    isOn: () => getSetup()[key],
+    toggle: () => save({ [key]: !getSetup()[key] }),
   };
 }
 
-function roomRows(context) {
-  const { text, choices, describe, getSetup, save, maxEnemies } = context;
+function doorsRow({ text, getSetup, save, doorSides }) {
+  const bitOf = (index) => 1 << index;
+  return {
+    control: CONTROLS.flags,
+    label: text.doors,
+    flags: doorSides.map((side) => text.doorLetters[side]),
+    isOn: (index) => (getSetup().doorMask & bitOf(index)) !== 0,
+    toggle: (index) => save({ doorMask: getSetup().doorMask ^ bitOf(index) }),
+    change: (step) =>
+      save({ doorMask: Phaser.Math.Wrap(getSetup().doorMask + step, 0, DOOR_COMBINATIONS) }),
+  };
+}
+
+function pokemonRows(context) {
+  const { text, choices, describe, maxLevel } = context;
+  const { pokemonIds } = choices;
   return [
-    {
-      label: text.count,
-      change: (step) =>
-        save({ enemyCount: Phaser.Math.Wrap(getSetup().enemyCount - 1 + step, 0, maxEnemies) + 1 }),
-      describe: () => String(getSetup().enemyCount),
-    },
-    toggleRow(context, 'guardian', text.guardian),
-    toggleRow(context, 'livingTerrain', text.livingTerrain),
-    toggleRow(context, 'immortal', text.immortal),
-    optionRow(context, {
-      key: 'roomId',
-      label: text.room,
-      options: choices.roomIds,
-      describeValue: describe.room,
+    pokemonRow(context, {
+      key: 'playerId',
+      label: text.player,
+      pokemonIds,
+      allowNone: false,
+      describe: describe.pokemon,
     }),
-    optionRow(context, {
-      key: 'environmentId',
-      label: text.environment,
-      options: choices.environmentIds,
-      describeValue: describe.environment,
+    rangeRow(context, 'playerLevel', { label: text.playerLevel, maximum: maxLevel }),
+    choiceRow(context, {
+      key: 'heldItem',
+      label: text.heldItem,
+      ids: choices.heldItemIds,
+      optionOf: describe.heldItemOption,
+      describe: (setup) => describe.heldItem(setup.heldItem),
     }),
-    {
-      label: text.doors,
-      change: (step) =>
-        save({ doorMask: Phaser.Math.Wrap(getSetup().doorMask + step, 0, DOOR_COMBINATIONS) }),
-      describe: () => describe.doors(getSetup()),
-    },
+    pokemonRow(context, {
+      key: 'enemyId',
+      label: text.enemy,
+      pokemonIds,
+      allowNone: false,
+      describe: describe.pokemon,
+    }),
+    rangeRow(context, 'enemyLevel', { label: text.enemyLevel, maximum: maxLevel }),
   ];
 }
 
-function toggleRow({ describe, getSetup, save }, key, label) {
-  return {
-    label,
-    change: () => save({ [key]: !getSetup()[key] }),
-    describe: () => describe.flag(getSetup()[key]),
-  };
+function roomRows(context) {
+  const { text, choices, describe, maxEnemies } = context;
+  return [
+    rangeRow(context, 'enemyCount', { label: text.count, maximum: maxEnemies }),
+    toggleRow(context, 'guardian', text.guardian),
+    toggleRow(context, 'livingTerrain', text.livingTerrain),
+    toggleRow(context, 'immortal', text.immortal),
+    choiceRow(context, {
+      key: 'roomId',
+      label: text.room,
+      ids: choices.roomIds,
+      optionOf: describe.roomOption,
+      describe: (setup) => describe.roomOption(setup.roomId).label,
+    }),
+    choiceRow(context, {
+      key: 'environmentId',
+      label: text.environment,
+      ids: choices.environmentIds,
+      optionOf: describe.environmentOption,
+      describe: (setup) => describe.environmentOption(setup.environmentId, setup).label,
+    }),
+    doorsRow(context),
+  ];
 }
 
 function bossRows(context) {
   const { text, choices, describe } = context;
+  const bossRow = (key, label) =>
+    pokemonRow(context, {
+      key,
+      label,
+      pokemonIds: choices.bossIds,
+      allowNone: true,
+      describe: describe.boss,
+    });
   return [
-    optionRow(context, {
-      key: 'bossId',
-      label: text.boss,
-      options: choices.bossIds,
-      describeValue: (setup) => describe.boss(setup.bossId),
-    }),
-    optionRow(context, {
-      key: 'partnerId',
-      label: text.partner,
-      options: choices.bossIds,
-      describeValue: (setup) => describe.boss(setup.partnerId),
-    }),
-    optionRow(context, {
-      key: 'bossFloor',
-      label: text.bossFloor,
-      options: choices.floorIds,
-      describeValue: (setup) => String(setup.bossFloor),
-    }),
+    bossRow('bossId', text.boss),
+    bossRow('partnerId', text.partner),
+    rangeRow(context, 'bossFloor', { label: text.bossFloor, maximum: choices.lastFloor }),
     toggleRow(context, 'secondPhase', text.secondPhase),
     toggleRow(context, 'immortalPlayer', text.immortalPlayer),
   ];

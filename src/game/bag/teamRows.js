@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { fitText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
+import { onClick } from '../ui/kit/click.js';
 import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 
 const ROW = { height: 32, gap: 2, portraitSize: 28, textX: 36, nameY: 1, statusY: 15 };
@@ -31,8 +32,8 @@ function createRow(scene, { x, y, width, portraits, levelText, onFocus, onPick }
   const statusWidth = width - ROW.textX - SPACING.tiny;
   frame
     .setInteractive({ useHandCursor: true })
-    .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onFocus)
-    .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPick);
+    .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onFocus);
+  onClick(frame, onPick);
 
   return {
     frame,

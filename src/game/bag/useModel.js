@@ -41,10 +41,11 @@ export function createUseModel({ access, pokedex, balance, text }) {
   }
 
   function stoneItem({ type, name }) {
+    const effect = fillTemplate(labels.stoneEffect, { type: typeName(type) });
     return {
       id: type,
       textureKey: stoneKeyFor(type),
-      description: fillTemplate(labels.stone, { stone: name, type: typeName(type) }),
+      description: fillTemplate(labels.item, { name, effect }),
     };
   }
 

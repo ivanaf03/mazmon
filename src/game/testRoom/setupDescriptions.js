@@ -1,13 +1,10 @@
-import { DOOR_STATES, sidesFromMask } from '../../core/rooms/doors.js';
-import { sideNames } from '../rooms/place.js';
 import { fillTemplate } from '../ui/format.js';
 import { describeEffects } from '../ui/itemText.js';
 
-const DOOR_SEPARATOR = ' ';
 const MOVE_SEPARATOR = ' / ';
 const FLOOR_SEPARATOR = '-';
 
-export function createSetupDescriptions({ pokedex, text, roomLayout }) {
+export function createSetupDescriptions({ pokedex, text }) {
   const roomText = text.testRoom;
 
   function pokemon(pokemonId) {
@@ -20,35 +17,35 @@ export function createSetupDescriptions({ pokedex, text, roomLayout }) {
     });
   }
 
-  function heldItem(itemId) {
-    if (itemId === null) return roomText.noHeldItem;
+  function heldItemOption(itemId) {
+    if (itemId === null) return { label: roomText.noHeldItem };
     const item = pokedex.getItem(itemId);
-    const effect = describeEffects(item, { text, typeChart: pokedex.typeChart });
-    return fillTemplate(roomText.heldItemDescription, { name: item.name, effect });
+    const detail = describeEffects(item, { text, typeChart: pokedex.typeChart });
+    return { label: item.name, detail };
   }
 
-  function room(setup) {
-    if (!setup.roomId) return roomText.anyRoom;
-    const entry = pokedex.getRoom(setup.roomId);
-    return fillTemplate(roomText.roomDescription, {
-      name: entry.name,
-      roomClass: roomText.roomClasses[entry.roomClass],
-    });
+  function heldItem(itemId) {
+    const { label, detail } = heldItemOption(itemId);
+    if (!detail) return label;
+    return fillTemplate(roomText.heldItemDescription, { name: label, effect: detail });
   }
 
-  function environment(setup) {
-    if (setup.environmentId) return pokedex.getEnvironment(setup.environmentId).name;
-    const [enemyType] = pokedex.getPokemon(setup.enemyId).types;
+  function roomOption(roomId) {
+    if (roomId === null) return { label: roomText.anyRoom };
+    const { name, roomClass } = pokedex.getRoom(roomId);
+    return {
+      label: fillTemplate(roomText.roomDescription, {
+        name,
+        roomClass: roomText.roomClasses[roomClass],
+      }),
+    };
+  }
+
+  function environmentOption(environmentId, { enemyId }) {
+    if (environmentId !== null) return { label: pokedex.getEnvironment(environmentId).name };
+    const [enemyType] = pokedex.getPokemon(enemyId).types;
     const { name } = pokedex.environmentForType(enemyType);
-    return fillTemplate(roomText.environmentByEnemy, { name });
-  }
-
-  function doors(setup) {
-    const { doorLetters, wallMark } = roomText;
-    const sides = sidesFromMask(sideNames(roomLayout), setup.doorMask);
-    return Object.entries(sides)
-      .map(([side, state]) => (state === DOOR_STATES.wall ? wallMark : doorLetters[side]))
-      .join(DOOR_SEPARATOR);
+    return { label: fillTemplate(roomText.environmentByEnemy, { name }) };
   }
 
   function boss(bossId) {
@@ -62,7 +59,5 @@ export function createSetupDescriptions({ pokedex, text, roomLayout }) {
     });
   }
 
-  const flag = (value) => (value ? roomText.yes : roomText.no);
-
-  return { pokemon, heldItem, room, environment, doors, boss, flag };
+  return { pokemon, heldItem, heldItemOption, roomOption, environmentOption, boss };
 }

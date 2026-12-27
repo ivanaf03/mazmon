@@ -13,6 +13,7 @@ import { Bag } from '../game/scenes/Bag.js';
 import { BossCinematic } from '../game/scenes/BossCinematic.js';
 import { Boot } from '../game/scenes/Boot.js';
 import { CapsuleMachine } from '../game/scenes/CapsuleMachine.js';
+import { ChoiceMenu } from '../game/scenes/ChoiceMenu.js';
 import { Credits } from '../game/scenes/Credits.js';
 import { Dungeon } from '../game/scenes/Dungeon.js';
 import { Evolution } from '../game/scenes/Evolution.js';
@@ -146,6 +147,7 @@ export function createGameConfig() {
       Settings,
       TestSetup,
       PokemonPicker,
+      ChoiceMenu,
     ],
     callbacks: {
       preBoot: (game) => {

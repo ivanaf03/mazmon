@@ -44,7 +44,7 @@ export class Wiki extends Phaser.Scene {
       ...WIKI_LAYOUT.back,
       label: text.back,
       onBack: () => {
-        if (!browser.leaveSearch()) goTo(this, 'Menu');
+        if (!browser.leaveFilters()) goTo(this, 'Menu');
       },
     });
   }

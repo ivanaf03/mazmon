@@ -33,14 +33,11 @@ export function setupChoices(pokedex) {
     heldItemIds: [null, ...pokedex.allHeldItems().map(({ id }) => id)],
     roomIds: [null, ...pokedex.allRooms().map((room) => room.id)],
     environmentIds: [null, ...pokedex.allEnvironments().map((environment) => environment.id)],
-    bossIds: [
-      null,
-      ...pokedex
-        .allBosses()
-        .map((boss) => boss.pokemonId)
-        .sort((first, second) => first - second),
-    ],
-    floorIds: pokedex.allFloors().map((floor) => floor.id),
+    bossIds: pokedex
+      .allBosses()
+      .map((boss) => boss.pokemonId)
+      .sort((first, second) => first - second),
+    lastFloor: Math.max(...pokedex.allFloors().map((floor) => floor.id)),
   };
 }
 

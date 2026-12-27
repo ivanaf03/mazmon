@@ -1,0 +1,82 @@
+import Phaser from 'phaser';
+import { fillTemplate } from '../ui/format.js';
+import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
+
+const MAX_LENGTH = 14;
+const CARET = '_';
+const SPACE = ' ';
+const BORDER_WIDTH = 1;
+const MIDDLE_LEFT = [0, 0.5];
+
+function isPrintable(event) {
+  return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+}
+
+export function createSearchField(scene, config) {
+  const { x, y, width, height, template, onChange, onTyping } = config;
+  const box = scene.add
+    .rectangle(x, y, width, height, FILLS.field)
+    .setOrigin(0)
+    .setInteractive({ useHandCursor: true });
+  const label = scene.add
+    .text(x + SPACING.small, y + height / 2 - SPACING.hairline, '', TEXT_STYLES.body)
+    .setOrigin(...MIDDLE_LEFT);
+  let value = '';
+  let typing = config.startTyping;
+  let focused = false;
+
+  function render() {
+    const isLit = typing || focused;
+    label.setText(fillTemplate(template, { value: typing ? `${value}${CARET}` : value }));
+    label.setColor(isLit || value !== '' ? COLORS.highlight : COLORS.text);
+    box.setFillStyle(isLit ? FILLS.raised : FILLS.field);
+    box.setStrokeStyle(BORDER_WIDTH, isLit ? FILLS.focus : FILLS.border);
+  }
+
+  function setTyping(active) {
+    typing = active;
+    render();
+  }
+
+  function write(next) {
+    value = next;
+    render();
+    onChange(value);
+  }
+
+  function onKey(event) {
+    if (!typing) return;
+    if (event.key === 'Backspace' && value !== '') write(value.slice(0, -1));
+    const isLeadingSpace = value === '' && event.key === SPACE;
+    if (isPrintable(event) && !isLeadingSpace && value.length < MAX_LENGTH)
+      write(value + event.key);
+  }
+
+  function onPointerDown(pointer, currentlyOver) {
+    const isPressed = currentlyOver.includes(box);
+    if (isPressed) onTyping();
+    setTyping(isPressed);
+  }
+
+  scene.input.keyboard.on(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, onKey);
+  scene.input.on(Phaser.Input.Events.POINTER_DOWN, onPointerDown);
+  render();
+
+  return {
+    isTyping: () => typing,
+    press: () => setTyping(true),
+    stopTyping: () => setTyping(false),
+    setFocused(active) {
+      focused = active;
+      render();
+    },
+    clear() {
+      value = '';
+      setTyping(false);
+    },
+    stop() {
+      scene.input.keyboard.off(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, onKey);
+      scene.input.off(Phaser.Input.Events.POINTER_DOWN, onPointerDown);
+    },
+  };
+}

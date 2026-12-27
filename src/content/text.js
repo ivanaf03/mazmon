@@ -2,6 +2,7 @@ export const text = {
   locale: 'es-ES',
   percent: '{value} %',
   back: 'Menú (Esc)',
+  close: 'Cerrar (Esc)',
   listSeparator: ', ',
   storageUnavailable: 'No se puede guardar: el progreso solo durará esta sesión',
   loading: {
@@ -90,8 +91,8 @@ export const text = {
     highContrast: 'Alto contraste',
     on: 'Sí',
     off: 'No',
-    row: '{label}: {value}',
-    help: 'Flechas: elegir y cambiar - Esc: volver',
+    back: 'Volver (Esc)',
+    help: 'Arrastra las barras o usa las flechas',
   },
   hints: {
     move: 'WASD: moverte',
@@ -103,7 +104,8 @@ export const text = {
   },
   bag: {
     title: 'Bolsa',
-    help: 'Enter: elegir - E: otra lista - Esc: volver - Tab: cerrar',
+    close: 'Cerrar (Tab)',
+    help: 'Clic o Enter: elige objeto y luego Pokémon - E: otra lista',
     tabs: { use: 'Usar ({count})', equip: 'Equipar ({count})' },
     empty: {
       use: 'No llevas piedras ni Revivir. Salen al limpiar salas.\n\nLa bolsa se vacía al acabar la partida.',
@@ -119,7 +121,7 @@ export const text = {
     uselessType: 'Sin ataques de tipo {type}',
     uselessEvolution: 'No evoluciona: sin efecto',
     amount: 'x{count}',
-    stone: '{stone}\nTipo {type}',
+    stoneEffect: 'Evoluciona a Pokémon de tipo {type}',
     revive: '{name}\nRevive con {percent} de PS',
     typeSeparator: ' o ',
     singleTarget: 'Evoluciona a {name}',
@@ -190,17 +192,18 @@ export const text = {
   trade: {
     title: 'Trueque',
     tabs: { stones: 'Piedras', items: 'Objetos' },
-    give: { stones: 'Entregas {count} piedras', items: 'Entregas {count} objeto' },
-    take: 'Te llevas 1',
-    given: 'Entregas: {names}',
-    nothing: 'nada todavía',
+    give: {
+      stones: 'Das piedras: {given} de {count}',
+      items: 'Das objetos: {given} de {count}',
+    },
+    take: 'Eliges 1 a cambio',
+    confirm: 'Cambiar',
     missing: {
       stones: 'No llevas bastantes piedras: hacen falta {count}.',
       items: 'No llevas objetos en la bolsa. Los equipados no cuentan.',
     },
-    first: 'Antes, elige qué entregas',
     done: 'Trato hecho. Este cambio no se repite hasta otro piso.',
-    help: 'Enter: elegir - E: otra lista - Esc: deshacer o cerrar',
+    help: 'Clic o Enter: marcar o quitar - E: otra lista',
   },
   evolution: {
     skip: 'Enter o clic: saltar',
@@ -564,15 +567,14 @@ export const text = {
       south: 'S',
       west: 'O',
     },
-    wallMark: '-',
     yes: 'Sí',
     no: 'No',
     pokemon: 'Nº {number} {name} - {moves}',
     start: 'Empezar',
-    help: 'Flechas: elegir y cambiar - Mayús: de 10 en 10 - Enter: buscar o empezar',
-    search: 'Buscar',
+    help: 'Clic o Enter: abrir - Flechas: cambiar - Mayús: de 10 en 10',
     pickTitle: 'Elige: {role}',
     pick: 'Elegir (Enter)',
+    pickNone: 'Ninguno',
     backToSetup: 'Volver (Esc)',
     dps: 'DPS {recent} - media {average} - total {total}',
     roomHelp: 'R: repetir',
@@ -599,7 +601,7 @@ export const text = {
     },
     items: {
       where:
-        'Hay en cada sala del tesoro y al vencer a un guardián o a un jefe. También, el {chance} de las veces en salas de combate. Todos son igual de probables.',
+        'Dan un objeto al azar las salas del tesoro, los guardianes, los jefes y el {chance} de las salas de combate.',
       revive: 'Devuelve al combate a un Pokémon debilitado con el {percent} de sus PS.',
       reviveWhere: 'Sale el {chance} de las veces al limpiar una sala de combate.',
       rules:
@@ -615,10 +617,10 @@ export const text = {
     },
     stones: {
       where:
-        'Hace evolucionar a Pokémon de tipo {type}. Cada sala de combate tiene un {chance} de dar una piedra, y un guardián siempre deja una. Solo dura esa partida.',
-      users: 'Tus Pokémon que la usan: {count}',
+        'Evoluciona a Pokémon de tipo {type}. Dan una piedra el {chance} de las salas de combate y todos los guardianes. Solo dura esa partida.',
+      users: 'La usan {count} de tus Pokémon',
+      someUsers: 'La usan {count} de tus Pokémon (ves {shown})',
       noUsers: 'Aún no tienes ninguno en tu colección.',
-      more: 'y {count} más',
     },
     bosses: {
       pattern: '{name}: {description}',
@@ -724,6 +726,7 @@ export const text = {
       search: 'Buscar: {value}',
       clear: 'Limpiar',
     },
+    filterTitles: { type: 'Tipo', rarity: 'Rareza', sort: 'Ordenar por' },
     sorts: {
       number: 'Número',
       name: 'Nombre',

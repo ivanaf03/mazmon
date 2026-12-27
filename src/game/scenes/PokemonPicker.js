@@ -10,6 +10,8 @@ import { TEST_SETUP_KEY } from '../testRoom/setupOptions.js';
 const LAYOUT = {
   title: { x: 8, y: 2 },
   pick: { x: 376, y: 258, width: 120 },
+  pickBesideNone: { x: 427, y: 258, width: 98 },
+  none: { x: 325, y: 258, width: 98 },
 };
 const SETUP_SCENE = 'TestSetup';
 const ALWAYS_KNOWN = () => true;
@@ -31,28 +33,44 @@ export class PokemonPicker extends Phaser.Scene {
       text,
       pokedex,
       balance: this.registry.get('balance'),
-      entries: pokedex.allPokemon(),
+      entries: this.request.pokemonIds.map((id) => pokedex.getPokemon(id)),
       isKnown: ALWAYS_KNOWN,
       searchFirst: true,
       initialId: this.request.currentId,
-      onConfirm: (pokemon) => this.choose(pokemon),
+      onConfirm: (pokemon) => this.choose(pokemon.id),
     });
     addBackControl(this, {
       ...WIKI_LAYOUT.back,
       label: text.testRoom.backToSetup,
-      onBack: () => goTo(this, SETUP_SCENE),
+      onBack: () => this.leave(),
     });
+    this.addButtons(text.testRoom, browser);
+  }
+
+  addButtons(text, browser) {
+    const { allowNone } = this.request;
     createButton(this, {
-      ...LAYOUT.pick,
-      label: text.testRoom.pick,
-      onPress: () => this.choose(browser.selected()),
+      ...(allowNone ? LAYOUT.pickBesideNone : LAYOUT.pick),
+      label: text.pick,
+      onPress: () => {
+        if (browser.selected()) this.choose(browser.selected().id);
+      },
+    });
+    if (!allowNone) return;
+    createButton(this, {
+      ...LAYOUT.none,
+      label: text.pickNone,
+      onPress: () => this.choose(null),
     });
   }
 
-  choose(pokemon) {
-    if (!pokemon) return;
+  choose(pokemonId) {
     const setup = this.registry.get(TEST_SETUP_KEY);
-    this.registry.set(TEST_SETUP_KEY, { ...setup, [this.request.setupKey]: pokemon.id });
-    goTo(this, SETUP_SCENE);
+    this.registry.set(TEST_SETUP_KEY, { ...setup, [this.request.setupKey]: pokemonId });
+    this.leave();
+  }
+
+  leave() {
+    goTo(this, SETUP_SCENE, { rowIndex: this.request.rowIndex });
   }
 }

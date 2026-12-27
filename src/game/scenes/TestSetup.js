@@ -2,22 +2,25 @@ import Phaser from 'phaser';
 import { listenNavigation } from '../../platform/input.js';
 import { createSetupDescriptions } from '../testRoom/setupDescriptions.js';
 import { TEST_SETUP_KEY, defaultSetup, setupChoices } from '../testRoom/setupOptions.js';
-import { createSetupRows } from '../testRoom/setupRowView.js';
 import { setupRowDefinitions } from '../testRoom/setupRows.js';
 import { addBackControl } from '../ui/backControl.js';
+import { openChoiceMenu } from '../ui/choiceMenu.js';
 import { fillTemplate } from '../ui/format.js';
 import { createButton } from '../ui/kit/button.js';
+import { createForm } from '../ui/kit/form.js';
 import { createPanel } from '../ui/kit/panel.js';
+import { sideNames } from '../rooms/place.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
 const LAYOUT = {
-  titleY: 16,
+  titleY: 12,
   startY: 243,
   startWidth: 120,
   helpY: 266,
   panel: { x: 6, y: 26, width: 468, height: 206 },
+  form: { x: 10, y: 27, width: 460, rowHeight: 12, labelWidth: 142 },
   back: { x: 4, y: 2, origin: [0, 0] },
 };
 const PICKER_SCENE = 'PokemonPicker';
@@ -28,7 +31,8 @@ export class TestSetup extends Phaser.Scene {
     super('TestSetup');
   }
 
-  init() {
+  init(data) {
+    this.rowIndex = data?.rowIndex ?? 0;
     this.balance = this.registry.get('balance');
     this.text = this.registry.get('text');
     this.setup = { ...defaultSetup(this.balance), ...this.registry.get(TEST_SETUP_KEY) };
@@ -39,13 +43,21 @@ export class TestSetup extends Phaser.Scene {
     const centerX = VIEW.width / 2;
     this.add.text(centerX, LAYOUT.titleY, text.title, TEXT_STYLES.title).setOrigin(0.5);
     createPanel(this, LAYOUT.panel);
-    this.rows = createSetupRows(this, this.rowDefinitions());
-    createButton(this, {
+    this.form = createForm(this, {
+      ...LAYOUT.form,
+      definitions: this.rowDefinitions(),
+      onFocus: (index) => {
+        this.rowIndex = index;
+        this.startButton.setFocused(false);
+      },
+    });
+    this.startButton = createButton(this, {
       x: centerX,
       y: LAYOUT.startY,
       width: LAYOUT.startWidth,
       label: text.start,
       onPress: () => this.start(),
+      onHover: () => this.focusRow(this.form.size),
     });
     this.add.text(centerX, LAYOUT.helpY, text.help, TEXT_STYLES.muted).setOrigin(0.5, 1);
     addBackControl(this, {
@@ -54,8 +66,7 @@ export class TestSetup extends Phaser.Scene {
       onBack: () => goTo(this, 'Menu'),
     });
     this.listenKeys();
-    this.rows.focus(0);
-    this.rows.refresh();
+    this.focusRow(this.rowIndex);
   }
 
   rowDefinitions() {
@@ -68,44 +79,58 @@ export class TestSetup extends Phaser.Scene {
       describe: createSetupDescriptions({
         pokedex,
         text: this.text,
-        roomLayout: this.registry.get('roomLayout'),
       }),
+      doorSides: sideNames(this.registry.get('roomLayout')),
       getSetup: () => this.setup,
       save: (changes) => this.save(changes),
-      openPicker: (key, role) => this.openPicker(key, role),
+      openPicker: (request) => this.openPicker(request),
+      openChoices: (request) => openChoiceMenu(this, request),
     });
   }
 
   listenKeys() {
     const stepOf = (event) => (event?.shiftKey ? this.balance.testRoom.largeStep : SINGLE_STEP);
     const stopNavigation = listenNavigation(this.input.keyboard, {
-      up: () => this.rows.moveFocus(-SINGLE_STEP),
-      down: () => this.rows.moveFocus(SINGLE_STEP),
-      left: (event) => this.rows.current().change(-stepOf(event)),
-      right: (event) => this.rows.current().change(stepOf(event)),
+      up: () => this.moveFocus(-SINGLE_STEP),
+      down: () => this.moveFocus(SINGLE_STEP),
+      left: (event) => this.form.change(-stepOf(event)),
+      right: (event) => this.form.change(stepOf(event)),
       confirm: () => this.confirm(),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
   }
 
+  moveFocus(step) {
+    this.focusRow(Phaser.Math.Wrap(this.rowIndex + step, 0, this.form.size + 1));
+  }
+
+  focusRow(index) {
+    this.rowIndex = index;
+    const isStart = index === this.form.size;
+    this.form.focus(isStart ? null : index);
+    this.startButton.setFocused(isStart);
+  }
+
   save(changes) {
     this.setup = { ...this.setup, ...changes };
     this.registry.set(TEST_SETUP_KEY, this.setup);
-    this.rows.refresh();
+    this.form.refresh();
   }
 
   confirm() {
-    const { pick } = this.rows.current();
-    if (pick) pick();
-    else this.start();
+    if (this.rowIndex === this.form.size) this.startButton.press();
+    else this.form.press();
   }
 
-  openPicker(key, role) {
+  openPicker({ key, role, pokemonIds, allowNone }) {
     this.registry.set(TEST_SETUP_KEY, this.setup);
     goTo(this, PICKER_SCENE, {
       setupKey: key,
       title: fillTemplate(this.text.testRoom.pickTitle, { role }),
       currentId: this.setup[key],
+      pokemonIds,
+      allowNone,
+      rowIndex: this.rowIndex,
     });
   }
 
