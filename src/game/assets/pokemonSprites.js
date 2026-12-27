@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { registerAnimations, removeAnimations } from '../actors/animations.js';
+import { createFallbackDisc } from './fallbackDisc.js';
 import { headOffsetOf } from './spriteTop.js';
 
 const TEXTURE_PREFIX = 'pokemon-';
@@ -37,11 +38,8 @@ function createFallback(scene, pokemon, options) {
   const textureKey = textureKeyFor(pokemon.id);
   if (scene.textures.exists(textureKey)) scene.textures.remove(textureKey);
   const { fallbackSize, typeChart } = options;
-  const texture = scene.textures.createCanvas(textureKey, fallbackSize, fallbackSize);
-  const context = texture.getContext();
-  context.fillStyle = typeChart[pokemon.types[0]].color;
-  context.fillRect(0, 0, fallbackSize, fallbackSize);
-  texture.refresh();
+  const { color } = typeChart[pokemon.types[0]];
+  createFallbackDisc(scene, textureKey, { size: fallbackSize, color });
   prepareTexture(scene, textureKey, fallbackSprite(fallbackSize));
 }
 
@@ -56,22 +54,20 @@ export function loadPokemonSprites(scene, pokemonList, options) {
   const pending = pokemonList.filter(
     (pokemon) => !scene.textures.exists(textureKeyFor(pokemon.id)),
   );
-  const queued = new Map();
+  const queued = [];
   for (const pokemon of pending) {
     if (!pokemon.sprite) {
       createFallback(scene, pokemon, options);
       continue;
     }
-    queued.set(textureKeyFor(pokemon.id), pokemon);
+    queued.push(pokemon);
     queueImage(scene, pokemon);
   }
-  if (queued.size === 0) return;
-  const onError = (file) => {
-    if (queued.has(file.key)) createFallback(scene, queued.get(file.key), options);
-  };
-  scene.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
+  if (queued.length === 0) return;
   scene.load.once(Phaser.Loader.Events.COMPLETE, () => {
-    scene.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
+    queued
+      .filter((pokemon) => !scene.textures.exists(textureKeyFor(pokemon.id)))
+      .forEach((pokemon) => createFallback(scene, pokemon, options));
   });
 }
 

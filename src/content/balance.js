@@ -364,7 +364,7 @@ export const balance = {
     encounters: {
       weightPower: 2,
       mainTypeShare: 0.4,
-      stages: { evolvedLevel: 20, finalFormLevel: 40 },
+      stages: { evolvedLevel: 20, finalFormLevel: 40, weakRating: 20 },
       enemies: { base: 2.6, perLevel: 0.06, minimum: 3, maximum: 12, waveSize: 3, maxAlive: 5 },
       rhythms: {
         quiet: { scale: 0.8, weight: 1 },
@@ -460,8 +460,8 @@ export const balance = {
     powerScale: 0.55,
     contactPower: 8,
     floorTiers: [
-      { floors: [8], type: 'normal', minStatSum: 534, maxStatSum: 700 },
-      { floors: [1, 2, 3, 4, 5, 6, 7, 8, 9], type: null, minStatSum: 534, maxStatSum: 659 },
+      { floors: [8], type: 'normal', minStatSum: 0, maxStatSum: 700 },
+      { floors: [1, 2, 3, 4, 5, 6, 7, 8, 9], type: null, minStatSum: 0, maxStatSum: 659 },
       { floors: [10], type: null, minStatSum: 660, maxStatSum: null },
     ],
     minimumWarningMs: 500,

@@ -2,13 +2,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { balance } from '../src/content/balance.js';
-import { RARITIES, SPRITE_STATUSES, TYPE_IDS } from '../src/content/schemas.js';
+import { RARITIES, TYPE_IDS } from '../src/content/schemas.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const POKEMON_FILE = join(ROOT, 'src/content/pokemon.json');
 const BOSSES_FOLDER = join(ROOT, 'src/content/bosses');
 const LEGENDARY = RARITIES.indexOf('legendary');
-const MISSING_SPRITES = SPRITE_STATUSES.indexOf('missing');
 const ID_DIGITS = 4;
 const INDENT = 2;
 
@@ -39,9 +38,7 @@ function fileNameOf(record) {
 }
 
 const records = JSON.parse(readFileSync(POKEMON_FILE, 'utf8'));
-const candidates = records.filter(
-  (record) => record.r === LEGENDARY && record.s !== MISSING_SPRITES,
-);
+const candidates = records.filter((record) => record.r === LEGENDARY);
 mkdirSync(BOSSES_FOLDER, { recursive: true });
 let written = 0;
 for (const record of candidates) {

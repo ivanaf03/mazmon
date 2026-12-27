@@ -66,10 +66,11 @@ export function createDetailSprite(scene, config) {
       display(textureKey, silhouette);
       return;
     }
+    const isLoading = loading.has(pokemon.id);
+    if (!isLoading) loadPokemonSprites(scene, [pokemon], loadOptions);
     scene.load.once(Phaser.Loader.Events.COMPLETE, () => onLoaded(pokemon, silhouette));
-    if (loading.has(pokemon.id)) return;
+    if (isLoading) return;
     loading.add(pokemon.id);
-    loadPokemonSprites(scene, [pokemon], loadOptions);
     scene.load.start();
   }
 

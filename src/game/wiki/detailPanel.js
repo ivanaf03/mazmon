@@ -10,7 +10,7 @@ import { createDetailSprite } from './detailSprite.js';
 
 const BEST_RATINGS = { stats: { attack: 100, health: 100, defense: 100, speed: 100 } };
 const FIRST_LEVEL = 1;
-const MISSING_SPRITE = 'missing';
+const TOKEN_DIRECTIONS = 1;
 const LAYOUT = {
   padding: 6,
   spriteCenterY: 36,
@@ -167,7 +167,7 @@ export function createDetailPanel(scene, config) {
     lines.name.setText(known ? pokemon.name : wikiText.unknown);
     lines.rarity.setText(fillTemplate(wikiText.rarity, { rarity: text.rarities[pokemon.rarity] }));
     lines.floors.setText(allyFloorsText(allyFloorsOf(pokemon), wikiText.allyFloors));
-    lines.note.setText(pokemon.spriteStatus === MISSING_SPRITE ? wikiText.token : '');
+    lines.note.setText(pokemon.sprite?.directions === TOKEN_DIRECTIONS ? wikiText.token : '');
   }
 
   function show(pokemon) {

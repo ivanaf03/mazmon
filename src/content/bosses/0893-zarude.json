@@ -1,0 +1,28 @@
+{
+  "pokemonId": 893,
+  "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "lines": {
+    "intro": [
+      "Vengo de la selva. Tú, de pisar mis plantas."
+    ],
+    "rage": [
+      "¡Se acabó la paciencia de la manada!"
+    ],
+    "defeat": [
+      "Vale, llévate una baya. Solo una."
+    ],
+    "triumph": [
+      "La selva 1, turistas 0."
+    ]
+  }
+}

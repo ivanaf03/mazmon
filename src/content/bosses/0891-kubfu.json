@@ -1,0 +1,28 @@
+{
+  "pokemonId": 891,
+  "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "lines": {
+    "intro": [
+      "Aún soy cinturón blanco. Tú serás la práctica."
+    ],
+    "rage": [
+      "¡Mi maestro dijo que no hiciera esto!"
+    ],
+    "defeat": [
+      "Volveré al dojo. A barrerlo."
+    ],
+    "triumph": [
+      "¡Maestro, maestro! ¡He ganado a uno!"
+    ]
+  }
+}
