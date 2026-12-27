@@ -20,7 +20,7 @@ export function createDoors(room, { layout, sides }) {
     lock(shouldLock) {
       if (locked === shouldLock) return;
       locked = shouldLock;
-      room.change(layout.outerLayer, doorChanges(layout.doors, doorStates(sides, shouldLock)));
+      room.change(layout.outerLayer, doorChanges(layout.doors, doorStates(sides(), shouldLock)));
     },
   };
 }

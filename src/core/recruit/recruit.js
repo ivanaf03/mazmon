@@ -27,16 +27,21 @@ export function createRarityPicker(pool, rarityWeights) {
   };
 }
 
-export function createAllyRoller({ pool, floor, floors }, rules) {
-  const { surprise, rarityWeights } = rules;
+export function createAllyRollers({ pool, floor, floors }, rules) {
+  const { surprise, rarityWeights, rareRarities } = rules;
   const strengthOf = (id) => floors[Math.min(id, floors.length) - 1].strength;
-  const pickerFor = (strength) =>
-    createRarityPicker(
-      pool.filter((pokemon) => canJoinOn(pokemon, { floor, strength }, rules)),
-      rarityWeights,
-    );
+  const candidatesFor = (strength) =>
+    pool.filter((pokemon) => canJoinOn(pokemon, { floor, strength }, rules));
+  const pickerFor = (strength) => createRarityPicker(candidatesFor(strength), rarityWeights);
+  const rareCandidates = candidatesFor(strengthOf(floor)).filter(({ rarity }) =>
+    rareRarities.includes(rarity),
+  );
   const pickUsual = pickerFor(strengthOf(floor));
   const pickSurprise = pickerFor(strengthOf(floor + surprise.floorsAhead));
 
-  return (roll) => (roll() < surprise.chance ? pickSurprise(roll) : pickUsual(roll));
+  return {
+    usual: (roll) => (roll() < surprise.chance ? pickSurprise(roll) : pickUsual(roll)),
+    ahead: pickSurprise,
+    rare: createRarityPicker(rareCandidates, rarityWeights),
+  };
 }

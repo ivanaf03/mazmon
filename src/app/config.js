@@ -28,6 +28,7 @@ import { Settings } from '../game/scenes/Settings.js';
 import { Stats } from '../game/scenes/Stats.js';
 import { TeamSelect } from '../game/scenes/TeamSelect.js';
 import { TestSetup } from '../game/scenes/TestSetup.js';
+import { Trade } from '../game/scenes/Trade.js';
 import { Wiki } from '../game/scenes/Wiki.js';
 import { WikiBiomes } from '../game/scenes/WikiBiomes.js';
 import { WikiBosses } from '../game/scenes/WikiBosses.js';
@@ -140,6 +141,7 @@ export function createGameConfig() {
       Credits,
       Pause,
       Bag,
+      Trade,
       Evolution,
       Settings,
       TestSetup,

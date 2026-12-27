@@ -15,8 +15,8 @@ function createBag(roll) {
   };
 }
 
-function enemyCount(level, rhythm, { enemies, rhythms }) {
-  const wanted = (enemies.base + enemies.perLevel * level) * rhythms[rhythm].scale;
+function enemyCount(level, scale, { enemies }) {
+  const wanted = (enemies.base + enemies.perLevel * level) * scale;
   return Math.min(enemies.maximum, Math.max(enemies.minimum, Math.round(wanted)));
 }
 
@@ -35,8 +35,8 @@ function pickOfType(type, candidates, { weightPower }, roll) {
 }
 
 function buildWaves(candidates, context, roll) {
-  const { rules, level, rhythm, roleOf, types } = context;
-  const count = enemyCount(level, rhythm, rules);
+  const { rules, level, scale, roleOf, types } = context;
+  const count = enemyCount(level, scale, rules);
   const quotas = typeQuotas(types, count, rules, roll);
   const picked = quotas.map((type) => pickOfType(type, candidates, rules, roll));
   const waveCount = Math.ceil(count / rules.enemies.waveSize);
@@ -68,7 +68,7 @@ function pickGuardian(candidates, { types, guardians }, roll) {
 
 export function generateEncounters(context, roll) {
   const { rooms, levelOf, pool, strength, templates, environments, rules, roleOf } = context;
-  const { guardians, isGuardian, neighborsOf, progress } = context;
+  const { guardians, horde, isGuardian, isHorde, neighborsOf, progress } = context;
   const { early, late } = rules.livingTerrainChance;
   const livingTerrainChance = early + (late - early) * progress;
   const nextEnvironment = createBag(roll);
@@ -87,9 +87,12 @@ export function generateEncounters(context, roll) {
       const guardian = pickGuardian(candidates, { types, guardians }, roll);
       return { ...shared, rhythm: null, waves: [], guardian, livingTerrain: false };
     }
-    const rhythm = rhythms.get(cell);
-    const waves = buildWaves(candidates, { rules, level, rhythm, roleOf, types }, roll);
-    return { ...shared, rhythm, waves, guardian: null, livingTerrain: isRestless };
+    const isAmbush = isHorde(room);
+    const rhythm = isAmbush ? null : rhythms.get(cell);
+    const scale = isAmbush ? horde.scale : rules.rhythms[rhythm].scale;
+    const waves = buildWaves(candidates, { rules, level, scale, roleOf, types }, roll);
+    const livingTerrain = isRestless && !isAmbush;
+    return { ...shared, rhythm, waves, guardian: null, livingTerrain };
   });
 }
 

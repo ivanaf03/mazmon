@@ -1,49 +1,26 @@
-import { adaptStatusForBoss } from '../../core/combat/boss/bossStats.js';
-import { createGuardianCombatant } from '../../core/combat/guardianStats.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createGuardianGlow } from '../effects/guardianGlow.js';
-import { centerPosition } from '../rooms/placement.js';
 import { createBossBar } from '../ui/bossBar.js';
 import { fillTemplate } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
 import { createBanter } from './banter.js';
-import { createEnemyGroup, spawnEnemy } from './roomSpawns.js';
+import { spawnElite } from './eliteSpawn.js';
 import { createSummons } from './summons.js';
 
 const FIRST_ROW = 0;
 const FIRST_PHASE = 'first';
 const NORMAL_PACE = 1;
 
-function spawnGuardian(scene, { guardian, level, balance, spawnContext, squad }) {
-  const { statusResistance } = balance.boss;
-  const traits = {
-    isGuardian: true,
-    knockback: null,
-    adaptStatus: (effect) => adaptStatusForBoss(effect, statusResistance),
-  };
-  const position = centerPosition(spawnContext.room, balance.actor.feet);
-  const { pokemon } = guardian;
-  const fighter = spawnEnemy(
-    scene,
-    spawnContext,
-    { position, pokemon, level, traits },
-    squad.fighter,
-  );
-  fighter.combatant = createGuardianCombatant(
-    { pokemon, level, immortal: spawnContext.immortal },
-    balance.dungeon.guardians.multipliers,
-    balance.formulas,
-  );
-  fighter.actor.setPushable(false);
-  createEnemyGroup(scene, spawnContext, squad.fighter).add(fighter.actor);
-  return fighter;
-}
-
 export function createGuardianEncounter(scene, context) {
   const { guardian, level, balance, text, audio, colorOf } = context;
   const { name, types } = guardian.pokemon;
-  const { escorts, glow: glowStyle } = balance.dungeon.guardians;
-  const fighter = spawnGuardian(scene, context);
+  const { escorts, multipliers, glow: glowStyle } = balance.dungeon.guardians;
+  const fighter = spawnElite(scene, context, {
+    pokemon: guardian.pokemon,
+    level,
+    multipliers,
+    traits: { isGuardian: true },
+  });
   const glow = createGuardianGlow(scene, fighter.actor, glowStyle);
   const bar = createBossBar(scene, { name, markRatio: null, row: FIRST_ROW });
   const summons = createSummons(scene, {

@@ -29,7 +29,9 @@ function queueMusic(scene, { session, visit, pokedex, audio }) {
 }
 
 export function loadRoomAssets(scene, { session, visit, pokedex, balance, text, audio }) {
-  const pokemonList = session ? floorPokemon(pokedex, session) : testPokemon(visit);
+  const pokemonList = session
+    ? floorPokemon(pokedex, session, balance.specialRooms.hosts)
+    : testPokemon(visit);
   if (!session || session.newFloor) releaseUnusedSprites(scene, pokemonList);
   if (session?.newFloor) showFloorLoading(scene, { floor: session.run.floor, text });
   loadPokemonSprites(scene, pokemonList, {

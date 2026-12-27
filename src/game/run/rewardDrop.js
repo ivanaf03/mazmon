@@ -32,13 +32,16 @@ function itemLook(id, { pokedex, text }) {
   };
 }
 
+export function rewardLook(kind, id, context) {
+  return kind === REWARD_KINDS.stone ? stoneLook(id, context) : itemLook(id, context);
+}
+
 export function createRewardDrop(scene, context, kind) {
   const { flow } = context;
-  const lookOf = kind === REWARD_KINDS.stone ? stoneLook : itemLook;
 
   function pending() {
     const id = flow.pendingDrop(kind);
-    return id === null ? null : lookOf(id, context);
+    return id === null ? null : rewardLook(kind, id, context);
   }
 
   return createItemDrop(scene, context, {

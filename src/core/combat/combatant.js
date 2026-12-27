@@ -73,6 +73,10 @@ export function dropMinimumHealth(combatant) {
   return { ...combatant, health: { ...combatant.health, minimum: 0 } };
 }
 
+export function spareCombatant(combatant) {
+  return { ...combatant, health: { ...combatant.health, minimum: LAST_HEALTH } };
+}
+
 export function addStatus(combatant, effect) {
   if (isDead(combatant.health)) return combatant;
   return { ...combatant, statuses: applyStatus(combatant.statuses, effect) };

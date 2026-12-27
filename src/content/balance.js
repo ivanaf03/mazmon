@@ -112,15 +112,20 @@ export const balance = {
     benchShare: 0.7,
     catchUp: { levelGap: 5, multiplier: 1.5 },
   },
-  stones: { stoneTeamBias: 0 },
+  stones: { stoneTeamBias: 0, secretTeamBias: 1 },
   revives: { healthRatio: 0.5 },
   rewards: {
-    weights: { item: 35, stone: 30, ally: 25, revive: 10 },
+    weights: { item: 8, stone: 60, ally: 28, revive: 4 },
+    specialWeights: {
+      secret: { item: 35, stone: 35, revive: 25, ally: 5 },
+      altar: { ally: 40, item: 35, revive: 25 },
+    },
     fixed: {
       guardian: ['stone', 'item'],
       boss: ['ally', 'item'],
       stone: ['stone'],
       ally: ['ally'],
+      horde: ['item', 'stone', 'revive'],
     },
   },
   itemDrop: { scale: 0.6, distance: 30, pickupDistance: 14 },
@@ -202,6 +207,7 @@ export const balance = {
   recruit: {
     surprise: { chance: 0.05, floorsAhead: 2 },
     legendaryFromFloor: 6,
+    rareRarities: ['rare', 'veryRare', 'epic'],
     interactDistance: 28,
     entrance: {
       common: { durationMs: 250 },
@@ -379,7 +385,21 @@ export const balance = {
       },
       livingTerrainChance: { early: 0.2, late: 0.5 },
     },
-    specials: { stoneChance: 0.025, allyChance: 0.025, minimumGuardianDistance: 2 },
+    specials: {
+      stoneChance: 0.025,
+      allyChance: 0.025,
+      minimumGuardianDistance: 2,
+      extras: {
+        treasure: { chance: 1, fromFloor: 1 },
+        trade: { chance: 0.5, fromFloor: 2 },
+        altar: { chance: 0.3, fromFloor: 4 },
+        horde: { chance: 0.4, fromFloor: 3 },
+        dojo: { chance: 0.3, fromFloor: 3 },
+        lookout: { chance: 0.35, fromFloor: 2 },
+      },
+      elderChance: 0.01,
+    },
+    horde: { scale: 1.6 },
     guardians: {
       strongestShare: 0.2,
       escortPool: 4,
@@ -406,6 +426,26 @@ export const balance = {
       { id: 'strong', weight: 30, healRatio: 0.5, revives: false },
       { id: 'radiant', weight: 10, healRatio: 1, revives: true },
     ],
+  },
+  specialRooms: {
+    interactDistance: 28,
+    hosts: {
+      trade: [352],
+      altar: [442],
+      dojo: [68, 106, 107, 237, 297, 448],
+      lookout: [178],
+      elder: [25],
+    },
+    treasure: { offers: 3, spacing: 72 },
+    trade: { offers: 3, stonesGiven: 2, itemsGiven: 1 },
+    altar: { healthCost: 0.5 },
+    horde: { lootSpacing: 24 },
+    crack: { tolerance: 18 },
+    dojo: {
+      levels: 2,
+      mercyMs: 1500,
+      multipliers: { health: 4, attack: 1.5, defense: 1.2, speed: 1.1 },
+    },
   },
   cinematic: { perCharacterMs: 28 },
   banter: {

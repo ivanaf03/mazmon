@@ -20,7 +20,7 @@ function spotBeside(center, { terrain, feet, distance, firstAngle }) {
   return free === undefined ? center : pointAt(center, free, distance);
 }
 
-function floatForever(scene, sprite) {
+export function floatForever(scene, sprite) {
   scene.tweens.add({
     targets: sprite,
     y: sprite.y - FLOAT_HEIGHT,

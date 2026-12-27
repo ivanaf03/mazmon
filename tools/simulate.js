@@ -29,10 +29,17 @@ const model = createFightModel({
 });
 const pokemonById = new Map(content.pool.map((pokemon) => [pokemon.id, pokemon]));
 
+const SKIPPED_CLASSES = [
+  ROOM_CLASSES.start,
+  ROOM_CLASSES.horde,
+  ROOM_CLASSES.altar,
+  ROOM_CLASSES.secret,
+];
+
 function visitOrder(plan) {
   const rank = (room) => (room.roomClass === ROOM_CLASSES.boss ? Infinity : room.distance);
   return plan.rooms
-    .filter((room) => room.roomClass !== ROOM_CLASSES.start)
+    .filter((room) => !SKIPPED_CLASSES.includes(room.roomClass))
     .sort((first, second) => rank(first) - rank(second));
 }
 

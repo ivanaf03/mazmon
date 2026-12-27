@@ -1,6 +1,6 @@
 {
   "id": 2,
-  "rooms": 8,
+  "rooms": 11,
   "levels": { "first": 10, "last": 18, "boss": 20 },
   "strength": { "minimum": 13, "maximum": 32 },
   "guardians": 1,
@@ -10,5 +10,5 @@
     "healthMultiplier": 6,
     "waitMultiplier": 1.1
   },
-  "news": ["lastPattern"]
+  "news": ["crossing", "lastPattern", "trade"]
 }

@@ -39,6 +39,8 @@ import { RUN_CLOCK_KEY, createRunClock } from '../run/runClock.js';
 import { RUN_OUTCOMES, closeRun, createRunFlow } from '../run/runFlow.js';
 import { createSquad, newMember } from '../run/squad.js';
 import { createWaveWatch } from '../run/waveWatch.js';
+import { watchCrack } from '../special/crackWatch.js';
+import { createSpecialRoom } from '../special/specialRoom.js';
 import { addBackControl } from '../ui/backControl.js';
 import { HINT_IDS } from '../ui/hints.js';
 import { usesLargerText } from '../ui/largerText.js';
@@ -87,6 +89,8 @@ export class Dungeon extends Phaser.Scene {
     this.hints = null;
     this.experience = null;
     this.itemDrops = [];
+    this.doors = null;
+    this.special = null;
     this.bagAccess = null;
     this.minimapWatch = null;
     this.waveWatch = null;
@@ -203,7 +207,8 @@ export class Dungeon extends Phaser.Scene {
       text: this.text,
     });
     this.hints = createFirstRunHints(this, { text: this.text.hints, saves: this.saves });
-    if (this.visit.bosses.length === 0 && !isPeaceful(this.visit)) {
+    const { bosses, awaitsDuel } = this.visit;
+    if (bosses.length === 0 && !awaitsDuel && !isPeaceful(this.visit)) {
       rewardCleanClear(this, {
         events: this.combat.events,
         squad: this.squad,
@@ -241,13 +246,14 @@ export class Dungeon extends Phaser.Scene {
     this.recruiting?.update(this.player.actor);
     this.restStop?.update(this.player.actor);
     this.itemDrops.forEach((drop) => drop.update(this.player.actor));
+    this.special?.update(this.player.actor);
     this.minimapWatch?.update();
     this.waveWatch?.update();
     this.hints?.observe(this.controls.read(this.cameras.main), {
       teamSize: this.squad.memberCount(),
       isBossFight: this.bosses?.isFighting() ?? false,
       hasItems: this.flow !== null && !isEmpty(this.flow.bag()),
-      isRoomCleared: this.flow?.isCleared() ?? false,
+      isRoomCleared: this.flow?.isCalm() ?? false,
     });
     if (this.player.alive) this.flow?.update(this.squad);
   }
@@ -411,19 +417,25 @@ export class Dungeon extends Phaser.Scene {
 
   createDoors() {
     if (this.flow) this.createRewards();
-    watchDoors(this.room, {
+    this.doors = watchDoors(this.room, {
       layout: this.roomLayout,
-      sides: this.visit.sides,
+      sides: () => this.flow?.sides() ?? this.visit.sides,
       hasFoes: this.hasFoes(),
       events: this.combat.events,
       effects: this.effects,
       audio: this.audio,
       onCleared: () => {
         this.flow?.onCleared();
-        this.recruiting?.onCleared();
-        this.itemDrops.forEach((drop) => drop.onCleared());
+        this.releaseRewards();
       },
     });
+  }
+
+  releaseRewards() {
+    if (this.flow && !this.recruiting && this.flow.pendingAlly() !== null)
+      this.recruiting = this.createRecruiting();
+    this.recruiting?.onCleared();
+    this.itemDrops.forEach((drop) => drop.onCleared());
   }
 
   createRewards() {
@@ -440,6 +452,7 @@ export class Dungeon extends Phaser.Scene {
       text: this.text,
     };
     this.itemDrops = DROP_KINDS.map((kind) => createRewardDrop(this, dropContext, kind));
+    this.createSpecials(dropContext);
     this.bagAccess = createBagAccess(this, {
       flow: this.flow,
       squad: this.squad,
@@ -447,6 +460,41 @@ export class Dungeon extends Phaser.Scene {
       balance: this.balance,
       saves: this.saves,
     });
+  }
+
+  createSpecials(dropContext) {
+    const context = { ...dropContext, squad: this.squad, layout: this.roomLayout };
+    this.special = createSpecialRoom(this, {
+      ...context,
+      visit: this.visit,
+      arena: this.createArena(),
+      releaseRewards: () => this.releaseRewards(),
+      openMap: () => this.showMap(true),
+      springAmbush: () => {
+        this.trapPlayer();
+        this.waves.ambush(this.visit.ambush);
+      },
+    });
+    watchCrack(this, { ...context, events: this.combat.events });
+  }
+
+  createArena() {
+    return {
+      spawnContext: this.spawnContext,
+      combat: this.combat,
+      attacks: this.attacks,
+      fighters: this.fighters,
+      now: () => this.clock.now(),
+      trap: () => this.trapPlayer(),
+      vanish: (fighter) => this.vanish(fighter),
+      train: (levels) => this.experience.train(levels),
+      endFight: () => this.emitCleared(),
+    };
+  }
+
+  trapPlayer() {
+    this.showMap(false);
+    this.doors.trap();
   }
 
   openBag() {
@@ -500,6 +548,7 @@ export class Dungeon extends Phaser.Scene {
   interact() {
     this.recruiting?.open();
     this.restStop?.use();
+    this.special?.interact();
     this.flow?.confirmExit();
   }
 
@@ -545,6 +594,7 @@ export class Dungeon extends Phaser.Scene {
       return;
     }
     if (fighter.isGuardian) this.guardian.onDefeat();
+    if (fighter.isRival) this.special.onRivalDefeat();
     this.onEnemyDefeat();
   }
 

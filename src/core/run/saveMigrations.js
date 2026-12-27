@@ -106,6 +106,8 @@ export const MIGRATIONS = Object.freeze({
     closeRunWithOldRooms,
     addReviveDrops,
     addHeldItems,
+    closeRunWithOldRooms,
+    closeRunWithOldRooms,
   ],
   settings: [addReadabilitySettings],
   hints: [],

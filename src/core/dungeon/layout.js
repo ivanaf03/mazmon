@@ -8,6 +8,14 @@ export const ROOM_CLASSES = Object.freeze({
   guardian: 'guardian',
   stone: 'stone',
   ally: 'ally',
+  treasure: 'treasure',
+  trade: 'trade',
+  horde: 'horde',
+  altar: 'altar',
+  secret: 'secret',
+  dojo: 'dojo',
+  lookout: 'lookout',
+  elder: 'elder',
 });
 
 const STEPS = Object.freeze({
@@ -34,7 +42,7 @@ function cellOf(grid, x, y) {
   return y * grid.width + x;
 }
 
-function positionOf(grid, cell) {
+export function positionOf(grid, cell) {
   return { x: cell % grid.width, y: Math.floor(cell / grid.width) };
 }
 

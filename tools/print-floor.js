@@ -14,6 +14,14 @@ const CELL_MARKS = {
   guardian: 'G',
   stone: 'P',
   ally: 'A',
+  treasure: 'T',
+  trade: 'K',
+  horde: 'H',
+  altar: 'L',
+  secret: '?',
+  dojo: 'D',
+  lookout: 'X',
+  elder: 'O',
 };
 
 function drawGrid(plan) {
@@ -37,7 +45,7 @@ function describeRoom(room, namesById) {
     return `${place} · guardian ${namesById.get(guardian.pokemonId)} with ${escorts}${rewards}`;
   }
   const count = waveEnemyIds(room.encounter).length;
-  return `${place} · ${rhythm} · ${count}: ${waves.map(namesOf).join(' | ')}${rewards}`;
+  return `${place} · ${rhythm ?? room.roomClass} · ${count}: ${waves.map(namesOf).join(' | ')}${rewards}`;
 }
 
 function finaleOf(plan, namesById) {

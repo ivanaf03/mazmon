@@ -15,9 +15,22 @@ function drawMarker(graphics, marker, box) {
   drawMapIcons(graphics, [marker], box);
 }
 
+const SPECIAL_MARKERS = [
+  MAP_MARKERS.treasure,
+  MAP_MARKERS.trade,
+  MAP_MARKERS.horde,
+  MAP_MARKERS.altar,
+  MAP_MARKERS.dojo,
+  MAP_MARKERS.lookout,
+];
+const COMMON_MARKERS = Object.values(MAP_MARKERS).filter(
+  (marker) => !SPECIAL_MARKERS.includes(marker),
+);
+
 const ROWS = [
   { ids: Object.values(MAP_STATES), draw: drawState },
-  { ids: Object.values(MAP_MARKERS), draw: drawMarker },
+  { ids: COMMON_MARKERS, draw: drawMarker },
+  { ids: SPECIAL_MARKERS, draw: drawMarker },
 ];
 
 function createRow(scene, graphics, { row, middleY, names }) {

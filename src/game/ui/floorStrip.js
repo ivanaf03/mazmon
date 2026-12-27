@@ -1,4 +1,4 @@
-import { MAP_MARKERS, currentCell } from '../../core/run/minimap.js';
+import { MAP_MARKERS, MAP_STATES, currentCell } from '../../core/run/minimap.js';
 import { fillTemplate } from './format.js';
 import { createKeyCap } from './keyCap.js';
 import { PIXEL_ICON_SIZE, drawPixelIcon } from './pixelIcons.js';
@@ -11,12 +11,14 @@ const RIGHT = SCREEN.width - SPACING.small;
 const TOP = SCREEN.height - HUD_STRIP.height;
 const TEXT_Y = TOP + HUD_STRIP.textY;
 const MIDDLE_Y = TOP + HUD_STRIP.height / 2;
-const MARKERS_WITH_HEALTH_BAR = [MAP_MARKERS.boss, MAP_MARKERS.guardian];
+const MARKERS_WITH_HEALTH_BAR = [MAP_MARKERS.boss, MAP_MARKERS.guardian, MAP_MARKERS.dojo];
 
 export const COIN_ANCHOR = Object.freeze({ x: RIGHT, y: MIDDLE_Y });
 
 function sharesStripWithHealthBar({ cells }) {
-  return currentCell(cells).markers.some((marker) => MARKERS_WITH_HEALTH_BAR.includes(marker));
+  const { state, markers } = currentCell(cells);
+  const hasBar = markers.some((marker) => MARKERS_WITH_HEALTH_BAR.includes(marker));
+  return hasBar && state === MAP_STATES.combat;
 }
 
 function createCoinBadge(scene) {

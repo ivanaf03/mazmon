@@ -85,10 +85,7 @@ export function createItemGrid(scene, config) {
     if (row >= firstRow + visibleRows) scrollTo(row - visibleRows + 1);
   }
 
-  function focus(index) {
-    if (index === focused || !cells[index]) return;
-    focused = index;
-    reveal(index);
+  function drawFocus() {
     cells.forEach(({ frame }, cellIndex) => {
       const isFocused = cellIndex === focused;
       frame.setStrokeStyle(
@@ -96,6 +93,13 @@ export function createItemGrid(scene, config) {
         isFocused ? FILLS.selection : FILLS.border,
       );
     });
+  }
+
+  function focus(index) {
+    if (index === focused || !cells[index]) return;
+    focused = index;
+    reveal(index);
+    drawFocus();
     onFocus(focused);
   }
 
@@ -107,6 +111,10 @@ export function createItemGrid(scene, config) {
   if (scrollbar) scene.input.on(Phaser.Input.Events.POINTER_WHEEL, onWheel);
   return {
     focus,
+    blur() {
+      focused = -1;
+      drawFocus();
+    },
     current: () => focused,
     move(stepX, stepY) {
       const next = focused + stepX + stepY * columns;
