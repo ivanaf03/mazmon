@@ -18,7 +18,7 @@ function columnX(columnIndex, columnCount) {
   return (columnIndex - (columnCount - 1) / 2) * COLUMN.spacing;
 }
 
-function createFrame(scene, x, onPress) {
+function createFrame(scene, x, { onPress, onHover }) {
   const frame = scene.add
     .rectangle(x, COLUMN.headerY - 2, COLUMN.width, FRAME_HEIGHT, FILLS.cell)
     .setOrigin(0.5, 0)
@@ -26,12 +26,13 @@ function createFrame(scene, x, onPress) {
   if (onPress)
     frame
       .setInteractive({ useHandCursor: true })
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onHover)
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPress);
   return frame;
 }
 
-function createEntry(scene, entry, { x, header, onPress, config }) {
-  const frame = createFrame(scene, x, onPress);
+function createEntry(scene, entry, { x, header, onPress, onHover, config }) {
+  const frame = createFrame(scene, x, { onPress, onHover });
   const label = scene.add.text(x, COLUMN.headerY, header, TEXT_STYLES.body).setOrigin(0.5, 0);
   const content = createPokemonColumn(scene, {
     entry,
@@ -56,6 +57,7 @@ export function createReplaceView(scene, config) {
       x: columnX(index + NEWCOMER_COLUMNS, columnCount),
       header: fillTemplate(text.run.slotKey, { key: index + 1 }),
       onPress: () => onPick(index),
+      onHover: () => focus(index),
       config,
     }),
   );

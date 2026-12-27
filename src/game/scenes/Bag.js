@@ -8,6 +8,7 @@ import { openCompareView } from '../bag/compareView.js';
 import { createTeamRows } from '../bag/teamRows.js';
 import { BAG_SCENE } from '../run/bagControl.js';
 import { createItemGrid } from '../ui/itemGrid.js';
+import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
 import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
 import { createTabs } from '../ui/kit/tabs.js';
 import { TEXT_STYLES } from '../ui/theme.js';
@@ -16,14 +17,15 @@ const PANEL = { width: 464, height: 254 };
 const LAYOUT = {
   title: { x: 10, y: 4 },
   tabs: { x: 60, y: 4 },
+  close: { x: 454, y: 4, origin: [1, 0] },
   items: { x: 10, y: 24 },
-  description: { x: 10, y: 170 },
+  description: { x: 10, y: 136 },
   team: { x: 172, y: 24, width: 282 },
   helpY: 236,
   textWidth: 152,
 };
 const TAB_INTENT = 'interact';
-const GRID = { columns: 4, visibleRows: 4, cell: { width: 35, height: 34, gap: 2 } };
+const GRID = { columns: 4, visibleRows: 3, cell: { width: 35, height: 34, gap: 2 } };
 
 export class Bag extends Phaser.Scene {
   constructor() {
@@ -66,6 +68,13 @@ export class Bag extends Phaser.Scene {
       intent: TAB_INTENT,
       onSelect: (index) => this.openTab(TAB_ORDER[index]),
     });
+    createButton(this, {
+      ...LAYOUT.close,
+      ...at(LAYOUT.close),
+      variant: BUTTON_VARIANTS.plain,
+      label: text.bag.close,
+      onPress: () => this.close(),
+    });
     label({ x: LAYOUT.title.x, y: LAYOUT.helpY }, text.bag.help, TEXT_STYLES.muted);
     this.description = label(LAYOUT.description, '', {
       ...TEXT_STYLES.body,
@@ -104,16 +113,15 @@ export class Bag extends Phaser.Scene {
       ...GRID,
       items: this.items,
       onFocus: (index) => this.selectItem(index),
-      onPick: () => this.rows.focusFirst(),
+      onPreview: (index) => this.description.setText(this.items[index].description),
     });
-    this.grid.focus(0);
+    const lastUsed = this.items.findIndex(({ id }) => id === this.request.itemId);
+    this.grid.focus(Math.max(lastUsed, 0));
   }
 
   selectItem(index) {
-    const { id, description } = this.items[index];
-    this.itemId = id;
-    this.description.setText(description);
-    this.rows.show(this.model.rows(this.tab, id));
+    this.itemId = this.items[index].id;
+    this.rows.show(this.model.rows(this.tab, this.itemId));
   }
 
   listenKeys() {
@@ -172,7 +180,7 @@ export class Bag extends Phaser.Scene {
     this.closed = true;
     this.request.access.equip({ index, itemId: this.itemId });
     this.registry.get('audio').play(SOUND_EVENTS.itemFound);
-    this.scene.restart({ ...this.request, tab: this.tab });
+    this.scene.restart({ ...this.request, tab: this.tab, itemId: this.itemId });
   }
 
   revive(index) {

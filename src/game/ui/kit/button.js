@@ -22,6 +22,7 @@ const LOOKS = {
   hover: { fill: FILLS.raised, border: FILLS.frame, color: COLORS.text, underline: true },
   focus: { fill: FILLS.raised, border: FILLS.focus, color: COLORS.highlight, underline: true },
   pressed: { fill: FILLS.pressed, border: FILLS.focus, color: COLORS.highlight, underline: true },
+  selected: { fill: FILLS.raised, border: FILLS.focus, color: COLORS.highlight, underline: true },
   disabled: { fill: FILLS.field, border: FILLS.field, color: COLORS.disabled, underline: false },
 };
 
@@ -29,6 +30,7 @@ function lookOf(flags) {
   if (flags.disabled) return LOOKS.disabled;
   if (flags.pressed) return LOOKS.pressed;
   if (flags.focused) return LOOKS.focus;
+  if (flags.selected) return LOOKS.selected;
   if (flags.hovered) return LOOKS.hover;
   return LOOKS.normal;
 }
@@ -73,12 +75,18 @@ export function createButton(scene, config) {
   const parts = createParts(scene, settings);
   const { box, underline, marker, text } = parts;
   layoutParts(parts, settings);
-  const flags = { hovered: false, focused: false, pressed: false, disabled: false };
+  const flags = {
+    hovered: false,
+    focused: false,
+    pressed: false,
+    selected: false,
+    disabled: false,
+  };
   const framed = settings.variant === BUTTON_VARIANTS.framed;
 
   function render() {
     const look = lookOf(flags);
-    box.setFillStyle(look.fill, framed ? 1 : INVISIBLE);
+    box.setFillStyle(look.fill, framed || flags.selected ? 1 : INVISIBLE);
     if (framed) box.setStrokeStyle(BORDER_WIDTH, look.border);
     text.setColor(look.color);
     text.y = box.y + box.height / 2 + (flags.pressed ? PRESS_OFFSET : 0);
@@ -126,6 +134,11 @@ export function createButton(scene, config) {
     parts: Object.values(parts),
     press,
     setFocused: (focused) => set({ focused }),
+    setSelected: (selected) => set({ selected }),
+    setX(x) {
+      settings.x = x;
+      layoutParts(parts, settings);
+    },
     setDisabled(disabled) {
       set({ disabled, pressed: false });
       if (disabled) box.disableInteractive();

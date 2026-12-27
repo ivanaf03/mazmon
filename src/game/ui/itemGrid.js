@@ -1,41 +1,44 @@
 import Phaser from 'phaser';
+import { fitText } from './fitText.js';
+import { onClick } from './kit/click.js';
+import { createMark } from './kit/mark.js';
+import { createScrollbar } from './kit/scrollbar.js';
 import { FILLS, SPACING, TEXT_STYLES } from './theme.js';
 
 const LINE = { normal: 1, focused: 2 };
-const SCROLLBAR = { width: 2, gap: 2 };
+const SCROLLBAR = { width: 3, gap: 2 };
+const NOTHING = -1;
 
-function createCell(scene, item, { x, width, height, onFocus, onPick }) {
+function createCell(scene, item, { x, width, height, onHover, onPick }) {
   const frame = scene.add
     .rectangle(x, 0, width, height, FILLS.cell)
     .setOrigin(0)
     .setInteractive({ useHandCursor: true })
-    .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onFocus)
-    .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPick);
+    .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => onHover(true))
+    .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => onHover(false));
+  onClick(frame, onPick);
   const centerX = x + width / 2;
   const image = item.textureKey && scene.add.image(centerX, 0, item.textureKey).setOrigin(0.5, 0);
-  const caption = scene.add.text(centerX, 0, item.caption, TEXT_STYLES.chip).setOrigin(0.5, 1);
-  const parts = [frame, image, caption].filter(Boolean);
+  const caption = scene.add.text(centerX, 0, '', TEXT_STYLES.chip).setOrigin(0.5, 1);
+  fitText(caption, item.caption, width);
+  const mark = createMark(scene, { x, y: 0 });
+  const parts = [frame, image, caption, mark].filter(Boolean);
   return {
     frame,
-    parts,
+    mark,
     placeAt(y) {
       frame.setY(y);
       image?.setY(y + SPACING.tiny);
       caption.setY(y + height);
+      mark.placeAt(y);
     },
     setVisible: (visible) => parts.forEach((part) => part.setVisible(visible)),
   };
 }
 
-function createScrollbar(scene, { x, y, height, rowCount, visibleRows }) {
-  const bar = (length, color) =>
-    scene.add.rectangle(x, y, SCROLLBAR.width, length, color).setOrigin(0);
-  const parts = [bar(height, FILLS.barTrack), bar((height * visibleRows) / rowCount, FILLS.frame)];
-  return { parts, show: (firstRow) => parts[1].setY(y + (height * firstRow) / rowCount) };
-}
-
 export function createItemGrid(scene, config) {
-  const { x, y, columns, cell, items, onFocus = () => {}, onPick = () => {} } = config;
+  const { x, y, columns, cell, items } = config;
+  const { onFocus = () => {}, onPreview = () => {}, onPick = () => {} } = config;
   const rowCount = Math.ceil(items.length / columns);
   const visibleRows = Math.min(rowCount, config.visibleRows ?? rowCount);
   const rowHeight = cell.height + cell.gap;
@@ -45,28 +48,23 @@ export function createItemGrid(scene, config) {
       x: x + (index % columns) * (cell.width + cell.gap),
       width: cell.width,
       height: cell.height,
-      onFocus: () => focus(index),
+      onHover: (isOver) => hover(isOver ? index : NOTHING),
       onPick: () => {
         focus(index);
         onPick(index);
       },
     }),
   );
-  const area = {
-    width: columns * (cell.width + cell.gap),
+  const scrollbar = createScrollbar(scene, {
+    x: x + columns * (cell.width + cell.gap) - cell.gap + SCROLLBAR.gap,
+    y,
+    width: SCROLLBAR.width,
     height: visibleRows * rowHeight - cell.gap,
-  };
-  const scrollbar =
-    rowCount > visibleRows
-      ? createScrollbar(scene, {
-          x: x + area.width - cell.gap + SCROLLBAR.gap,
-          y,
-          height: area.height,
-          rowCount,
-          visibleRows,
-        })
-      : null;
-  let focused = -1;
+    visibleRows,
+    onScroll: (row) => scrollTo(row),
+  });
+  let focused = NOTHING;
+  let hovered = NOTHING;
   let firstRow = 0;
 
   function scrollTo(row) {
@@ -76,7 +74,7 @@ export function createItemGrid(scene, config) {
       entry.placeAt(y + shownRow * rowHeight);
       entry.setVisible(shownRow >= 0 && shownRow < visibleRows);
     });
-    scrollbar?.show(firstRow);
+    scrollbar.show({ firstRow, rowCount });
   }
 
   function reveal(index) {
@@ -85,22 +83,35 @@ export function createItemGrid(scene, config) {
     if (row >= firstRow + visibleRows) scrollTo(row - visibleRows + 1);
   }
 
-  function drawFocus() {
-    cells.forEach(({ frame }, cellIndex) => {
-      const isFocused = cellIndex === focused;
+  function draw() {
+    cells.forEach(({ frame }, index) => {
+      const isFocused = index === focused;
+      const border = index === hovered ? FILLS.frame : FILLS.border;
       frame.setStrokeStyle(
         isFocused ? LINE.focused : LINE.normal,
-        isFocused ? FILLS.selection : FILLS.border,
+        isFocused ? FILLS.selection : border,
       );
     });
+  }
+
+  function preview() {
+    const shown = hovered === NOTHING ? focused : hovered;
+    if (shown !== NOTHING) onPreview(shown);
+  }
+
+  function hover(index) {
+    hovered = index;
+    draw();
+    preview();
   }
 
   function focus(index) {
     if (index === focused || !cells[index]) return;
     focused = index;
     reveal(index);
-    drawFocus();
+    draw();
     onFocus(focused);
+    preview();
   }
 
   function onWheel(pointer, currentlyOver, deltaX, deltaY) {
@@ -108,18 +119,22 @@ export function createItemGrid(scene, config) {
   }
 
   scrollTo(0);
-  if (scrollbar) scene.input.on(Phaser.Input.Events.POINTER_WHEEL, onWheel);
+  draw();
+  if (rowCount > visibleRows) scene.input.on(Phaser.Input.Events.POINTER_WHEEL, onWheel);
   return {
     focus,
     blur() {
-      focused = -1;
-      drawFocus();
+      focused = NOTHING;
+      draw();
     },
     current: () => focused,
     move(stepX, stepY) {
+      hovered = NOTHING;
       const next = focused + stepX + stepY * columns;
       focus(Phaser.Math.Clamp(next, 0, cells.length - 1));
     },
+    setMarks: (counts) => cells.forEach(({ mark }, index) => mark.show(counts[index])),
     isAtRightEdge: () => focused % columns === columns - 1 || focused === cells.length - 1,
+    isAtBottom: () => rowOf(focused) === rowCount - 1,
   };
 }

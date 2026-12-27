@@ -3,7 +3,7 @@ import { fillTemplate, formatPercent } from '../ui/format.js';
 import { describeEffects, growsWithLevel } from '../ui/itemText.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 
-const LAYOUT = { iconSize: 60, textX: 72, nameY: 20, effectY: 68 };
+const LAYOUT = { iconSize: 60, textX: 72, nameY: 20, effectY: 64 };
 const FULL_PERCENT = 100;
 const EMPTY_TEXTURE = '__DEFAULT';
 
@@ -35,7 +35,7 @@ export function createItemPanel(scene, config) {
     let top = y + LAYOUT.effectY;
     paragraphs.forEach((paragraph, index) => {
       paragraph.setText(contents[index]).setY(top);
-      top += paragraph.height + SPACING.medium;
+      top += paragraph.height + SPACING.small;
     });
   }
 

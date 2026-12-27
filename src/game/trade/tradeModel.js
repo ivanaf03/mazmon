@@ -8,17 +8,25 @@ import { describeEffects } from '../ui/itemText.js';
 export const TRADE_TABS = Object.freeze({ stones: 'stones', items: 'items' });
 export const TRADE_ORDER = Object.values(TRADE_TABS);
 
+export function toggleGiven(given, { id, count }, needed) {
+  const used = given.filter((givenId) => givenId === id).length;
+  const isFull = given.length === needed;
+  if (used === count || (isFull && used > 0)) return given.toSpliced(given.lastIndexOf(id), 1);
+  return [...(isFull ? given.slice(0, -1) : given), id];
+}
+
 export function createTradeModel({ access, pokedex, balance, text }) {
   const { stonesGiven, itemsGiven } = balance.specialRooms.trade;
 
   function stoneEntry(type) {
     const { name } = pokedex.stoneForType(type);
-    const typeName = pokedex.typeChart[type].name;
+    const effect = fillTemplate(text.bag.stoneEffect, { type: pokedex.typeChart[type].name });
     return {
       id: type,
       name,
+      effect,
       textureKey: stoneKeyFor(type),
-      description: fillTemplate(text.bag.stone, { stone: name, type: typeName }),
+      description: fillTemplate(text.bag.item, { name, effect }),
     };
   }
 
@@ -28,6 +36,7 @@ export function createTradeModel({ access, pokedex, balance, text }) {
     return {
       id,
       name: item.name,
+      effect,
       textureKey: itemKeyFor(id),
       description: fillTemplate(text.bag.item, { name: item.name, effect }),
     };
@@ -66,8 +75,7 @@ export function createTradeModel({ access, pokedex, balance, text }) {
     owned: ownedEntries,
     canPay: (tab) =>
       ownedEntries(tab).reduce((total, { count }) => total + count, 0) >= kinds[tab].needed,
-    offers: (tab) =>
-      access.offers(kinds[tab].use).map((id) => ({ ...kinds[tab].entryOf(id), caption: '' })),
+    offers: (tab) => access.offers(kinds[tab].use).map(kinds[tab].entryOf),
     trade: (tab, { given, received }) => access.trade({ use: kinds[tab].use, given, received }),
     startingTab() {
       const isReady = (tab) => !this.isUsed(tab) && this.canPay(tab);

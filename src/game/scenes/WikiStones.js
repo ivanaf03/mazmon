@@ -51,7 +51,7 @@ export class WikiStones extends Phaser.Scene {
         textureKey: stoneKeyFor(type),
         caption: typeChart[type].name,
       })),
-      onFocus: (index) => panel.show(stones[index]),
+      onPreview: (index) => panel.show(stones[index]),
     });
     grid.focus(0);
     this.listenKeys(grid, portraits);

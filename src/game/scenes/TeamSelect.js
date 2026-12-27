@@ -38,7 +38,7 @@ export class TeamSelect extends Phaser.Scene {
       ...WIKI_LAYOUT.back,
       label: text.back,
       onBack: () => {
-        if (!this.browser.leaveSearch()) goTo(this, 'Menu');
+        if (!this.browser.leaveFilters()) goTo(this, 'Menu');
       },
     });
     createButton(this, {

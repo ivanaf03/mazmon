@@ -1,17 +1,20 @@
 import Phaser from 'phaser';
 import { pokemonNumber } from '../assets/pokemonSprites.js';
+import { onClick } from '../ui/kit/click.js';
+import { createScrollbar } from '../ui/kit/scrollbar.js';
 import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 
 const PORTRAIT_INSET = 2;
 const SELECTION_LINE_WIDTH = 2;
 const EMPTY_TEXTURE = '__DEFAULT';
+const SCROLLBAR = { width: 3, gap: 1 };
 
 function createCell(scene, position, size, onPress) {
   const background = scene.add
     .rectangle(position.x, position.y, size, size, FILLS.cell)
     .setOrigin(0)
     .setInteractive({ useHandCursor: true });
-  background.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPress);
+  onClick(background, onPress);
   const portrait = scene.add
     .image(position.x + PORTRAIT_INSET, position.y + PORTRAIT_INSET, EMPTY_TEXTURE)
     .setOrigin(0)
@@ -47,6 +50,15 @@ export function createWikiGrid(scene, config) {
     .setOrigin(0.5)
     .setVisible(false);
 
+  const scrollbar = createScrollbar(scene, {
+    x: x + columns * cellSize + SCROLLBAR.gap,
+    y,
+    width: SCROLLBAR.width,
+    height: rows * cellSize,
+    visibleRows: rows,
+    onScroll: (row) => scrollTo(row),
+  });
+
   function showPortrait(cell, pokemon) {
     portraits.request(pokemon, (textureKey) => {
       if (cell.pokemonId !== pokemon.id) return;
@@ -79,6 +91,7 @@ export function createWikiGrid(scene, config) {
   function render() {
     cells.forEach((cell, cellIndex) => bindCell(cell, entries[firstRow * columns + cellIndex]));
     renderSelection();
+    scrollbar.show({ firstRow, rowCount: Math.ceil(entries.length / columns) });
     emptyText.setVisible(entries.length === 0);
   }
 
@@ -125,6 +138,7 @@ export function createWikiGrid(scene, config) {
 
   return {
     setEntries,
+    isOnFirstRow: () => selected < columns,
     scrollBy: (rowDelta) => scrollTo(firstRow + rowDelta),
     moveSelection: (delta) =>
       selectIndex(Phaser.Math.Clamp(selected + delta, 0, entries.length - 1)),
