@@ -385,7 +385,7 @@ Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one gu
 | Room | Class | Appears | What happens |
 | ---- | ----- | ------- | ------------ |
 | Sala del tesoro | `treasure` | Every floor | Three held items on pedestals. Taking one makes the others vanish |
-| Trueque de Kecleon | `trade` | 50 % from floor 2 | Two stones for one of three, and one item for one of three. Each trade once per floor. It never uses coins |
+| Trueque de Kecleon | `trade` | 50 % from floor 2 | Two stones for one of three, and one item for one of three. Each trade once per floor. It never uses coins. Once the window closes after at least one trade, Kecleon explodes and is gone for the floor |
 | Casa de monstruos | `horde` | 40 % from floor 3 | Quiet until the loot is touched. Then the doors close and 160 % of the usual enemies come in waves. Winning gives an item, a stone and a Revivir |
 | Altar de Spiritomb | `altar` | 30 % from floor 4 | The leader pays 50 % of its full health for the reward shown. It is refused when the leader would not survive. An altar ally is always rare, very rare or epic |
 | Mirador de Xatu | `lookout` | 35 % from floor 2 | Once per floor, shows the whole map and the types of the boss. It never shows the hidden room |
@@ -397,6 +397,7 @@ Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one gu
 - **Hidden room:** it takes the empty cell that touches the most rooms, at least two and never the boss. Each of those rooms shows a small crack in the wall. Any attack of the leader that reaches the crack opens it, once the room is calm. No text mentions it, and the count of cleared rooms ignores it.
 - **Monster house:** the player may leave without fighting. Its experience is added to that of the floor, so skipping it never leaves the team behind. A run closed in the middle of the fight finds the room quiet again.
 - **Dojo:** nobody can switch or use the bag during the duel, and the leader never falls (`squad.setDueling`). The master has the level of the leader and the multipliers of `balance.specialRooms.dojo`. The two levels stop at the level of the floor boss: a leader already there is turned away. The fight is `game/combat/duel.js`.
+- **Explosions:** the guardian, the dojo master when it loses, Kecleon after a trade and Spiritomb after the pact go out with the slow motion and bursts of a boss (`game/effects/blast.js`, numbers in `balance.boss.victory`). The doors and the rewards wait until it ends.
 - **Berry garden:** always in the garden environment. The berries come from the seed and the ones already taken are kept in `harvested`, inside the run.
 - **Old Pikachu:** an extra room with a single door, on top of the room count. It looks like any unexplored room on the map, even after a vision of Xatu.
 - **Who waits in each room** is picked by the seed from `balance.specialRooms.hosts` (`core/run/hosts.js`).

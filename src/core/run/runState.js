@@ -111,6 +111,10 @@ export function isUsed(run, use) {
   return run.used.includes(use);
 }
 
+export function isTradeOpen(run) {
+  return !isUsed(run, FLOOR_USES.stoneTrade) && !isUsed(run, FLOOR_USES.itemTrade);
+}
+
 export function markUsed(run, use) {
   return { ...run, used: withUnique(run.used, use) };
 }

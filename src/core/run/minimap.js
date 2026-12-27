@@ -7,6 +7,7 @@ import {
   isAllyDecided,
   isCalm,
   isCleared,
+  isTradeOpen,
   isUsed,
 } from './runState.js';
 
@@ -40,10 +41,6 @@ function stateOf(run, room) {
   if (room.cell === run.currentRoom)
     return isCalm(run, room) ? MAP_STATES.current : MAP_STATES.combat;
   return isCleared(run, room.cell) ? MAP_STATES.cleared : MAP_STATES.unexplored;
-}
-
-function isTradeOpen(run) {
-  return !isUsed(run, FLOOR_USES.stoneTrade) || !isUsed(run, FLOOR_USES.itemTrade);
 }
 
 function pendingAllyAt(run, { cell, roomClass, ally }) {
