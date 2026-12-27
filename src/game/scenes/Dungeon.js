@@ -16,6 +16,7 @@ import { spawnRoomFighters } from '../combat/roomSpawns.js';
 import { createSenses } from '../combat/senses.js';
 import { createWaveDirector } from '../combat/waveDirector.js';
 import { createEffectKit } from '../effects/effectKit.js';
+import { createRestStop } from '../rest/restStop.js';
 import { watchDoors } from '../rooms/doorWatch.js';
 import { createLivingTerrain } from '../rooms/livingTerrain.js';
 import { createNavigator, feetOf } from '../rooms/navigator.js';
@@ -79,6 +80,7 @@ export class Dungeon extends Phaser.Scene {
     this.dpsReadout = null;
     this.flow = null;
     this.recruiting = null;
+    this.restStop = null;
     this.bosses = null;
     this.guardian = null;
     this.livingTerrain = null;
@@ -142,7 +144,6 @@ export class Dungeon extends Phaser.Scene {
     this.createDoors();
     this.createInterface();
     this.flow?.enter(this.squad);
-    if (this.flow?.restedNow()) this.effects.heal(this.player.actor);
     this.listenTeamKeys();
     this.registry.set(RUN_CLOCK_KEY, this.clock);
     this.audio.playMusic(roomTrack(this.visit, MUSIC_TRACKS.boss));
@@ -238,6 +239,7 @@ export class Dungeon extends Phaser.Scene {
     this.driver.update(this.fighters.living(), delta);
     this.dpsReadout?.update(time);
     this.recruiting?.update(this.player.actor);
+    this.restStop?.update(this.player.actor);
     this.itemDrops.forEach((drop) => drop.update(this.player.actor));
     this.minimapWatch?.update();
     this.waveWatch?.update();
@@ -426,6 +428,7 @@ export class Dungeon extends Phaser.Scene {
 
   createRewards() {
     if (this.flow.pendingAlly() !== null) this.recruiting = this.createRecruiting();
+    if (this.flow.restLight() !== null) this.restStop = this.createRestStop();
     const dropContext = {
       flow: this.flow,
       pokedex: this.pokedex,
@@ -476,6 +479,18 @@ export class Dungeon extends Phaser.Scene {
     });
   }
 
+  createRestStop() {
+    return createRestStop(this, {
+      flow: this.flow,
+      squad: this.squad,
+      pokedex: this.pokedex,
+      balance: this.balance,
+      text: this.text,
+      room: this.room,
+      effects: this.effects,
+    });
+  }
+
   switchLeader(index) {
     if (!this.squad.switchTo(index, this.clock.now())) return;
     this.audio.play(SOUND_EVENTS.switch);
@@ -484,6 +499,7 @@ export class Dungeon extends Phaser.Scene {
 
   interact() {
     this.recruiting?.open();
+    this.restStop?.use();
     this.flow?.confirmExit();
   }
 

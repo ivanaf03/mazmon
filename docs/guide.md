@@ -279,7 +279,7 @@ A floor of 8 rooms                   A room structure: 35 × 21 tiles
 - **Tile properties** in the embedded tileset `room-template`: `collides` (walls, closed doors, obstacles, water, lava and pits), `breakable` (piece 25), `anchorX`/`anchorY` (offset from each piece of a large obstacle to its top-left piece) and `baseOffset` (rows from a tree top down to its base, used for drawing order). Walkers stop at any solid tile, except the types that can cross it. Attacks stop only at solid tiles in `walls` and `obstacles`, so hazards on the floor never block a shot.
 - **Keep two tiles free in front of each door**, so nobody hits you on arrival, and a path two tiles wide between every door and spawn point even with every slot full.
 - **Between 10 and 14 enemy spots** in combat rooms, 3 tiles or more from any door. Enemies are placed by role, never closer than 7 tiles to the player.
-- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (heals the team once per floor), _guardian_, _stone_, _ally_ and _boss_. Guardian rooms use combat structures; stone and ally rooms use the rest structure.
+- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (a green lantern that heals the team once per floor), _guardian_, _stone_, _ally_ and _boss_. Guardian rooms use combat structures; stone and ally rooms use the rest structure.
 
 **Obstacle pieces** live in `src/content/pieces/`, one file each, with a `tag` (cover, block, hazard, breakable or decoration), `rows` drawn with the legend of `src/content/roomLayout.js` and optional `mirrors` (horizontal, vertical, both). `r` is a sturdy rock (piece 24), `b` a breakable one (25), `[]` over `{}` a tree whose top can be walked behind (26, 27, 32 and 33), `d` decoration (28), `~` a hazard (29 and 30) and `#` a wall block. `core/rooms/assembly.js` fills the slots from the seed: tag weights move from cover to hazards as floors go deeper, combat rooms end with 12 % to 22 % of their floor taken, and a piece that breaks the two-tile path is removed. Decoration only fills slots left over. Pieces are placed in mirrored pairs (`core/rooms/symmetry.js`), and each combat room favors one tag so it has a theme. **Boss rooms have no pieces at all**, not even decoration: obstacles trapped the bosses.
 
@@ -365,7 +365,7 @@ A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.c
 2. Pop a room from the queue and look at its four neighbors.
 3. Discard a neighbor if it is occupied, if it already touches another room, if there are no rooms left to place or, half of the time, at random.
 4. If it passes the filter, create the room and add it to the queue. A room that creates no neighbor is a dead end.
-5. The farthest dead end is the boss. Another dead end is the rest room, which heals the team.
+5. The farthest dead end is the boss. Another dead end is the rest room, with the lantern that heals the team.
 6. If rooms are missing or the boss touches the start, discard the map and repeat. It takes milliseconds.
 
 Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one guardian on floors 1 to 5 and two on floors 6 to 10, in dead ends when possible and never next to each other; and each remaining combat room has a 2.5 % chance of holding only a stone and another 2.5 % of holding only an ally.
@@ -406,7 +406,8 @@ Difficulty comes from levels, species and behavior, never from hidden multiplier
 - **Rhythm:** quiet, normal and intense rooms with 80 %, 100 % and 125 % of the enemies, picked from the seed. Two intense rooms are never neighbors.
 - **Fairness:** no hit takes more than 35 % of the full health bar of a creature of the player's team. Enemies have no such cap.
 - **Guardians:** a room with one strong species of its biome that glows red. It has × 4 health, × 1.4 damage, × 1.3 defense and × 1.1 speed, its own health bar, and resists statuses like a boss. It calls two escorts at the start and more every 12 s, up to two alive; they flee when it falls. It leaves a guaranteed stone and item, and extra experience. Numbers in `balance.dungeon.guardians`.
-- **Recovery:** rest room 25 %, boss 25 %, a room cleared without being hit 5 %.
+- **Recovery:** boss 25 %, a room cleared without being hit 5 %, and the rest room lantern.
+- **Rest room lantern:** the Farol Brote stands in the middle of the room and is used once per floor with `E`. Its light, visible from the door, comes from the seed: dim heals 25 % (60 of 100 rooms), strong 50 % (30) and very strong 100 % (10). Only the very strong one brings back defeated creatures. Until it is used it keeps its mark on the map, so the player can come back later. Weights and healing are in `balance.rest.lights`. Using it plays a cinematic in the style of the bosses, saved before it starts.
 - **Allies:** 25 % of combat rooms (see [Room rewards](#room-rewards)). One guaranteed ally per floor boss, also when there are two.
 
 Of the 90 usable legendaries, 57 can be bosses on floors 1 to 9 (stat sum 534 to 659), four Normal ones on floor 8 (the copy pattern) and 22 on floor 10 (660 or more), next to Arceus. The shared pool is dealt from a seeded shuffle, weakest first, so no boss repeats in a run. Two bosses that fight together never share a type. The other seven (Phione, Cosmog, Cosmoem, Meltan, Kubfu, Calyrex and Terapagos) are below 534 and can only be recruited.

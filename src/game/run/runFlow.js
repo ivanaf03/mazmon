@@ -3,7 +3,7 @@ import { ROOM_CLASSES, oppositeSide } from '../../core/dungeon/layout.js';
 import { REWARD_KINDS } from '../../core/dungeon/rewards.js';
 import { doorSideAt } from '../../core/rooms/doors.js';
 import { removalFromKeys, removalKeys } from '../../core/rooms/obstacles.js';
-import { createHeldLookup, rollHeldItem } from '../../core/run/heldItems.js';
+import { rollHeldItem } from '../../core/run/heldItems.js';
 import {
   addDrops,
   brokenTilesOf,
@@ -30,6 +30,7 @@ import {
 } from '../../core/run/runState.js';
 import { doorPreviews } from '../../core/run/minimap.js';
 import { REVIVE_ID } from '../../core/run/revives.js';
+import { rollRestLight } from '../../core/run/restLight.js';
 import { rollStone } from '../../core/run/stones.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { RUN_RESULTS } from '../../core/stats/playerStats.js';
@@ -39,8 +40,6 @@ import { placeExit } from '../rooms/exitMarker.js';
 import { markFinaleDoors } from '../rooms/finaleDoors.js';
 import { feetOf } from '../rooms/navigator.js';
 import { lockAndFadeOut } from '../rooms/transition.js';
-import { fillTemplate, formatPercent } from '../ui/format.js';
-import { showNotice } from '../ui/notice.js';
 import { createExitGate } from './exitGate.js';
 import { HUD_SCENE, createHudReport } from './hudReport.js';
 import { isPeaceful } from './roomVisit.js';
@@ -53,8 +52,6 @@ export const RUN_OUTCOMES = Object.freeze({
 const ENEMY_TEAM = 'enemy';
 const FLOOR_INTRO_SCENE = 'FloorIntro';
 const OUTCOME_SOUNDS = { victory: SOUND_EVENTS.victory, defeat: SOUND_EVENTS.defeat };
-
-const FULL_PERCENT = 100;
 
 function finaleSides(plan, run, planned) {
   return Object.entries(planned.doors)
@@ -75,7 +72,6 @@ export function createRunFlow(scene, context) {
   const { cell, roomClass } = visit.planned;
   const fadeMs = balance.dungeon.transitionFadeMs;
   let run = session.run;
-  let restedNow = false;
   const rewardRolls = {
     [REWARD_KINDS.stone]: rollRoomStone,
     [REWARD_KINDS.item]: rollRoomItem,
@@ -90,7 +86,6 @@ export function createRunFlow(scene, context) {
   const gate = exit && createExitGate(exit, { text: text.run.exit, pending: leftBehind });
   markFinaleDoors(scene, { room, layout, sides: finaleSides(plan, run, visit.planned) });
   if (!scene.scene.isActive(HUD_SCENE)) scene.scene.launch(HUD_SCENE);
-  if (roomClass === ROOM_CLASSES.rest) rest();
   if (isPeaceful(visit) && !isCleared(run, cell)) settlePeacefulRoom();
 
   function pendingAlly() {
@@ -113,17 +108,6 @@ export function createRunFlow(scene, context) {
   function settlePeacefulRoom() {
     run = clearRoom(run, cell);
     dropRewards();
-  }
-
-  function rest() {
-    if (run.restUsed) return;
-    const ratio = balance.dungeon.restHealRatio;
-    run = useRest(run, ratio, createHeldLookup(pokedex.getItem).healingOf);
-    restedNow = true;
-    showNotice(
-      scene,
-      fillTemplate(text.run.rested, { percent: formatPercent(ratio * FULL_PERCENT, text) }),
-    );
   }
 
   function saveRun() {
@@ -238,12 +222,21 @@ export function createRunFlow(scene, context) {
 
   return {
     team: run.team,
-    restedNow: () => restedNow,
     enter,
     update,
     isCleared: () => isCleared(run, cell),
     isAllyRoom: () => roomClass === ROOM_CLASSES.ally,
     pendingAlly,
+    restLight() {
+      if (roomClass !== ROOM_CLASSES.rest) return null;
+      return rollRestLight({ seed: run.seed, floor: run.floor, cell }, balance.rest.lights);
+    },
+    isRestUsed: () => run.restUsed,
+    recordRest: () => {
+      run = useRest(run);
+      saveProgress();
+      report.reportRoom(run);
+    },
     confirmExit() {
       if (gate?.isWaiting()) descend();
     },

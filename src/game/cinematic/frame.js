@@ -1,6 +1,6 @@
-import { addDim } from '../../ui/kit/overlay.js';
-import { DEPTHS, DURATIONS, FILLS } from '../../ui/theme.js';
-import { coverOf } from '../../ui/viewport.js';
+import { addDim } from '../ui/kit/overlay.js';
+import { DEPTHS, DURATIONS, FILLS } from '../ui/theme.js';
+import { coverOf } from '../ui/viewport.js';
 
 export const TOP_BAR_HEIGHT = 28;
 export const SPEECH_BAR_HEIGHT = 112;

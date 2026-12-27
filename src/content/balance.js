@@ -396,10 +396,18 @@ export const balance = {
       },
       glow: { radius: 26, alpha: 0.7, dimAlpha: 0.35, scale: 1.2 },
     },
-    restHealRatio: 0.25,
     cleanClearHealRatio: 0.05,
     transitionFadeMs: 250,
   },
+  rest: {
+    interactDistance: 34,
+    lights: [
+      { id: 'dim', weight: 60, healRatio: 0.25, revives: false },
+      { id: 'strong', weight: 30, healRatio: 0.5, revives: false },
+      { id: 'radiant', weight: 10, healRatio: 1, revives: true },
+    ],
+  },
+  cinematic: { perCharacterMs: 28 },
   banter: {
     gapMs: 7000,
     chances: { hurt: 0.2, hit: 0.6 },
@@ -419,7 +427,6 @@ export const balance = {
     attackWeights: { pattern: 5, move: 1 },
     maxRepeats: 1,
     introMs: 2000,
-    cinematic: { perCharacterMs: 28 },
     openingWaitMs: 1000,
     phaseThreshold: 0.5,
     phaseChangeMs: 1000,

@@ -132,6 +132,7 @@ export const FILLS = {
   statusBackdrop: 0x17120f,
   secondPhaseAura: 0xfff1d6,
   silk: 0xf3e6cc,
+  restLight: { dim: 0x6cbc5e, strong: 0x5fe06a, radiant: 0xa8ff8a },
   lantern: { core: 0xffd27a, glow: 0xff9a3c },
   dim: { color: 0x050403, alpha: 0.7, strongAlpha: 0.85, curtainAlpha: 0.96 },
   team: {
@@ -207,6 +208,25 @@ export const CAPSULE_ART = {
     wood: { dark: 0x1c130c, mid: 0x2a1c11, light: 0x382616 },
     metal: { dark: 0x26231f, mid: 0x38342f, light: 0x4e4943 },
     chain: 0x2e2a26,
+  },
+};
+
+export const REST_ART = {
+  outline: 0x0b0908,
+  stone: { dark: 0x3a3836, mid: 0x5e5a55, light: 0x8e877e },
+  wood: { dark: 0x3a2616, mid: 0x5a3f26, light: 0x8a6a44 },
+  leaf: { dark: 0x1f4a2c, mid: 0x2f6e3c, light: 0x57a04e },
+  bud: { outer: 0x2a3a2c, core: 0x4a5e48 },
+  glass: {
+    off: { dark: 0x141c18, mid: 0x1c2822, light: 0x3a4a40 },
+    dim: { dark: 0x1a3e24, mid: 0x285a34, light: 0x4f8a50 },
+    strong: { dark: 0x1f6a34, mid: 0x2f9446, light: 0x7ad880 },
+    radiant: { dark: 0x3fb84e, mid: 0x74e070, light: 0xd8ffc0 },
+  },
+  flame: {
+    dim: { outer: 0x6cbc5e, core: 0xb4e89a },
+    strong: { outer: 0x7af07a, core: 0xe0ffc8 },
+    radiant: { outer: 0xd0ffa8, core: 0xffffff },
   },
 };
 
