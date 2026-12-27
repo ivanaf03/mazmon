@@ -63,6 +63,7 @@ export function bossMoveAttack(attack, { move, damageMultiplier }) {
     power: (move.power * damageMultiplier) / attack.expectedHits,
     range: attack.range * move.rangeMultiplier,
     critChance: NO_CRITICALS,
+    execute: undefined,
     settings: scaledSettings(attack, move.rangeMultiplier),
   };
 }

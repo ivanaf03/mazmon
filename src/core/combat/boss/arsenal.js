@@ -6,7 +6,11 @@ import { bossMoveAttack, bossPatternAttack } from './bossStats.js';
 import { COPY_FORMATION, planAttack } from './formations/index.js';
 import { planMove } from './formations/move.js';
 
-export const ATTACK_KINDS = Object.freeze({ pattern: 'pattern', move: 'move' });
+export const ATTACK_KINDS = Object.freeze({
+  pattern: 'pattern',
+  move: 'move',
+  typeWave: 'typeWave',
+});
 
 const COPY_SOURCES = Object.freeze({ leader: 'leader', cycle: 'cycle' });
 
@@ -49,6 +53,31 @@ export function bossAttackList(patternSets, phase, { attackWeights: weights, pai
 
 export function copiesPatterns(patternSet) {
   return patternSet.patterns.some(isCopyPattern);
+}
+
+export function cycledFromStart(patternSet) {
+  const patterns = patternSet.patterns.map((pattern) =>
+    isCopyPattern(pattern)
+      ? { ...pattern, phases: { ...pattern.phases, first: pattern.phases.second } }
+      : pattern,
+  );
+  return { ...patternSet, patterns };
+}
+
+export function typeWaveEntry(pattern, type) {
+  return {
+    id: `${type}:${pattern.id}`,
+    kind: ATTACK_KINDS.typeWave,
+    type,
+    pattern,
+    weight: 1,
+    repeats: true,
+    isLarge: true,
+  };
+}
+
+export function isTypeWave({ kind }) {
+  return kind === ATTACK_KINDS.typeWave;
 }
 
 export function copyableTypes(patternSets) {
@@ -99,7 +128,8 @@ function preparePattern({ type, pattern }, phase, context) {
 
 export function prepareAttack(entry, phase, context) {
   if (entry.kind === ATTACK_KINDS.move) return prepareMove(entry.type, phase, context);
-  return preparePattern(entry, phase, context);
+  const type = isTypeWave(entry) ? context.cycleType : entry.type;
+  return preparePattern({ type, pattern: entry.pattern }, phase, context);
 }
 
 export function cyclesType(patternSets, phase) {

@@ -2,7 +2,15 @@ import { z } from 'zod';
 import { effectSchema } from './attackSchema.js';
 import { balance } from './balance.js';
 
-const FORBIDDEN_BOSS_EFFECTS = ['stun', 'chain', 'paralyze', 'stagger'];
+const FORBIDDEN_BOSS_EFFECTS = [
+  'stun',
+  'chain',
+  'paralyze',
+  'stagger',
+  'evade',
+  'brace',
+  'rampage',
+];
 const MAX_DEGREES = 360;
 
 const positive = z.number().positive();

@@ -18,3 +18,8 @@ export function matchupOf(chart, attackType, defenderTypes) {
   if (strengths < weaknesses) return MATCHUPS.resisted;
   return MATCHUPS.neutral;
 }
+
+export function weaknessOf(chart, defenderTypes, fallbackType) {
+  const isEffective = (type) => matchupOf(chart, type, defenderTypes) === MATCHUPS.effective;
+  return Object.keys(chart).find(isEffective) ?? fallbackType;
+}

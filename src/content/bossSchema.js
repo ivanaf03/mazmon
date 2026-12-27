@@ -50,6 +50,17 @@ const phaseOverride = z.strictObject({
   moveSpeedRatio: z.number().min(0).max(1).optional(),
 });
 
+const typeCycle = z.strictObject({
+  cycleMs: z.strictObject({
+    first: z.number().int().positive(),
+    second: z.number().int().positive(),
+  }),
+  wave: patternWith('ring', FORMATION_SETTINGS.ring).refine(
+    ({ phases }) => phases.first !== null,
+    'The type wave needs both phases',
+  ),
+});
+
 const MAX_LINE_LENGTH = 60;
 const speech = z.array(z.string().min(1).max(MAX_LINE_LENGTH)).min(1);
 const bossLines = z.strictObject(Object.fromEntries(MOMENT_IDS.map((moment) => [moment, speech])));
@@ -60,5 +71,6 @@ export const bossSchema = z.strictObject({
   phases: z
     .strictObject({ first: phaseOverride.optional(), second: phaseOverride.optional() })
     .default({}),
+  typeCycle: typeCycle.optional(),
   lines: bossLines,
 });

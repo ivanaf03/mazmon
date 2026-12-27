@@ -5,7 +5,7 @@
   "shape": "wave",
   "power": 14,
   "cooldownMs": 850,
-  "range": 84,
+  "range": 72,
   "obstacles": "pass",
   "impact": 0.7,
   "effects": [

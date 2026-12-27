@@ -225,8 +225,8 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 
 | Type     | Move (shown in Spanish) | Shape       | What it does                                                  | Environment |
 | -------- | ----------------------- | ----------- | ------------------------------------------------------------- | ----------- |
-| Normal   | Rapidez                 | Projectile  | One straight star, no homing                                  | Meadow      |
-| Fighting | Ultrapuño               | Dash        | Charges through foes, hits hard and stuns briefly             | Badlands    |
+| Normal   | Rapidez                 | Projectile  | A straight star. Every fifth is big and always effective      | Meadow      |
+| Fighting | Ultrapuño               | Dash        | Charges through foes and stuns. Third in a row slams an area  | Badlands    |
 | Flying   | Tornado                 | Projectile  | Slow, grows, stops at obstacles, pulls foes in and hits again | Peaks       |
 | Poison   | Bomba Lodo              | Lob         | Lands after a delay and leaves a poison puddle, two at most   | Swamp       |
 | Ground   | Tierra Viva             | Fissure     | A line of bursts that runs forward and staggers               | Canyon      |
@@ -241,7 +241,7 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 | Psychic  | Confusión               | Projectile  | Chases the target, the only homing move                       | Ruins       |
 | Ice      | Chuzos                  | Projectile  | A circle of twelve icicles that slow                          | Snow        |
 | Dragon   | Dragoaliento            | Stream      | A widening breath, rends: target takes +20 %                  | Lair        |
-| Dark     | Tajo Umbrío             | Shadow step | Steps next to the target and slashes, many critical hits      | Dusk        |
+| Dark     | Tajo Umbrío             | Shadow step | Steps next to the target and slashes, stronger on weak foes. A kill recharges it | Dusk        |
 | Fairy    | Voz Cautivadora         | Wave        | A growing ring that weakens foes and erases their shots       | Garden      |
 
 ### The rules
@@ -258,7 +258,10 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 - **Crossing the room:** Flying creatures, the player included, move over every obstacle, but any attack they use inside a solid one fizzles and spends its cooldown. Flying enemies leave the obstacle before attacking, and bosses are exempt. Water ones cross water and Fire ones cross lava. Outer walls stop everyone. The rule is in `core/movement/movementMode.js`. A creature that ends up without its power over an obstacle, for example after a switch, is moved to the nearest free tile.
 - **Attack data:** each attack is one file in `content/attacks/{type}.json` with power, cooldown, range, shape settings and effects. Status numbers (burn ticks, slow amount, durations) live in the effect entry of the attack. `impact` (0 to 1) scales how long the target stays invulnerable after the hit, so attacks with many small hits work. `expectedHits` tells the DPS table how many hits of one use normally land. Global numbers (critical, multipliers, enemy warning) live in `balance.js`.
 - **Statuses:** burn, slow, stun, paralyze, stagger, weaken and rend live in the combatant state, advance with `delta`, refresh on reapply without stacking and are cleared on defeat.
-- **Balance check:** `npm run dps-table` prints the DPS of every attack. None may exceed the average by more than 25 %, except slow or short-range ones.
+- **Melee protection:** Fighting and Dark carry `evade` (nothing hits the attacker for a moment after it attacks) and `brace` (200 ms more if the attack lands). Enemies have it too, bosses do not. `rampage` recharges the attack on a kill.
+- **Finishers:** `finisher` on a projectile or dash replaces one use in every `every` with its own power, effects and settings. Uses count, not hits. With `windowMs` the count is lost after that long without attacking, and a switch always resets it. `matchesWeakness` gives the hit the type that is effective against the target. The rule is in `core/combat/finisher.js`. Bosses never use finishers.
+- **Execute:** `execute` multiplies the damage on targets under `healthRatio` of their health.
+- **Balance check:** `npm run dps-table` prints the DPS of every attack, counting finishers, execute and rend. None may exceed the average by more than 25 %, except slow or short-range ones.
 
 Build **Ember, Water Gun and Razor Leaf** first (Ascuas, Pistola Agua and Hoja Afilada, the moves of your starters). They cover projectile, stream and fan, and the rest are variations.
 
@@ -458,7 +461,7 @@ With 90 usable legendaries you will not program 90 fights. Each **type** has a s
 - Every pattern attack marks the floor at least 500 ms before it hits with a soft fill and no outline, and the marked area is exactly the damaged area. Moves, from bosses and enemies alike, show only the charge animation. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
 - Some areas **linger**: lava, ice tracks, acid and puddles stay on the floor for a few seconds and hurt or slow whoever steps on them.
 - At half health: 1 s pause, attacks cleared, the boss can't be hurt, a red tint and an aura. Then phase 2.
-- The boss never uses the same attack twice in a row, except Normal, which only copies.
+- The boss never uses the same attack twice in a row, except Normal's copy and Arceus's type wave.
 - **Boss tactics** (`core/combat/boss/tactics.js`, numbers in `balance.boss.tactics`): attacks that suit the situation (you are near, far or in a corner) weigh more, and type moves out of reach weigh less. Between attacks it looks for a good distance, avoids corners and keeps away from its partner, and may sidestep a shot, never during an attack. Its type moves aim slightly ahead of you; floor patterns do not.
 - Slow works at half strength on bosses (movement and wait between attacks). Stun, paralysis, stagger and push don't work.
 - Pattern files hold the base rhythm. `balance.boss.attackSlowdown` stretches it in play: warnings, gaps and dashes last longer, and rings and shots travel slower (× 1.15 in phase 1, × 1.25 in phase 2).
@@ -469,7 +472,7 @@ With 90 usable legendaries you will not program 90 fights. Each **type** has a s
 
 | Type | Pattern 1 | Pattern 2 | Pattern 3 | Phase 2 only |
 | ---- | --------- | --------- | --------- | ------------ |
-| Normal | Copia (copy) | – | – | – |
+| Normal | Golpe Cuerpo (leap) | Hiperrayo (spokes) | Doble Filo (ricochet) | – |
 | Fighting | Embestida (dash) | Puño rebote (ricochet) | Salto sísmico (leap) | Tajo cruzado (slashes) |
 | Flying | Vendaval (bands) | Picados (slashes) | Tornados (roamers) | Lluvia de plumas (curtain) |
 | Poison | Charcos de lodo (scatter) | Ríos de ácido (creep) | Lluvia corrosiva (trail) | Nube asfixiante (implosion) |
@@ -506,7 +509,9 @@ With 90 usable legendaries you will not program 90 fights. Each **type** has a s
 | clones | False copies that also attack and vanish with one hit |
 | cocoon | The boss hides in a shell. Break it and it takes extra damage; fail and it heals |
 
-Normal has one entry, `copy`: in phase 1 it copies your leader's main move and follows your switches, and in phase 2 it changes type every 5 s and uses that type's patterns.
+Normal has its three patterns in both phases plus a fourth, `copy`: in phase 1 it copies your leader's main move and follows your switches, and in phase 2 it changes type every 5 s and uses that type's patterns.
+
+**Arceus** has a `typeCycle` in its boss file. It changes type from the start, every 6 s in phase 1 and every 3.5 s in phase 2, and its copy uses the patterns of the current type in both. After each change its next attack is a ring of the new type with an opening. The clock stops until that wave ends, so there is always another attack between two waves.
 
 Which legendaries can be bosses on each floor comes from their stat sum (see above). Each boss is one file in `src/content/bosses`, generated by `npm run make-bosses`, with its floors and optional per-phase overrides of wait and speed.
 

@@ -95,7 +95,11 @@ function assertBossPatternsFair() {
     slowestSpeed,
     reach: (ms) => (slowestSpeed * ms) / MS_PER_SECOND,
   };
-  const unfair = findUnfairPatterns(pokedex.allBossPatterns(), limits);
+  const typeWaves = pokedex
+    .allBosses()
+    .filter((boss) => boss.typeCycle)
+    .map(({ pokemonId, typeCycle }) => ({ type: `boss ${pokemonId}`, patterns: [typeCycle.wave] }));
+  const unfair = findUnfairPatterns([...pokedex.allBossPatterns(), ...typeWaves], limits);
   if (unfair.length > 0) throw new Error(`Unfair boss patterns: ${unfair.join(LIST_SEPARATOR)}`);
 }
 

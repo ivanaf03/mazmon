@@ -3,7 +3,7 @@
   "name": "Pistola Agua",
   "type": "water",
   "shape": "stream",
-  "power": 3,
+  "power": 3.5,
   "cooldownMs": 1100,
   "range": 215,
   "obstacles": "block",

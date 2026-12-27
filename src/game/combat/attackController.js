@@ -1,5 +1,6 @@
 import { isStunned } from '../../core/combat/effects/statuses.js';
 import { COMBAT_EVENTS } from '../../core/combat/events.js';
+import { nextUse } from '../../core/combat/finisher.js';
 
 const CHARGE_ANIMATION = 'charge';
 
@@ -15,11 +16,13 @@ export function createAttackController({ attacks, events, warningMs }) {
   }
 
   function fire(fighter, slot, aim, now) {
+    const { attack, streak } = nextUse(slot, now);
+    slot.streak = streak;
     startCooldown(fighter, slot, now);
     if (!fighter.aimsLive) fighter.aim = aim;
-    attacks.perform(fighter, slot.attack, aim);
-    fighter.actor.performOnce(attacks.animationFor(slot.attack), now);
-    events.emit(COMBAT_EVENTS.fire, { attacker: fighter, attack: slot.attack });
+    attacks.perform(fighter, attack, aim);
+    fighter.actor.performOnce(attacks.animationFor(attack), now);
+    events.emit(COMBAT_EVENTS.fire, { attacker: fighter, attack });
   }
 
   function warn(fighter, slot, aim, now) {

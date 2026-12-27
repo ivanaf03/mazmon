@@ -26,6 +26,9 @@ The move table (type, move, shape, effect, environment) and the rules are in `do
 - An effect's duration updates with `delta` and dies with the actor.
 - Damage goes through the damage function in `core/combat`, with the soft type advantage: x1.5 effective, x0.67 resisted, no immunities, no stacking.
 - A single-type Pokémon only has the left-click move, which recharges 20 % faster. Two types: first on left click, second on right click, with a shared cooldown: using one makes both wait.
+- `finisher` (projectile and dash) replaces one use in every `every` with a stronger one: Fighting's combo, which drops after `windowMs`, and Normal's star, which always hits as an effective type (`matchesWeakness`). Bosses never use it.
+- `execute` multiplies damage on targets under a share of their health. It belongs to Dark.
+- `evade` and `brace` make the attacker immune while attacking and after landing a hit. Only for melee moves (Fighting and Dark). Enemies get them, bosses do not.
 - `settings.maxActive` (lob) limits how many bombs and puddles one creature can have active. Bosses ignore it.
 - `settings.bounces` and `settings.web` (projectile) belong to Steel and Bug: do not reuse them for another type.
 - Enemies dodge shots and lobs and walk out of zones. Judge a move in a real fight, not only with `dps-table`: lobs and slow shots land less often than the table assumes.

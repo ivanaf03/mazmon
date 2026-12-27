@@ -49,7 +49,8 @@ export function createPhaseVisuals(scene, { boss, visuals }) {
   }
 
   function showType(color) {
-    aura.setFillStyle(color, auraSize.alpha);
+    aura.setFillStyle(color, auraSize.alpha).setVisible(true);
+    pulse.play();
   }
 
   function update() {

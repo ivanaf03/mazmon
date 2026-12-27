@@ -5,7 +5,7 @@ import {
   tickCombatant,
 } from '../../core/combat/combatant.js';
 import { calculateDamage, contactDamage, mitigatedDamage } from '../../core/combat/damage.js';
-import { matchupOf } from '../../core/combat/effectiveness.js';
+import { matchupOf, weaknessOf } from '../../core/combat/effectiveness.js';
 import { connectEffects } from '../../core/combat/effects/connectEffects.js';
 import { EFFECT_HANDLERS } from '../../core/combat/effects/handlers.js';
 import {
@@ -21,7 +21,7 @@ import {
   hasEffect,
   resistanceModifiers,
 } from '../../core/combat/held/heldEffects.js';
-import { applyModifiers } from '../../core/combat/modifiers.js';
+import { applyModifiers, executeModifiers } from '../../core/combat/modifiers.js';
 import { cappedHit, isInvulnerable } from '../../core/combat/health.js';
 import { COMBAT_EVENTS, createCombatEvents } from '../../core/combat/events.js';
 import { createHeldGuards } from './heldGuards.js';
@@ -42,11 +42,17 @@ function damageFor(attacker, target, attack, context) {
     modifiers: [
       ...outgoingDamageModifiers(attacker.combatant.statuses),
       ...incomingDamageModifiers(target.combatant.statuses),
+      ...executeModifiers(attack, target.combatant.health),
       ...attackModifiers(held, { attackType: attack.type, matchup }),
       ...resistanceModifiers(target),
     ],
   };
   return calculateDamage(hit, context.rules, context.roll);
+}
+
+function attackAgainst(target, attack, { typeChart }) {
+  if (!attack.matchesWeakness) return attack;
+  return { ...attack, type: weaknessOf(typeChart, target.combatant.types, attack.type) };
 }
 
 function resisted(target, amount, { minimumDamage }) {
@@ -67,12 +73,12 @@ export function createCombatSystem(context) {
   const events = createCombatEvents();
   const guards = createHeldGuards(context);
 
-  function afterDamage(attacker, target, damage) {
+  function afterDamage(attacker, target, damage, attack = null) {
     guards.endure(target);
     events.emit(COMBAT_EVENTS.hurt, { attacker, target, ...damage });
     if (!isDefeated(target.combatant)) return;
     fighters.remove(target);
-    events.emit(COMBAT_EVENTS.kill, { attacker, target });
+    events.emit(COMBAT_EVENTS.kill, { attacker, target, attack });
     onDefeat(target);
   }
 
@@ -80,8 +86,9 @@ export function createCombatSystem(context) {
     return target.alive && !target.shielded;
   }
 
-  function strike(attacker, target, attack, origin) {
+  function strike(attacker, target, usedAttack, origin) {
     if (!canBeHurt(target)) return;
+    const attack = attackAgainst(target, usedAttack, context.rules);
     const raw = damageFor(attacker, target, attack, context);
     const damage = { ...raw, amount: fairAmount(target, raw.amount, context.rules) };
     const { impact } = attack;
@@ -99,7 +106,7 @@ export function createCombatSystem(context) {
       growth: attacker.combatant.growth,
       roll: context.roll,
     });
-    afterDamage(attacker, target, damage);
+    afterDamage(attacker, target, damage, attack);
   }
 
   function touch(attacker, target, power) {

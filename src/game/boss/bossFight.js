@@ -2,8 +2,10 @@ import { arenaOf, shiftArena } from '../../core/combat/boss/arena.js';
 import {
   bossAttackList,
   copyableTypes,
+  cycledFromStart,
   cyclesType,
   prepareAttack,
+  typeWaveEntry,
 } from '../../core/combat/boss/arsenal.js';
 import { bossPhaseRules, slowestSpeedOf } from '../../core/combat/boss/bossStats.js';
 import { speedMultiplierOf } from '../../core/combat/effects/statuses.js';
@@ -30,10 +32,16 @@ function positionOf(actor) {
   return { x: actor.x, y: actor.y };
 }
 
-function brainRulesFor(patternSets, { rules, phases }) {
+function patternSetsFor({ types }, { typeCycle }, pokedex) {
+  const patternSets = types.map(pokedex.bossPatternsForType);
+  return typeCycle ? patternSets.map(cycledFromStart) : patternSets;
+}
+
+function brainRulesFor(patternSets, { rules, phases, typeCycle }) {
+  const waves = typeCycle ? [typeWaveEntry(typeCycle.wave, patternSets[0].type)] : [];
   const attacks = Object.values(BOSS_PHASES).map((phase) => [
     phase,
-    bossAttackList(patternSets, phase, rules),
+    [...bossAttackList(patternSets, phase, rules), ...waves],
   ]);
   return {
     attacks: Object.fromEntries(attacks),
@@ -59,8 +67,9 @@ export function createBossFight(scene, context) {
   const rules = balance.boss;
   const hurtRadius = balance.actor.hurtRadius;
   const phases = bossPhaseRules(rules.phases, bossData.phases, context.waitMultiplier);
-  const patternSets = pokemon.types.map(pokedex.bossPatternsForType);
-  const brainRules = brainRulesFor(patternSets, { rules, phases });
+  const { typeCycle } = bossData;
+  const patternSets = patternSetsFor(pokemon, bossData, pokedex);
+  const brainRules = brainRulesFor(patternSets, { rules, phases, typeCycle });
   const { arena, field } = arenasOf(room, rules.arenaMargin);
   const reachSpeed = slowestSpeedOf(balance.formulas, rules.slowestSpeedRating);
   const state = {
@@ -101,13 +110,18 @@ export function createBossFight(scene, context) {
   const cycle = createTypeCycle({
     patternSets,
     choices: copyableTypes(pokedex.allBossPatterns()),
-    cycleMs: rules.copy.cycleMs,
+    cycleMs: () => typeCycle?.cycleMs[state.brain.phase] ?? rules.copy.cycleMs,
+    hasWave: Boolean(typeCycle),
     roll,
     onChange(type, types) {
       boss.combatant = { ...boss.combatant, types };
       visuals.showType(colorOf(type));
     },
   });
+
+  function startTypeCycle() {
+    if (cyclesType(patternSets, state.brain.phase)) cycle.next();
+  }
 
   function leaderType() {
     return pokedex.getPokemon(squad.fighter.combatant.pokemonId).types[0];
@@ -132,6 +146,7 @@ export function createBossFight(scene, context) {
     Object.assign(state, { entry, prepared, leaderId: squad.fighter.combatant.pokemonId });
     boss.actor.behavior.hold();
     director.begin(boss.id, entry);
+    cycle.begin(entry);
     runner.start(prepared.plan, prepared.attack);
   }
 
@@ -149,7 +164,7 @@ export function createBossFight(scene, context) {
     },
     [BRAIN_COMMANDS.phaseReady]: () => {
       boss.shielded = false;
-      if (cyclesType(patternSets, state.brain.phase)) cycle.next();
+      startTypeCycle();
       stance.takeStand(paceNow());
     },
   };
@@ -170,7 +185,7 @@ export function createBossFight(scene, context) {
       healthRatio: health.current / health.max,
       pace: speedMultiplierOf(statuses) * state.haste,
       roll,
-      allows: (entry) => director.allows(boss.id, entry),
+      allows: (entry) => cycle.accepts(entry) && director.allows(boss.id, entry),
       fit: stance.fitOf,
     };
     const { brain, command } = stepBrain(state.brain, input, brainRules);
@@ -185,6 +200,7 @@ export function createBossFight(scene, context) {
     if (state.over) return;
     if (finished) {
       director.finish(boss.id);
+      cycle.finish();
       state.brain = finishAttack(state.brain, brainRules);
       stance.takeStand(paceNow());
     }
@@ -213,6 +229,7 @@ export function createBossFight(scene, context) {
   return {
     begin() {
       state.brain = startFight(state.brain, brainRules);
+      startTypeCycle();
       stance.takeStand(paceNow());
     },
     update,
