@@ -13,8 +13,9 @@ import {
   loadTypeChart,
 } from './dungeon/content.js';
 import { shareExperience } from '../src/core/run/experience.js';
+import { rollRestLight } from '../src/core/run/restLight.js';
 import { createFightModel } from './simulation/fightModel.js';
-import { fightRoom, healTeam } from './simulation/fightRoom.js';
+import { fightRoom, healTeam, reviveTeam } from './simulation/fightRoom.js';
 
 const DEFAULT_SEED = '1';
 const STARTER_CHANNEL = 'starter';
@@ -100,9 +101,15 @@ function aliveLimit({ level }) {
   return Math.min(enemies.maxAlive, enemies.waveSize + reinforceAt(level, reinforcements));
 }
 
+function restAt(team, { cell }, { seed, floor }) {
+  const { healRatio, revives } = rollRestLight({ seed, floor, cell }, balance.rest.lights);
+  healTeam(team, healRatio);
+  if (revives) reviveTeam(team, healRatio);
+}
+
 function visitRoom(team, room, context) {
   const { floor, plan, totals } = context;
-  if (room.roomClass === ROOM_CLASSES.rest) healTeam(team, balance.dungeon.restHealRatio);
+  if (room.roomClass === ROOM_CLASSES.rest) restAt(team, room, plan);
   const fight = fightRoom(team, foesOf(room, floor, plan), {
     model,
     maxAlive: aliveLimit(room),

@@ -9,7 +9,7 @@ export const text = {
     tips: [
       'Cada tipo tiene su propio ataque: un Pokémon de dos tipos tiene dos.',
       'Pulsa 1-6 para cambiar de líder en mitad del combate.',
-      'Las salas de descanso curan al equipo una sola vez por piso.',
+      'El farol verde del descanso cura una vez por piso. Más brillo, más cura.',
       'La mazmorra tiene 10 pisos. Desde el quinto, los jefes atacan en pareja.',
       'Limpiar una sala sin recibir daño cura un poco al equipo.',
       'Cada sala limpia da algo: un aliado, un objeto, una piedra o un Revivir.',
@@ -162,6 +162,27 @@ export const text = {
     separator: '. ',
     growthNote: 'Esta cantidad crece con el nivel del portador.',
   },
+  cinematic: { hint: 'Enter o clic para seguir' },
+  rest: {
+    prompt: '{light}\nE: curar un {percent}',
+    lantern: 'Farol Brote',
+    moment: '{light}: {percent}',
+    gain: '+{amount}',
+    lights: {
+      dim: {
+        name: 'Luz tenue',
+        line: 'Una brasa verde os templa las patas.',
+      },
+      strong: {
+        name: 'Luz fuerte',
+        line: 'La llama crece y las heridas se cierran solas.',
+      },
+      radiant: {
+        name: 'Luz muy fuerte',
+        line: '¡Arde como un bosque entero! Todos en pie.',
+      },
+    },
+  },
   evolution: {
     skip: 'Enter o clic: saltar',
     continue: 'Enter o clic: continuar',
@@ -185,7 +206,6 @@ export const text = {
     levelUp: '¡Nv. {level}!\n{gains}',
     levelGain: '{name} +{value}',
     levelGainSeparator: ', ',
-    rested: 'Descansas: el equipo recupera el {percent} de sus PS',
     allyPrompt: 'E: ver a {name}',
     exit: {
       ally: 'Queda un aliado en la sala',
@@ -391,7 +411,6 @@ export const text = {
         defeat: 'Ha caído',
         triumph: 'Ha ganado',
       },
-      hint: 'Enter o clic para seguir',
     },
     survivor: '¡{name} se queda solo y se enfurece!',
     victorySubtitle: 'El equipo recupera el {percent} de sus PS',

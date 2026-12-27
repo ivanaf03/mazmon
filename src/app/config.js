@@ -23,6 +23,7 @@ import { Menu } from '../game/scenes/Menu.js';
 import { Pause } from '../game/scenes/Pause.js';
 import { RecruitCard } from '../game/scenes/RecruitCard.js';
 import { PokemonPicker } from '../game/scenes/PokemonPicker.js';
+import { RestCinematic } from '../game/scenes/RestCinematic.js';
 import { Settings } from '../game/scenes/Settings.js';
 import { Stats } from '../game/scenes/Stats.js';
 import { TeamSelect } from '../game/scenes/TeamSelect.js';
@@ -133,6 +134,7 @@ export function createGameConfig() {
       Dungeon,
       Hud,
       BossCinematic,
+      RestCinematic,
       RecruitCard,
       GameOver,
       Credits,

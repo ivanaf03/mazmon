@@ -25,6 +25,14 @@ export function fightRoom(team, foes, { model, maxAlive, onDefeat }) {
   return { seconds, damage, survived: leader !== null };
 }
 
+export function reviveTeam(team, ratio) {
+  team
+    .filter((member) => member.health === 0)
+    .forEach((member) => {
+      member.health = member.maxHealth * ratio;
+    });
+}
+
 export function healTeam(team, ratio) {
   team
     .filter((member) => member.health > 0)

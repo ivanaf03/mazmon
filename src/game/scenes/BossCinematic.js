@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
 import { createRandom } from '../../core/random/rng.js';
-import { listenNavigation } from '../../platform/input.js';
 import { CINEMATIC_SCENE } from '../boss/cinematic/cinematics.js';
-import { createFrame } from '../boss/cinematic/frame.js';
 import { createPerformer } from '../boss/cinematic/performer.js';
-import { createSlash } from '../boss/cinematic/slash.js';
-import { createSpeechBox } from '../boss/cinematic/speechBox.js';
 import { STAGINGS } from '../boss/cinematic/stagings.js';
+import { listenAdvance } from '../cinematic/advance.js';
+import { createFrame } from '../cinematic/frame.js';
+import { createSlash } from '../cinematic/slash.js';
+import { createSpeechBox } from '../cinematic/speechBox.js';
 import { createEffectKit } from '../effects/effectKit.js';
 import { DURATIONS, FILLS } from '../ui/theme.js';
 import { typeFillOf } from '../ui/typeChip.js';
@@ -24,7 +24,7 @@ export class BossCinematic extends Phaser.Scene {
     this.onFinish = onFinish;
     this.balance = this.registry.get('balance');
     this.typeChart = this.registry.get('pokedex').typeChart;
-    this.text = this.registry.get('text').boss.cinematic;
+    this.text = this.registry.get('text');
     this.audio = this.registry.get('audio');
     this.act = null;
   }
@@ -33,7 +33,7 @@ export class BossCinematic extends Phaser.Scene {
     this.frame = createFrame(this);
     this.frame.open();
     this.playNext();
-    this.listenKeys();
+    listenAdvance(this, () => this.advance());
   }
 
   playNext() {
@@ -51,10 +51,10 @@ export class BossCinematic extends Phaser.Scene {
     const effects = createEffectKit(this, { config: this.balance.effects, roll });
     const speech = createSpeechBox(this, {
       name: pokemon.name,
-      moment: this.text.moments[moment],
+      moment: this.text.boss.cinematic.moments[moment],
       line,
-      hint: this.text.hint,
-      perCharacterMs: this.balance.boss.cinematic.perCharacterMs,
+      hint: this.text.cinematic.hint,
+      perCharacterMs: this.balance.cinematic.perCharacterMs,
     });
     if (staging.startsDark) performer.darken(FILLS.silhouette);
     performer.loop(staging.entranceAction);
@@ -72,16 +72,6 @@ export class BossCinematic extends Phaser.Scene {
       act.isReady = true;
       speech.start();
     });
-  }
-
-  listenKeys() {
-    const advance = () => this.advance();
-    const stopNavigation = listenNavigation(this.input.keyboard, {
-      confirm: advance,
-      back: advance,
-    });
-    this.input.on(Phaser.Input.Events.POINTER_DOWN, advance);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
   }
 
   advance() {

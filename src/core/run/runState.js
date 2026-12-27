@@ -1,7 +1,6 @@
 import { REWARD_KINDS } from '../dungeon/rewards.js';
 import { EMPTY_BAG, addItem, removeItem } from './bag.js';
 import { REVIVE_ID } from './revives.js';
-import { healLiving } from './team.js';
 
 function withUnique(list, value) {
   return list.includes(value) ? list : [...list, value];
@@ -155,9 +154,8 @@ export function recordEvolution(run, { fromId, toId, stoneType }) {
   };
 }
 
-export function useRest(run, ratio, boostOf) {
-  if (run.restUsed) return run;
-  return { ...run, team: healLiving(run.team, ratio, boostOf), restUsed: true };
+export function useRest(run) {
+  return { ...run, restUsed: true };
 }
 
 export function nextFloor(run, startCell) {

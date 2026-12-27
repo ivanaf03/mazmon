@@ -1,6 +1,6 @@
-import { usesReducedEffects } from '../../ui/reducedEffects.js';
-import { AMBIENT_LOOPS, DURATIONS, EFFECT_LIGHT, FILLS } from '../../ui/theme.js';
-import { centerOfArea, coverOf, layoutOf } from '../../ui/viewport.js';
+import { usesReducedEffects } from '../ui/reducedEffects.js';
+import { AMBIENT_LOOPS, DURATIONS, EFFECT_LIGHT, FILLS } from '../ui/theme.js';
+import { centerOfArea, coverOf, layoutOf } from '../ui/viewport.js';
 import { SPEECH_BAR_HEIGHT, TOP_BAR_HEIGHT } from './frame.js';
 
 const TILT_DEGREES = -5;

@@ -1,5 +1,5 @@
-import { AMBIENT_LOOPS, DEPTHS, DURATIONS, COLORS, SPACING, TEXT_STYLES } from '../../ui/theme.js';
-import { layoutOf } from '../../ui/viewport.js';
+import { AMBIENT_LOOPS, DEPTHS, DURATIONS, COLORS, SPACING, TEXT_STYLES } from '../ui/theme.js';
+import { layoutOf } from '../ui/viewport.js';
 import { SPEECH_BAR_HEIGHT } from './frame.js';
 import { stageCenter } from './slash.js';
 
