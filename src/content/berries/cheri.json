@@ -1,0 +1,9 @@
+{
+  "id": "cheri",
+  "name": "Baya Zreza",
+  "image": "berries/cheri.png",
+  "tree": "trees/cheri.gif",
+  "effects": [
+    { "id": "immunity", "statuses": ["paralyze", "stun"] }
+  ]
+}

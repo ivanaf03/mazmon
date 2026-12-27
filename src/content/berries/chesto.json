@@ -1,0 +1,9 @@
+{
+  "id": "chesto",
+  "name": "Baya Atania",
+  "image": "berries/chesto.png",
+  "tree": "trees/chesto.gif",
+  "effects": [
+    { "id": "immunity", "statuses": ["slow"] }
+  ]
+}

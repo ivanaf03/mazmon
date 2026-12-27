@@ -190,6 +190,14 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 - Fixed amounts of health and damage grow with the level like health does. `restMs` is the minimum time between two uses, so fast moves do not multiply the effect.
 - What is spent once per room comes back in the next one. Regeneration only counts with enemies alive.
 
+### Berries
+
+- 15 berries, one file each in `src/content/berries`, with the sprite of the berry and of its tree. Each Pokémon holds one (`heldBerry` of the member) besides its held item, and the effects of both add up.
+- They grow only in the berry garden (see [Special rooms](#special-rooms)). They are never spent: the _Equipar_ tab puts them on, swaps them or takes them off, and they go back to the bag when their holder is replaced.
+- They share the effects of held items (`src/content/itemSchema.js`, `core/combat/held`). The effects only berries use today are `maxHealth`, `attack`, `defense`, `immunity`, `ailmentDuration` and `healOnWeakness`.
+- `attack` and `defense` add points to the 0 to 100 rating. `maxHealth` is written in HP at level 1 and grows with the level like health does, also on the bench. Putting it on or taking it off keeps the ratio of health, so it never heals.
+- `createHeldLookup` in `core/run/heldItems.js` gives the ratings and the full health of a member with what it holds. Never read `pokemon.stats` directly for a member of the team.
+
 ### The `pokemon.json` file
 
 The resource pack ships one file with all 1025 entries, using compact keys. Only `e` was added to what was delivered. The zod schema in `schemas.js` reads it and converts it to English fields, so the rest of the code never sees the short keys.
@@ -281,7 +289,7 @@ Part of a floor                      A room structure: 35 × 21 tiles
 - **Tile properties** in the embedded tileset `room-template`: `collides` (walls, closed doors, obstacles, water, lava and pits), `breakable` (piece 25), `anchorX`/`anchorY` (offset from each piece of a large obstacle to its top-left piece) and `baseOffset` (rows from a tree top down to its base, used for drawing order). Walkers stop at any solid tile, except the types that can cross it. Attacks stop only at solid tiles in `walls` and `obstacles`, so hazards on the floor never block a shot.
 - **Keep two tiles free in front of each door**, so nobody hits you on arrival, and a path two tiles wide between every door and spawn point even with every slot full.
 - **Between 10 and 14 enemy spots** in combat rooms, 3 tiles or more from any door. Enemies are placed by role, never closer than 7 tiles to the player.
-- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (a green lantern that heals the team once per floor), _guardian_, _stone_, _ally_, _boss_ and the eight of [Special rooms](#special-rooms). Guardian rooms and monster houses use combat structures; all the others use the rest structure.
+- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (a green lantern that heals the team once per floor), _guardian_, _stone_, _ally_, _boss_ and those of [Special rooms](#special-rooms). Guardian rooms and monster houses use combat structures; all the others use the rest structure.
 
 **Obstacle pieces** live in `src/content/pieces/`, one file each, with a `tag` (cover, block, hazard, breakable or decoration), `rows` drawn with the legend of `src/content/roomLayout.js` and optional `mirrors` (horizontal, vertical, both). `r` is a sturdy rock (piece 24), `b` a breakable one (25), `[]` over `{}` a tree whose top can be walked behind (26, 27, 32 and 33), `d` decoration (28), `~` a hazard (29 and 30) and `#` a wall block. `core/rooms/assembly.js` fills the slots from the seed: tag weights move from cover to hazards as floors go deeper, combat rooms end with 12 % to 22 % of their floor taken, and a piece that breaks the two-tile path is removed. Decoration only fills slots left over. Pieces are placed in mirrored pairs (`core/rooms/symmetry.js`), and each combat room favors one tag so it has a theme. **Boss rooms have no pieces at all**, not even decoration: obstacles trapped the bosses.
 
@@ -383,11 +391,13 @@ Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one gu
 | Mirador de Xatu | `lookout` | 35 % from floor 2 | Once per floor, shows the whole map and the types of the boss. It never shows the hidden room |
 | Dojo | `dojo` | 30 % from floor 3 | A duel of the leader alone against a master of its level. Winning gives the leader two levels; losing leaves it with 1 HP |
 | Sala oculta | `secret` | Every floor | Behind a cracked wall, on top of the room count of the floor |
+| Jardín de bayas | `garden` | 50 % of the floors | Three trees, each with a different berry. All three can be taken |
 | Un rincón tranquilo | `elder` | 1 % of the floors | Ash's Pikachu, now old, remembers his travels in a short cinematic. No reward |
 
 - **Hidden room:** it takes the empty cell that touches the most rooms, at least two and never the boss. Each of those rooms shows a small crack in the wall. Any attack of the leader that reaches the crack opens it, once the room is calm. No text mentions it, and the count of cleared rooms ignores it.
 - **Monster house:** the player may leave without fighting. Its experience is added to that of the floor, so skipping it never leaves the team behind. A run closed in the middle of the fight finds the room quiet again.
 - **Dojo:** nobody can switch or use the bag during the duel, and the leader never falls (`squad.setDueling`). The master has the level of the leader and the multipliers of `balance.specialRooms.dojo`. The two levels stop at the level of the floor boss: a leader already there is turned away. The fight is `game/combat/duel.js`.
+- **Berry garden:** always in the garden environment. The berries come from the seed and the ones already taken are kept in `harvested`, inside the run.
 - **Old Pikachu:** an extra room with a single door, on top of the room count. It looks like any unexplored room on the map, even after a vision of Xatu.
 - **Who waits in each room** is picked by the seed from `balance.specialRooms.hosts` (`core/run/hosts.js`).
 - **What was used** on a floor is kept in `used`, inside the run (`FLOOR_USES` in `core/run/runState.js`). Offers come from the seed (`core/run/offers.js`), so leaving and coming back never changes them.
@@ -580,6 +590,8 @@ public/assets/
     revive.png                 from npm run fetch-stones too
   stones/
     fire-stone.png ...         one per type, from npm run fetch-stones
+  berries/  trees/
+    oran.png  oran.gif ...     one per berry, from npm run fetch-berries
   audio/
     sfx/  music/
   fonts/
@@ -597,6 +609,7 @@ public/assets/
 | Spanish cross-check     | [WikiDex](https://www.wikidex.net), base stats table                                               | CC BY-SA text; images are not free             | Only for cross-checking              |
 | Tilesets                | The seven of the pack, plus eleven color variants                                                  | Yours                                          | `public/assets/tilesets/`            |
 | Stones and evolutions   | Item sprites and species table of [PokeAPI](https://pokeapi.co), with `fetch-stones` and `fetch-evolutions` | Nintendo and Game Freak; personal use only | `public/assets/stones/`, `public/assets/items/`, `pokemon.json` |
+| Berries and their trees | Sprites of [WikiDex](https://www.wikidex.net), with `fetch-berries` | Nintendo and Game Freak; personal use only | `public/assets/berries/`, `public/assets/trees/` |
 | Rooms                   | The eight of the pack, and yours in [Tiled](https://www.mapeditor.org)                             | Yours                                          | `src/content/rooms/`                 |
 | Sound effects           | [jsfxr](https://sfxr.me): generate, tweak and export to WAV                                        | Free use                                       | `public/assets/audio/sfx/`           |
 | Music                   | [CC0 collection on OpenGameArt](https://opengameart.org/content/cc0-retro-music), for example [8-Bit Battle Loop](https://opengameart.org/content/8-bit-battle-loop) | CC0, check each track | `public/assets/audio/music/`         |
@@ -735,11 +748,12 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 | A boss                            | A file in `content/bosses`                               | Combat                                           |
 | A stone                           | A file in `content/stones`, then `npm run fetch-stones`  | The bag, the wiki and evolution                  |
 | A held item                       | A file in `content/items`, then `npm run fetch-stones`. If its effect is new, `itemSchema.js`, `core/combat/held` and `text.heldEffects` | Attacks, enemies and rooms |
+| A berry | A file in `content/berries`, then `npm run fetch-berries`. If its effect is new, the same as a held item | The garden, the bag and the wiki |
 | Another server instead of Supabase | `platform/cloud.js`                                     | Everything else                                  |
 
-### Ready for berries
+### How held effects connect
 
-Held items are done (see [Held items](#held-items)); berries are not. Combat announces fixed moments: on shoot, on hit, on taking damage, on defeat and on clearing a room. Type effects already use those announcements. A berry will be another effect connected to the same place.
+Combat announces fixed moments: on shoot, on hit, on taking damage, on defeat and on clearing a room. Type effects, [held items](#held-items) and [berries](#berries) are connected to those announcements.
 
 Stats also always go through one function that applies modifiers, even if at first the list is empty. That way "+10 % Attack" is data, not a patch.
 
@@ -1226,9 +1240,8 @@ Rules: the coin is charged and the result saved when the lever completes its tur
 
 In this order, which goes from less to more work:
 
-1. **Berries:** healing and short upgrades dropped by enemies.
-2. **A daily challenge** with the same seed for everybody.
-3. **More dungeons**, each with its own floors and legendaries.
+1. **A daily challenge** with the same seed for everybody.
+2. **More dungeons**, each with its own floors and legendaries.
 
 ## Skills
 

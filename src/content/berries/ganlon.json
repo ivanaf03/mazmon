@@ -1,0 +1,9 @@
+{
+  "id": "ganlon",
+  "name": "Baya Gonlan",
+  "image": "berries/ganlon.png",
+  "tree": "trees/ganlon.gif",
+  "effects": [
+    { "id": "defense", "amount": 20 }
+  ]
+}

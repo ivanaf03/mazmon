@@ -3,6 +3,7 @@ import { COMBAT_EVENTS } from '../../core/combat/events.js';
 import { createRandom } from '../../core/random/rng.js';
 import { seedFromTime } from '../../core/random/seed.js';
 import { isEmpty } from '../../core/run/bag.js';
+import { HELD_SLOTS, createHeldLookup, holdItem } from '../../core/run/heldItems.js';
 import { createTeam } from '../../core/run/team.js';
 import { createInput, listenNavigation, listenSlotKeys } from '../../platform/input.js';
 import { createActorLooks } from '../actors/actorLooks.js';
@@ -279,6 +280,16 @@ export class Dungeon extends Phaser.Scene {
     });
   }
 
+  testTeam() {
+    const { formulas } = this.balance;
+    const { maxHealthOf } = createHeldLookup(this.pokedex, formulas);
+    const member = newMember(this.visit.player, this.visit.playerLevel, formulas);
+    return Object.values(HELD_SLOTS).reduce(
+      (team, slot) => holdItem(team, 0, { slot, itemId: this.testRoom[slot], maxHealthOf }),
+      createTeam(member),
+    );
+  }
+
   spawnFighters() {
     const { balance, pokedex, fighters } = this;
     this.spawnContext = {
@@ -315,13 +326,7 @@ export class Dungeon extends Phaser.Scene {
       hurtRadius: balance.actor.hurtRadius,
     });
     const { player, group } = spawnRoomFighters(this, this.spawnContext);
-    const team =
-      this.flow?.team ??
-      createTeam({
-        ...newMember(this.visit.player, this.visit.playerLevel, balance.formulas),
-        heldItem: this.testRoom.heldItem,
-      });
-    this.squad = createSquad(team, {
+    this.squad = createSquad(this.flow?.team ?? this.testTeam(), {
       pokedex,
       balance,
       fighters,

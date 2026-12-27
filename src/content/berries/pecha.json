@@ -1,0 +1,9 @@
+{
+  "id": "pecha",
+  "name": "Baya Meloc",
+  "image": "berries/pecha.png",
+  "tree": "trees/pecha.gif",
+  "effects": [
+    { "id": "attack", "amount": 10 }
+  ]
+}

@@ -30,6 +30,7 @@ export const MAP_MARKERS = Object.freeze({
   altar: 'altar',
   dojo: 'dojo',
   lookout: 'lookout',
+  garden: 'garden',
 });
 
 const UNCOUNTED_CLASSES = [ROOM_CLASSES.secret, ROOM_CLASSES.elder];
@@ -69,6 +70,7 @@ function markersOf(run, room) {
     [MAP_MARKERS.altar]: roomClass === ROOM_CLASSES.altar && !isUsed(run, FLOOR_USES.altar),
     [MAP_MARKERS.dojo]: awaits(ROOM_CLASSES.dojo),
     [MAP_MARKERS.lookout]: roomClass === ROOM_CLASSES.lookout && !isUsed(run, FLOOR_USES.lookout),
+    [MAP_MARKERS.garden]: roomClass === ROOM_CLASSES.garden && !isUsed(run, FLOOR_USES.garden),
   };
   return Object.values(MAP_MARKERS).filter((marker) => isPresent[marker]);
 }

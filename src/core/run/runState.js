@@ -12,6 +12,7 @@ export const FLOOR_USES = Object.freeze({
   itemTrade: 'itemTrade',
   dojo: 'dojo',
   lookout: 'lookout',
+  garden: 'garden',
 });
 
 const OPTIONAL_FIGHTS = Object.freeze({
@@ -34,6 +35,7 @@ function freshFloor(startCell) {
     drops: {},
     restUsed: false,
     used: [],
+    harvested: [],
   };
 }
 
@@ -178,6 +180,10 @@ export function takeDrop(run, cell, kind) {
 
 export function takeTreasure(run, itemId) {
   return { ...markUsed(run, FLOOR_USES.treasure), bag: addItem(run.bag, itemId) };
+}
+
+export function harvestBerry(run, berryId) {
+  return { ...run, harvested: [...run.harvested, berryId], bag: addItem(run.bag, berryId) };
 }
 
 export function recordTrade(run, { use, given, received }) {

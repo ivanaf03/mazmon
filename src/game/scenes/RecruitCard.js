@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { statsAt } from '../../core/combat/stats.js';
+import { createHeldLookup } from '../../core/run/heldItems.js';
 import { has } from '../../core/run/collection.js';
 import { usableStoneFor } from '../../core/run/evolve.js';
 import { isFull } from '../../core/run/team.js';
@@ -22,6 +23,7 @@ export class RecruitCard extends Phaser.Scene {
     this.pokedex = this.registry.get('pokedex');
     this.balance = this.registry.get('balance');
     this.text = this.registry.get('text');
+    this.held = createHeldLookup(this.pokedex, this.balance.formulas);
     this.pokemon = this.pokedex.getPokemon(data.pokemonId);
     this.view = null;
     this.closed = false;
@@ -67,7 +69,7 @@ export class RecruitCard extends Phaser.Scene {
     return {
       pokemon,
       member,
-      stats: statsAt(pokemon, member.level, this.balance.formulas),
+      stats: statsAt(this.held.boostedPokemonOf(member), member.level, this.balance.formulas),
       stoneType: usableStoneFor(member, pokemon, this.request.bag),
     };
   }

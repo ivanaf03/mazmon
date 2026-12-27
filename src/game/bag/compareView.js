@@ -91,8 +91,7 @@ function createButtons(scene, { text, onConfirm, onCancel }) {
 
 export function openCompareView(scene, config) {
   const { row, targets, stoneType, statsOf, text, onCancel } = config;
-  const { level } = row.member;
-  const current = statsOf(row.pokemon, level);
+  const current = statsOf(row.member, row.pokemon);
   let targetIndex = 0;
   const buttons = createButtons(scene, {
     text,
@@ -140,7 +139,7 @@ export function openCompareView(scene, config) {
 
   function showTarget() {
     const target = targets[targetIndex];
-    after.show(target, statLines(statsOf(target, level), current, text));
+    after.show(target, statLines(statsOf(row.member, target), current, text));
   }
 
   function move(step) {

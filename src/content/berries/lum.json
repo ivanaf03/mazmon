@@ -1,0 +1,9 @@
+{
+  "id": "lum",
+  "name": "Baya Ziuela",
+  "image": "berries/lum.png",
+  "tree": "trees/lum.gif",
+  "effects": [
+    { "id": "ailmentDuration", "multiplier": 0.5 }
+  ]
+}

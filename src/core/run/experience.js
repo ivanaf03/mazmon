@@ -42,7 +42,7 @@ function gainExperience(member, amount, { cap, rules, maxHealthOf }) {
   if (amount === 0) return member;
   const climbed = climb({ ...member, experience: member.experience + amount }, cap, rules);
   if (climbed.level === member.level) return { ...member, ...climbed };
-  const health = resizeHealth(member.health, maxHealthOf(member.pokemonId, climbed.level));
+  const health = resizeHealth(member.health, maxHealthOf({ ...member, ...climbed }));
   return { ...member, ...climbed, health };
 }
 

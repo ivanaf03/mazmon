@@ -1,0 +1,9 @@
+{
+  "id": "sitrus",
+  "name": "Baya Zidra",
+  "image": "berries/sitrus.png",
+  "tree": "trees/sitrus.gif",
+  "effects": [
+    { "id": "maxHealth", "amount": 20 }
+  ]
+}

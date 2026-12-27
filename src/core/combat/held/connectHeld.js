@@ -2,6 +2,8 @@ import { COMBAT_EVENTS } from '../events.js';
 import { fighterEffects } from './heldEffects.js';
 import { HELD_HANDLERS, HOLDERS, periodicOutcomes } from './heldHandlers.js';
 
+const ALWAYS = () => true;
+
 function listenerFor(eventName, { now, applyOutcome }) {
   return (payload) => {
     for (const holder of Object.values(HOLDERS)) {
@@ -9,6 +11,8 @@ function listenerFor(eventName, { now, applyOutcome }) {
       for (const effect of held?.effects ?? []) {
         const handler = HELD_HANDLERS[effect.id];
         if (handler?.on !== eventName || handler.holder !== holder) continue;
+        const { when = ALWAYS } = handler;
+        if (!when(payload)) continue;
         if (held.wake(effect, now())) handler.apply(effect, payload).forEach(applyOutcome);
       }
     }

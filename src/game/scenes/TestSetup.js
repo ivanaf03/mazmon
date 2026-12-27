@@ -16,11 +16,11 @@ import { VIEW } from '../ui/viewport.js';
 
 const LAYOUT = {
   titleY: 12,
-  startY: 243,
+  startY: 251,
   startWidth: 120,
-  helpY: 266,
-  panel: { x: 6, y: 26, width: 468, height: 206 },
-  form: { x: 10, y: 27, width: 460, rowHeight: 12, labelWidth: 142 },
+  helpY: 269,
+  panel: { x: 6, y: 23, width: 468, height: 218 },
+  form: { x: 10, y: 24, width: 460, rowHeight: 12, labelWidth: 142 },
   back: { x: 4, y: 2, origin: [0, 0] },
 };
 const PICKER_SCENE = 'PokemonPicker';

@@ -1,7 +1,7 @@
 import { attackSchema } from './attackSchema.js';
 import { readBossPatterns, readBosses } from './bosses.js';
 import { attachEvolutions } from './evolutions.js';
-import { REQUIRED_ITEM_IDS, itemSchema } from './itemSchema.js';
+import { REQUIRED_ITEM_IDS, berrySchema, itemSchema } from './itemSchema.js';
 import { readPieces } from './pieces.js';
 import { readEnvironments, readFloors, readRooms } from './places.js';
 import { SEPARATOR, addUnique, deepFreeze, readFolder, validate } from './readFiles.js';
@@ -13,6 +13,8 @@ const TYPES_FOLDER = 'types/';
 const ATTACKS_FOLDER = 'attacks/';
 const STONES_FOLDER = 'stones/';
 const ITEMS_FOLDER = 'items/';
+const BERRIES_FOLDER = 'berries/';
+const NAME_LANGUAGE = 'es';
 const TYPE_BOOST = 'typePower';
 const NO_ENTRIES = Object.freeze([]);
 
@@ -85,6 +87,16 @@ function readItems(files, errors) {
   return new Map([...itemsById].map(([id, entry]) => [id, entry.value]));
 }
 
+function readBerries(files, itemsById, errors) {
+  const berries = [...readFolder(files, BERRIES_FOLDER, berrySchema, errors).values()];
+  berries
+    .filter(({ value }) => itemsById.has(value.id))
+    .forEach(({ location }) => errors.push(`${location}${SEPARATOR}id: Repeated id`));
+  return berries
+    .map(({ value }) => value)
+    .sort((first, second) => first.name.localeCompare(second.name, NAME_LANGUAGE));
+}
+
 function orderedHeldItems(items) {
   const held = items.filter(({ effects }) => effects !== undefined);
   const boostedType = ({ effects }) => effects.find(({ id }) => id === TYPE_BOOST)?.type;
@@ -143,6 +155,9 @@ function bossLookups({ bossesById, patternsByType }) {
 
 function createLookups(content) {
   const { pokemonById, typeChart, attacksByType, stonesByType, itemsById } = content;
+  const berries = deepFreeze(content.berries);
+  const berriesById = new Map(berries.map((berry) => [berry.id, berry]));
+  const holdablesById = new Map([...itemsById, ...berriesById]);
   const all = deepFreeze([...pokemonById.values()]);
   const attacks = deepFreeze([...attacksByType.values()]);
   const stones = deepFreeze(TYPE_IDS.map((type) => stonesByType.get(type)));
@@ -163,7 +178,9 @@ function createLookups(content) {
     stoneForType: (type) => lookupOrThrow(stonesByType, type, 'stone for type'),
     allItems: () => items,
     allHeldItems: () => heldItems,
-    getItem: (id) => lookupOrThrow(itemsById, id, 'item'),
+    allBerries: () => berries,
+    isBerry: (id) => berriesById.has(id),
+    getItem: (id) => lookupOrThrow(holdablesById, id, 'item'),
     ...placeLookups(content),
     ...bossLookups(content),
   });
@@ -185,6 +202,7 @@ export function buildRegistry(files) {
     errors,
   );
   const itemsById = readItems(files, errors);
+  const berries = readBerries(files, itemsById, errors);
   const environmentsById = readEnvironments(files, typesById, errors);
   const rooms = readRooms(files, errors);
   const pieces = readPieces(files, errors);
@@ -201,6 +219,7 @@ export function buildRegistry(files) {
     attacksByType,
     stonesByType,
     itemsById,
+    berries,
     environmentsById,
     rooms,
     floors,
@@ -218,6 +237,7 @@ const contentFiles = import.meta.glob(
     './attacks/*.json',
     './stones/*.json',
     './items/*.json',
+    './berries/*.json',
     './environments/*.json',
     './rooms/*.json',
     './pieces/*.json',

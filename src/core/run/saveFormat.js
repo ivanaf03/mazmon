@@ -38,6 +38,7 @@ const memberSchema = z.object({
   statuses: z.record(z.string(), z.looseObject({})),
   cooldowns: z.array(z.number()),
   heldItem: z.string().nullable(),
+  heldBerry: z.string().nullable(),
 });
 
 const teamSchema = z
@@ -60,6 +61,7 @@ const runSchema = z.object({
   alliesDecided: cellList,
   restUsed: z.boolean(),
   used: z.array(z.enum(Object.values(FLOOR_USES))),
+  harvested: z.array(z.string()),
   team: teamSchema,
   roster: z.array(pokemonId).min(1),
   rolls: z.record(z.string(), z.number().int()),
@@ -137,7 +139,7 @@ const FORMATS = {
     migrations: MIGRATIONS.collection,
   },
   [SAVE_KINDS.run]: {
-    version: 10,
+    version: 11,
     schema: z.union([
       z.object({ run: runSchema, entrySide: z.string().nullable() }),
       z.object({ legacyRun: legacyRunSchema }),

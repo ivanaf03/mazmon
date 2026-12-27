@@ -24,7 +24,8 @@
     "simulate": "node tools/simulate.js",
     "balance-table": "node tools/balance-table.js",
     "fetch-evolutions": "node tools/fetch-evolutions.js",
-    "fetch-stones": "node tools/fetch-stones.js"
+    "fetch-stones": "node tools/fetch-stones.js",
+    "fetch-berries": "node tools/fetch-berries.js"
   },
   "dependencies": {
     "phaser": "^4.3.0",

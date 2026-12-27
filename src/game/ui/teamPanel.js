@@ -18,6 +18,7 @@ const LARGER_ROWS = { ...ROWS, key: 10, name: 21, health: 31 };
 const EXPERIENCE = { width: 64, height: 2 };
 const STONE = { x: 21, y: 8, scale: 0.5 };
 const HELD = { x: 60, y: 18, scale: 0.5 };
+const BERRY = { x: 60, y: 41, scale: 0.5 };
 const LEVEL_BLINK = { alpha: 0.2, repeat: 3 };
 const STRIPE = { width: 18, height: 3 };
 const NAME_WIDTH = 66;
@@ -32,6 +33,13 @@ function createStripe(scene, left, y) {
   return scene.add
     .rectangle(left, y, STRIPE.width * MAX_TYPES, STRIPE.height, FILLS.unknownType)
     .setOrigin(0);
+}
+
+function createHeldIcon(scene, { x, y }, place) {
+  return scene.add
+    .image(x + place.x, y + place.y, EMPTY_TEXTURE)
+    .setOrigin(0.5)
+    .setScale(place.scale);
 }
 
 function createSlot(scene, { x, y, healthTemplate }) {
@@ -70,10 +78,8 @@ function createSlot(scene, { x, y, healthTemplate }) {
       .image(x + STONE.x, y + STONE.y, EMPTY_TEXTURE)
       .setOrigin(0.5)
       .setScale(STONE.scale),
-    held: scene.add
-      .image(x + HELD.x, y + HELD.y, EMPTY_TEXTURE)
-      .setOrigin(0.5)
-      .setScale(HELD.scale),
+    held: createHeldIcon(scene, { x, y }, HELD),
+    berry: createHeldIcon(scene, { x, y }, BERRY),
     key: scene.add.text(left, y + rows.key, '', TEXT_STYLES.chip),
   };
   return { parts, stripes, glow, pokemonId: null, shownLevel: null };
@@ -103,9 +109,9 @@ function paintStone({ parts: { stone }, glow }, stoneType, typeChart) {
   if (stoneType !== null) stone.setTexture(stoneKeyFor(stoneType));
 }
 
-function paintHeld({ parts: { held } }, heldItem) {
-  held.setVisible(heldItem !== null);
-  if (heldItem !== null) held.setTexture(itemKeyFor(heldItem));
+function paintHeld(icon, itemId) {
+  icon.setVisible(itemId !== null);
+  if (itemId !== null) icon.setTexture(itemKeyFor(itemId));
 }
 
 function paintDefeated(slot, defeated) {
@@ -183,7 +189,8 @@ export function createTeamPanel(scene, config) {
     fitText(name, pokemon.name, NAME_WIDTH);
     drawLevel(slot, member, isSameCreature);
     paintStone(slot, member.stoneType, pokedex.typeChart);
-    paintHeld(slot, member.heldItem);
+    paintHeld(slot.parts.held, member.heldItem);
+    paintHeld(slot.parts.berry, member.heldBerry);
     paintStripes(slot, pokemon, pokedex.typeChart);
     paintDefeated(slot, member.defeated);
   }

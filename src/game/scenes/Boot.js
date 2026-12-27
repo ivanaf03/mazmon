@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { MUSIC_TRACKS } from '../audio/soundEvents.js';
+import { queueBerryTrees } from '../assets/berryTrees.js';
 import { queueItems } from '../assets/items.js';
 import { queueRestArt, registerRestAnimations } from '../assets/restArt.js';
 import { queueStones } from '../assets/stones.js';
@@ -25,7 +26,8 @@ export class Boot extends Phaser.Scene {
     queueRestArt(this.load);
     const pokedex = this.registry.get('pokedex');
     queueStones(this.load, pokedex.allStones());
-    queueItems(this.load, pokedex.allItems());
+    queueItems(this.load, [...pokedex.allItems(), ...pokedex.allBerries()]);
+    queueBerryTrees(this.load, pokedex.allBerries());
   }
 
   create() {

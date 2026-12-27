@@ -1,3 +1,4 @@
+import { isDefeated } from '../combatant.js';
 import { MATCHUPS } from '../effectiveness.js';
 import { COMBAT_EVENTS } from '../events.js';
 
@@ -6,6 +7,10 @@ export const HOLDERS = Object.freeze({ attacker: 'attacker', target: 'target' })
 
 function grownAmount({ amount }, { combatant }) {
   return Math.max(MINIMUM_AMOUNT, Math.round(amount * combatant.growth));
+}
+
+function isStandingWeaknessHit({ target, damage }) {
+  return damage.matchup === MATCHUPS.effective && !isDefeated(target.combatant);
 }
 
 export const HELD_HANDLERS = Object.freeze({
@@ -38,11 +43,19 @@ export const HELD_HANDLERS = Object.freeze({
   rage: {
     on: COMBAT_EVENTS.hit,
     holder: HOLDERS.target,
-    apply({ multiplier, durationMs }, { target, damage }) {
-      if (damage.matchup !== MATCHUPS.effective) return [];
+    when: isStandingWeaknessHit,
+    apply({ multiplier, durationMs }, { target }) {
       const effect = { id: 'rage', durationMs, damageMultiplier: multiplier };
       return [{ kind: 'applyStatus', targetId: target.id, effect }];
     },
+  },
+  healOnWeakness: {
+    on: COMBAT_EVENTS.hit,
+    holder: HOLDERS.target,
+    when: isStandingWeaknessHit,
+    apply: (effect, { target }) => [
+      { kind: 'heal', targetId: target.id, amount: grownAmount(effect, target) },
+    ],
   },
   thorns: {
     on: COMBAT_EVENTS.hurt,

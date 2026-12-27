@@ -168,6 +168,7 @@ export const FILLS = {
       altar: 0xb98cff,
       dojo: 0xf2a07a,
       lookout: 0x6fb3ff,
+      garden: 0x7fe0a0,
     },
   },
   matchups: {
