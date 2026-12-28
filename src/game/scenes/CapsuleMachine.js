@@ -107,7 +107,7 @@ export class CapsuleMachine extends Phaser.Scene {
     });
     this.prizes = createPrizePanel(this, {
       text: this.text,
-      chances: createChanceTable(this.pokedex.allPokemon(), recruit.rarityWeights).byRarity,
+      chances: createChanceTable(this.pokedex.poolPokemon(), recruit.rarityWeights).byRarity,
       portraits: this.portraits,
       pokedex: this.pokedex,
       rules: { recruit, cost: coins.capsuleCost, count: capsule.shelfSize },

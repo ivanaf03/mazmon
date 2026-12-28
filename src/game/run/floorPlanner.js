@@ -22,8 +22,8 @@ export function createFloorPlanner({ pokedex, balance, layout }) {
   const floors = pokedex.allFloors();
   const templates = combatTemplates(pokedex.allRooms(), layout);
   const environments = pokedex.allEnvironments();
-  const pool = pokedex.allPokemon();
-  const knownIds = new Set(pool.map((pokemon) => pokemon.id));
+  const pool = pokedex.poolPokemon();
+  const knownIds = new Set(pokedex.allPokemon().map((pokemon) => pokemon.id));
   const roleOf = createRoleLookup(pokedex, balance);
   const isPlayable = (run) =>
     run.floor <= floors.length &&

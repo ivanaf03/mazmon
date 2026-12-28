@@ -78,7 +78,8 @@ function typeLabels(pokemon, known, typeChart, unknownLabel) {
   }));
 }
 
-function allyFloorsText(floors, wording) {
+function allyFloorsText({ isExclusive }, floors, wording) {
+  if (isExclusive) return wording.exclusive;
   if (floors.length === 0) return wording.none;
   const template = floors.length > 1 ? wording.range : wording.single;
   return fillTemplate(template, { first: floors[0], last: floors.at(-1) });
@@ -166,7 +167,7 @@ export function createDetailPanel(scene, config) {
     lines.number.setText(fillTemplate(wikiText.number, { number: pokemonNumber(pokemon.id) }));
     lines.name.setText(known ? pokemon.name : wikiText.unknown);
     lines.rarity.setText(fillTemplate(wikiText.rarity, { rarity: text.rarities[pokemon.rarity] }));
-    lines.floors.setText(allyFloorsText(allyFloorsOf(pokemon), wikiText.allyFloors));
+    lines.floors.setText(allyFloorsText(pokemon, allyFloorsOf(pokemon), wikiText.allyFloors));
     lines.note.setText(pokemon.sprite?.directions === TOKEN_DIRECTIONS ? wikiText.token : '');
   }
 

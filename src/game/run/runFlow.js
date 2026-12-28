@@ -59,7 +59,7 @@ export const RUN_OUTCOMES = Object.freeze({
 });
 const ENEMY_TEAM = 'enemy';
 const FLOOR_INTRO_SCENE = 'FloorIntro';
-const ALLY_GIFT_CLASSES = [ROOM_CLASSES.ally, ROOM_CLASSES.secret];
+const ALLY_GIFT_CLASSES = [ROOM_CLASSES.ally, ROOM_CLASSES.secret, ROOM_CLASSES.elder];
 const OUTCOME_SOUNDS = { victory: SOUND_EVENTS.victory, defeat: SOUND_EVENTS.defeat };
 
 function finaleSides(plan, run, planned) {

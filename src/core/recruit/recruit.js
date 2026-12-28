@@ -28,7 +28,7 @@ export function createRarityPicker(pool, rarityWeights) {
 }
 
 export function createAllyRollers({ pool, floor, floors }, rules) {
-  const { surprise, rarityWeights, rareRarities } = rules;
+  const { surprise, rarityWeights, rareRarities, elderId } = rules;
   const strengthOf = (id) => floors[Math.min(id, floors.length) - 1].strength;
   const candidatesFor = (strength) =>
     pool.filter((pokemon) => canJoinOn(pokemon, { floor, strength }, rules));
@@ -43,5 +43,6 @@ export function createAllyRollers({ pool, floor, floors }, rules) {
     usual: (roll) => (roll() < surprise.chance ? pickSurprise(roll) : pickUsual(roll)),
     ahead: pickSurprise,
     rare: createRarityPicker(rareCandidates, rarityWeights),
+    elder: () => elderId,
   };
 }
