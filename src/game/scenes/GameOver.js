@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { formatSeed } from '../../core/random/seed.js';
+import { RUN_RESULTS } from '../../core/stats/playerStats.js';
 import { listenNavigation } from '../../platform/input.js';
 import { createPortraitLoader } from '../assets/portraits.js';
 import { fillTemplate, formatDuration } from '../ui/format.js';
@@ -17,8 +18,8 @@ const LAYOUT = {
   teamY: 158,
   portraitSize: 32,
   portraitGap: 4,
-  optionsY: 194,
-  optionSpacing: 20,
+  optionsY: 190,
+  optionSpacing: 19,
   optionWidth: 160,
 };
 const OUTCOME_STYLES = { victory: TEXT_STYLES.success, defeat: TEXT_STYLES.danger };
@@ -81,7 +82,9 @@ export class GameOver extends Phaser.Scene {
       label: this.text.repeatSeed,
       onPress: () => goTo(this, 'TeamSelect', { seed: data.seed }),
     };
-    return [repeat, newRun, menu];
+    if (data.outcome !== RUN_RESULTS.victory) return [repeat, newRun, menu];
+    const ranking = { label: this.text.ranking, onPress: () => goTo(this, 'Ranking') };
+    return [ranking, repeat, newRun, menu];
   }
 
   showTeam(teamIds) {

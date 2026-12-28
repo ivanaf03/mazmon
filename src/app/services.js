@@ -16,6 +16,7 @@ import { createAudio } from '../platform/audio.js';
 import { createCloud } from '../platform/cloud.js';
 import { createHeldKeys } from '../platform/input.js';
 import { createProgressKeeper, isProgress } from '../platform/progressKeeper.js';
+import { createRanking } from '../platform/ranking.js';
 import { createSaves, watchSaves } from '../platform/saves.js';
 import {
   browserBackend,
@@ -75,16 +76,20 @@ function createCollectionAccess(game, saves) {
   };
 }
 
-function createCloudAccount(game, { cloud, saves, storages, link }) {
+function createCloudServices(game, { cloud, saves, storages, link }) {
   const collection = createCollectionAccess(game, saves);
-  return createAccount({
+  const bestWin = () => collection.get().stats.bestWin;
+  const ranking = createRanking({ cloud, link, bestWin });
+  const account = createAccount({
     cloud,
     link,
+    ranking,
     sync: createSync({ cloud, saves, collection, link }),
     keeper: createProgressKeeper({ ...storages, saves, collection, link }),
     delays: balance.cloud,
     onChange: (state) => game.registry.set(ACCOUNT_STATE_KEY, state),
   });
+  return { account, ranking };
 }
 
 function createProgressServices(game) {
@@ -100,14 +105,14 @@ function createProgressServices(game) {
   const saves = createSaves(storageOf, {
     onCorrupt: (kind) => console.warn(`Save "${kind}" was unreadable and was set aside`),
   });
-  const account = cloud
-    ? createCloudAccount(game, { cloud, saves, storages, link })
-    : createDisabledAccount();
-  return { account, saves: watchSaves(saves, account.noteSaved) };
+  const { account, ranking } = cloud
+    ? createCloudServices(game, { cloud, saves, storages, link })
+    : { account: createDisabledAccount(), ranking: null };
+  return { account, ranking, saves: watchSaves(saves, account.noteSaved) };
 }
 
 export function registerServices(game) {
-  const { account, saves } = createProgressServices(game);
+  const { account, ranking, saves } = createProgressServices(game);
   const settings = { ...balance.settings.defaults, ...saves.load(SAVE_KINDS.settings) };
   const audio = createAudio(game.sound, {
     manifest: sounds,
@@ -122,6 +127,7 @@ export function registerServices(game) {
   game.registry.set('collection', loadCollection(saves));
   game.registry.set('hints', saves.load(SAVE_KINDS.hints) ?? NO_HINTS);
   game.registry.set('account', account);
+  game.registry.set('ranking', ranking);
   game.registry.set(ACCOUNT_STATE_KEY, account.state());
   account.start();
 }

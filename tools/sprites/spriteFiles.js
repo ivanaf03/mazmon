@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { completeSheet, missingActions } from './completeSheet.js';
 import { downloadTo } from './download.js';
+import { headOffsetOf } from './headOffset.js';
 
 export const MANIFEST_FOLDER = 'src/content/sprites';
 export const SHEET_FILE = 'sheet.png';
@@ -36,7 +37,9 @@ export function pathsFor(pokemon) {
 
 export function writeManifest(pokemon, paths, sprite) {
   const image = `assets/pokemon/${paths.number}/${sprite.file}`;
-  const manifest = { id: pokemon.id, image, ...sprite.layout };
+  const sheet = readFileSync(join(paths.assetFolder, sprite.file));
+  const headOffset = headOffsetOf(sheet, sprite.layout.animations);
+  const manifest = { id: pokemon.id, image, headOffset, ...sprite.layout };
   writeFileSync(paths.manifest, `${JSON.stringify(manifest)}\n`);
 }
 

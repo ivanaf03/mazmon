@@ -2,24 +2,19 @@ import Phaser from 'phaser';
 import { assembleRoom } from '../../core/rooms/assembly.js';
 import { readTemplate } from '../../core/rooms/template.js';
 import { isWalkable, withPieces } from '../../core/rooms/tiles.js';
+import { biomeTextureKey } from '../assets/biomeTiles.js';
 import { dressRoom } from './roomArt.js';
 import { roomFrameOf } from './roomFrame.js';
 import { applyPieces } from './tileChanges.js';
 
-const ASSETS_ROOT = 'assets/';
 const COLLIDING = { collides: true };
 
-function keysFor(room, environment) {
-  return { map: `room-${room.id}`, tileset: `tileset-${environment.id}` };
-}
+const mapKeyOf = (room) => `room-${room.id}`;
 
-export function loadRoom(scene, { room, environment }) {
-  const keys = keysFor(room, environment);
-  if (!scene.cache.tilemap.exists(keys.map)) {
-    scene.load.tilemapTiledJSON(keys.map, structuredClone(room.map));
-  }
-  if (!scene.textures.exists(keys.tileset)) {
-    scene.load.image(keys.tileset, `${ASSETS_ROOT}${environment.tileset}`);
+export function loadRoom(scene, { room }) {
+  const key = mapKeyOf(room);
+  if (!scene.cache.tilemap.exists(key)) {
+    scene.load.tilemapTiledJSON(key, structuredClone(room.map));
   }
 }
 
@@ -31,11 +26,6 @@ function createLayers(map, tileset, { layout, origin }) {
       return [name, layer];
     }),
   );
-}
-
-function releaseAssets(scene, keys) {
-  scene.cache.tilemap.remove(keys.map);
-  scene.textures.remove(keys.tileset);
 }
 
 function applyAssembly(layers, tileset, changes) {
@@ -53,9 +43,10 @@ function blocksActor(model, actor, tile) {
 }
 
 export function createRoom(scene, { room, environment, layout, build, art }) {
-  const keys = keysFor(room, environment);
-  const map = scene.make.tilemap({ key: keys.map });
-  const tileset = map.addTilesetImage(layout.tilesetName, keys.tileset);
+  const mapKey = mapKeyOf(room);
+  const textureKey = biomeTextureKey(environment);
+  const map = scene.make.tilemap({ key: mapKey });
+  const tileset = map.addTilesetImage(layout.tilesetName, textureKey);
   const frame = roomFrameOf(layout);
   const origin = { x: frame.x, y: frame.y };
   const layers = createLayers(map, tileset, { layout, origin });
@@ -93,10 +84,10 @@ export function createRoom(scene, { room, environment, layout, build, art }) {
       colliders.forEach((collider) => collider.destroy());
       listeners.clear();
       map.destroy();
-      releaseAssets(scene, keys);
+      scene.cache.tilemap.remove(mapKey);
     },
   };
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, handle.destroy);
-  handle.tones = dressRoom(scene, { room: handle, layers, layout, textureKey: keys.tileset, art });
+  handle.tones = dressRoom(scene, { room: handle, layers, layout, textureKey, art });
   return handle;
 }

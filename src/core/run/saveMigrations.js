@@ -30,6 +30,10 @@ function addLevelStats(collection) {
   return { ...collection, stats: addProgressStats(collection.stats) };
 }
 
+function addBestWin(collection) {
+  return { ...collection, stats: { ...collection.stats, bestWin: null } };
+}
+
 function addRunCounters(saved) {
   const { run } = saved;
   return {
@@ -97,7 +101,7 @@ function addReadabilitySettings(settings) {
 }
 
 export const MIGRATIONS = Object.freeze({
-  collection: [addPlayerStats, keepStats, addWalletAndCapsule, addLevelStats],
+  collection: [addPlayerStats, keepStats, addWalletAndCapsule, addLevelStats, addBestWin],
   run: [
     addRunCounters,
     closeFiveFloorRun,

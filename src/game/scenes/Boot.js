@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { MUSIC_TRACKS } from '../audio/soundEvents.js';
+import { queueBiomeTiles } from '../assets/biomeTiles.js';
 import { queueBerryTrees } from '../assets/berryTrees.js';
 import { queueItems } from '../assets/items.js';
 import { queueRestArt, registerRestAnimations } from '../assets/restArt.js';
@@ -21,13 +21,13 @@ export class Boot extends Phaser.Scene {
     showLoadingScreen(this, { ...this.registry.get('text').loading, logo: true });
     this.load.font(FONT.family, FONT.url);
     audio.queueEffects(this.load);
-    audio.queueMusic(this.load, MUSIC_TRACKS.menu);
     queueMiniMachine(this.load);
     queueRestArt(this.load);
     const pokedex = this.registry.get('pokedex');
     queueStones(this.load, pokedex.allStones());
     queueItems(this.load, [...pokedex.allItems(), ...pokedex.allBerries()]);
     queueBerryTrees(this.load, pokedex.allBerries());
+    queueBiomeTiles(this.load, pokedex.allEnvironments(), this.registry.get('roomLayout').tileSize);
   }
 
   create() {

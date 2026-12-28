@@ -108,6 +108,7 @@ const playerStatsSchema = z.object({
   abandoned: count,
   bestFloor: count,
   bestTimeMs: amount.nullable(),
+  bestWin: z.object({ elapsedMs: amount, starterId: pokemonId }).nullable(),
   playTimeMs: amount,
   defeated: count,
   recruited: count,
@@ -125,7 +126,7 @@ const playerStatsSchema = z.object({
 
 const FORMATS = {
   [SAVE_KINDS.collection]: {
-    version: 5,
+    version: 6,
     schema: z.object({
       recruited: z.record(z.string().regex(NUMERIC_KEY), z.literal(true)),
       stats: playerStatsSchema,

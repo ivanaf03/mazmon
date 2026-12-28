@@ -35,7 +35,7 @@ Design reference: `docs/guide.md`, "Accounts" (SQL, setup steps, security and pr
 - Only the `sb_publishable_...` key goes in the browser, through `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Never use or write an `sb_secret_...` key, and never the old `anon` key.
 - `.env.local` stays out of Git.
 - New tables need explicit `grant` statements, and every table needs row-level security with policies for `authenticated` only.
-- No leaderboard: the game runs in the browser, so collections can be forged until a server validates runs.
+- Ranking: the game runs in the browser, so times can be forged. It is only for friends. `rankings` has no grants: `platform/ranking.js` reaches it through the functions `set_nickname`, `submit_time` and `read_ranking`. It shows a nickname the player picks, never the Google name, and a failure there never blocks saving.
 - Email, name and photo from Google are personal data (GDPR). Do not copy them into game tables. Provide a privacy page and an account deletion button using `delete_account()`.
 
 ## Check

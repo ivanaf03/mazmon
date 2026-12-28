@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { recruitedIds } from '../../core/run/collection.js';
+import { canStartRun } from '../../core/run/starters.js';
 import { addBackControl } from '../ui/backControl.js';
 import { createButton } from '../ui/kit/button.js';
 import { goTo } from '../ui/sceneTransition.js';
@@ -30,7 +31,9 @@ export class TeamSelect extends Phaser.Scene {
       text,
       pokedex,
       balance: this.registry.get('balance'),
-      entries: recruitedIds(this.registry.get('collection')).map((id) => pokedex.getPokemon(id)),
+      entries: recruitedIds(this.registry.get('collection'))
+        .map((id) => pokedex.getPokemon(id))
+        .filter(canStartRun),
       isKnown: ALWAYS_KNOWN,
       onConfirm: (pokemon) => this.start(pokemon),
     });

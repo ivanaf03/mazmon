@@ -1,6 +1,7 @@
 {
   "id": 24,
   "image": "assets/pokemon/0024/sheet.png",
+  "headOffset": 22,
   "directions": 8,
   "animations": {
     "idle": { "x": 1736, "y": 0, "frameWidth": 32, "frameHeight": 56, "durations": [533, 233] },

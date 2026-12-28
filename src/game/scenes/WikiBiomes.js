@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { queueBiomeTiles } from '../assets/biomeTiles.js';
 import { addBackControl } from '../ui/backControl.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { createBiomeList } from '../wiki/biomeList.js';
@@ -11,11 +10,6 @@ const LIST = { x: 8, y: 34, columnWidth: 226, rowHeight: 26 };
 export class WikiBiomes extends Phaser.Scene {
   constructor() {
     super('WikiBiomes');
-  }
-
-  preload() {
-    const { tileSize } = this.registry.get('roomLayout');
-    queueBiomeTiles(this, this.registry.get('pokedex').allEnvironments(), tileSize);
   }
 
   create() {

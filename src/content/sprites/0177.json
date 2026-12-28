@@ -1,6 +1,7 @@
 {
   "id": 177,
   "image": "assets/pokemon/0177/sheet.png",
+  "headOffset": 11,
   "directions": 8,
   "animations": {
     "idle": {

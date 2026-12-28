@@ -8,7 +8,6 @@ import { RUN_RESULTS } from '../../core/stats/playerStats.js';
 import { listenNavigation } from '../../platform/input.js';
 import { createAccountCorner } from '../account/accountCorner.js';
 import { ACCOUNT_STATE_KEY, watchAccountState } from '../account/accountState.js';
-import { queueBiomeTiles } from '../assets/biomeTiles.js';
 import { MUSIC_TRACKS } from '../audio/soundEvents.js';
 import { createDungeonBackdrop } from '../menu/dungeonBackdrop.js';
 import { createMachineButton } from '../menu/machineButton.js';
@@ -22,7 +21,7 @@ import { watchStorageWarning } from '../ui/storageWarning.js';
 import { AMBIENT_LOOPS, LOGO, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
-const LAYOUT = { titleY: 44, panelTop: 84, optionWidth: 150, optionSpacing: 20, machineGap: 18 };
+const LAYOUT = { titleY: 44, panelTop: 78, optionWidth: 150, optionSpacing: 19, machineGap: 18 };
 const PANEL_PADDING = SPACING.medium;
 const TITLE_FLOAT = { distance: 2, ease: 'Sine.easeInOut' };
 const BACKDROP_CHANNEL = 'backdrop';
@@ -47,11 +46,6 @@ export class Menu extends Phaser.Scene {
       this.pokedex.allEnvironments(),
       this.random.channel(BACKDROP_CHANNEL),
     );
-  }
-
-  preload() {
-    this.audio.queueMusic(this.load, MUSIC_TRACKS.menu);
-    queueBiomeTiles(this, [this.environment], this.registry.get('roomLayout').tileSize);
   }
 
   create() {
@@ -230,6 +224,7 @@ export class Menu extends Phaser.Scene {
       },
       option('wiki', () => goTo(this, 'Wiki')),
       option('stats', () => goTo(this, 'Stats')),
+      option('ranking', () => goTo(this, 'Ranking')),
       option('settings', () => goTo(this, 'Settings', { returnTo: 'Menu' })),
       option('credits', () => goTo(this, 'Credits')),
       option('testRoom', () => goTo(this, 'TestSetup')),

@@ -91,6 +91,28 @@ function createRecruits(client) {
   };
 }
 
+function createRanking(client) {
+  return {
+    async read() {
+      const rows = unwrap(await client.rpc('read_ranking'));
+      return rows.map((row) => ({
+        place: row.place,
+        nickname: row.nickname,
+        elapsedMs: row.elapsed_ms,
+        starterId: row.starter_id,
+        isOwn: row.is_own,
+      }));
+    },
+    async submitTime({ elapsedMs, starterId }) {
+      const time = { new_elapsed_ms: Math.round(elapsedMs), new_starter_id: starterId };
+      unwrap(await client.rpc('submit_time', time));
+    },
+    async setNickname(nickname) {
+      unwrap(await client.rpc('set_nickname', { new_nickname: nickname }));
+    },
+  };
+}
+
 function createSession(client) {
   return {
     async finishSignIn() {
@@ -123,5 +145,6 @@ export function createCloud({ url, publishableKey }) {
     recruits: createRecruits(client),
     progress: createRows(client, TABLES.progress),
     run: createRows(client, TABLES.run),
+    ranking: createRanking(client),
   };
 }

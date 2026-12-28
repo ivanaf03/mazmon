@@ -24,6 +24,7 @@ export function createPlayerStats() {
     abandoned: 0,
     bestFloor: 0,
     bestTimeMs: null,
+    bestWin: null,
     playTimeMs: 0,
     defeated: 0,
     recruited: 0,
@@ -50,6 +51,12 @@ function fastestWin(stats, summary) {
   return Math.min(stats.bestTimeMs, summary.elapsedMs);
 }
 
+function fastestRankedWin({ bestWin }, summary) {
+  if (summary.result !== RUN_RESULTS.victory || !summary.isRanked) return bestWin;
+  if (bestWin && bestWin.elapsedMs <= summary.elapsedMs) return bestWin;
+  return { elapsedMs: summary.elapsedMs, starterId: summary.roster[0].pokemonId };
+}
+
 function historyEntry(summary) {
   return {
     result: summary.result,
@@ -63,9 +70,10 @@ function historyEntry(summary) {
   };
 }
 
-export function summarizeRun(run, result, { typesOf, endedAt }) {
+export function summarizeRun(run, result, { typesOf, isRanked, endedAt }) {
   return {
     result,
+    isRanked,
     seed: run.seed,
     floor: run.floor,
     elapsedMs: run.elapsedMs,
@@ -84,6 +92,7 @@ export function recordRun(stats, summary) {
     abandoned: stats.abandoned + Number(summary.result === RUN_RESULTS.abandoned),
     bestFloor: Math.max(stats.bestFloor, summary.floor),
     bestTimeMs: fastestWin(stats, summary),
+    bestWin: fastestRankedWin(stats, summary),
     playTimeMs: stats.playTimeMs + summary.elapsedMs,
     defeated: stats.defeated + counts.defeated,
     recruited: stats.recruited + counts.recruited,

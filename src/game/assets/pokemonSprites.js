@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { registerAnimations, removeAnimations } from '../actors/animations.js';
 import { createFallbackDisc } from './fallbackDisc.js';
-import { headOffsetOf } from './spriteTop.js';
 
 const TEXTURE_PREFIX = 'pokemon-';
 const NUMBER_DIGITS = 4;
@@ -20,18 +19,17 @@ export function spriteDataFor(scene, textureKey) {
 }
 
 export function headOffsetFor(scene, textureKey) {
-  return scene.textures.get(textureKey).customData.headOffset;
+  return spriteDataFor(scene, textureKey).headOffset;
 }
 
 function prepareTexture(scene, textureKey, sprite) {
-  const texture = scene.textures.get(textureKey);
-  Object.assign(texture.customData, { sprite, headOffset: headOffsetOf(texture, sprite) });
+  scene.textures.get(textureKey).customData.sprite = sprite;
   registerAnimations(scene, textureKey, sprite);
 }
 
 function fallbackSprite(size) {
   const frame = { x: 0, y: 0, frameWidth: size, frameHeight: size, durations: [FALLBACK_FRAME_MS] };
-  return { directions: 1, animations: { idle: frame } };
+  return { headOffset: size / 2, directions: 1, animations: { idle: frame } };
 }
 
 function createFallback(scene, pokemon, options) {

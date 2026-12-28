@@ -24,7 +24,7 @@ Nothing is pending. Each row says what was chosen and what it implies. Changing 
 | Type advantages             | Yes, soft: ×1.5 and ×0.67                                                                                                    | No immunities and no stacking with dual types. It gives meaning to typed rooms and to swapping Pokémon                                    | 5      | Decided |
 | Tile size                   | 16 px                                                                                                                        | Pokémon-style tilesets with a clear license are 16. Mystery Dungeon ones use 24                                                           | 6      | Decided |
 | Where the boss is | At the end of each floor: one on floors 1 to 4, two at once on floors 5 to 10 | A dungeon is 10 floors. Bosses get stronger on every floor | 7, 9 and 14 | Decided |
-| The three starters          | You own all three but pick one to start a run                                                                                | You enter the dungeon with a single Pokémon, so recruiting feels exciting                                                                 | 8      | Decided |
+| The three starters          | You own all three but pick one to start a run. Only creatures that do not evolve from another can start one | You enter the dungeon with a single Pokémon, so recruiting feels exciting                                                                 | 8      | Decided |
 | Where recruits come from | Any type, by rarity, within the strength band of the floor | 5 % of allies come from up to two floors ahead. Legendaries only from floor 6. The wiki shows on which floors each one can appear | 8 and 14 | Decided |
 | Types in a room | A main type and three related ones | Every combat room has at least 3 enemies and 3 types | 14 | Decided |
 | Ally from the boss          | One guaranteed per boss, plus 28 % of combat rooms (see [Room rewards](#room-rewards))                                                                             | The boss gives healing and the exit. The pace numbers below assume this                                                                   | 8 and 9 | Decided |
@@ -782,6 +782,7 @@ Playing without registering works, but saving progress needs an account. Someone
 | Coins, capsules and stats  | `progress`   | The higher one is kept whole. They are not added  |
 | Run in progress            | `saves`      | The game asks which one to continue               |
 | Google email, name, photo  | Supabase Auth| Not applicable: there is no password to keep      |
+| Nickname and best time     | `rankings`   | The lowest time is kept                           |
 | Volume and settings        | None, local  | They belong to each device                        |
 
 Paste this in the Supabase SQL editor. Each user reads and writes only their own rows, and without a session nothing gets in.
@@ -870,9 +871,100 @@ commit;
 
 The `grant` lines are not optional. Since 2026 Supabase [does not expose new tables](https://supabase.com/changelog/45329) to the API unless you add them, and the error is misleading.
 
+### Ranking
+
+Whoever clears the dungeon in the least time comes first. Paste this in the SQL editor after the tables above.
+
+```sql
+begin;
+
+create table public.rankings (
+  user_id uuid primary key references auth.users on delete cascade,
+  nickname text not null check (
+    char_length(nickname) between 2 and 12
+    and nickname = btrim(nickname)
+    and nickname !~ '[[:cntrl:]]'
+  ),
+  elapsed_ms integer check (elapsed_ms >= 300000),
+  starter_id smallint check (starter_id between 1 and 1025),
+  achieved_at timestamptz,
+  check (num_nonnulls(elapsed_ms, starter_id, achieved_at) in (0, 3))
+);
+
+create index rankings_by_time on public.rankings (elapsed_ms, achieved_at);
+
+alter table public.rankings enable row level security;
+revoke all on public.rankings from anon, authenticated;
+
+create function public.set_nickname(new_nickname text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.rankings (user_id, nickname)
+  values ((select auth.uid()), btrim(new_nickname))
+  on conflict (user_id) do update set nickname = excluded.nickname;
+$$;
+
+create function public.submit_time(new_elapsed_ms integer, new_starter_id smallint)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.rankings
+  set elapsed_ms = new_elapsed_ms, starter_id = new_starter_id, achieved_at = now()
+  where user_id = (select auth.uid())
+    and new_elapsed_ms >= 300000
+    and (elapsed_ms is null or elapsed_ms > new_elapsed_ms);
+$$;
+
+create function public.read_ranking()
+returns table (
+  place bigint,
+  nickname text,
+  elapsed_ms integer,
+  starter_id smallint,
+  is_own boolean
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with placed as (
+    select
+      r.*,
+      case when r.elapsed_ms is not null then rank() over (order by r.elapsed_ms) end as place
+    from public.rankings r
+  )
+  select p.place, p.nickname, p.elapsed_ms, p.starter_id, p.user_id = (select auth.uid())
+  from placed p
+  where p.place <= 50 or p.user_id = (select auth.uid())
+  order by p.place nulls last, p.achieved_at;
+$$;
+
+revoke execute on function public.set_nickname(text) from public, anon;
+revoke execute on function public.submit_time(integer, smallint) from public, anon;
+revoke execute on function public.read_ranking() from public, anon;
+grant execute on function public.set_nickname(text) to authenticated;
+grant execute on function public.submit_time(integer, smallint) to authenticated;
+grant execute on function public.read_ranking() to authenticated;
+
+commit;
+```
+
+- The time is the run clock: it stops while the game is paused and is saved with the run.
+- `stats.bestWin` keeps the best victory of the collection. It starts empty in save version 6, so victories from before the ranking do not count, and only runs started with an unevolved leader do.
+- `platform/ranking.js` sends `bestWin` after each sync. The server keeps the lowest time, so sending it twice or late changes nothing. If it fails, saving still works.
+- The table has no grants: the game only reaches it through the three functions, and nobody receives the `user_id` of another player.
+- The player picks a nickname. The Google name is never published.
+- The game runs in the browser, so a time can be forged. Under five minutes is ignored; anything else suspicious is deleted by hand in the Supabase table editor. It is enough among friends.
+
 ### Setting it up
 
-1. Create a Supabase project, in a European Union region, and run the SQL.
+1. Create a Supabase project, in a European Union region, and run both SQL blocks.
 2. In Google Cloud create a project and configure _Google Auth Platform_ with only `openid`, email and profile.
 3. Create a client of type "web application". In origins put your Vercel address and `http://localhost:5173`.
 4. In "redirect URI" paste the one Supabase shows on its Google provider page.
@@ -886,10 +978,10 @@ The `grant` lines are not optional. Since 2026 Supabase [does not expose new tab
 
 - The **publishable** key may go in the browser. The `sb_secret_…` one, never: it skips all access rules.
 - Do not use the `anon` key from old tutorials. Supabase retires it in early 2027.
-- The game runs in the browser, so anyone can invent their collection. It does not matter while it only affects them. **Do not build a leaderboard** until a server validates runs.
+- The game runs in the browser, so anyone can invent their collection. The [ranking](#ranking) accepts that risk because it is only shared among friends.
 - Asking only for name, email and profile means [Google does not force](https://support.google.com/cloud/answer/15549945) you to list your friends as test users or expire their permission.
 - Signing in takes the browser out of the game and back. Save the run right before.
-- Email, name and photo from Google are personal data and GDPR applies. You need a privacy page and a way to delete the account. Deletion is already done: `delete_account()` removes user, collection and run. Do not copy that data into your tables or ask for more.
+- Email, name and photo from Google are personal data and GDPR applies. You need a privacy page and a way to delete the account. Deletion is already done: `delete_account()` removes user, collection, run and ranking. Do not copy that data into your tables or ask for more.
 - The free plan has [two active projects](https://supabase.com/pricing), 500 MB of database and 50,000 users a month. It pauses after a week without activity (the game works locally, so nobody is left without playing) and has no automatic backups.
 
 ## Deployment
@@ -911,14 +1003,14 @@ VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
 ```
 
-`vercel.json` makes the browser keep sprites for a week instead of asking on every run:
+`vercel.json` makes the browser keep images, fonts and audio for a week instead of asking on every run. A file replaced under the same name can take that long to show:
 
 ```json
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
-      "source": "/assets/(pokemon|tilesets|audio)/(.*)",
+      "source": "/assets/(audio|berries|capsule|fonts|items|pokemon|rest|stones|tilesets|trees|ui)/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
     }
   ]
@@ -1270,6 +1362,7 @@ Rules: the coin is charged and the result saved when the lever completes its tur
 4. Add the `Account` scene with a Google button and a delete-account button.
 5. Save the run right before the sign-in redirect.
 6. Add the privacy page.
+7. Run the SQL of [Ranking](#ranking) and add the `Ranking` and `Nickname` scenes.
 
 **Done when:** you start on the PC and continue in another browser.
 

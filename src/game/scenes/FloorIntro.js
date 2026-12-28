@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { isMemberDefeated } from '../../core/run/team.js';
 import { listenNavigation } from '../../platform/input.js';
-import { biomeTextureKey, queueBiomeTiles } from '../assets/biomeTiles.js';
+import { biomeTextureKey } from '../assets/biomeTiles.js';
 import { createPortraitLoader } from '../assets/portraits.js';
 import { fillTemplate } from '../ui/format.js';
 import { createBar } from '../ui/kit/bar.js';
@@ -42,10 +42,6 @@ export class FloorIntro extends Phaser.Scene {
     this.text = this.registry.get('text');
     this.level = this.pokedex.allFloors()[session.run.floor - 1];
     this.environment = this.pokedex.getEnvironment(this.level.environment);
-  }
-
-  preload() {
-    queueBiomeTiles(this, [this.environment], this.registry.get('roomLayout').tileSize);
   }
 
   create() {
