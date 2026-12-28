@@ -37,6 +37,43 @@ export const text = {
       'Abandonar cuenta como partida jugada, pero nunca como victoria.',
     ],
   },
+  account: {
+    title: 'Cuenta',
+    open: 'Cuenta (C)',
+    signIn: 'Entrar con Google',
+    signOut: 'Cerrar sesión',
+    remove: 'Borrar cuenta',
+    privacy: 'Privacidad',
+    opening: 'Abriendo Google...',
+    signingOut: 'Guardando y cerrando sesión...',
+    removing: 'Borrando la cuenta...',
+    guestBody:
+      'Sin cuenta puedes jugar, pero lo nuevo se pierde al cerrar la pestaña.\n\nCon Google se guardan tus Pokémon, monedas, estadísticas y partida, también lo que ya tienes.',
+    expiredBody:
+      'Tu sesión ha caducado.\n\nTu progreso sigue en este navegador. Vuelve a entrar para guardarlo en tu cuenta.',
+    savedNotice: 'Lo nuevo no se guarda sin cuenta',
+    notices: {
+      guest: 'Sin cuenta no se guarda nada',
+      syncing: 'Sincronizando...',
+      synced: 'Guardado en tu cuenta',
+      offline: 'Sin conexión: se guarda en este navegador',
+      expired: 'Sesión caducada: vuelve a entrar',
+      outdated: 'Hay una versión nueva: recarga la página',
+    },
+    signInFailed: 'No se ha podido entrar con Google.\nInténtalo de nuevo.',
+    signOutNotSaved:
+      'No se ha podido guardar en la nube.\nLa sesión sigue abierta y no se ha borrado nada.',
+    signOutRunPending: 'Tienes dos partidas distintas.\nVuelve al menú y elige con cuál seguir.',
+    removeQuestion:
+      '¿Borrar la cuenta?\nPerderás para siempre tus Pokémon, monedas,\nestadísticas y partida. No se puede deshacer.',
+    removeConfirm: 'Borrar todo',
+    removeFailed: 'No se ha podido borrar la cuenta.\nInténtalo más tarde.',
+    runChoice: 'Tienes dos partidas distintas.\nLa que no elijas se perderá.\n\n{local}\n\n{cloud}',
+    localRun: 'Este navegador: {summary}',
+    cloudRun: 'Tu cuenta: {summary}',
+    keepLocal: 'Este navegador',
+    takeCloud: 'Tu cuenta',
+  },
   menu: {
     continue: 'Continuar',
     newRun: 'Jugar',
@@ -46,7 +83,7 @@ export const text = {
     credits: 'Créditos',
     testRoom: 'Sala de pruebas',
     capsule: 'Gachapón ({coins})',
-    version: 'Beta 1.0',
+    version: 'Mazmon 1.0',
     hints: {
       capsule: 'Gasta monedas en el Gachapón de Sableye',
       continue: 'Retoma la partida guardada',
@@ -58,6 +95,7 @@ export const text = {
       testRoom: 'Prueba Pokémon, salas y jefes sin arriesgar nada',
     },
     savedRun: 'Partida guardada: {floor} - {team}',
+    runSummary: '{floor}\n{team}',
     overwrite: 'Ya tienes una partida guardada.\nSi empiezas otra, se perderá.',
     overwriteConfirm: 'Empezar otra',
     legacyRunClosed:

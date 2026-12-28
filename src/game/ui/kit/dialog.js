@@ -58,7 +58,7 @@ export function openDialog(scene, config) {
       ...(cancelLabel ? [{ label: cancelLabel, onPress: () => close(onCancel) }] : []),
     ],
   });
-  const onBack = cancelLabel ? onCancel : onConfirm;
+  const onBack = config.onBack ?? (cancelLabel ? onCancel : onConfirm);
   const stopBack = listenNavigation(scene.input.keyboard, { back: () => close(onBack) });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stopBack);
 }

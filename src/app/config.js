@@ -9,6 +9,7 @@ import { findUnhandledEffects } from '../core/combat/effects/handlers.js';
 import { parseSeed } from '../core/random/seed.js';
 import { attackTraits } from '../core/wiki/attackTraits.js';
 import { createFloorPlanner } from '../game/run/floorPlanner.js';
+import { Account } from '../game/scenes/Account.js';
 import { Bag } from '../game/scenes/Bag.js';
 import { BossCinematic } from '../game/scenes/BossCinematic.js';
 import { Boot } from '../game/scenes/Boot.js';
@@ -151,6 +152,7 @@ export function createGameConfig() {
       Trade,
       Evolution,
       Settings,
+      Account,
       TestSetup,
       PokemonPicker,
       ChoiceMenu,

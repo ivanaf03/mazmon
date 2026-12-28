@@ -766,29 +766,41 @@ Stats also always go through one function that applies modifiers, even if at fir
 
 ## Accounts
 
-Playing without registering works, with everything saved in the browser. Someone who signs in with Google, through Supabase, keeps their collection and continues a run on another device. See `.claude/skills/supabase-accounts` for the procedure.
+Playing without registering works, but saving progress needs an account. Someone who signs in with Google, through Supabase, keeps their progress and continues a run on another device. See `.claude/skills/supabase-accounts` for the procedure.
 
 | State           | What happens                                                             |
 | --------------- | ------------------------------------------------------------------------ |
-| No account      | Collection and run in `localStorage`. Clearing the browser loses them    |
+| No account      | Nothing new is saved: closing the tab loses it, and the menu warns       |
+| Beta progress   | Kept in `localStorage`, still usable, and uploaded on the first sign-in  |
 | Signs in        | What they already had is uploaded automatically. They do not start over  |
-| With an account | Saved locally at once and uploaded when each room is cleared             |
+| With an account | Saved locally at once and uploaded a few seconds after each save         |
+| Signs out       | The browser starts from zero. The progress stays in the account          |
 
-| Data                       | Table        | If phone and PC disagree                          |
+| Data                       | Table        | If two devices disagree                           |
 | -------------------------- | ------------ | ------------------------------------------------- |
 | Recruited Pokémon          | `recruits`   | Both are merged. A recruit is never lost          |
+| Coins, capsules and stats  | `progress`   | The higher one is kept whole. They are not added  |
 | Run in progress            | `saves`      | The game asks which one to continue               |
 | Google email, name, photo  | Supabase Auth| Not applicable: there is no password to keep      |
-| Volume and controls        | None, local  | They belong to each device                        |
+| Volume and settings        | None, local  | They belong to each device                        |
 
 Paste this in the Supabase SQL editor. Each user reads and writes only their own rows, and without a session nothing gets in.
 
 ```sql
+begin;
+
 create table public.recruits (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   pokemon_id smallint not null check (pokemon_id between 1 and 1025),
   recruited_at timestamptz not null default now(),
   primary key (user_id, pokemon_id)
+);
+
+create table public.progress (
+  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
+  version smallint not null,
+  state jsonb not null check (pg_column_size(state) < 262144),
+  updated_at timestamptz not null default now()
 );
 
 create table public.saves (
@@ -799,9 +811,15 @@ create table public.saves (
 );
 
 alter table public.recruits enable row level security;
+alter table public.progress enable row level security;
 alter table public.saves enable row level security;
 
 create policy "own recruits" on public.recruits
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create policy "own progress" on public.progress
   for all to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
@@ -811,8 +829,27 @@ create policy "own save" on public.saves
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
-grant select, insert, delete on public.recruits to authenticated;
+revoke all on public.recruits, public.progress, public.saves from anon, authenticated;
+grant select, insert on public.recruits to authenticated;
+grant select, insert, update on public.progress to authenticated;
 grant select, insert, update, delete on public.saves to authenticated;
+
+create function public.touch_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+create trigger touch_progress before insert or update on public.progress
+  for each row execute function public.touch_updated_at();
+
+create trigger touch_save before insert or update on public.saves
+  for each row execute function public.touch_updated_at();
 
 create function public.delete_account()
 returns void
@@ -825,7 +862,11 @@ $$;
 
 revoke execute on function public.delete_account() from public, anon;
 grant execute on function public.delete_account() to authenticated;
+
+commit;
 ```
+
+`recruits` has no `delete` or `update` grant on purpose: a recruit is never lost. `updated_at` comes from the server, because device clocks disagree.
 
 The `grant` lines are not optional. Since 2026 Supabase [does not expose new tables](https://supabase.com/changelog/45329) to the API unless you add them, and the error is misleading.
 
