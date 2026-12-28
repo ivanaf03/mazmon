@@ -118,6 +118,7 @@ const animationSchema = z.strictObject({
 export const spriteSchema = z.strictObject({
   id: positiveInteger,
   image: z.string().min(1),
+  headOffset: z.number(),
   directions: z.literal([1, 4, 8]),
   animations: z.strictObject({
     idle: animationSchema,

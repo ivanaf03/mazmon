@@ -3,19 +3,7 @@ import { ROOM_SHADOW } from '../ui/theme.js';
 
 export const ROOM_DEPTHS = Object.freeze({ floor: -30, shadows: -20, walls: -10 });
 
-const FRAME_PREFIX = 'piece-';
-const SOURCE_INDEX = 0;
 const HALF = 2;
-
-function frameFor(texture, piece, tileSize) {
-  const name = `${FRAME_PREFIX}${piece}`;
-  if (texture.has(name)) return name;
-  const columns = texture.getSourceImage().width / tileSize;
-  const x = (piece % columns) * tileSize;
-  const y = Math.floor(piece / columns) * tileSize;
-  texture.add(name, SOURCE_INDEX, x, y, tileSize, tileSize);
-  return name;
-}
 
 function addShadow(scene, topLeft, { tileSize, shadow }) {
   return scene.add
@@ -31,7 +19,6 @@ function addShadow(scene, topLeft, { tileSize, shadow }) {
 }
 
 export function createObstacleArt(scene, { room, layout, textureKey, art }) {
-  const texture = scene.textures.get(textureKey);
   const { tileSize } = room.model;
   const layer = layout.breakableLayer;
   const parts = new Map();
@@ -50,7 +37,7 @@ export function createObstacleArt(scene, { room, layout, textureKey, art }) {
     const topLeft = room.toWorld({ x: x * tileSize, y: y * tileSize });
     const base = topLeft.y + tileSize * (1 + (properties.baseOffset ?? 0));
     const image = scene.add
-      .image(topLeft.x, topLeft.y, textureKey, frameFor(texture, piece, tileSize))
+      .image(topLeft.x, topLeft.y, textureKey, piece)
       .setOrigin(0)
       .setDepth(base);
     const shadow = properties.collides

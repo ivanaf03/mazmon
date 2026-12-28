@@ -36,7 +36,7 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 - Four-digit number: `sprite/0001/` and `portrait/0001/`. If the record has a sprite folder field, use that folder instead.
 - Download `Idle`, `Walk`, `Attack`, `Shoot`, `Charge` and `Hurt`, plus `AnimData.xml`, `credits.txt` and the portrait `Normal.png`.
 - Resolve `CopyOf`. If `Attack` is missing, `Swing` replaces it. If `Shoot` is missing, the game falls back to `Attack`.
-- Convert `AnimData.xml` to the manifest `src/content/sprites/0001.json` (`spriteSchema`): per animation its offset in the sheet, frame width, height and durations in milliseconds (value * 1000 / 60). The registry validates it at startup and attaches it as the Pokémon's `sprite`.
+- Convert `AnimData.xml` to the manifest `src/content/sprites/0001.json` (`spriteSchema`): per animation its offset in the sheet, frame width, height and durations in milliseconds (value * 1000 / 60). `headOffset` is the distance from the center of the first idle frame to its highest pixel, measured by `tools/sprites/headOffset.js`. The registry validates it at startup and attaches it as the Pokémon's `sprite`.
 - Check that image width = frame width * number of durations, and that there are 8 rows.
 - Join the sheets into one `sheet.png` per Pokémon.
 - SpriteCollab is the only source of Pokémon sprites and portraits. Never use other packs, game rips, or work-in-progress links from the tracker. What is missing is drawn or derived by our own tools, as below, until SpriteCollab publishes it.

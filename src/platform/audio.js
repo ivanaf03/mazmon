@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
+import { createMusicLibrary } from './musicLibrary.js';
 
 const SILENT = 0;
 const FULL = 1;
 
 const effectKey = (name) => `sfx-${name}`;
-const musicKey = (trackId) => `music-${trackId}`;
 
 function createFades(game, durationMs) {
   const fades = new Set();
@@ -35,7 +35,9 @@ export function createAudio(sound, { manifest, rules, roll }) {
   const cache = sound.game.cache.audio;
   const fades = createFades(sound.game, rules.crossfadeMs);
   const volumes = { music: FULL, effects: FULL };
+  const library = createMusicLibrary(sound, { manifest });
   let current = null;
+  let wantedId = null;
 
   const musicVolume = () => rules.musicVolume * volumes.music;
   const applyMusic = (track) => track.sound.setVolume(track.level * musicVolume());
@@ -55,16 +57,28 @@ export function createAudio(sound, { manifest, rules, roll }) {
     fades.start(track, SILENT, { apply: applyMusic, onDone: () => track.sound.destroy() });
   }
 
-  function playMusic(trackId) {
-    if (current?.id === trackId) return;
+  function endCurrent() {
     if (current) fadeOut(current);
     current = null;
-    const key = musicKey(trackId);
-    if (!cache.exists(key)) return;
-    const track = { id: trackId, level: SILENT, sound: sound.add(key, { loop: true, volume: 0 }) };
-    track.sound.play();
-    fades.start(track, FULL, { apply: applyMusic });
-    current = track;
+  }
+
+  function crossfadeTo(trackId) {
+    endCurrent();
+    const music = sound.add(library.keyOf(trackId), { loop: true, volume: 0 });
+    current = { id: trackId, level: SILENT, sound: music };
+    music.play();
+    fades.start(current, FULL, { apply: applyMusic });
+  }
+
+  async function playMusic(trackId) {
+    wantedId = trackId;
+    const isReady = await library.load(trackId);
+    if (isReady && wantedId === trackId && current?.id !== trackId) crossfadeTo(trackId);
+  }
+
+  function stopMusic() {
+    wantedId = null;
+    endCurrent();
   }
 
   return {
@@ -73,19 +87,11 @@ export function createAudio(sound, { manifest, rules, roll }) {
         load.audio(effectKey(name), `${manifest.basePath}${file}`),
       );
     },
-    queueMusic(load, trackId) {
-      const file = manifest.music[trackId];
-      if (file && !cache.exists(musicKey(trackId)))
-        load.audio(musicKey(trackId), `${manifest.basePath}${file}`);
-    },
-    releaseMusicExcept(trackIds) {
-      Object.keys(manifest.music)
-        .filter((trackId) => !trackIds.includes(trackId) && trackId !== current?.id)
-        .forEach((trackId) => cache.remove(musicKey(trackId)));
-    },
+    prepareMusic: library.load,
+    releaseMusicExcept: (trackIds) => library.releaseExcept([...trackIds, current?.id]),
     play,
     playMusic,
-    stopMusic: () => playMusic(null),
+    stopMusic,
     setVolumes({ musicVolume: music, effectsVolume: effects }) {
       Object.assign(volumes, { music, effects });
       if (current) applyMusic(current);

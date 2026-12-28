@@ -153,6 +153,7 @@ export class Dungeon extends Phaser.Scene {
     this.listenTeamKeys();
     this.registry.set(RUN_CLOCK_KEY, this.clock);
     this.audio.playMusic(roomTrack(this.visit, MUSIC_TRACKS.boss));
+    if (this.session) this.audio.prepareMusic(MUSIC_TRACKS.boss);
     if (this.flow) this.startRunExtras();
     fadeInThenUnlock(this, this.balance.dungeon.transitionFadeMs);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.combat.destroy());

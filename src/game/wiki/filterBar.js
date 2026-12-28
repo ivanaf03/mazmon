@@ -3,12 +3,13 @@ import { openChoiceMenu } from '../ui/choiceMenu.js';
 import { fillTemplate } from '../ui/format.js';
 import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
 import { createSelect } from '../ui/kit/select.js';
+import { createTextField } from '../ui/kit/textField.js';
 import { RARITY_COLORS, TEXT_STYLES } from '../ui/theme.js';
 import { typeFillOf } from '../ui/typeChip.js';
-import { createSearchField } from './searchField.js';
 
 const TOP_LEFT = [0, 0];
 const FIELD_HEIGHT = 14;
+const SEARCH_LENGTH = 14;
 const LAYOUT = {
   type: { x: 0, width: 154 },
   rarity: { x: 158, width: 154 },
@@ -78,12 +79,13 @@ export function createFilterBar(scene, config) {
   const count = scene.add
     .text(x + LAYOUT.countRight, y + LAYOUT.clear.y, '', TEXT_STYLES.muted)
     .setOrigin(1, 0);
-  const search = createSearchField(scene, {
+  const search = createTextField(scene, {
     x,
     y: y + LAYOUT.searchY,
     width: LAYOUT.searchWidth,
     height: FIELD_HEIGHT,
     template: wikiText.filters.search,
+    maxLength: SEARCH_LENGTH,
     startTyping: config.startTyping ?? false,
     onChange: (value) => update({ search: value }),
     onTyping: () => focus(null),

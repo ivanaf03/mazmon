@@ -36,7 +36,7 @@ export function createDisabledAccount() {
   };
 }
 
-export function createAccount({ cloud, sync, keeper, link, delays, onChange }) {
+export function createAccount({ cloud, sync, ranking, keeper, link, delays, onChange }) {
   let state = {
     status: link.current() ? ACCOUNT_STATUS.syncing : ACCOUNT_STATUS.guest,
     user: null,
@@ -79,6 +79,7 @@ export function createAccount({ cloud, sync, keeper, link, delays, onChange }) {
         return false;
       }
       await sync.synchronize(linked.userId);
+      await ranking.publish();
       publish({ status: ACCOUNT_STATUS.synced, user: session.user });
       return true;
     } catch (error) {

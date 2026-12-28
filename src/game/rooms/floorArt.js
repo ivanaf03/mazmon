@@ -63,24 +63,38 @@ function createGrid(model, layout, radius) {
   return { model, terrainOf, radius, tileSize: model.tileSize };
 }
 
+function copyColor(pixels, from, image, to) {
+  image.data[to] = pixels.data[from];
+  image.data[to + 1] = pixels.data[from + 1];
+  image.data[to + 2] = pixels.data[from + 2];
+  image.data[to + 3] = OPAQUE;
+}
+
+function paintCell(grid, pixels, { image, classes, cell }) {
+  const { model, tileSize, radius } = grid;
+  const lookOf = ({ x, y }) => ({
+    piece: pieceAt(model, FLOOR_LAYER, x, y),
+    terrain: grid.terrainOf(x, y),
+  });
+  const own = lookOf(cell);
+  const isNearEdge = (local) => cornerOffset(local, radius, tileSize) !== 0;
+  for (let y = 0; y < tileSize; y += 1) {
+    for (let x = 0; x < tileSize; x += 1) {
+      const isCorner = isNearEdge(x) && isNearEdge(y);
+      const look = isCorner ? lookOf(sourceCell(grid, cell, { x, y })) : own;
+      const target = (cell.y * tileSize + y) * image.width + cell.x * tileSize + x;
+      copyColor(pixels, pixelIndex(pixels, look.piece, x, y), image, target * CHANNELS);
+      classes[target] = look.terrain;
+    }
+  }
+}
+
 function paintBase(grid, pixels, image) {
-  const { model, tileSize } = grid;
+  const { model } = grid;
   const classes = new Uint8Array(image.width * image.height);
-  for (let py = 0; py < image.height; py += 1) {
-    for (let px = 0; px < image.width; px += 1) {
-      const cell = { x: Math.floor(px / tileSize), y: Math.floor(py / tileSize) };
-      const local = { x: px % tileSize, y: py % tileSize };
-      const source = sourceCell(grid, cell, local);
-      const from = pixelIndex(
-        pixels,
-        pieceAt(model, FLOOR_LAYER, source.x, source.y),
-        local.x,
-        local.y,
-      );
-      const to = (py * image.width + px) * CHANNELS;
-      image.data.set(pixels.data.subarray(from, from + CHANNELS - 1), to);
-      image.data[to + CHANNELS - 1] = OPAQUE;
-      classes[py * image.width + px] = grid.terrainOf(source.x, source.y);
+  for (let y = 0; y < model.height; y += 1) {
+    for (let x = 0; x < model.width; x += 1) {
+      paintCell(grid, pixels, { image, classes, cell: { x, y } });
     }
   }
   return classes;

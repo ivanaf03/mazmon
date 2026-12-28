@@ -3,7 +3,7 @@ import { MUSIC_TRACKS } from '../audio/soundEvents.js';
 import { loadRoom } from '../rooms/roomLoader.js';
 import { fillTemplate } from '../ui/format.js';
 import { showLoadingScreen } from '../ui/loadingScreen.js';
-import { floorPokemon, floorTracks, roomTrack } from './roomVisit.js';
+import { floorPokemon, floorTracks } from './roomVisit.js';
 
 function testPokemon(visit) {
   const bosses = visit.bosses.flatMap(({ pokemon, helpers }) => [pokemon, ...helpers]);
@@ -19,25 +19,18 @@ function showFloorLoading(scene, { floor, text }) {
   });
 }
 
-function queueMusic(scene, { session, visit, pokedex, audio }) {
-  if (session?.newFloor) {
-    const tracks = floorTracks(pokedex, session.plan, MUSIC_TRACKS.boss);
-    audio.releaseMusicExcept(tracks);
-    tracks.forEach((track) => audio.queueMusic(scene.load, track));
-  }
-  audio.queueMusic(scene.load, roomTrack(visit, MUSIC_TRACKS.boss));
-}
-
 export function loadRoomAssets(scene, { session, visit, pokedex, balance, text, audio }) {
   const pokemonList = session
     ? floorPokemon(pokedex, session, balance.specialRooms.hosts)
     : testPokemon(visit);
   if (!session || session.newFloor) releaseUnusedSprites(scene, pokemonList);
-  if (session?.newFloor) showFloorLoading(scene, { floor: session.run.floor, text });
+  if (session?.newFloor) {
+    showFloorLoading(scene, { floor: session.run.floor, text });
+    audio.releaseMusicExcept(floorTracks(pokedex, session.plan, MUSIC_TRACKS.boss));
+  }
   loadPokemonSprites(scene, pokemonList, {
     typeChart: pokedex.typeChart,
     fallbackSize: balance.actor.fallbackSpriteSize,
   });
-  queueMusic(scene, { session, visit, pokedex, audio });
   loadRoom(scene, visit);
 }

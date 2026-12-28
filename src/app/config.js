@@ -8,6 +8,7 @@ import { findUnfairPatterns } from '../core/combat/boss/formations/index.js';
 import { findUnhandledEffects } from '../core/combat/effects/handlers.js';
 import { parseSeed } from '../core/random/seed.js';
 import { attackTraits } from '../core/wiki/attackTraits.js';
+import { uploadTexturesOnce } from '../game/assets/textureUpload.js';
 import { createFloorPlanner } from '../game/run/floorPlanner.js';
 import { Account } from '../game/scenes/Account.js';
 import { Bag } from '../game/scenes/Bag.js';
@@ -24,7 +25,9 @@ import { Hud } from '../game/scenes/Hud.js';
 import { Menu } from '../game/scenes/Menu.js';
 import { Pause } from '../game/scenes/Pause.js';
 import { RecruitCard } from '../game/scenes/RecruitCard.js';
+import { Nickname } from '../game/scenes/Nickname.js';
 import { PokemonPicker } from '../game/scenes/PokemonPicker.js';
+import { Ranking } from '../game/scenes/Ranking.js';
 import { RestCinematic } from '../game/scenes/RestCinematic.js';
 import { Settings } from '../game/scenes/Settings.js';
 import { Stats } from '../game/scenes/Stats.js';
@@ -153,6 +156,8 @@ export function createGameConfig() {
       Evolution,
       Settings,
       Account,
+      Ranking,
+      Nickname,
       TestSetup,
       PokemonPicker,
       ChoiceMenu,
@@ -171,6 +176,7 @@ export function createGameConfig() {
         game.registry.set('seedOverride', seedFromAddress());
       },
       postBoot: (game) => {
+        uploadTexturesOnce(game);
         installViewport(game);
         installSceneTransitions(game);
       },

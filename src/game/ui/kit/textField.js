@@ -1,19 +1,20 @@
 import Phaser from 'phaser';
-import { fillTemplate } from '../ui/format.js';
-import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
+import { fillTemplate } from '../format.js';
+import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
 
-const MAX_LENGTH = 14;
 const CARET = '_';
 const SPACE = ' ';
 const BORDER_WIDTH = 1;
 const MIDDLE_LEFT = [0, 0.5];
+const ANY_CHARACTER = () => true;
 
 function isPrintable(event) {
   return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
 }
 
-export function createSearchField(scene, config) {
-  const { x, y, width, height, template, onChange, onTyping } = config;
+export function createTextField(scene, config) {
+  const { x, y, width, height, template, maxLength, onChange, onTyping } = config;
+  const accepts = config.accepts ?? ANY_CHARACTER;
   const box = scene.add
     .rectangle(x, y, width, height, FILLS.field)
     .setOrigin(0)
@@ -21,7 +22,7 @@ export function createSearchField(scene, config) {
   const label = scene.add
     .text(x + SPACING.small, y + height / 2 - SPACING.hairline, '', TEXT_STYLES.body)
     .setOrigin(...MIDDLE_LEFT);
-  let value = '';
+  let value = config.value ?? '';
   let typing = config.startTyping;
   let focused = false;
 
@@ -48,13 +49,13 @@ export function createSearchField(scene, config) {
     if (!typing) return;
     if (event.key === 'Backspace' && value !== '') write(value.slice(0, -1));
     const isLeadingSpace = value === '' && event.key === SPACE;
-    if (isPrintable(event) && !isLeadingSpace && value.length < MAX_LENGTH)
-      write(value + event.key);
+    if (!isPrintable(event) || isLeadingSpace || value.length >= maxLength) return;
+    if (accepts(event.key)) write(value + event.key);
   }
 
   function onPointerDown(pointer, currentlyOver) {
     const isPressed = currentlyOver.includes(box);
-    if (isPressed) onTyping();
+    if (isPressed) onTyping?.();
     setTyping(isPressed);
   }
 

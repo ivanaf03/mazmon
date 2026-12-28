@@ -2,7 +2,7 @@ import { averageRating } from './rating.js';
 
 const ANY_LEVEL = 1;
 
-function isEvolved(pokemon) {
+export function isEvolved(pokemon) {
   return pokemon.evolvesFrom !== null;
 }
 
