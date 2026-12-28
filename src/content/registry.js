@@ -123,6 +123,7 @@ function lookupOrThrow(map, key, label) {
 
 function placeLookups({ typeChart, environmentsById, rooms, floors, pieces }) {
   const environments = deepFreeze([...environmentsById.values()]);
+  const poolEnvironments = Object.freeze(environments.filter(({ isExclusive }) => !isExclusive));
   const frozenPieces = deepFreeze(pieces);
   const frozenRooms = deepFreeze(rooms);
   const frozenFloors = deepFreeze(floors);
@@ -130,6 +131,7 @@ function placeLookups({ typeChart, environmentsById, rooms, floors, pieces }) {
   const roomsByClass = groupBy(frozenRooms, (room) => [room.roomClass]);
   return {
     allEnvironments: () => environments,
+    poolEnvironments: () => poolEnvironments,
     getEnvironment: (id) => lookupOrThrow(environmentsById, id, 'environment'),
     environmentForType: (type) =>
       lookupOrThrow(environmentsById, typeChart[type]?.environment, 'environment for type'),

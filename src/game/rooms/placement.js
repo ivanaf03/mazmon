@@ -2,7 +2,7 @@ import { placeEnemies } from '../../core/rooms/enemyPlacement.js';
 import { SCATTER, formationTiles, pickFormation } from '../../core/rooms/formations.js';
 import { centerTile, nearestWalkable } from '../../core/rooms/reach.js';
 import { entryTile, spawnsNamed } from '../../core/rooms/spawns.js';
-import { centerOf } from '../../core/rooms/tiles.js';
+import { centerOf, tileOf } from '../../core/rooms/tiles.js';
 
 function actorPositionAt(room, localFeet, feet) {
   const world = room.toWorld(localFeet);
@@ -14,9 +14,17 @@ export function entryPosition(room, { layout, sides, feet, entrySide }) {
   return actorPositionAt(room, centerOf(room.model, tile), feet);
 }
 
+function openPositionAt(room, tile, feet) {
+  const openTile = nearestWalkable(room.model, tile);
+  return actorPositionAt(room, centerOf(room.model, openTile), feet);
+}
+
 export function centerPosition(room, feet) {
-  const tile = nearestWalkable(room.model, centerTile(room.model));
-  return actorPositionAt(room, centerOf(room.model, tile), feet);
+  return openPositionAt(room, centerTile(room.model), feet);
+}
+
+export function openPositionNear(room, point, feet) {
+  return openPositionAt(room, tileOf(room.model, room.toLocal(point)), feet);
 }
 
 export function entryTileOf({ layout, sides, entrySide }) {

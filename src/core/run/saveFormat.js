@@ -73,6 +73,7 @@ const runSchema = z.object({
     defeated: count,
     recruited: count,
     bosses: count,
+    champions: count,
     highestLevel: count,
     evolutions: count,
     stones: count,
@@ -113,6 +114,7 @@ const playerStatsSchema = z.object({
   defeated: count,
   recruited: count,
   bosses: count,
+  champions: count,
   damageDealt: amount,
   damageTaken: amount,
   creatureUses: usesSchema,
@@ -126,7 +128,7 @@ const playerStatsSchema = z.object({
 
 const FORMATS = {
   [SAVE_KINDS.collection]: {
-    version: 6,
+    version: 7,
     schema: z.object({
       recruited: z.record(z.string().regex(NUMERIC_KEY), z.literal(true)),
       stats: playerStatsSchema,
@@ -140,7 +142,7 @@ const FORMATS = {
     migrations: MIGRATIONS.collection,
   },
   [SAVE_KINDS.run]: {
-    version: 11,
+    version: 12,
     schema: z.union([
       z.object({ run: runSchema, entrySide: z.string().nullable() }),
       z.object({ legacyRun: legacyRunSchema }),

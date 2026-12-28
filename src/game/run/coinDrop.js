@@ -34,15 +34,19 @@ function flyCoin(scene, { from, onLanded }) {
   });
 }
 
-export function dropDuplicateCoin(scene, context) {
-  const { pokemon, flow, saves, balance, from, onDropped } = context;
-  if (!has(scene.registry.get(COLLECTION_KEY), pokemon.id)) return;
-  if (!flow.claimCoin()) return;
-  const updated = grantCoins(scene, { saves, amount: balance.coins.perDuplicateAlly });
-  onDropped();
-  context.effects.reward(from, FILLS.coin);
+export function dropCoins(scene, { saves, effects, amount, from }) {
+  const updated = grantCoins(scene, { saves, amount });
+  effects.reward(from, FILLS.coin);
   flyCoin(scene, {
     from,
     onLanded: () => scene.registry.set(HUD_KEYS.coins, availableCoins(updated.wallet)),
   });
+}
+
+export function dropDuplicateCoin(scene, context) {
+  const { pokemon, flow, saves, effects, balance, from, onDropped } = context;
+  if (!has(scene.registry.get(COLLECTION_KEY), pokemon.id)) return;
+  if (!flow.claimCoin()) return;
+  dropCoins(scene, { saves, effects, amount: balance.coins.perDuplicateAlly, from });
+  onDropped();
 }

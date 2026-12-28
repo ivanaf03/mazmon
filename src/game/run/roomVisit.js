@@ -20,8 +20,12 @@ const PEACEFUL_CLASSES = [
   ROOM_CLASSES.elder,
   ROOM_CLASSES.garden,
 ];
-const CLASS_ENVIRONMENTS = { [ROOM_CLASSES.garden]: 'garden' };
-const REST_LIKE_CLASSES = [...PEACEFUL_CLASSES, ROOM_CLASSES.dojo];
+const CLASS_ENVIRONMENTS = {
+  [ROOM_CLASSES.garden]: 'garden',
+  [ROOM_CLASSES.champion]: 'champion',
+};
+const CHALLENGE_CLASSES = [ROOM_CLASSES.dojo, ROOM_CLASSES.champion];
+const REST_LIKE_CLASSES = [...PEACEFUL_CLASSES, ...CHALLENGE_CLASSES];
 
 function templateOf(pokedex, { encounter, roomClass }) {
   if (encounter) return pokedex.getRoom(encounter.template);
@@ -70,9 +74,9 @@ function guardianOf(pokedex, { run, planned }) {
   };
 }
 
-export function isPeaceful({ bosses, enemies, guardian, ambush, awaitsDuel }) {
+export function isPeaceful({ bosses, enemies, guardian, ambush, awaitsChallenge }) {
   const isEmpty = [bosses, enemies, ambush].every((foes) => foes.length === 0);
-  return isEmpty && guardian === null && !awaitsDuel;
+  return isEmpty && guardian === null && !awaitsChallenge;
 }
 
 function hostsOf({ pokedex, balance }, { run, planned }) {
@@ -101,7 +105,7 @@ export function runVisit(context, { plan, run }) {
     level: planned.level,
     waves,
     ambush: isAmbush ? plannedWaves : [],
-    awaitsDuel: planned.roomClass === ROOM_CLASSES.dojo && !isCleared(run, planned.cell),
+    awaitsChallenge: CHALLENGE_CLASSES.includes(planned.roomClass) && !isCleared(run, planned.cell),
     hosts,
     host: hosts[0] ?? null,
     enemies: waves.flat(),
@@ -143,7 +147,7 @@ export function testVisit(context, setup, roll) {
     level: setup.enemyLevel,
     waves,
     ambush: [],
-    awaitsDuel: false,
+    awaitsChallenge: false,
     hosts: [],
     host: null,
     enemies: waves.flat(),

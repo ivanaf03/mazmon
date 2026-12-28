@@ -11,7 +11,12 @@ const RIGHT = SCREEN.width - SPACING.small;
 const TOP = SCREEN.height - HUD_STRIP.height;
 const TEXT_Y = TOP + HUD_STRIP.textY;
 const MIDDLE_Y = TOP + HUD_STRIP.height / 2;
-const MARKERS_WITH_HEALTH_BAR = [MAP_MARKERS.boss, MAP_MARKERS.guardian, MAP_MARKERS.dojo];
+const MARKERS_WITH_HEALTH_BAR = [
+  MAP_MARKERS.boss,
+  MAP_MARKERS.guardian,
+  MAP_MARKERS.dojo,
+  MAP_MARKERS.champion,
+];
 
 export const COIN_ANCHOR = Object.freeze({ x: RIGHT, y: MIDDLE_Y });
 

@@ -198,6 +198,7 @@ export const environmentSchema = z.strictObject({
   music: z.enum(Object.keys(sounds.music)),
   event: z.enum(TERRAIN_EVENTS),
   hazard: z.enum(['water', 'lava', 'pit']),
+  isExclusive: z.boolean().default(false),
 });
 
 export const typeSchema = z

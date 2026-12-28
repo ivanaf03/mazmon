@@ -35,7 +35,11 @@ function cardsOf(stats, { text, floorCount }) {
     { label: labels.playTime, value: formatDuration(stats.playTimeMs) },
     { label: labels.defeated, value: whole(stats.defeated) },
     { label: labels.recruited, value: whole(stats.recruited) },
-    { label: labels.bosses, value: whole(stats.bosses) },
+    {
+      label: labels.bosses,
+      value: whole(stats.bosses),
+      note: stats.champions > 0 ? fillTemplate(labels.champions, { count: stats.champions }) : '',
+    },
     { label: labels.damageDealt, value: whole(stats.damageDealt) },
     { label: labels.damageTaken, value: whole(stats.damageTaken) },
   ];

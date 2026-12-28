@@ -34,6 +34,15 @@ function addBestWin(collection) {
   return { ...collection, stats: { ...collection.stats, bestWin: null } };
 }
 
+function withNoChampions({ stats, ...record }) {
+  return { ...record, stats: { ...stats, champions: 0 } };
+}
+
+function addRunChampions(saved) {
+  if (saved.legacyRun) return { legacyRun: withNoChampions(saved.legacyRun) };
+  return { ...saved, run: withNoChampions(saved.run) };
+}
+
 function addRunCounters(saved) {
   const { run } = saved;
   return {
@@ -101,7 +110,14 @@ function addReadabilitySettings(settings) {
 }
 
 export const MIGRATIONS = Object.freeze({
-  collection: [addPlayerStats, keepStats, addWalletAndCapsule, addLevelStats, addBestWin],
+  collection: [
+    addPlayerStats,
+    keepStats,
+    addWalletAndCapsule,
+    addLevelStats,
+    addBestWin,
+    withNoChampions,
+  ],
   run: [
     addRunCounters,
     closeFiveFloorRun,
@@ -113,6 +129,7 @@ export const MIGRATIONS = Object.freeze({
     closeRunWithOldRooms,
     closeRunWithOldRooms,
     closeRunWithOldRooms,
+    addRunChampions,
   ],
   settings: [addReadabilitySettings],
   hints: [],

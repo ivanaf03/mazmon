@@ -3,6 +3,8 @@ import { rollOffers } from '../../core/run/offers.js';
 import {
   FLOOR_USES,
   harvestBerry,
+  isAllyDecided,
+  isCleared,
   isTradeOpen,
   isUsed,
   markUsed,
@@ -57,5 +59,9 @@ export function createSpecialFlow({ session, planned, pokedex, balance, readRun,
     seeFloor: () => settle(markUsed(readRun(), FLOOR_USES.lookout)),
     bossTypes: () => plan.bosses.map((id) => pokedex.getPokemon(id).types),
     levelCap: () => plan.levels.boss,
+    isChampionPrizePending: () =>
+      roomClass === ROOM_CLASSES.champion &&
+      isCleared(readRun(), cell) &&
+      !isAllyDecided(readRun(), cell),
   };
 }

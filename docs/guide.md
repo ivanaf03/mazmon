@@ -374,6 +374,8 @@ Each type has its own environment. Seven are drawn by hand; the other eleven are
 | powerplant | Electric, Steel, Poison, Psychic | lightning |
 | foundry | Steel, Fire, Electric, Rock | lightning |
 
+There is one more, `champion` (Salón de la campeona, drawn from ruins with gold accents), only for Cynthia's room. `isExclusive` in its file keeps it out of combat rooms, the menu and the wiki; the test room does list it.
+
 ### How a floor is generated
 
 A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac). The resource pack's `generador.js` already implements it and was run on 20,000 different floors without errors. Use it as the base of `core/dungeon`, split into files.
@@ -400,6 +402,7 @@ Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one gu
 | Sala oculta | `secret` | Every floor | Behind a cracked wall, on top of the room count of the floor |
 | Jardín de bayas | `garden` | 50 % of the floors | Three trees, each with a different berry. All three can be taken |
 | Un rincón tranquilo | `elder` | 1 % of the floors | Ash's Pikachu, now old, remembers his travels in a short cinematic and then can be recruited like any ally. It appears nowhere else |
+| Sala de Cynthia | `champion` | 2.5 % from floor 6 | Garchomp waits in the middle. The whole team against the six Pokémon of the champion of Sinnoh at once. Winning gives five coins and one of the six |
 
 - **Hidden room:** it takes the empty cell that touches the most rooms, at least two and never the boss. Each of those rooms shows a small crack in the wall. Any attack of the leader that reaches the crack opens it, once the room is calm. No text mentions it, and the count of cleared rooms ignores it.
 - **Monster house:** the player may leave without fighting. Its experience is added to that of the floor, so skipping it never leaves the team behind. A run closed in the middle of the fight finds the room quiet again.
@@ -407,6 +410,10 @@ Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one gu
 - **Explosions:** the guardian, the last dojo master of each round, Kecleon after a trade and Spiritomb after the pact go out with the slow motion and bursts of a boss (`game/effects/blast.js`, numbers in `balance.boss.victory`). The doors and the rewards wait until it ends.
 - **Berry garden:** always in the garden environment. The berries come from the seed and the ones already taken are kept in `harvested`, inside the run.
 - **Old Pikachu:** an extra room with a single door, on top of the room count. It looks like any unexplored room on the map, even after a vision of Xatu.
+- **Cynthia's room:** another extra room with a single door, added after the hidden room so it never moves the rest of the floor (`core/dungeon/rareRoom.js`, shared with the old Pikachu). It looks unexplored until the player walks in; then its crown stays on the map until the prize is chosen. The map legend does not mention it.
+  - **Fight** (`game/combat/championFight.js`): all six have the level of the floor boss. Garchomp has the multipliers of a guardian, a glow and the big bar; the other five have twice the health and a small bar. Switching and the bag work, and losing the team ends the run. When Garchomp is the last one standing it gets angry: red and 25 % faster. They give no experience. Leaving the game in the middle finds the room calm again.
+  - **Prize** (`game/special/championPrize.js`): the six wait in a half circle and the player recruits one, at the level of the floor boss. The choice waits if the player leaves. The run counts the victory in `stats.champions`, and the statistics show it once there is one.
+  - Numbers in `balance.specialRooms.champion`, lines in `text.run.champion`, and its own environment and music.
 - **Who waits in each room** is picked by the seed from `balance.specialRooms.hosts` (`core/run/hosts.js`).
 - **What was used** on a floor is kept in `used`, inside the run (`FLOOR_USES` in `core/run/runState.js`). Offers come from the seed (`core/run/offers.js`), so leaving and coming back never changes them.
 - Numbers in `balance.specialRooms` and `balance.dungeon.horde`; the code of each room is in `game/special/`.
@@ -430,7 +437,7 @@ Difficulty comes from levels, species and behavior, never from hidden multiplier
 | 9 | 15 | 80 to 88 | 90 | 2 | crypt | 8 | 0.77 |
 | 10 | 15 | 90 to 98 | 100 | 2 | lair | 9, Arceus 10 | 0.74, Arceus 0.7 |
 
-- **Rooms:** the hidden room and the old Pikachu are not counted in the table.
+- **Rooms:** the hidden room, the old Pikachu and Cynthia's room are not counted in the table.
 - **Room level:** rises with the distance to the start, from the floor's first level to its last.
 - **Who appears:** species whose average rating is inside the strength band of the floor (`strength` in its file), for enemies and allies alike. The band rises on every floor: 8 to 27, 13 to 32, 18 to 37, 23 to 42, 28 to 47, 33 to 51, 37 to 55, 41 to 60, 45 to 66 and 49 to 100. Evolved forms from level 20 and final forms from level 40, except those with an average rating under 20 (cocoons and Shedinja), which appear from the first floor. Every non-legendary Pokémon can be an enemy on some floor.
 - **How many:** 2.6 + 0.06 × level, times the rhythm, between 3 and 12.

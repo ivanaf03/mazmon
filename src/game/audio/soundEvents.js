@@ -15,7 +15,11 @@ export const SOUND_EVENTS = Object.freeze({
   evolutionDone: 'evolutionDone',
 });
 
-export const MUSIC_TRACKS = Object.freeze({ menu: 'menu', boss: 'boss' });
+export const MUSIC_TRACKS = Object.freeze({
+  menu: 'menu',
+  boss: 'boss',
+  champion: 'champion',
+});
 
 export const CAPSULE_SOUNDS = Object.freeze({
   coin: 'capsule.coin',
