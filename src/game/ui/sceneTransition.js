@@ -12,6 +12,8 @@ function setInputLocked(scene, locked) {
   if (scene.input.keyboard) scene.input.keyboard.enabled = !locked;
 }
 
+export const isLeaving = (scene) => leaving.has(scene);
+
 export function goTo(scene, key, data) {
   if (leaving.has(scene)) return;
   leaving.add(scene);

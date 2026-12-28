@@ -1,10 +1,15 @@
-export function browserBackend() {
+const REMOVED = '';
+
+function openBackend(name) {
   try {
-    return window.localStorage;
+    return window[name];
   } catch {
     return null;
   }
 }
+
+export const browserBackend = () => openBackend('localStorage');
+export const tabBackend = () => openBackend('sessionStorage');
 
 export function createStorage({ backend, onWarn }) {
   const memory = new Map();
@@ -33,5 +38,16 @@ export function createStorage({ backend, onWarn }) {
       memory.set(key, null);
       attempt(() => backend.removeItem(key), null);
     },
+  };
+}
+
+export function createGuestStorage({ tab, device }) {
+  return {
+    load(key) {
+      const value = tab.load(key) ?? device.load(key);
+      return value === REMOVED ? null : value;
+    },
+    save: (key, value) => tab.save(key, value),
+    remove: (key) => tab.save(key, REMOVED),
   };
 }

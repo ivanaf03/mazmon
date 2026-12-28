@@ -229,6 +229,7 @@ export const balance = {
   collection: {
     starterIds: [1, 4, 7],
   },
+  cloud: { uploadDelayMs: 3000, retryDelayMs: 30000 },
   coins: {
     perDuplicateAlly: 1,
     coinsPerBoss: 0,

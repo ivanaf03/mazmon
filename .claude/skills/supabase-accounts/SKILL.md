@@ -10,19 +10,25 @@ Design reference: `docs/guide.md`, "Accounts" (SQL, setup steps, security and pr
 
 ## Principles
 
-- Accounts are optional. Without one, collection and run live in `localStorage`. The game never waits for the network.
+- Accounts are optional to play and required to save. Without one, new progress lasts until the tab closes, and the menu warns. The game never waits for the network.
+- Progress saved by the beta in `localStorage` is never deleted before it is in the cloud. It stays usable without an account.
 - Sign-in is Google only, through `signInWithOAuth`. No passwords, no forms, no mail server.
 - `platform/cloud.js` is the only file that knows Supabase. Swapping the server touches nothing else. `core` and `content` never import it.
-- `platform/sync.js` decides what to upload and how to merge. The pure part (merge collections, choose a run) belongs in functions without browser APIs.
+- `platform/sync.js` decides what to upload and how to merge. The pure part (merge collections, choose a run) belongs in functions without browser APIs: `core/meta/merge.js` and `core/meta/runSync.js`.
+- `platform/account.js` runs sign-in, sign-out and the sync queue. `platform/accountLink.js` remembers which account owns the browser. `platform/progressKeeper.js` moves progress between guest, account and backup.
+- Guest progress lives in `sessionStorage`, on top of the beta progress of `localStorage`.
+- Every cloud write is conditional on the last `updated_at` seen, so two browsers never overwrite each other. Only `Menu` replaces the run, and it asks when both changed.
 
 ## Sync rules
 
 - Recruits: merge the local and cloud sets. A recruit is never lost.
+- Coins, capsules and stats (`progress`): keep the higher record whole. Never add them or mix their fields.
 - Run in progress: if local and cloud differ, ask the player which to continue.
-- Local always saves first, instantly. The cloud upload happens when each room is cleared.
-- On first sign-in, what the player already had locally is uploaded. They never start from zero.
-- Volume and controls stay local to each device.
-- Save the run right before the sign-in redirect, because the browser leaves the game and comes back.
+- Local always saves first, instantly. The cloud upload follows `balance.cloud.uploadDelayMs` after the last save, and retries when offline.
+- On first sign-in, what the player already had locally is uploaded, including the current guest session. They never start from zero.
+- On sign-out, pending changes are uploaded first, then the browser goes back to zero.
+- Volume and settings stay local to each device.
+- The guest session survives the sign-in redirect because it lives in `sessionStorage`.
 
 ## Security
 
@@ -37,4 +43,5 @@ Design reference: `docs/guide.md`, "Accounts" (SQL, setup steps, security and pr
 1. Signing in twice or from two browsers never duplicates or drops a recruit.
 2. Two different runs trigger the choice instead of overwriting.
 3. Playing offline still works, and changes upload later.
-4. Run `npm run lint`. Add a new dependency (`@supabase/supabase-js`) only after asking.
+4. A real beta save signs in and keeps every Pokémon, coin and stat.
+5. Run `npm run lint`. The `@supabase/supabase-js` dependency is approved.
