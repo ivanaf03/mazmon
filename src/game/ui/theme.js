@@ -299,3 +299,25 @@ export const FEEDBACK_COLORS = {
 export const ROOM_SHADOW = { color: 0x0b0908, alpha: 0.3 };
 
 export const ATTACK_OUTLINE = { color: 0x0b0908, width: 1, alphaScale: 2 };
+
+export const ATTACK_ART = {
+  outline: 0x0b0908,
+  normal: { dark: 0x9a8f58, mid: 0xddd6a2, light: 0xfffbe0 },
+  fire: { dark: 0xc2401c, mid: 0xee8130, light: 0xffdc6a },
+  water: { dark: 0x3a5fc4, mid: 0x6390f0, light: 0xd2e4ff },
+  grass: { dark: 0x3f8a35, mid: 0x7ac74c, light: 0xc8f08e },
+  electric: { dark: 0xd29a14, mid: 0xf7d02c, light: 0xfffbd0 },
+  ice: { dark: 0x4f9fb0, mid: 0x96d9d6, light: 0xf0ffff },
+  fighting: { dark: 0x8a1f1c, mid: 0xc22e28, light: 0xf59a80 },
+  poison: { dark: 0x64246a, mid: 0xa33ea1, light: 0xeaa0ea },
+  ground: { dark: 0x9a7434, mid: 0xe2bf65, light: 0xfbe8ac },
+  flying: { dark: 0x7860c0, mid: 0xa98ff3, light: 0xeee6ff },
+  psychic: { dark: 0xb02c62, mid: 0xf95587, light: 0xffd0de },
+  bug: { dark: 0x7d8c14, mid: 0xc3d050, light: 0xf6f3d8 },
+  rock: { dark: 0x6e6020, mid: 0xb6a136, light: 0xe8da8c },
+  ghost: { dark: 0x3e2c5a, mid: 0x735797, light: 0xc4a8ec },
+  dragon: { dark: 0x4a1fc0, mid: 0x6f35fc, light: 0xc0aaff },
+  dark: { dark: 0x44332a, mid: 0x705746, light: 0xe6d2bc },
+  steel: { dark: 0x72728e, mid: 0xb7b7ce, light: 0xf6f6ff },
+  fairy: { dark: 0xb05a86, mid: 0xe08fb8, light: 0xffe4f0 },
+};

@@ -11,7 +11,7 @@ import {
 } from '../../core/combat/held/heldEffects.js';
 import { mitigatedDamage, unmitigatedDamage } from '../../core/combat/damage.js';
 import { chainPath } from '../../core/combat/effects/chainPath.js';
-import { drawBeam } from '../attacks/drawing.js';
+import { drawBolt } from '../attacks/drawing.js';
 import { FEEDBACK_COLORS } from '../ui/theme.js';
 
 const ZAP_WIDTH = 1;
@@ -38,7 +38,7 @@ export function createOutcomeHandlers(context) {
   function zap(from, to, attack) {
     const style = { color: colorOf(attack.type), alpha: 1, width: ZAP_WIDTH };
     const [start, end] = [from, to].map(({ x, y }) => ({ x, y }));
-    flashes.show((graphics) => drawBeam(graphics, start, end, style), visuals.flashMs);
+    flashes.show((graphics) => drawBolt(graphics, start, end, style), visuals.flashMs);
   }
 
   function adaptedEffect(target, effect) {

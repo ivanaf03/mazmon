@@ -1,7 +1,7 @@
 import { clampToRange, distanceBetween, isInSector, pointAt } from '../../core/combat/geometry.js';
 import { angleBetween } from '../../core/movement/direction.js';
-import { drawSwipe } from './drawing.js';
-import { positionOf, sectorToward, strikeFoesWhere, styleFor } from './targeting.js';
+import { createSlashes } from './slashes.js';
+import { positionOf, sectorToward, strikeFoesWhere } from './targeting.js';
 
 const ARRIVAL_RATIO = 0.6;
 
@@ -12,6 +12,8 @@ function arrivalPoint(from, aim, { range, settings }) {
 }
 
 export function createShadowStepShape(kit) {
+  const slashes = createSlashes(kit.scene, kit.visuals.pools.slashes);
+
   function step(fighter, attack, aim) {
     const from = positionOf(fighter);
     const color = kit.colorOf(attack.type);
@@ -33,8 +35,7 @@ export function createShadowStepShape(kit) {
         { fighter, attack },
         { contains: (point) => isInSector(swipe, point, kit.hurtRadius) },
       );
-      const style = styleFor(kit, attack, kit.visuals.flashAlpha);
-      kit.flashes.show((graphics) => drawSwipe(graphics, swipe, style), kit.visuals.flashMs);
+      slashes.show(swipe);
     },
   };
 }

@@ -17,7 +17,3 @@ export function outlineLineStyle(graphics, alpha, width = OUTLINE_WIDTH) {
 export function underlineStyle(graphics, lineWidth, alpha) {
   return outlineLineStyle(graphics, alpha, lineWidth + OUTLINE_WIDTH * BOTH_SIDES);
 }
-
-export function outlineShape(shape) {
-  return shape.setStrokeStyle(OUTLINE_WIDTH, ATTACK_OUTLINE.color, FULL_ALPHA);
-}

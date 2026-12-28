@@ -26,12 +26,14 @@ export function createPlanRunner(context) {
     }
   }
 
+  const lookOf = ({ type }) => ({ type, color: colorOf(type) });
+
   function strikeAreas({ areas, linger }, attack) {
-    const color = colorOf(attack.type);
-    areas.forEach((area) => telegraphs.flash(area, color));
+    const look = lookOf(attack);
+    areas.forEach((area) => telegraphs.flash(area, look));
     for (const area of areas)
       strikeWhere((point) => areaContains(area, point, hurtRadius), attack, areaOrigin(area));
-    if (current) zones.leave(areas, linger, color);
+    if (current) zones.leave(areas, linger, look);
   }
 
   function standing({ launches }) {
@@ -70,7 +72,7 @@ export function createPlanRunner(context) {
       const travelMs = travelMsOf(step.areas[0], step.speed);
       current.waves.push({ step, attack, elapsedMs: 0, travelMs, hitIds: new Set() });
       const pace = { speed: step.speed, thickness: step.thickness };
-      telegraphs.wave(step.areas[0], colorOf(attack.type), { motion: pace, durationMs: travelMs });
+      telegraphs.wave(step.areas[0], lookOf(attack), { motion: pace, durationMs: travelMs });
     },
   };
 

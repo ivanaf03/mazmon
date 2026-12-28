@@ -1,20 +1,17 @@
 import { distanceBetween, pointAt } from '../../core/combat/geometry.js';
-import { DEPTHS, FILLS } from '../ui/theme.js';
+import { DEPTHS } from '../ui/theme.js';
+import { SHOT_TEXTURE } from './art/shotArt.js';
 import { fanAngles } from './fan.js';
 import { setVelocity, steerShot } from './flight.js';
-import { outlineShape } from './outline.js';
 import { burstShot, checkHits, endFlight, meetTerrain, releaseShot } from './shotContact.js';
+import { dressShot, fitBody } from './shotLook.js';
 
 const ABOVE_ACTORS_DEPTH = DEPTHS.projectiles;
 const MS_PER_SECOND = 1000;
 const BLOCK_RULE = 'block';
-const PLACEHOLDER_RADIUS = 1;
-const PLACEHOLDER_COLOR = FILLS.placeholder;
 
 function createShot(scene, pool) {
-  const shot = scene.add
-    .circle(0, 0, PLACEHOLDER_RADIUS, PLACEHOLDER_COLOR)
-    .setDepth(ABOVE_ACTORS_DEPTH);
+  const shot = scene.add.image(0, 0, SHOT_TEXTURE).setDepth(ABOVE_ACTORS_DEPTH);
   pool.add(shot);
   shot.flight = {
     fighter: null,
@@ -26,6 +23,7 @@ function createShot(scene, pool) {
     last: { x: 0, y: 0 },
     angle: 0,
     traveled: 0,
+    elapsedMs: 0,
     launchTile: null,
     sinceTrail: 0,
     hits: new Map(),
@@ -44,6 +42,7 @@ function leaveTrail(kit, shot, delta) {
 
 function advance(kit, shot, delta) {
   const { flight } = shot;
+  flight.elapsedMs += delta;
   flight.traveled += (flight.settings.speed * delta) / MS_PER_SECOND;
   checkHits(kit, shot);
   if (!shot.active) return;
@@ -52,6 +51,7 @@ function advance(kit, shot, delta) {
   if (!shot.active) return;
   leaveTrail(kit, shot, delta);
   steerShot(kit, shot, delta);
+  dressShot(kit, shot);
   flight.last.x = shot.x;
   flight.last.y = shot.y;
 }
@@ -75,11 +75,10 @@ export function createProjectiles(kit, size) {
   for (let index = 0; index < size; index += 1) createShot(scene, pool);
   const activeShots = () => pool.getChildren().filter((shot) => shot.active);
 
-  function dress(shot, attack, position) {
-    const { radius } = attack.settings;
-    outlineShape(shot.setRadius(radius).setFillStyle(kit.colorOf(attack.type)));
+  function placeShot(shot, position) {
+    dressShot(kit, shot);
     shot.body.enable = true;
-    shot.body.setCircle(radius);
+    fitBody(shot);
     shot.body.reset(position.x, position.y);
     shot.setActive(true).setVisible(true);
   }
@@ -95,6 +94,7 @@ export function createProjectiles(kit, size) {
       settings,
       radius: settings.radius,
       traveled: 0,
+      elapsedMs: 0,
       launchTile: kit.terrain.tileAt(origin),
       sinceTrail: 0,
       bounces: 0,
@@ -102,7 +102,7 @@ export function createProjectiles(kit, size) {
       last: { x: origin.x, y: origin.y },
     });
     shot.flight.hits.clear();
-    dress(shot, attack, origin);
+    placeShot(shot, origin);
     setVelocity(shot);
     kit.effects.flash(pointAt(origin, angle, kit.hurtRadius), {
       color: kit.colorOf(attack.type),

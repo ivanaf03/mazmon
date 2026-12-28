@@ -18,6 +18,7 @@ import { createSenses } from '../combat/senses.js';
 import { createWaveDirector } from '../combat/waveDirector.js';
 import { playBlast } from '../effects/blast.js';
 import { createEffectKit } from '../effects/effectKit.js';
+import { createTypeMotifs } from '../effects/typeMotifs.js';
 import { createRestStop } from '../rest/restStop.js';
 import { watchDoors } from '../rooms/doorWatch.js';
 import { createLivingTerrain } from '../rooms/livingTerrain.js';
@@ -190,6 +191,10 @@ export class Dungeon extends Phaser.Scene {
       config: this.balance.effects,
       roll: this.random.channel(EFFECTS_CHANNEL),
     });
+    this.motifs = createTypeMotifs(this, {
+      config: this.balance.effects.motifs,
+      isReduced: this.effects.isReduced,
+    });
     this.looks = createActorLooks(this, {
       outlineColor: this.room.tones.outlineColor,
       dustColor: this.room.tones.dustColor,
@@ -266,6 +271,7 @@ export class Dungeon extends Phaser.Scene {
       balance: this.balance,
       pokedex: this.pokedex,
       effects: this.effects,
+      motifs: this.motifs,
       terrain: this.terrain,
       roll: this.random.channel(COMBAT_CHANNEL),
       now: () => this.clock.now(),
@@ -326,6 +332,7 @@ export class Dungeon extends Phaser.Scene {
       visuals: { ...balance.boss.visuals, telegraphPool, warnAlpha },
       lineWidth: balance.attackVisuals.lineWidth,
       hurtRadius: balance.actor.hurtRadius,
+      motifs: this.motifs,
     });
     const { player, group } = spawnRoomFighters(this, this.spawnContext);
     this.squad = createSquad(this.flow?.team ?? this.testTeam(), {
@@ -401,6 +408,7 @@ export class Dungeon extends Phaser.Scene {
       fighters: this.fighters,
       looks: this.looks,
       effects: this.effects,
+      motifs: this.motifs,
       combat: this.combat,
       attacks: this.attacks,
       squad: this.squad,

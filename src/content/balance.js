@@ -92,7 +92,16 @@ export const balance = {
     flashAlpha: 0.55,
     zoneAlpha: 0.3,
     lineWidth: 2,
-    pools: { projectiles: 200, droplets: 160, streams: 10, flashes: 64, zones: 32, casts: 12 },
+    shotFrameMs: 70,
+    pools: {
+      projectiles: 200,
+      droplets: 160,
+      streams: 10,
+      flashes: 64,
+      zones: 32,
+      casts: 12,
+      slashes: 8,
+    },
   },
   formulas: {
     damage: { base: 0.6, perAttack: 0.8, ratingScale: 100 },
@@ -145,6 +154,7 @@ export const balance = {
     defeat: { radius: 10, count: 10, distance: 16 },
     reward: { radius: 12 },
     threads: { size: 3 },
+    motifs: { pool: 360, spacing: 18, margin: 9, perArea: 20, perRing: 16 },
   },
   motion: {
     accelerationMs: 90,

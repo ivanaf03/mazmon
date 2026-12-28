@@ -18,11 +18,11 @@ export function createBossZones({ telegraphs, combat, boss, foes, hurtRadius, da
   }
 
   return {
-    leave(areas, linger, color) {
+    leave(areas, linger, look) {
       if (!linger) return;
       for (const area of areas) {
         zones.push({ area, linger, remainingMs: linger.durationMs, sinceTickMs: 0 });
-        telegraphs.zone(area, color, linger.durationMs);
+        telegraphs.zone(area, look, linger.durationMs);
       }
     },
     update(delta) {

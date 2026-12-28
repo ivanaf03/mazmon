@@ -2,7 +2,7 @@
 
 A room-based roguelite in the style of _The Binding of Isaac_, built with JavaScript, Phaser 4 and Vite. You enter a room, the doors close, you defeat everyone and choose where to go next. You start with one Pokémon, recruit more by rarity, and level them up and evolve them with stones, and go down ten floors that each end with one or two legendary bosses. Everything you recruit stays in your collection forever, and repeated allies drop coins for the capsule machine.
 
-**Version: 1.0.**
+**Version: 1.1.**
 
 It is a personal fan project, shared only with friends. Pokémon belongs to Nintendo, Game Freak and The Pokémon Company.
 

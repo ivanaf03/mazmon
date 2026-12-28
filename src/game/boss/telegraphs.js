@@ -11,6 +11,8 @@ const MARK_KINDS = Object.freeze({
   shots: 'shots',
 });
 
+const NOTHING = () => null;
+
 function progressOf(entry) {
   return 1 - entry.remainingMs / entry.totalMs;
 }
@@ -19,10 +21,11 @@ function lerp(from, to, progress) {
   return from + (to - from) * progress;
 }
 
-export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius }) {
+export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius, motifs }) {
   const entries = Array.from({ length: visuals.telegraphPool }, () => ({
     graphics: scene.add.graphics().setDepth(GROUND_DEPTH).setVisible(false),
     remainingMs: 0,
+    decor: null,
   }));
 
   const DRAWERS = {
@@ -40,11 +43,9 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius }) {
     },
     wave(graphics, entry) {
       const front = waveFront(entry.area, entry.motion, entry.totalMs - entry.remainingMs);
-      if (front)
-        fillRingBand(graphics, entry.area, front, {
-          color: entry.color,
-          alpha: visuals.flashAlpha,
-        });
+      if (!front) return;
+      fillRingBand(graphics, entry.area, front, { color: entry.color, alpha: visuals.flashAlpha });
+      entry.decor.moveTo((front.inner + front.outer) / 2);
     },
     shots(graphics, entry) {
       const marks = {
@@ -60,7 +61,7 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius }) {
     },
   };
 
-  function show(kind, { area, color, durationMs, motion = null }) {
+  function show(kind, { area, color, durationMs, motion = null, decorate = NOTHING }) {
     const entry = entries.find((candidate) => candidate.remainingMs <= 0);
     if (!entry) return;
     Object.assign(entry, {
@@ -70,6 +71,7 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius }) {
       motion,
       remainingMs: durationMs,
       totalMs: durationMs,
+      decor: decorate(),
     });
     entry.graphics.setVisible(true);
     redraw(entry);
@@ -83,6 +85,8 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius }) {
   function hide(entry) {
     entry.remainingMs = 0;
     entry.graphics.clear().setVisible(false);
+    entry.decor?.release();
+    entry.decor = null;
   }
 
   function update(delta) {
@@ -96,10 +100,20 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius }) {
 
   return {
     warn: (area, color, durationMs) => show(MARK_KINDS.warning, { area, color, durationMs }),
-    flash: (area, color) => show(MARK_KINDS.flash, { area, color, durationMs: visuals.flashMs }),
-    zone: (area, color, durationMs) => show(MARK_KINDS.zone, { area, color, durationMs }),
-    wave: (ring, color, { motion, durationMs }) =>
-      show(MARK_KINDS.wave, { area: ring, color, durationMs, motion }),
+    flash(area, { color, type }) {
+      show(MARK_KINDS.flash, { area, color, durationMs: visuals.flashMs });
+      motifs.burst(type, area);
+    },
+    zone: (area, { color, type }, durationMs) =>
+      show(MARK_KINDS.zone, { area, color, durationMs, decorate: () => motifs.hold(type, area) }),
+    wave: (ring, { color, type }, { motion, durationMs }) =>
+      show(MARK_KINDS.wave, {
+        area: ring,
+        color,
+        durationMs,
+        motion,
+        decorate: () => motifs.ride(type, ring),
+      }),
     shots: (launches, { color, durationMs }) =>
       show(MARK_KINDS.shots, { area: launches, color, durationMs }),
     update,

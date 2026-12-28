@@ -1,10 +1,11 @@
 import { clampToRange, isInCircle } from '../../core/combat/geometry.js';
 import { createCasts } from './casts.js';
-import { drawCircle, drawDisc } from './drawing.js';
+import { drawCircle } from './drawing.js';
+import { showProp } from './props.js';
 import { positionOf, strikeFoesWhere, styleFor } from './targeting.js';
 
-const BOMB_RADIUS = 4;
-const OPAQUE = 1;
+const BOMB_RADIUS = 5;
+const BOMB_ANGLE = 0;
 
 function bombAt({ from, center, elapsedMs, attack }) {
   const { flightMs, arcHeight } = attack.settings;
@@ -27,7 +28,7 @@ export function createLobShape(kit) {
     kit.effects.flash(center, { color, radius: radius / 2 });
     kit.effects.burst(center, { color, count: kit.effectRules.defeat.count, distance: radius });
     const spec = { ...attack.settings.zone, radius };
-    kit.zones.spawn({ fighter, attack, center, spec, draw: drawCircle });
+    kit.zones.spawn({ fighter, attack, center, spec, draw: drawCircle, hasMotifs: true });
   }
 
   const casts = createCasts(kit, {
@@ -39,7 +40,8 @@ export function createLobShape(kit) {
     draw(graphics, cast) {
       const style = styleFor(kit, cast.attack, kit.visuals.zoneAlpha);
       drawCircle(graphics, cast.center, cast.attack.settings.radius, style);
-      drawDisc(graphics, bombAt(cast), BOMB_RADIUS, { ...style, alpha: OPAQUE });
+      const bomb = { type: cast.attack.type, radius: BOMB_RADIUS, angle: BOMB_ANGLE };
+      showProp(kit, cast, { ...bombAt(cast), ...bomb });
     },
   });
 

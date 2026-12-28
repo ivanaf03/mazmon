@@ -40,7 +40,6 @@ function grow(shot) {
   if (!settings.endRadius) return;
   const progress = Math.min(1, traveled / attack.range);
   shot.flight.radius = settings.radius + (settings.endRadius - settings.radius) * progress;
-  shot.setRadius(shot.flight.radius);
 }
 
 export function steerShot(kit, shot, delta) {

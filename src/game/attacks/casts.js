@@ -1,4 +1,5 @@
 import { DEPTHS } from '../ui/theme.js';
+import { SHOT_TEXTURE } from './art/shotArt.js';
 
 const NOTHING = () => {};
 
@@ -6,11 +7,13 @@ export function createCasts(kit, { advance, draw, finish = NOTHING }) {
   const casts = Array.from({ length: kit.visuals.pools.casts }, () => ({
     active: false,
     graphics: kit.scene.add.graphics().setDepth(DEPTHS.warnings).setVisible(false),
+    prop: kit.scene.add.image(0, 0, SHOT_TEXTURE).setDepth(DEPTHS.warnings).setVisible(false),
   }));
 
   function stop(cast) {
     cast.active = false;
     cast.graphics.clear().setVisible(false);
+    cast.prop.setVisible(false);
     finish(cast);
   }
 
@@ -40,5 +43,11 @@ export function createCasts(kit, { advance, draw, finish = NOTHING }) {
     casts.filter((cast) => cast.active && cast.fighter === fighter).forEach(stop);
   }
 
-  return { start, update, clearFrom, active: () => casts.filter((cast) => cast.active) };
+  return {
+    start,
+    update,
+    clearFrom,
+    isFull: () => casts.every((cast) => cast.active),
+    active: () => casts.filter((cast) => cast.active),
+  };
 }

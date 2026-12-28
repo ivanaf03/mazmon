@@ -84,7 +84,7 @@ export const text = {
     credits: 'Créditos',
     testRoom: 'Sala de pruebas',
     capsule: 'Gachapón ({coins})',
-    version: 'Mazmon 1.0',
+    version: 'Mazmon 1.1',
     hints: {
       capsule: 'Gasta monedas en el Gachapón de Sableye',
       continue: 'Retoma la partida guardada',

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { queueAttackArt, registerAttackArt } from '../assets/attackArt.js';
 import { queueBiomeTiles } from '../assets/biomeTiles.js';
 import { queueBerryTrees } from '../assets/berryTrees.js';
 import { queueItems } from '../assets/items.js';
@@ -23,6 +24,7 @@ export class Boot extends Phaser.Scene {
     audio.queueEffects(this.load);
     queueMiniMachine(this.load);
     queueRestArt(this.load);
+    queueAttackArt(this.load);
     const pokedex = this.registry.get('pokedex');
     queueStones(this.load, pokedex.allStones());
     queueItems(this.load, [...pokedex.allItems(), ...pokedex.allBerries()]);
@@ -32,6 +34,7 @@ export class Boot extends Phaser.Scene {
 
   create() {
     registerRestAnimations(this.anims);
+    registerAttackArt(this);
     this.scene.start('Menu');
   }
 }
