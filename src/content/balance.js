@@ -455,6 +455,7 @@ export const balance = {
     horde: { lootSpacing: 24 },
     crack: { tolerance: 18 },
     dojo: {
+      rounds: [1, 2],
       levels: 2,
       mercyMs: 1500,
       multipliers: { health: 4, attack: 1.5, defense: 1.2, speed: 1.1 },

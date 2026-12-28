@@ -1,28 +1,30 @@
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
-import { createGuardianGlow } from '../effects/guardianGlow.js';
-import { createBossBar } from '../ui/bossBar.js';
+import { ELITE_MOMENTS } from '../boss/cinematic/stagings.js';
 import { fillTemplate } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
+import { DURATIONS } from '../ui/theme.js';
+import { createAlpha } from './alpha.js';
 import { createBanter } from './banter.js';
-import { spawnElite } from './eliteSpawn.js';
+import { createEliteIntro } from './eliteIntro.js';
 import { createSummons } from './summons.js';
 
 const FIRST_ROW = 0;
-const FIRST_PHASE = 'first';
 const NORMAL_PACE = 1;
 
 export function createGuardianEncounter(scene, context) {
-  const { guardian, level, balance, text, audio, colorOf } = context;
-  const { name, types } = guardian.pokemon;
-  const { escorts, multipliers, glow: glowStyle } = balance.dungeon.guardians;
-  const fighter = spawnElite(scene, context, {
-    pokemon: guardian.pokemon,
+  const { guardian, level, balance, text, audio, colorOf, banterRoll, onIntro } = context;
+  const { pokemon } = guardian;
+  const { name, types } = pokemon;
+  const { escorts, multipliers } = balance.dungeon.guardians;
+  const lines = text.run.guardianLines;
+  const alpha = createAlpha(scene, context, {
+    pokemon,
     level,
     multipliers,
     traits: { isGuardian: true },
+    row: FIRST_ROW,
   });
-  const glow = createGuardianGlow(scene, fighter.actor, glowStyle);
-  const bar = createBossBar(scene, { name, markRatio: null, row: FIRST_ROW });
+  const { fighter } = alpha;
   const summons = createSummons(scene, {
     ...context,
     rules: escorts,
@@ -36,28 +38,37 @@ export function createGuardianEncounter(scene, context) {
       },
     ],
   });
-  const banter = createBanter(scene, {
-    speaker: { fighter, name, lines: text.run.guardianLines },
+  const intro = createEliteIntro(scene, {
+    moment: ELITE_MOMENTS.guardian,
+    lines: lines.intro,
+    roll: banterRoll,
+  });
+  createBanter(scene, {
+    speaker: { fighter, name, lines },
     events: context.combat.events,
     rules: balance.banter,
-    roll: context.banterRoll,
+    roll: banterRoll,
     now: context.now,
   });
-  banter.introduce();
-  audio.play(SOUND_EVENTS.bossWarning);
-  showNotice(scene, fillTemplate(text.run.guardianAwaits, { name }));
+
+  function begin() {
+    onIntro(false);
+    showNotice(scene, fillTemplate(text.run.guardianAwaits, { name }));
+  }
 
   return {
+    start() {
+      onIntro(true);
+      audio.play(SOUND_EVENTS.bossWarning);
+      scene.time.delayedCall(DURATIONS.slow, () => intro.play([pokemon], begin));
+    },
     update(delta) {
       if (!fighter.alive) return;
-      glow.update();
-      const { health } = fighter.combatant;
-      bar.update({ health, phase: FIRST_PHASE, shielded: false, typeColor: null });
+      alpha.update();
       summons.update(delta);
     },
     onDefeat() {
-      glow.destroy();
-      bar.destroy();
+      alpha.dismiss();
       summons.dismiss();
       showNotice(scene, fillTemplate(text.run.guardianDefeated, { name }));
     },

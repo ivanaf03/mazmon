@@ -1,8 +1,7 @@
 import { circleArea } from '../../core/combat/boss/areas.js';
 import { reinforceAt } from '../../core/dungeon/waves.js';
-import { tileOf } from '../../core/rooms/tiles.js';
 import { EFFECT_LIGHT, FILLS } from '../ui/theme.js';
-import { spawnWave, wavePositions } from './roomSpawns.js';
+import { arrivalPositions, spawnWave } from './roomSpawns.js';
 
 const FIRST_LATER_WAVE = 1;
 
@@ -37,9 +36,7 @@ export function createWaveDirector(
     const wave = reserve.slice(0, size);
     reserve = reserve.slice(size);
     pending = true;
-    const { room } = context;
-    const playerTile = tileOf(room.model, room.toLocal(player().actor.body.center));
-    const positions = wavePositions(context, { wave, playerTile, moment: 'later' });
+    const positions = arrivalPositions(context, { wave, player: player() });
     positions.forEach(markArrival);
     scene.time.delayedCall(markMs, () => arrive(wave, positions));
   }

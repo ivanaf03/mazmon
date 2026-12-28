@@ -9,6 +9,8 @@ export const ELDER_MOMENTS = Object.freeze({
   spark: 'elderSpark',
 });
 
+export const ELITE_MOMENTS = Object.freeze({ guardian: 'guardianIntro', master: 'masterIntro' });
+
 const CALM = 1;
 const FURIOUS = 2.2;
 const STILL = 0;
@@ -99,14 +101,18 @@ function spark({ performer, effects, color, ...stage }) {
   return effects.threads(performer.spot, { ...RAGE.threads, color, lifeMs: DURATIONS.slow });
 }
 
+const ENTRANCE = {
+  pace: CALM,
+  sound: SOUND_EVENTS.strongHit,
+  startsDark: true,
+  entranceAction: 'walk',
+  perform: present,
+};
+
 export const STAGINGS = {
-  [MOMENTS.intro]: {
-    pace: CALM,
-    sound: SOUND_EVENTS.strongHit,
-    startsDark: true,
-    entranceAction: 'walk',
-    perform: present,
-  },
+  [MOMENTS.intro]: ENTRANCE,
+  [ELITE_MOMENTS.guardian]: ENTRANCE,
+  [ELITE_MOMENTS.master]: ENTRANCE,
   [MOMENTS.rage]: {
     pace: FURIOUS,
     color: FILLS.danger,

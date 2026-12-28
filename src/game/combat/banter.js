@@ -39,6 +39,4 @@ export function createBanter(scene, { speaker, events, rules, roll, now }) {
   events.on(COMBAT_EVENTS.kill, ({ target }) => {
     if (target === fighter) speak(MOMENTS.defeat);
   });
-
-  return { introduce: () => speak(MOMENTS.intro) };
 }

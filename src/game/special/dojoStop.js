@@ -1,13 +1,12 @@
 import { duelBlock, duelPrize } from '../../core/run/duel.js';
 import { createDuel } from '../combat/duel.js';
-import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { fillTemplate } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
 import { FILLS } from '../ui/theme.js';
 import { createHost } from './host.js';
 
 export function createDojoStop(scene, context) {
-  const { flow, squad, visit, pokedex, balance, audio, effects, text, arena } = context;
+  const { flow, squad, visit, pokedex, balance, text, arena } = context;
   if (flow.isCleared()) return null;
   const { dojo } = balance.specialRooms;
   const labels = text.run.dojo;
@@ -20,10 +19,16 @@ export function createDojoStop(scene, context) {
     const { combatant } = squad.fighter;
     return {
       name: visit.host.name,
+      count: visit.hosts.length,
       leader: pokedex.getPokemon(combatant.pokemonId).name,
       level: combatant.level,
       levels: duelPrize(combatant, cap, dojo),
     };
+  }
+
+  function onRound(newcomers) {
+    const names = newcomers.map(({ name }) => name).join(text.boss.pairSeparator);
+    showNotice(scene, fillTemplate(labels.round, { ...terms(), names }));
   }
 
   function onEnd(hasWon) {
@@ -36,10 +41,14 @@ export function createDojoStop(scene, context) {
     host.leave();
     flow.springFight();
     arena.trap();
-    effects.reward(host.position, color);
-    audio.play(SOUND_EVENTS.bossWarning);
-    showNotice(scene, fillTemplate(labels.start, terms()));
-    duel = createDuel(scene, { ...context, ...arena, pokemon: visit.host, onEnd });
+    duel = createDuel(scene, {
+      ...context,
+      ...arena,
+      rivals: visit.hosts,
+      color,
+      onRound,
+      onEnd,
+    });
   }
 
   return {
@@ -56,6 +65,7 @@ export function createDojoStop(scene, context) {
       const { actor, combatant } = squad.fighter;
       if (!duel && host.isNear(actor) && duelBlock(combatant, cap) === null) start();
     },
-    onRivalDefeat: () => duel.onRivalDefeat(),
+    onRivalDefeat: (rival) => duel.onRivalDefeat(rival),
+    callNextRound: () => duel.callNextRound(),
   };
 }

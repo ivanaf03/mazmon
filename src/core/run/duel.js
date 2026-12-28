@@ -14,6 +14,15 @@ export function duelBlock({ level, health }, cap) {
   return health.current <= LAST_HEALTH ? DUEL_BLOCKS.weak : null;
 }
 
+export function duelRounds(rivals, sizes) {
+  let next = 0;
+  return sizes.map((size) => {
+    const from = next;
+    next += size;
+    return rivals.slice(from, next);
+  });
+}
+
 export function calmLeader(team, until) {
   const leader = leaderOf(team);
   return replace(team, team.leader, {

@@ -1,59 +1,100 @@
 import { spareCombatant } from '../../core/combat/combatant.js';
 import { COMBAT_EVENTS } from '../../core/combat/events.js';
-import { calmLeader } from '../../core/run/duel.js';
-import { createBossBar } from '../ui/bossBar.js';
-import { spawnElite } from './eliteSpawn.js';
+import { calmLeader, duelRounds } from '../../core/run/duel.js';
+import { SOUND_EVENTS } from '../audio/soundEvents.js';
+import { ELITE_MOMENTS } from '../boss/cinematic/stagings.js';
+import { centerPosition } from '../rooms/placement.js';
+import { createAlpha } from './alpha.js';
+import { createEliteIntro } from './eliteIntro.js';
+import { arrivalPositions } from './roomSpawns.js';
 
-const FIRST_ROW = 0;
-const FIRST_PHASE = 'first';
 const LAST_HEALTH = 1;
 
+function rivalPositions({ balance, spawnContext, squad }, newcomers) {
+  if (newcomers.length === 1) return [centerPosition(spawnContext.room, balance.actor.feet)];
+  return arrivalPositions(spawnContext, { wave: newcomers, player: squad.fighter });
+}
+
 export function createDuel(scene, context) {
-  const { pokemon, squad, balance, combat, attacks, fighters, now, vanish, onEnd } = context;
-  const { mercyMs, multipliers } = balance.specialRooms.dojo;
-  squad.setDueling(true);
-  const rival = spawnElite(scene, context, {
-    pokemon,
-    level: squad.fighter.combatant.level,
-    multipliers,
-    traits: { isRival: true },
+  const { rivals, squad, balance, text, audio, effects, combat, attacks, fighters } = context;
+  const { now, vanish, banterRoll, color, onRound, onEnd } = context;
+  const { mercyMs, multipliers, rounds } = balance.specialRooms.dojo;
+  const { level } = squad.fighter.combatant;
+  const intro = createEliteIntro(scene, {
+    moment: ELITE_MOMENTS.master,
+    lines: text.run.dojo.masterLines,
+    roll: banterRoll,
   });
-  const bar = createBossBar(scene, { name: pokemon.name, markRatio: null, row: FIRST_ROW });
+  let pendingRounds = duelRounds(rivals, rounds);
+  let alphas = [];
   let isOver = false;
   let hasLost = false;
+
+  const standing = () => alphas.filter(({ fighter }) => fighter.alive);
 
   const stopListening = combat.events.on(COMBAT_EVENTS.hurt, ({ target }) => {
     if (target !== squad.fighter || target.combatant.health.current > LAST_HEALTH) return;
     const isSpared = target.combatant.health.minimum === LAST_HEALTH;
-    if (isSpared) hasLost = true;
-    else target.combatant = spareCombatant(target.combatant);
+    if (!isSpared) target.combatant = spareCombatant(target.combatant);
+    else if (standing().length > 0) hasLost = true;
   });
+
+  function startRound() {
+    const [newcomers, ...later] = pendingRounds;
+    pendingRounds = later;
+    const positions = rivalPositions(context, newcomers);
+    alphas = newcomers.map((pokemon, row) =>
+      createAlpha(scene, context, {
+        pokemon,
+        level,
+        multipliers,
+        traits: { isRival: true },
+        position: positions[row],
+        row,
+      }),
+    );
+    alphas.forEach(({ fighter }) => effects.reward(fighter.actor, color));
+    audio.play(SOUND_EVENTS.bossWarning);
+    intro.play(newcomers, () => onRound(newcomers));
+  }
 
   function close(hasWon) {
     isOver = true;
     stopListening();
-    bar.destroy();
     squad.setDueling(false);
     onEnd(hasWon);
   }
 
   function surrender() {
-    fighters.remove(rival);
-    attacks.clearFrom(rival);
-    vanish(rival);
+    for (const { fighter, dismiss } of standing()) {
+      fighters.remove(fighter);
+      attacks.clearFrom(fighter);
+      vanish(fighter);
+      dismiss();
+    }
     squad.apply((team) => calmLeader(team, now() + mercyMs));
     close(false);
   }
 
+  squad.setDueling(true);
+  startRound();
+
   return {
     update() {
       if (isOver) return;
-      const { health } = rival.combatant;
-      bar.update({ health, phase: FIRST_PHASE, shielded: false, typeColor: null });
+      standing().forEach((alpha) => alpha.update());
       if (hasLost) surrender();
     },
-    onRivalDefeat() {
-      if (!isOver) close(true);
+    onRivalDefeat(fallen) {
+      alphas.find(({ fighter }) => fighter === fallen).dismiss();
+      if (standing().length > 0) return;
+      hasLost = false;
+      if (pendingRounds.length === 0) close(true);
+    },
+    callNextRound() {
+      if (pendingRounds.length === 0) return false;
+      startRound();
+      return true;
     },
   };
 }

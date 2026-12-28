@@ -10,7 +10,8 @@ export function createGuardianGlow(scene, actor, { radius, alpha, dimAlpha, scal
   const halo = scene.add
     .circle(actor.x, actor.y, radius)
     .setFillRadialGradient(radius, radius, 0, radius, [color, { color, alpha: TRANSPARENT }])
-    .setAlpha(alpha);
+    .setAlpha(alpha)
+    .setDepth(actor.feetY());
   actor.look.setOutlineColor(color);
   if (!usesReducedEffects(scene)) {
     scene.tweens.add({
