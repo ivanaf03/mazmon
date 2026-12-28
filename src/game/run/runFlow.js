@@ -10,6 +10,7 @@ import {
   brokenTilesOf,
   clearRoom,
   countBoss,
+  countChampion,
   claimCoin,
   hasCoinFrom,
   countDamage,
@@ -302,9 +303,9 @@ export function createRunFlow(scene, context) {
     confirmExit() {
       if (gate?.isWaiting()) descend();
     },
-    decideAlly: (recruited) => {
+    decideAlly: (recruitedId) => {
       run = decideAlly(run, cell);
-      if (recruited) run = countRecruit(run, visit.planned.ally);
+      if (recruitedId !== null) run = countRecruit(run, recruitedId);
       saveProgress();
       report.reportRoom(run);
     },
@@ -332,6 +333,10 @@ export function createRunFlow(scene, context) {
     },
     countBoss: () => {
       run = countBoss(run);
+    },
+    countChampion: () => {
+      run = countChampion(run);
+      saveProgress();
     },
     claimCoin: () => {
       if (hasCoinFrom(run, cell)) return false;

@@ -13,11 +13,13 @@ export const FLOOR_USES = Object.freeze({
   dojo: 'dojo',
   lookout: 'lookout',
   garden: 'garden',
+  champion: 'champion',
 });
 
 const OPTIONAL_FIGHTS = Object.freeze({
   [ROOM_CLASSES.horde]: FLOOR_USES.horde,
   [ROOM_CLASSES.dojo]: FLOOR_USES.dojo,
+  [ROOM_CLASSES.champion]: FLOOR_USES.champion,
 });
 
 function withUnique(list, value) {
@@ -57,6 +59,7 @@ export function createRun({ seed, startCell, team }) {
       defeated: 0,
       recruited: 0,
       bosses: 0,
+      champions: 0,
       damageDealt: 0,
       damageTaken: 0,
       highestLevel: highestLevelOf(team),
@@ -89,6 +92,10 @@ export function countRecruit(run, pokemonId) {
 
 export function countBoss(run) {
   return addToStats(run, { bosses: 1 });
+}
+
+export function countChampion(run) {
+  return addToStats(run, { champions: 1 });
 }
 
 export function countDamage(run, { dealt = 0, taken = 0 }) {

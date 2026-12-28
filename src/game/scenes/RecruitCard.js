@@ -7,7 +7,7 @@ import { isFull } from '../../core/run/team.js';
 import { listenNavigation, listenSlotKeys } from '../../platform/input.js';
 import { createCardView } from '../recruit/cardView.js';
 import { createReplaceView } from '../recruit/replaceView.js';
-import { RECRUIT_CARD_SCENE } from '../run/recruiting.js';
+import { RECRUIT_CARD_SCENE } from '../run/recruitDesk.js';
 import { addDim } from '../ui/kit/overlay.js';
 import { DURATIONS, RARITY_COLORS } from '../ui/theme.js';
 

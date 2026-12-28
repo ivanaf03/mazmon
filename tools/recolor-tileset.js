@@ -55,7 +55,8 @@ function isInHueRange(color, hueRange) {
   return color.saturation >= MIN_TINTED_SATURATION && color.hue >= from && color.hue <= to;
 }
 
-function recolor(color, recipe) {
+function recolor(color, { accent, ...recipe }) {
+  if (accent && isInHueRange(color, accent.hueRange)) return recolor(color, accent);
   if (!isInHueRange(color, recipe.hueRange)) return color;
   const hue = recipe.hueSet ?? (color.hue + (recipe.hueShift ?? 0) + FULL_TURN) % FULL_TURN;
   const saturation = recipe.saturationSet ?? color.saturation * (recipe.saturationScale ?? 1);

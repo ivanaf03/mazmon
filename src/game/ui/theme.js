@@ -169,6 +169,7 @@ export const FILLS = {
       dojo: 0xf2a07a,
       lookout: 0x6fb3ff,
       garden: 0x7fe0a0,
+      champion: 0xffe08a,
     },
   },
   matchups: {

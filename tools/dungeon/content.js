@@ -69,7 +69,9 @@ export function loadDungeonContent() {
     experience: balance.experience,
     allies: balance.recruit,
     rewards: balance.rewards,
-    environments: readFolder('environments/').map(({ data }) => environmentSchema.parse(data)),
+    environments: readFolder('environments/')
+      .map(({ data }) => environmentSchema.parse(data))
+      .filter(({ isExclusive }) => !isExclusive),
     templates: combatTemplates(readRooms(), roomLayout),
     pokemonOf: (id) => pokemonById.get(id),
     roleOf: roleLookup(loadAttacks()),

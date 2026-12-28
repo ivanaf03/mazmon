@@ -30,7 +30,7 @@ function revealSprite(scene, sprite, entrance) {
 
 export function createAllyEncounter(scene, config) {
   const { room, pokemon, entrance, feet, interactDistance, promptText } = config;
-  const position = centerPosition(room, feet);
+  const position = config.position ?? centerPosition(room, feet);
   const textureKey = textureKeyFor(pokemon.id);
   const aura = scene.add
     .ellipse(

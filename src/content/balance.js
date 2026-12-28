@@ -411,7 +411,10 @@ export const balance = {
         lookout: { chance: 0.35, fromFloor: 2 },
         garden: { chance: 0.5, fromFloor: 1 },
       },
-      elderChance: 0.01,
+      rareRooms: {
+        elder: { chance: 0.01, fromFloor: 1 },
+        champion: { chance: 0.025, fromFloor: 6 },
+      },
     },
     horde: { scale: 1.6 },
     guardians: {
@@ -448,6 +451,7 @@ export const balance = {
       altar: [442],
       dojo: [68, 106, 107, 237, 297, 448],
       lookout: [178],
+      champion: [445, 442, 407, 468, 448, 350],
     },
     treasure: { offers: 3, spacing: 72 },
     garden: { trees: 3, spacing: 72, treeScale: 2 },
@@ -460,6 +464,15 @@ export const balance = {
       levels: 2,
       mercyMs: 1500,
       multipliers: { health: 4, attack: 1.5, defense: 1.2, speed: 1.1 },
+    },
+    champion: {
+      coins: 5,
+      prizeRadius: 96,
+      rageSpeed: 1.25,
+      multipliers: {
+        ace: { health: 4, attack: 1.4, defense: 1.3, speed: 1.1 },
+        partner: { health: 2, attack: 1, defense: 1, speed: 1 },
+      },
     },
   },
   cinematic: { perCharacterMs: 28 },

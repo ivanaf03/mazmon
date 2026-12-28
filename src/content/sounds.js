@@ -44,6 +44,7 @@ export const sounds = {
   music: {
     menu: 'music/menu.ogg',
     boss: 'music/boss.ogg',
+    champion: 'music/champion.ogg',
     meadow: 'music/meadow.ogg',
     forest: 'music/forest.ogg',
     cave: 'music/cave.ogg',

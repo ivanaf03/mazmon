@@ -13,7 +13,7 @@ const LEFT_MIDDLE = [0, 0.5];
 function biomesByType(pokedex) {
   const typeIds = Object.keys(pokedex.typeChart);
   return pokedex
-    .allEnvironments()
+    .poolEnvironments()
     .toSorted(
       (first, second) => typeIds.indexOf(first.types[0]) - typeIds.indexOf(second.types[0]),
     );

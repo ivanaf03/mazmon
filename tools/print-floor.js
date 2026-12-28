@@ -23,6 +23,7 @@ const CELL_MARKS = {
   lookout: 'X',
   elder: 'O',
   garden: 'J',
+  champion: 'W',
 };
 
 function drawGrid(plan) {

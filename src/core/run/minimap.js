@@ -32,9 +32,10 @@ export const MAP_MARKERS = Object.freeze({
   dojo: 'dojo',
   lookout: 'lookout',
   garden: 'garden',
+  champion: 'champion',
 });
 
-const UNCOUNTED_CLASSES = [ROOM_CLASSES.secret, ROOM_CLASSES.elder];
+const UNCOUNTED_CLASSES = [ROOM_CLASSES.secret, ROOM_CLASSES.elder, ROOM_CLASSES.champion];
 const HERE = [MAP_STATES.current, MAP_STATES.combat];
 
 function stateOf(run, room) {
@@ -46,6 +47,11 @@ function stateOf(run, room) {
 function pendingAllyAt(run, { cell, roomClass, ally }) {
   const isUnpaid = roomClass === ROOM_CLASSES.altar && !isUsed(run, FLOOR_USES.altar);
   return ally !== null && !isUnpaid && !isAllyDecided(run, cell);
+}
+
+function isChampionMet(run, { cell, roomClass }) {
+  const isFinished = isCleared(run, cell) && isAllyDecided(run, cell);
+  return roomClass === ROOM_CLASSES.champion && run.visited.includes(cell) && !isFinished;
 }
 
 function markersOf(run, room) {
@@ -68,6 +74,7 @@ function markersOf(run, room) {
     [MAP_MARKERS.dojo]: awaits(ROOM_CLASSES.dojo),
     [MAP_MARKERS.lookout]: roomClass === ROOM_CLASSES.lookout && !isUsed(run, FLOOR_USES.lookout),
     [MAP_MARKERS.garden]: roomClass === ROOM_CLASSES.garden && !isUsed(run, FLOOR_USES.garden),
+    [MAP_MARKERS.champion]: isChampionMet(run, room),
   };
   return Object.values(MAP_MARKERS).filter((marker) => isPresent[marker]);
 }

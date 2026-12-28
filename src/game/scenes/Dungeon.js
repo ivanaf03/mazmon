@@ -216,8 +216,8 @@ export class Dungeon extends Phaser.Scene {
       text: this.text,
     });
     this.hints = createFirstRunHints(this, { text: this.text.hints, saves: this.saves });
-    const { bosses, awaitsDuel } = this.visit;
-    if (bosses.length === 0 && !awaitsDuel && !isPeaceful(this.visit)) {
+    const { bosses, awaitsChallenge } = this.visit;
+    if (bosses.length === 0 && !awaitsChallenge && !isPeaceful(this.visit)) {
       rewardCleanClear(this, {
         events: this.combat.events,
         squad: this.squad,
@@ -483,7 +483,12 @@ export class Dungeon extends Phaser.Scene {
   }
 
   createSpecials(dropContext) {
-    const context = { ...dropContext, squad: this.squad, layout: this.roomLayout };
+    const context = {
+      ...dropContext,
+      squad: this.squad,
+      layout: this.roomLayout,
+      saves: this.saves,
+    };
     this.special = createSpecialRoom(this, {
       ...context,
       visit: this.visit,

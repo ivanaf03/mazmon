@@ -43,7 +43,7 @@ export class Menu extends Phaser.Scene {
     this.savedSession = saved ? this.registry.get('floorPlanner').resume(saved) : null;
     this.random = createRandom(seedFromTime(Date.now()));
     this.environment = pickOne(
-      this.pokedex.allEnvironments(),
+      this.pokedex.poolEnvironments(),
       this.random.channel(BACKDROP_CHANNEL),
     );
   }

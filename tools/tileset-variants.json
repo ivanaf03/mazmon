@@ -11,6 +11,7 @@
     { "name": "crypt", "base": "ruins", "hueSet": 275, "saturationSet": 0.35, "lightnessScale": 0.75 },
     { "name": "dusk", "base": "ruins", "hueSet": 25, "saturationSet": 0.12, "lightnessScale": 0.5 },
     { "name": "powerplant", "base": "ruins", "hueSet": 50, "saturationSet": 0.45 },
+    { "name": "champion", "base": "ruins", "hueSet": 226, "saturationSet": 0.32, "lightnessScale": 0.55, "accent": { "hueRange": [150, 190], "hueSet": 44, "saturationSet": 0.8 } },
     { "name": "foundry", "base": "ruins", "hueSet": 205, "saturationSet": 0.18, "lightnessScale": 1.08 }
   ]
 }

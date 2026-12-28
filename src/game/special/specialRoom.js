@@ -1,5 +1,6 @@
 import { ROOM_CLASSES } from '../../core/dungeon/layout.js';
 import { createAltarStop } from './altarStop.js';
+import { createChampionStop } from './championStop.js';
 import { createDojoStop } from './dojoStop.js';
 import { createGardenTrees } from './gardenTrees.js';
 import { createHordeLoot } from './hordeLoot.js';
@@ -15,6 +16,7 @@ const BUILDERS = {
   [ROOM_CLASSES.dojo]: createDojoStop,
   [ROOM_CLASSES.lookout]: createLookoutStop,
   [ROOM_CLASSES.garden]: createGardenTrees,
+  [ROOM_CLASSES.champion]: createChampionStop,
 };
 
 export function createSpecialRoom(scene, context) {

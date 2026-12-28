@@ -24,8 +24,9 @@ const SPECIAL_MARKERS = [
   MAP_MARKERS.lookout,
   MAP_MARKERS.garden,
 ];
+const SURPRISE_MARKERS = [MAP_MARKERS.champion];
 const COMMON_MARKERS = Object.values(MAP_MARKERS).filter(
-  (marker) => !SPECIAL_MARKERS.includes(marker),
+  (marker) => ![...SPECIAL_MARKERS, ...SURPRISE_MARKERS].includes(marker),
 );
 
 const ROWS = [

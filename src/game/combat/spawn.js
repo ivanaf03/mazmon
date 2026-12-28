@@ -19,6 +19,7 @@ export function combatantFor(pokemon, { level, immortal, invulnerabilityMs }, fo
 
 export function spawnFighter(scene, spec, context) {
   const { pokemon, position, behaviorFor, ...traits } = spec;
+  const showsOwnBar = traits.isBoss || traits.isGuardian || traits.isRival || traits.isDecoy;
   const { balance, fighters, looks, levelText } = context;
   const slots = slotsFor(pokemon, context);
   const actor = new Actor(scene, {
@@ -40,7 +41,7 @@ export function spawnFighter(scene, spec, context) {
       balance,
       team: traits.team,
       levelText,
-      hasBar: !traits.isBoss && !traits.isGuardian && !traits.isRival && !traits.isDecoy,
+      hasBar: traits.hasBar ?? !showsOwnBar,
     }),
   });
 }

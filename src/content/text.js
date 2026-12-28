@@ -434,6 +434,7 @@ export const text = {
       dojo: 'Dojo',
       lookout: 'Mirador de Xatu',
       elder: 'Un rincón tranquilo',
+      champion: 'Sala de Cynthia',
       garden: 'Jardín de bayas',
     },
     garden: { prompt: '{name}\n{effect}\nE: sacudir el árbol' },
@@ -489,6 +490,23 @@ export const text = {
         elderSpark:
           'Tardó años en ganar una Liga y jamás se rindió. Tú tampoco lo hagas. Aún me queda chispa... ¡Pika, pika... CHUUU!',
       },
+    },
+    champion: {
+      prompt:
+        'Es el Garchomp de Cynthia, campeona de Sinnoh\nSus {count} Pokémon pelean a la vez. Sin piedad\nCúrate antes: si cae tu equipo, se acabó\nE: aceptar el desafío',
+      intro: {
+        445: 'Cynthia dice que tienes madera de campeón. Yo he venido a astillarla.',
+        442: 'Somos ciento ocho espíritus. Hemos votado: pierdes tú.',
+        407: 'Un ramo para ti. El rojo pincha y el azul también.',
+        468: 'Traigo suerte a la gente amable. A ti te traigo otra cosa.',
+        448: 'Tu aura tiembla. Tranquilo, le pasa a todo el mundo.',
+        350: 'Dicen que verme calma la ira. Tú mira. Yo ataco.',
+      },
+      rage: 'Me has dejado solo. Pregunta en Sinnoh cómo acaba siempre esto.',
+      farewell:
+        'Hacía años que Cynthia no sonreía así al perder. Elige: uno de nosotros se va contigo.',
+      won: '¡Has vencido a Cynthia! +{coins} monedas. Elige a uno de sus Pokémon',
+      prize: 'E: elegir solo a {name}',
     },
     secretFound: '¡Has encontrado una sala oculta!',
   },
@@ -592,6 +610,7 @@ export const text = {
         intro: 'Pokémon legendario',
         guardianIntro: 'Guardián',
         masterIntro: 'Maestro del dojo',
+        championIntro: 'Equipo de Cynthia',
         rage: '¡Se enfurece!',
         defeat: 'Ha caído',
         triumph: 'Ha ganado',
@@ -885,6 +904,7 @@ export const text = {
       defeated: 'Derrotados',
       recruited: 'Reclutados',
       bosses: 'Jefes vencidos',
+      champions: 'y a Cynthia: {count}',
       damageDealt: 'Daño hecho',
       damageTaken: 'Daño recibido',
     },

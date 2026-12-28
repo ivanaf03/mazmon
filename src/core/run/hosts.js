@@ -12,5 +12,6 @@ function hostCount(roomClass, { dojo }) {
 export function hostIdsOf({ seed, floor, cell, roomClass }, rules) {
   const ids = rules.hosts[roomClass];
   if (!ids) return [];
+  if (roomClass === ROOM_CLASSES.champion) return ids;
   return rollOffers({ seed, floor, cell, kind: HOST_KIND, ids }, hostCount(roomClass, rules));
 }

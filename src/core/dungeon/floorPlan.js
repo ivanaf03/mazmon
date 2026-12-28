@@ -1,11 +1,11 @@
 import { floorRandom } from '../random/rng.js';
 import { createAllyRollers } from '../recruit/recruit.js';
 import { floorExperience } from '../run/experience.js';
-import { addElderRoom } from './elderRoom.js';
 import { encounterPokemonIds, generateEncounters, waveEnemyIds } from './encounters.js';
 import { draftBosses } from './finale.js';
 import { ROOM_CLASSES, generateLayout } from './layout.js';
 import { assignRoomLevels, floorProgress, startLevelOf } from './levels.js';
+import { addRareRoom } from './rareRoom.js';
 import { planRewards } from './rewards.js';
 import { addSecretRoom } from './secretRoom.js';
 import { assignSpecialRooms } from './specialRooms.js';
@@ -16,6 +16,7 @@ const FIXED_CLASSES = [
   ROOM_CLASSES.rest,
   ROOM_CLASSES.boss,
   ROOM_CLASSES.elder,
+  ROOM_CLASSES.champion,
 ];
 
 const isFight = ({ roomClass }) => FIGHT_CLASSES.includes(roomClass);
@@ -25,6 +26,20 @@ const isHorde = ({ roomClass }) => roomClass === ROOM_CLASSES.horde;
 function neighborLookup(rooms) {
   const doorsByCell = new Map(rooms.map((room) => [room.cell, Object.values(room.doors)]));
   return (cell) => doorsByCell.get(cell) ?? [];
+}
+
+function addHiddenRooms({ grid, floor, rooms }, { elder, champion }, random) {
+  const withElder = addRareRoom(
+    { grid, floor, rooms },
+    { roomClass: ROOM_CLASSES.elder, ...elder },
+    random.elder,
+  );
+  const withSecret = addSecretRoom({ grid, rooms: withElder }, random.secret);
+  return addRareRoom(
+    { grid, floor, rooms: withSecret },
+    { roomClass: ROOM_CLASSES.champion, ...champion },
+    random.champion,
+  );
 }
 
 function shareExperience(encounters, { bossCount, startLevel, bossLevel, guardians }, rules) {
@@ -52,8 +67,7 @@ export function generateFloorPlan(context) {
     random.specials,
   );
   const { grid } = layout;
-  const visible = addElderRoom({ grid, rooms: placed }, rules.specials, random.elder);
-  const rooms = addSecretRoom({ grid, rooms: visible }, random.secret);
+  const rooms = addHiddenRooms({ grid, floor, rooms: placed }, rules.specials.rareRooms, random);
   const leveledRooms = rooms.filter((room) => !FIXED_CLASSES.includes(room.roomClass));
   const roomLevels = assignRoomLevels(leveledRooms, settings.levels);
   const encounters = generateEncounters(
