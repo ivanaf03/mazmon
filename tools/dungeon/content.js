@@ -51,8 +51,8 @@ function roleLookup(attacks) {
 }
 
 export function loadDungeonContent() {
-  const pool = readJson('pokemon.json').map((record) => pokemonSchema.parse(record));
-  const pokemonById = new Map(pool.map((pokemon) => [pokemon.id, pokemon]));
+  const pokemon = readJson('pokemon.json').map((record) => pokemonSchema.parse(record));
+  const pokemonById = new Map(pokemon.map((entry) => [entry.id, entry]));
   attachEvolutions(pokemonById, ({ id }, problem) => {
     throw new Error(`pokemon.json, id ${id}: ${problem}`);
   });
@@ -61,7 +61,8 @@ export function loadDungeonContent() {
     .sort((first, second) => first.id - second.id);
   const bosses = readFolder('bosses/').map(({ data }) => bossSchema.parse(data));
   return {
-    pool,
+    pokemon,
+    pool: pokemon.filter(({ isExclusive }) => !isExclusive),
     floors,
     bosses,
     rules: balance.dungeon,

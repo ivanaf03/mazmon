@@ -27,7 +27,7 @@ const model = createFightModel({
   typeChart: loadTypeChart(),
   patternSets: loadBossPatterns(),
 });
-const pokemonById = new Map(content.pool.map((pokemon) => [pokemon.id, pokemon]));
+const pokemonById = new Map(content.pokemon.map((pokemon) => [pokemon.id, pokemon]));
 
 const SKIPPED_CLASSES = [
   ROOM_CLASSES.start,

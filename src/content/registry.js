@@ -159,6 +159,7 @@ function createLookups(content) {
   const berriesById = new Map(berries.map((berry) => [berry.id, berry]));
   const holdablesById = new Map([...itemsById, ...berriesById]);
   const all = deepFreeze([...pokemonById.values()]);
+  const pool = Object.freeze(all.filter((pokemon) => !pokemon.isExclusive));
   const attacks = deepFreeze([...attacksByType.values()]);
   const stones = deepFreeze(TYPE_IDS.map((type) => stonesByType.get(type)));
   const items = deepFreeze([...itemsById.values()]);
@@ -169,6 +170,7 @@ function createLookups(content) {
   return Object.freeze({
     typeChart: deepFreeze(typeChart),
     allPokemon: () => all,
+    poolPokemon: () => pool,
     getPokemon: (id) => lookupOrThrow(pokemonById, id, 'Pokémon with id'),
     pokemonOfType: (type) => byType.get(type) ?? NO_ENTRIES,
     pokemonOfRarity: (rarity) => byRarity.get(rarity) ?? NO_ENTRIES,

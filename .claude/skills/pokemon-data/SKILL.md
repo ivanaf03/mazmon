@@ -22,6 +22,12 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 4. If the user asks to cross-check, compare with WikiDex.
 5. Run `npm run lint`.
 
+## Exclusive Pokémon
+
+- Ash's Pikachu (`id` 10094) is the only record added by hand to `pokemon.json`. `x: true` keeps it out of `pokedex.poolPokemon()`, which feeds capsules, enemies and usual allies. `allPokemon()` includes it.
+- `npm run make-ash-pikachu` builds its sheet: the cap of `tools/sprites/ashCap/capShapes.js` over the sheet of Pikachu. Run it again after changing the cap or refreshing Pikachu.
+- The checks on `pokemon_id` and `starter_id` in Supabase list every number allowed. A new number outside 1 to 1025 needs an `alter table` there first (guide, "Updating an older database").
+
 ## Data sources
 
 - Stats and types: `https://pokeapi.co/api/v2/pokemon/{id}`, fields `stats` and `types`.

@@ -830,6 +830,7 @@ export const text = {
       range: 'Aliado: pisos {first} a {last}',
       single: 'Aliado: piso {first}',
       none: 'No aparece como aliado',
+      exclusive: 'Aliado: Un rincón tranquilo',
     },
     token: 'Juega como ficha de retrato',
     results: '{count} Pokémon',

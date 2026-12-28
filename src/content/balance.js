@@ -134,6 +134,7 @@ export const balance = {
       boss: ['ally', 'item'],
       stone: ['stone'],
       ally: ['ally'],
+      elder: ['ally'],
       horde: ['item', 'stone', 'revive'],
     },
   },
@@ -217,6 +218,7 @@ export const balance = {
   recruit: {
     surprise: { chance: 0.05, floorsAhead: 2 },
     legendaryFromFloor: 6,
+    elderId: 10094,
     rareRarities: ['rare', 'veryRare', 'epic'],
     interactDistance: 28,
     entrance: {
@@ -446,7 +448,6 @@ export const balance = {
       altar: [442],
       dojo: [68, 106, 107, 237, 297, 448],
       lookout: [178],
-      elder: [25],
     },
     treasure: { offers: 3, spacing: 72 },
     garden: { trees: 3, spacing: 72, treeScale: 2 },

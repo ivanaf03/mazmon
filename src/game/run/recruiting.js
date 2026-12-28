@@ -14,17 +14,19 @@ export const RECRUIT_CARD_SCENE = 'RecruitCard';
 const COLLECTION_KEY = 'collection';
 
 export function createRecruiting(scene, context) {
-  const { flow, squad, pokedex, balance, text, room, saves, audio } = context;
+  const { flow, squad, pokedex, balance, text, room, saves, audio, greeting } = context;
   const pokemon = pokedex.getPokemon(flow.pendingAlly());
+  const joinPrompt = fillTemplate(text.run.allyPrompt, { name: pokemon.name });
   const encounter = createAllyEncounter(scene, {
     room,
     pokemon,
     entrance: { ...balance.recruit.entrance[pokemon.rarity], color: RARITY_COLORS[pokemon.rarity] },
     feet: balance.actor.feet,
     interactDistance: balance.recruit.interactDistance,
-    promptText: fillTemplate(text.run.allyPrompt, { name: pokemon.name }),
+    promptText: greeting?.prompt ?? joinPrompt,
     effects: context.effects,
   });
+  let isGreetingPending = greeting !== null;
   if (flow.isCleared()) encounter.appear(false);
   if (flow.isAllyGift()) payForDuplicate();
 
@@ -70,8 +72,19 @@ export function createRecruiting(scene, context) {
     flow.decideAlly(decision.recruit);
   }
 
+  function greet() {
+    isGreetingPending = false;
+    encounter.setPrompt(joinPrompt);
+    greeting.play(pokemon, openCard);
+  }
+
   function open() {
     if (!encounter.isNear(squad.fighter.actor)) return;
+    if (isGreetingPending) greet();
+    else openCard();
+  }
+
+  function openCard() {
     const member = newMember(pokemon, flow.roomLevel(), balance.formulas);
     scene.scene.pause();
     scene.scene.launch(RECRUIT_CARD_SCENE, {

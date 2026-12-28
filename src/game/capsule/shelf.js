@@ -55,7 +55,7 @@ export function createShelf(scene, { text, portraits, pokedex, rules }) {
   return {
     setVisible: (visible) => layer.setVisible(visible),
     showRecent(collection) {
-      const pulls = recentPulls(collection, { pool: pokedex.allPokemon(), ...rules });
+      const pulls = recentPulls(collection, { pool: pokedex.poolPokemon(), ...rules });
       show(pulls.map(({ pokemonId }) => pokedex.getPokemon(pokemonId)));
     },
   };

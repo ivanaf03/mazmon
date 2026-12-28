@@ -86,6 +86,7 @@ function toPokemon(record) {
     spriteStatus: record.s,
     missingAnimations: record.f,
     evolutions: record.e ?? [],
+    isExclusive: record.x ?? false,
     ...(record.c && { spriteFolder: record.c }),
   };
 }
@@ -104,6 +105,7 @@ export const pokemonSchema = z
     f: missingAnimationList,
     c: z.string().min(1).optional(),
     e: evolutionList,
+    x: z.literal(true).optional(),
   })
   .transform(toPokemon);
 

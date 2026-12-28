@@ -17,7 +17,7 @@ export function createCoinPurse(registry) {
     coinsLeft: (isCoinInside) => availableCoins(collection().wallet) - (isCoinInside ? cost : 0),
     pull() {
       const { collection: updated, result } = pullCapsule(collection(), {
-        pool: pokedex.allPokemon(),
+        pool: pokedex.poolPokemon(),
         recruit,
         cost,
       });

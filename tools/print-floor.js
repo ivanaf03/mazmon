@@ -61,7 +61,7 @@ if (seed === null || !content.floors[floor - 1]) {
   process.exit(1);
 }
 const plan = generateFloorPlan({ seed, floor, ...content });
-const namesById = new Map(content.pool.map((pokemon) => [pokemon.id, pokemon.name]));
+const namesById = new Map(content.pokemon.map((pokemon) => [pokemon.id, pokemon.name]));
 console.log(`Seed ${formatSeed(seed)} · floor ${floor} · ${finaleOf(plan, namesById)}\n`);
 console.log(drawGrid(plan));
 console.log('');

@@ -216,6 +216,9 @@ The resource pack ships one file with all 1025 entries, using compact keys. Only
 | `f`  | Animations that are missing, when `s` is 1                                 | `missingAnimations`   |
 | `c`  | Alternate sprite folder, for the few with sprites only in another form     | `spriteFolder`        |
 | `e`  | Evolutions, as pairs of number and stone types. Written by `npm run fetch-evolutions` | `evolutions` |
+| `x`  | `true` for a Pokémon outside the pool: no capsules, wild enemies or usual allies   | `isExclusive`         |
+
+**Ash's Pikachu** is the only record that was not in the pack and the only one with `x`. Its `id` is 10094, the PokeAPI number of Pikachu with the original cap, and its original stats are those of the partner Pikachu (`pikachu-starter`). It does not evolve. `balance.recruit.elderId` puts it in the elder room.
 
 Type index order: 0 Normal, 1 Fighting, 2 Flying, 3 Poison, 4 Ground, 5 Rock, 6 Bug, 7 Ghost, 8 Steel, 9 Fire, 10 Water, 11 Grass, 12 Electric, 13 Psychic, 14 Ice, 15 Dragon, 16 Dark, 17 Fairy.
 
@@ -396,7 +399,7 @@ Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one gu
 | Dojo | `dojo` | 30 % from floor 3 | The leader alone against three alpha masters of its level: first one, then two at once. Winning gives the leader two levels; losing leaves it with 1 HP |
 | Sala oculta | `secret` | Every floor | Behind a cracked wall, on top of the room count of the floor |
 | Jardín de bayas | `garden` | 50 % of the floors | Three trees, each with a different berry. All three can be taken |
-| Un rincón tranquilo | `elder` | 1 % of the floors | Ash's Pikachu, now old, remembers his travels in a short cinematic. No reward |
+| Un rincón tranquilo | `elder` | 1 % of the floors | Ash's Pikachu, now old, remembers his travels in a short cinematic and then can be recruited like any ally. It appears nowhere else |
 
 - **Hidden room:** it takes the empty cell that touches the most rooms, at least two and never the boss. Each of those rooms shows a small crack in the wall. Any attack of the leader that reaches the crack opens it, once the room is calm. No text mentions it, and the count of cleared rooms ignores it.
 - **Monster house:** the player may leave without fighting. Its experience is added to that of the floor, so skipping it never leaves the team behind. A run closed in the middle of the fight finds the room quiet again.
@@ -553,6 +556,7 @@ That is why the script converts each `AnimData.xml` into a small manifest, `src/
 - Falinks, Gimmighoul, Ting-Lu and Miraidon only have sprites in an alternate form. The `c` field of their entry names the folder. Pyroar uses its female form, listed in the script.
 - Jellicent, Sirfetch'd, Toedscool, Pyroar and Raging Bolt use `Swing` as their attack. Ten more of the 50 have only `Idle`, or `Idle` and `Walk`, and enter with those.
 - **Drawn sprites:** the 37 that SpriteCollab has not drawn play with a sprite of our own, with eight directions and the six animations. `tools/sprites/drawn` renders them as pixel art from a small model per Pokémon in `drawn/models`. They are saved as `drawn.png`, never `sheet.png`, so every run of the script tries the real sprite again and replaces the drawing when it exists.
+- **Ash's Pikachu:** SpriteCollab has its portrait but no sheet with the cap. `npm run make-ash-pikachu` draws the cap from `tools/sprites/ashCap` over the sheet of Pikachu, following the head marks SpriteCollab publishes.
 - **Portrait tokens:** only a Pokémon with neither a sheet nor a model plays as a token: its portrait cut into a still 26 px circle with a ring in the color of its first type. Today there are none.
 - **Why 50 are missing:** the Nintendo DS Mystery Dungeon games stopped at the fourth generation. From the fifth on, volunteers draw them by hand, one by one, and these 50 have not had their turn. Run `fetch-pokemon.js` from time to time and any that get sprites will enter on their own.
 - `spriteStatus` in `pokemon.json` is a snapshot from when the file was made. No rule reads it: every Pokémon can appear, whoever drew its sprite. To know whether a Pokémon has a sprite, look at `pokemon.sprite`, which comes from the manifests.
@@ -795,7 +799,7 @@ begin;
 
 create table public.recruits (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
-  pokemon_id smallint not null check (pokemon_id between 1 and 1025),
+  pokemon_id smallint not null check (pokemon_id between 1 and 1025 or pokemon_id = 10094),
   recruited_at timestamptz not null default now(),
   primary key (user_id, pokemon_id)
 );
@@ -889,7 +893,7 @@ create table public.rankings (
     and nickname !~ '[[:cntrl:]]'
   ),
   elapsed_ms integer check (elapsed_ms >= 300000),
-  starter_id smallint check (starter_id between 1 and 1025),
+  starter_id smallint check (starter_id between 1 and 1025 or starter_id = 10094),
   achieved_at timestamptz,
   check (num_nonnulls(elapsed_ms, starter_id, achieved_at) in (0, 3))
 );
@@ -964,6 +968,26 @@ commit;
 - The table has no grants: the game only reaches it through the three functions, and nobody receives the `user_id` of another player.
 - The player picks a nickname. The Google name is never published.
 - The game runs in the browser, so a time can be forged. Under five minutes is ignored; anything else suspicious is deleted by hand in the Supabase table editor. It is enough among friends.
+
+### Updating an older database
+
+A project created before Ash's Pikachu rejects its number, and one rejected recruit stops the whole sync of that account. Run this before deploying the version that adds it:
+
+```sql
+begin;
+
+alter table public.recruits
+  drop constraint recruits_pokemon_id_check,
+  add constraint recruits_pokemon_id_check
+    check (pokemon_id between 1 and 1025 or pokemon_id = 10094);
+
+alter table public.rankings
+  drop constraint rankings_starter_id_check,
+  add constraint rankings_starter_id_check
+    check (starter_id between 1 and 1025 or starter_id = 10094);
+
+commit;
+```
 
 ### Setting it up
 
