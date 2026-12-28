@@ -21,7 +21,7 @@ function showFloorLoading(scene, { floor, text }) {
 
 export function loadRoomAssets(scene, { session, visit, pokedex, balance, text, audio }) {
   const pokemonList = session
-    ? floorPokemon(pokedex, session, balance.specialRooms.hosts)
+    ? floorPokemon(pokedex, session, balance.specialRooms)
     : testPokemon(visit);
   if (!session || session.newFloor) releaseUnusedSprites(scene, pokemonList);
   if (session?.newFloor) {

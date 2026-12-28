@@ -14,7 +14,7 @@ export const text = {
       'La mazmorra tiene 10 pisos. Desde el quinto, los jefes atacan en pareja.',
       'Limpiar una sala sin recibir daño cura un poco al equipo.',
       'Kecleon te cambia dos piedras por una que elijas entre tres.',
-      'En el dojo tu líder pelea solo: si gana sube dos niveles, si pierde acaba con 1 PS.',
+      'En el dojo tu líder pelea solo contra tres maestros: si gana sube dos niveles, si pierde acaba con 1 PS.',
       'Xatu te enseña el mapa del piso y el tipo del jefe que te espera.',
       'En una casa de monstruos nada pasa hasta que tocas el botín.',
       'Cada sala limpia da algo: un aliado, un objeto, una piedra o un Revivir.',
@@ -452,12 +452,24 @@ export const text = {
     dojo: {
       prompts: {
         ready:
-          'Maestro {name} reta a {leader} a solas\nSi gana: nivel +{levels}. Si pierde: 1 PS\nE: aceptar el duelo',
+          '{count} maestros retan a {leader} a solas\nPrimero {name}, después los demás a la vez\nSi gana: nivel +{levels}. Si pierde: 1 PS\nE: aceptar el duelo',
         learned: '{leader} no puede aprender más en este piso',
         weak: '{leader} no está para duelos: cúralo antes',
       },
-      start: '¡Duelo! {leader} contra {name}, sin relevos',
-      won: 'El maestro {name} se inclina ante {leader}',
+      round: '¡Duelo! {leader} contra {names}, sin relevos',
+      masterLines: [
+        'Descálzate antes de pisar el tatami.',
+        'Primera lección: agacharse. Empezamos ya.',
+        'Aquí se saluda, se pelea y se friega. En ese orden.',
+        'Mi cinturón es negro. Era blanco, pero entreno mucho.',
+        'He roto mil ladrillos. Ninguno se quejó.',
+        'La clase de prueba es gratis. La camilla, no.',
+        'Entreno desde antes del amanecer. Tengo sueño y mal genio.',
+        'El dolor es pasajero. Mis agujetas, no.',
+        'Respira hondo. Luego te va a costar.',
+        'La paciencia es una virtud. Yo entreno las otras.',
+      ],
+      won: 'Los {count} maestros se inclinan ante {leader}',
       lost: '{leader} se rinde: el duelo acaba sin premio',
     },
     lookout: {
@@ -578,6 +590,8 @@ export const text = {
     cinematic: {
       moments: {
         intro: 'Pokémon legendario',
+        guardianIntro: 'Guardián',
+        masterIntro: 'Maestro del dojo',
         rage: '¡Se enfurece!',
         defeat: 'Ha caído',
         triumph: 'Ha ganado',

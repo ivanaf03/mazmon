@@ -3,14 +3,13 @@ import { createGuardianCombatant } from '../../core/combat/guardianStats.js';
 import { centerPosition } from '../rooms/placement.js';
 import { createEnemyGroup, spawnEnemy } from './roomSpawns.js';
 
-export function spawnElite(scene, context, { pokemon, level, multipliers, traits }) {
+export function spawnElite(scene, context, { pokemon, level, multipliers, traits, position }) {
   const { balance, spawnContext, squad } = context;
-  const position = centerPosition(spawnContext.room, balance.actor.feet);
   const fighter = spawnEnemy(
     scene,
     spawnContext,
     {
-      position,
+      position: position ?? centerPosition(spawnContext.room, balance.actor.feet),
       pokemon,
       level,
       traits: {

@@ -1,3 +1,4 @@
+import { tileOf } from '../../core/rooms/tiles.js';
 import { combatStyleOf } from '../../core/tactics/styles.js';
 import { playerControl } from '../actors/behaviors/playerControl.js';
 import { tacticalBehavior } from '../actors/behaviors/tacticalBehavior.js';
@@ -85,6 +86,12 @@ export function wavePositions(context, { wave, playerTile, moment }) {
     feet: balance.actor.feet,
   };
   return enemyPositions(room, placement, roll);
+}
+
+export function arrivalPositions(context, { wave, player }) {
+  const { room } = context;
+  const playerTile = tileOf(room.model, room.toLocal(player.actor.body.center));
+  return wavePositions(context, { wave, playerTile, moment: 'later' });
 }
 
 export function spawnEnemy(scene, context, { position, pokemon, level, traits = {} }, player) {

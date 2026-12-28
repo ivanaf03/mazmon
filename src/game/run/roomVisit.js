@@ -2,7 +2,7 @@ import { allyIdsOf, enemyIdsOf, roomOf } from '../../core/dungeon/floorPlan.js';
 import { summonPool } from '../../core/combat/boss/summons.js';
 import { ROOM_CLASSES } from '../../core/dungeon/layout.js';
 import { sidesFromNeighbors } from '../../core/rooms/doors.js';
-import { hostIdOf } from '../../core/run/hosts.js';
+import { hostIdsOf } from '../../core/run/hosts.js';
 import { doorsOf, isCleared } from '../../core/run/runState.js';
 import { leaderOf } from '../../core/run/team.js';
 import { choosePlace, sideNames } from '../rooms/place.js';
@@ -75,10 +75,9 @@ export function isPeaceful({ bosses, enemies, guardian, ambush, awaitsDuel }) {
   return isEmpty && guardian === null && !awaitsDuel;
 }
 
-function hostOf({ pokedex, balance }, { run, planned }) {
+function hostsOf({ pokedex, balance }, { run, planned }) {
   const { seed, floor } = run;
-  const id = hostIdOf({ seed, floor, ...planned }, balance.specialRooms.hosts);
-  return id === null ? null : pokedex.getPokemon(id);
+  return hostIdsOf({ seed, floor, ...planned }, balance.specialRooms).map(pokedex.getPokemon);
 }
 
 export function runVisit(context, { plan, run }) {
@@ -88,6 +87,7 @@ export function runVisit(context, { plan, run }) {
   const plannedWaves = wavesOf(pokedex, situation);
   const isAmbush = planned.roomClass === ROOM_CLASSES.horde;
   const waves = isAmbush ? [] : plannedWaves;
+  const hosts = hostsOf(context, situation);
   return {
     bosses: bossesOf(context, situation),
     guardian: guardianOf(pokedex, situation),
@@ -102,7 +102,8 @@ export function runVisit(context, { plan, run }) {
     waves,
     ambush: isAmbush ? plannedWaves : [],
     awaitsDuel: planned.roomClass === ROOM_CLASSES.dojo && !isCleared(run, planned.cell),
-    host: hostOf(context, situation),
+    hosts,
+    host: hosts[0] ?? null,
     enemies: waves.flat(),
     build: runRoomBuild(context, { seed: run.seed, floor: run.floor, cell: planned.cell }),
   };
@@ -143,24 +144,25 @@ export function testVisit(context, setup, roll) {
     waves,
     ambush: [],
     awaitsDuel: false,
+    hosts: [],
     host: null,
     enemies: waves.flat(),
     build: testRoomBuild(context, Math.floor(roll() * SEED_RANGE)),
   };
 }
 
-function hostIds({ seed, floor, rooms }, hosts) {
-  return rooms.map((room) => hostIdOf({ seed, floor, ...room }, hosts)).filter((id) => id !== null);
+function hostIds({ seed, floor, rooms }, rules) {
+  return rooms.flatMap((room) => hostIdsOf({ seed, floor, ...room }, rules));
 }
 
-export function floorPokemon(pokedex, { plan, run }, hosts) {
+export function floorPokemon(pokedex, { plan, run }, specialRules) {
   const teamIds = run.team.members.map((member) => member.pokemonId);
   const ids = new Set([
     ...teamIds,
     ...enemyIdsOf(plan),
     ...allyIdsOf(plan),
     ...plan.bosses,
-    ...hostIds(plan, hosts),
+    ...hostIds(plan, specialRules),
   ]);
   return [...ids].map((id) => pokedex.getPokemon(id));
 }

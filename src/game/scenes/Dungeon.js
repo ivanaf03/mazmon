@@ -376,7 +376,9 @@ export class Dungeon extends Phaser.Scene {
       audio: this.audio,
       colorOf: this.colorOf,
       spawnContext: this.spawnContext,
+      onIntro: (playing) => this.holdForIntro(playing),
     });
+    this.guardian.start();
   }
 
   startLivingTerrain() {
@@ -420,14 +422,16 @@ export class Dungeon extends Phaser.Scene {
       now: () => this.clock.now(),
       audio: this.audio,
       spawnContext: this.spawnContext,
-      onIntro: (playing) => {
-        this.intro = playing;
-        if (!playing) return;
-        this.player.actor.setVelocity(0, 0);
-        this.showMap(false);
-      },
+      onIntro: (playing) => this.holdForIntro(playing),
     });
     this.bosses.start();
+  }
+
+  holdForIntro(playing) {
+    this.intro = playing;
+    if (!playing) return;
+    this.player.actor.setVelocity(0, 0);
+    this.showMap(false);
   }
 
   createDoors() {
@@ -500,6 +504,7 @@ export class Dungeon extends Phaser.Scene {
       attacks: this.attacks,
       fighters: this.fighters,
       now: () => this.clock.now(),
+      banterRoll: this.random.channel(BANTER_CHANNEL),
       trap: () => this.trapPlayer(),
       vanish: (fighter) => this.vanish(fighter),
       train: (levels) => this.experience.train(levels),
@@ -609,7 +614,10 @@ export class Dungeon extends Phaser.Scene {
       return;
     }
     if (fighter.isGuardian) this.guardian.onDefeat();
-    if (fighter.isRival) this.special.onRivalDefeat();
+    if (fighter.isRival) {
+      this.special.onRivalDefeat(fighter);
+      if (this.hasFoes()) return;
+    }
     if (fighter.isGuardian || fighter.isRival) this.explodeElite(fighter);
     else this.onEnemyDefeat();
   }
@@ -621,7 +629,9 @@ export class Dungeon extends Phaser.Scene {
       effects: this.effects,
       rules: this.balance.boss,
       onDone: () => {
-        if (this.player.alive) this.onEnemyDefeat();
+        if (!this.player.alive) return;
+        const hasMoreRivals = this.special?.callNextRound() ?? false;
+        if (!hasMoreRivals) this.onEnemyDefeat();
       },
     });
   }
