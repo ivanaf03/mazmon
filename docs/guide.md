@@ -256,6 +256,7 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 - **Limited at once:** a lob with `settings.maxActive` cannot be used while that many of its bombs and puddles are active. The other move of a dual type still can. Webs also have a limit, but a new one replaces the oldest.
 - **Bounces and webs:** `settings.bounces` makes a projectile rebound with more power each time; `pierce` counts its hits across all bounces. `settings.web` leaves a zone with effects where the shot ends, and `preyMultiplier` raises the damage of the silk on foes standing on a web of the same team.
 - **Crossing the room:** Flying creatures, the player included, move over every obstacle, but any attack they use inside a solid one fizzles and spends its cooldown. Flying enemies leave the obstacle before attacking, and bosses are exempt. Water ones cross water and Fire ones cross lava. Outer walls stop everyone. The rule is in `core/movement/movementMode.js`. A creature that ends up without its power over an obstacle, for example after a switch, is moved to the nearest free tile.
+- **Attack art:** the sprite of a shot never decides a hit: hits compare distances with `radius`, and the sprite is drawn to that size. `motifs.png` holds what sprouts inside an area (roots, flames, spikes), always within its real edge.
 - **Attack data:** each attack is one file in `content/attacks/{type}.json` with power, cooldown, range, shape settings and effects. Status numbers (burn ticks, slow amount, durations) live in the effect entry of the attack. `impact` (0 to 1) scales how long the target stays invulnerable after the hit, so attacks with many small hits work. `expectedHits` tells the DPS table how many hits of one use normally land. Global numbers (critical, multipliers, enemy warning) live in `balance.js`.
 - **Statuses:** burn, slow, stun, paralyze, stagger, weaken and rend live in the combatant state, advance with `delta`, refresh on reapply without stacking and are cleared on defeat.
 - **Melee protection:** Fighting and Dark carry `evade` (nothing hits the attacker for a moment after it attacks) and `brace` (200 ms more if the attack lands). Enemies have it too, bosses do not. `rampage` recharges the attack on a kill.
@@ -597,6 +598,8 @@ public/assets/
     revive.png                 from npm run fetch-stones too
   stones/
     fire-stone.png ...         one per type, from npm run fetch-stones
+  attacks/
+    shots.png  motifs.png  slash.png   attack sprites, from npm run make-attack-art
   berries/  trees/
     oran.png  oran.gif ...     one per berry, from npm run fetch-berries
   audio/

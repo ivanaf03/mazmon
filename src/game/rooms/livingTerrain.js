@@ -29,7 +29,7 @@ export function createLivingTerrain(scene, context) {
   function land({ areas }) {
     strike = null;
     untilWarningMs = intervalMs - warningMs;
-    areas.forEach((area) => telegraphs.flash(area, color));
+    areas.forEach((area) => telegraphs.flash(area, { color, type: kind.type }));
     audio.play(STRIKE_SOUND);
     fighters
       .living()

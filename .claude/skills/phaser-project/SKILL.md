@@ -70,6 +70,13 @@ The skills copied from `node_modules/phaser/skills` are not edited by hand: when
 - No sprite stores health or stats: they read them from the run state.
 - Time-based effects live in the actor and update with `delta`.
 
+## Attack art
+
+- `npm run make-attack-art` draws `public/assets/attacks/` with the painters in `tools/attackArt/`, the colors of `ATTACK_ART` in `theme.js` and the geometry in `game/attacks/art/`, shared with the game. Never edit the PNG files by hand.
+- `shots.png` has one drawing per type, radius, turn and frame. Attack sprites are never rotated or scaled: seven turns cover a quarter and flips cover the rest. `attacks/art/shotArt.js` picks the closest radius.
+- Hits use `flight.radius`, never the sprite. A drawing may leave a tail behind, but not reach more than 3 px past its radius in front or to the sides.
+- `effects/typeMotifs.js` is the pool of what sprouts in areas: `burst` once, `hold` while a zone lasts and `ride` on a growing ring. `effects/areaSpots.js` keeps every sprite inside the area.
+
 ## Performance
 
 - Projectiles, enemies and effects come from groups with `maxSize`. Small effects (dust, trails, launch flashes, impacts) come from the pooled `game/effects/effectKit.js`; do not make new ones elsewhere.

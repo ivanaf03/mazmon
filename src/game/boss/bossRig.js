@@ -16,6 +16,7 @@ export function createBossRig(scene, context) {
     visuals: rules.visuals,
     lineWidth: balance.attackVisuals.lineWidth,
     hurtRadius,
+    motifs: context.motifs,
   });
   const zones = createBossZones({
     telegraphs,

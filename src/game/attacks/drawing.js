@@ -1,10 +1,12 @@
-import { pointAt } from '../../core/combat/geometry.js';
+import { distanceBetween, pointAt } from '../../core/combat/geometry.js';
+import { angleBetween } from '../../core/movement/direction.js';
 import { OUTLINE_WIDTH, outlineLineStyle, underlineStyle } from './outline.js';
 import { EFFECT_LIGHT } from '../ui/theme.js';
 
-const SWIPE_WIDTH = 3;
 const HALF = 2;
 const FULL_TURN = Math.PI * 2;
+const QUARTER_TURN = Math.PI / 2;
+const BOLT = { jointSpacing: 10, minimumJoints: 3, swing: 4 };
 const WEB_SPOKES = 8;
 const WEB_RINGS = [0.4, 0.7, 1];
 const WEB_FILL_RATIO = 0.4;
@@ -13,26 +15,6 @@ const WEB_THREAD_ALPHA = 0.75;
 
 function strokeSegment(graphics, start, end) {
   graphics.lineBetween(start.x, start.y, end.x, end.y);
-}
-
-function outlinedSegment(graphics, start, end, { width, color, alpha }) {
-  underlineStyle(graphics, width, alpha);
-  strokeSegment(graphics, start, end);
-  graphics.lineStyle(width, color, alpha);
-  strokeSegment(graphics, start, end);
-}
-
-function swipePath(graphics, { origin, angle, halfAngle, range }) {
-  graphics.beginPath();
-  graphics.arc(origin.x, origin.y, range, angle - halfAngle, angle + halfAngle);
-  graphics.strokePath();
-}
-
-export function drawSwipe(graphics, sector, style) {
-  underlineStyle(graphics, SWIPE_WIDTH, style.alpha);
-  swipePath(graphics, sector);
-  graphics.lineStyle(SWIPE_WIDTH, style.color, style.alpha);
-  swipePath(graphics, sector);
 }
 
 export function drawCircle(graphics, center, radius, style) {
@@ -67,6 +49,22 @@ export function drawDisc(graphics, center, radius, { color, alpha }) {
   graphics.strokeCircle(center.x, center.y, radius);
 }
 
-export function drawBeam(graphics, start, end, { width, ...style }) {
-  outlinedSegment(graphics, start, end, { ...style, width });
+function boltPoints(start, end) {
+  const length = distanceBetween(start, end);
+  const angle = angleBetween(start, end);
+  const joints = Math.max(BOLT.minimumJoints, Math.round(length / BOLT.jointSpacing));
+  return Array.from({ length: joints + 1 }, (unused, index) => {
+    const isEnd = index === 0 || index === joints;
+    const swing = index % 2 === 0 ? BOLT.swing : -BOLT.swing;
+    const onLine = pointAt(start, angle, (length * index) / joints);
+    return pointAt(onLine, angle + QUARTER_TURN, isEnd ? 0 : swing);
+  });
+}
+
+export function drawBolt(graphics, start, end, { width, color, alpha }) {
+  const points = boltPoints(start, end);
+  underlineStyle(graphics, width, alpha);
+  graphics.strokePoints(points);
+  graphics.lineStyle(width, color, alpha);
+  graphics.strokePoints(points);
 }

@@ -1,8 +1,12 @@
+import { circleArea } from '../../core/combat/boss/areas.js';
 import { distanceBetween, pointAt } from '../../core/combat/geometry.js';
 import { angleBetween } from '../../core/movement/direction.js';
 import { createCasts } from './casts.js';
 import { drawDisc } from './drawing.js';
+import { showProp } from './props.js';
 import { canReach, positionOf, styleFor } from './targeting.js';
+
+const FIST = { radius: 8, lead: 10 };
 
 function destinationOf(from, aim, { range, settings }) {
   const distance = Math.min(range, distanceBetween(from, aim) + settings.radius);
@@ -27,6 +31,7 @@ export function createDashShape(kit) {
     const center = positionOf(cast.fighter);
     const color = kit.colorOf(cast.attack.type);
     kit.effects.flash(center, { color, radius: slamRadius / 2 });
+    kit.motifs.burst(cast.attack.type, circleArea(center, slamRadius));
     kit.effects.burst(center, {
       color,
       count: kit.effectRules.defeat.count,
@@ -43,9 +48,13 @@ export function createDashShape(kit) {
       slam(cast);
       return false;
     },
-    draw(graphics, { fighter, attack }) {
+    draw(graphics, cast) {
+      const { fighter, attack, angle } = cast;
+      const position = positionOf(fighter);
       const style = styleFor(kit, attack, kit.visuals.zoneAlpha);
-      drawDisc(graphics, positionOf(fighter), attack.settings.radius, style);
+      drawDisc(graphics, position, attack.settings.radius, style);
+      const { x, y } = pointAt(position, angle, FIST.lead);
+      showProp(kit, cast, { x, y, type: attack.type, radius: FIST.radius, angle });
     },
     finish: ({ actor }) => actor.setDashing(false),
   });
@@ -54,10 +63,12 @@ export function createDashShape(kit) {
     animation: 'attack',
     perform(fighter, attack, aim) {
       const { actor } = fighter;
-      const destination = destinationOf(positionOf(fighter), aim, attack);
+      const from = positionOf(fighter);
+      const destination = destinationOf(from, aim, attack);
+      const angle = angleBetween(from, aim);
       actor.lunge(destination, attack.settings.durationMs, kit.now());
       actor.setDashing(true);
-      casts.start({ fighter, attack, actor, hitIds: new Set() });
+      casts.start({ fighter, attack, actor, angle, hitIds: new Set() });
     },
     update: casts.update,
     clearFrom: casts.clearFrom,

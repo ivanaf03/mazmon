@@ -19,13 +19,14 @@ function showHurtFeedback(scene, { events, balance, audio, onHurt }) {
 }
 
 export function createDungeonCombat(scene, setup) {
-  const { balance, pokedex, effects, terrain, roll, now, audio, onDefeat, onHurt } = setup;
+  const { balance, pokedex, effects, motifs, terrain, roll, now, audio, onDefeat, onHurt } = setup;
   const colorOf = createTypeColors(pokedex.typeChart);
   const fighters = createFighters();
   const parts = { colorOf, fighters };
   parts.attacks = createAttackSystem(scene, {
     visuals: balance.attackVisuals,
     effects,
+    motifs,
     effectRules: balance.effects,
     hurtRadius: balance.actor.hurtRadius,
     terrain,

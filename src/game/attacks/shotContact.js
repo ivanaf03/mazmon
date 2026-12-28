@@ -67,7 +67,6 @@ function bounce(kit, shot) {
   flight.spentHits += flight.hits.size;
   flight.hits.clear();
   flight.radius += growth;
-  shot.setRadius(flight.radius);
   shot.body.reset(flight.last.x, flight.last.y);
   setVelocity(shot);
   kit.effects.hit({ x: shot.x, y: shot.y }, kit.colorOf(flight.attack.type));

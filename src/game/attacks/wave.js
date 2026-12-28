@@ -3,6 +3,8 @@ import { createCasts } from './casts.js';
 import { drawCircle } from './drawing.js';
 import { canReach, positionOf, styleFor } from './targeting.js';
 
+const NO_GAP = 0;
+
 function frontOf({ attack, elapsedMs }) {
   return attack.range * Math.min(1, elapsedMs / attack.settings.durationMs);
 }
@@ -29,13 +31,18 @@ export function createWaveShape(kit) {
     draw(graphics, cast) {
       const style = styleFor(kit, cast.attack, kit.visuals.zoneAlpha);
       drawCircle(graphics, cast.center, frontOf(cast), style);
+      cast.ride.moveTo(frontOf(cast));
     },
+    finish: ({ ride }) => ride.release(),
   });
 
   return {
     animation: 'shoot',
     perform(fighter, attack) {
-      casts.start({ fighter, attack, center: positionOf(fighter), hitIds: new Set() });
+      if (casts.isFull()) return;
+      const center = positionOf(fighter);
+      const ride = kit.motifs.ride(attack.type, { center, gapHalfAngle: NO_GAP });
+      casts.start({ fighter, attack, center, ride, hitIds: new Set() });
     },
     update: casts.update,
     clearFrom: casts.clearFrom,
