@@ -102,6 +102,29 @@ export const COLORS = {
   background: '#0b0908',
 };
 
+const CURSOR_CREAM = { light: 0xffffff, mid: 0xf3e6cc, dark: 0xb9a78f, accent: 0xa07a45 };
+const CURSOR_GOLD = { light: 0xffe9a8, mid: 0xffb54d, dark: 0xd9803c, accent: 0xf3e6cc };
+
+export const CURSOR_ART = {
+  shared: { outline: 0x0b0908, accentDark: 0xb9a78f },
+  hand: { idle: CURSOR_CREAM, use: CURSOR_GOLD },
+  arrow: { idle: CURSOR_CREAM, use: CURSOR_GOLD },
+  crosshair: { idle: { ...CURSOR_CREAM, accent: 0xff5c4a }, use: CURSOR_GOLD },
+  dot: { idle: CURSOR_CREAM, use: CURSOR_GOLD },
+  sword: {
+    idle: { light: 0xffffff, mid: 0xc9d6e2, dark: 0x7f93a8, accent: 0xa07a45 },
+    use: CURSOR_GOLD,
+  },
+  ball: {
+    idle: { light: 0xffb3a6, mid: 0xe5484d, dark: 0xa82c3a, accent: 0xf3e6cc },
+    use: CURSOR_GOLD,
+  },
+  ring: {
+    idle: { light: 0xff8a75, mid: 0xff3b3b, dark: 0xb3202c, accent: 0xffffff },
+    use: { ...CURSOR_GOLD, accent: 0xffffff },
+  },
+};
+
 export const FILLS = {
   background: 0x0b0908,
   panel: 0x17120f,

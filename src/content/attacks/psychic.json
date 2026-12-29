@@ -3,7 +3,7 @@
   "name": "Confusión",
   "type": "psychic",
   "shape": "projectile",
-  "power": 7.5,
+  "power": 8,
   "cooldownMs": 450,
   "range": 240,
   "obstacles": "block",

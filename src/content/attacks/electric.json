@@ -17,7 +17,7 @@
       "id": "chain",
       "targets": 8,
       "radius": 90,
-      "damageRatio": 0.3
+      "damageRatio": 0.25
     }
   ],
   "settings": {

@@ -150,7 +150,7 @@ const FORMATS = {
     migrations: MIGRATIONS.run,
   },
   [SAVE_KINDS.settings]: {
-    version: 2,
+    version: 3,
     schema: z.object({
       musicVolume: ratio,
       effectsVolume: ratio,
@@ -159,6 +159,7 @@ const FORMATS = {
       reducedEffects: z.boolean(),
       largerText: z.boolean(),
       highContrast: z.boolean(),
+      cursor: z.string(),
     }),
     migrations: MIGRATIONS.settings,
   },

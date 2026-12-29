@@ -16,7 +16,7 @@
     }
   ],
   "settings": {
-    "radius": 15,
+    "radius": 13,
     "spacing": 24,
     "stepMs": 55
   }

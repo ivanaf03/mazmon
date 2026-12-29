@@ -21,7 +21,7 @@
         {
           "id": "slow",
           "durationMs": 450,
-          "speedMultiplier": 0.55
+          "speedMultiplier": 0.45
         }
       ]
     }

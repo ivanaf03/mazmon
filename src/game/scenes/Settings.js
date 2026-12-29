@@ -3,6 +3,8 @@ import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { listenNavigation } from '../../platform/input.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { addBackControl } from '../ui/backControl.js';
+import { openChoiceMenu } from '../ui/choiceMenu.js';
+import { CURSOR_IDS } from '../ui/cursorGeometry.js';
 import { formatPercent } from '../ui/format.js';
 import { createForm } from '../ui/kit/form.js';
 import { CONTROLS } from '../ui/kit/formControls.js';
@@ -13,11 +15,12 @@ import { VIEW } from '../ui/viewport.js';
 import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 
 const PANEL = { width: 372, height: 232 };
-const FORM = { insetX: 12, offsetY: 42, rowHeight: 24, labelWidth: 162 };
+const FORM = { insetX: 12, offsetY: 42, rowHeight: 21, labelWidth: 162 };
 const TITLE_OFFSET = 18;
 const EFFECTS_KEY = 'effectsVolume';
 const VOLUME_KEYS = ['musicVolume', EFFECTS_KEY];
 const SWITCH_KEYS = ['screenShake', 'flashes', 'reducedEffects', 'largerText', 'highContrast'];
+const CURSOR_KEY = 'cursor';
 const FULL_PERCENT = 100;
 
 export class Settings extends Phaser.Scene {
@@ -53,6 +56,7 @@ export class Settings extends Phaser.Scene {
       definitions: [
         ...VOLUME_KEYS.map((key) => this.volumeRow(key)),
         ...SWITCH_KEYS.map((key) => this.switchRow(key)),
+        this.cursorRow(),
       ],
     });
     this.form.focus(0);
@@ -105,6 +109,27 @@ export class Settings extends Phaser.Scene {
       labels: this.text,
       isOn: () => this.settings[key],
       toggle: () => this.applySetting(key, !this.settings[key]),
+    };
+  }
+
+  cursorRow() {
+    const pick = (id) => this.applySetting(CURSOR_KEY, id);
+    const current = () => this.settings[CURSOR_KEY];
+    return {
+      control: CONTROLS.select,
+      label: this.text.cursor,
+      open: () =>
+        openChoiceMenu(this, {
+          title: this.text.cursor,
+          options: CURSOR_IDS.map((id) => ({ value: id, label: this.text.cursors[id] })),
+          current: current(),
+          onPick: pick,
+        }),
+      change: (step) =>
+        pick(
+          CURSOR_IDS[Phaser.Math.Wrap(CURSOR_IDS.indexOf(current()) + step, 0, CURSOR_IDS.length)],
+        ),
+      describe: () => this.text.cursors[current()],
     };
   }
 
