@@ -1,8 +1,4 @@
-function originOf(pokemon, getPokemon) {
-  let origin = pokemon;
-  while (origin.evolvesFrom !== null) origin = getPokemon(origin.evolvesFrom);
-  return origin;
-}
+import { originOf } from '../dungeon/stages.js';
 
 function average(first, last) {
   return (first + last) / 2;

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { CAPSULE_LAYOUT } from './capsuleLayout.js';
 import { rarityLabel } from './rarityEffects.js';
+import { fitText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { createTypeChip } from '../ui/typeChip.js';
@@ -17,6 +18,7 @@ const STAT_LINES = [
 ];
 const STAT_SEPARATOR = ' - ';
 const FRAME_INSET = 2;
+const TAG_MARGIN = 6;
 
 function colorString(color) {
   return Phaser.Display.Color.IntegerToColor(color).rgba;
@@ -55,13 +57,19 @@ function addChips(scene, { pokemon, typeChart, area }) {
   });
 }
 
+function tagOf({ isNew, unlockedLeader }, text) {
+  if (unlockedLeader) return fillTemplate(text.capsule.unlocksLeader, unlockedLeader);
+  return isNew ? text.capsule.isNew : text.capsule.repeated;
+}
+
 function addLines(scene, { pokemon, pull, text, area }) {
   const centerX = area.x + area.width / 2;
   const line = (y, label, style) =>
     scene.add.text(centerX, area.y + y, label, style).setOrigin(0.5, 0);
-  const tag = pull.isNew ? text.capsule.isNew : text.capsule.repeated;
+  const tag = line(ROWS.tag, '', pull.isNew ? TEXT_STYLES.success : TEXT_STYLES.muted);
+  fitText(tag, tagOf(pull, text), area.width - TAG_MARGIN * 2);
   return [
-    line(ROWS.tag, tag, pull.isNew ? TEXT_STYLES.success : TEXT_STYLES.muted),
+    tag,
     line(ROWS.name, pokemon.name, TEXT_STYLES.accent),
     line(ROWS.rarity, rarityLabel(text, pokemon.rarity), {
       ...TEXT_STYLES.body,

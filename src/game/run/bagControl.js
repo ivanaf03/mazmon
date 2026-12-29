@@ -1,17 +1,9 @@
-import { add as addToCollection } from '../../core/run/collection.js';
 import { evolveMember } from '../../core/run/evolve.js';
 import { createHeldLookup, holdItem } from '../../core/run/heldItems.js';
-import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { revive as reviveMember } from '../../core/run/team.js';
+import { addToCollection } from './collectionStore.js';
 
 export const BAG_SCENE = 'Bag';
-const COLLECTION_KEY = 'collection';
-
-function unlock(registry, saves, pokemonId) {
-  const collection = addToCollection(registry.get(COLLECTION_KEY), pokemonId);
-  registry.set(COLLECTION_KEY, collection);
-  saves.save(SAVE_KINDS.collection, collection);
-}
 
 export function createBagAccess(scene, { flow, squad, pokedex, balance, saves }) {
   const { maxHealthOf } = createHeldLookup(pokedex, balance.formulas);
@@ -19,7 +11,7 @@ export function createBagAccess(scene, { flow, squad, pokedex, balance, saves })
   function evolve({ index, stoneType, targetId }) {
     const member = squad.team().members[index];
     const maxHealth = maxHealthOf({ ...member, pokemonId: targetId });
-    unlock(scene.registry, saves, targetId);
+    addToCollection(scene.registry, saves, targetId);
     squad.apply((team) => evolveMember(team, index, { targetId, maxHealth }));
     flow.recordEvolution({ fromId: member.pokemonId, toId: targetId, stoneType });
   }

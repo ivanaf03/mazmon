@@ -107,6 +107,7 @@ export const text = {
   },
   select: {
     title: 'Elige tu líder: solo sin evolucionar',
+    unlockedBy: 'Por tener a {name}',
     start: 'Empezar (Enter)',
   },
   ranking: {
@@ -564,6 +565,7 @@ export const text = {
     showShelf: 'Premios (Tab)',
     rarity: 'Rareza: {rarity}',
     isNew: 'Nueva',
+    unlocksLeader: 'Líder nuevo: {name}',
     repeated: 'Repetida: ya la tenías',
     help: 'Ayuda (H)',
     helpPanel: {
@@ -647,6 +649,7 @@ export const text = {
   recruit: {
     owned: 'Ya está en tu colección',
     newEntry: 'Nuevo en tu colección',
+    unlocksLeader: 'Líder nuevo: {name}',
     attacks: 'Ataques: {attacks}',
     stat: '{name} {value}',
     shortStats: { attack: 'Atq.', health: 'Sal.', defense: 'Def.', speed: 'Vel.' },
