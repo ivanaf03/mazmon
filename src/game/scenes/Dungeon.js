@@ -582,6 +582,7 @@ export class Dungeon extends Phaser.Scene {
       greeting: createLegendGreeting(this, {
         planned: this.visit.planned,
         pokedex: this.pokedex,
+        text: this.text,
         seed: this.session.run.seed,
       }),
     });
