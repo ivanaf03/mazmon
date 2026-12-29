@@ -344,7 +344,7 @@ export const text = {
     teamPower: '+{bonus} de daño por cada compañero en pie',
     entryPower: '+{gain} de daño {duration} s al salir a combatir',
     neverResisted: 'Sus golpes nunca son poco eficaces',
-    homing: 'Sus proyectiles persiguen a los enemigos',
+    homing: 'Un proyectil de cada ataque persigue a los enemigos',
     reach: '+{gain} de alcance',
     echo: '{chance} de repetir el ataque gratis',
     burnOnHit: '{chance} de quemar al golpear',
