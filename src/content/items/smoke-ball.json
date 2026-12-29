@@ -1,0 +1,9 @@
+{
+  "id": "smoke-ball",
+  "name": "Bola de Humo",
+  "image": "items/smoke-ball.png",
+  "rarity": "rare",
+  "effects": [
+    { "id": "vanish", "speedMultiplier": 1.3, "durationMs": 1500, "restMs": 12000 }
+  ]
+}

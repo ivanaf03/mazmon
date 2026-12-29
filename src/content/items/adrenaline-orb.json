@@ -1,0 +1,9 @@
+{
+  "id": "adrenaline-orb",
+  "name": "Nerviosfera",
+  "image": "items/adrenaline-orb.png",
+  "rarity": "rare",
+  "effects": [
+    { "id": "desperatePower", "bonus": 0.5 }
+  ]
+}

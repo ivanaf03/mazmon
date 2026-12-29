@@ -10,6 +10,7 @@ const GROWING_EFFECTS = [
   'thorns',
   'maxHealth',
   'healOnWeakness',
+  'discharge',
 ];
 
 export function describeEffects({ effects }, { text, typeChart }) {
@@ -23,20 +24,30 @@ export function describeEffects({ effects }, { text, typeChart }) {
       type,
       amount,
       multiplier = 1,
+      speedMultiplier = 1,
       bonus = 0,
+      step = 0,
       chance = 0,
       healthRatio = 0,
+      damageRatio = 0,
       share = 0,
+      targets,
+      hits,
       statuses = [],
     } = effect;
     return {
       type: typeChart[type]?.name,
       amount,
+      targets,
+      hits,
       gain: percent(Math.abs(multiplier - 1)),
       change: signed(multiplier - 1),
+      quickness: percent(speedMultiplier - 1),
       bonus: percent(bonus),
+      step: percent(step),
       chance: percent(chance),
       ratio: percent(healthRatio),
+      damage: percent(damageRatio),
       share: percent(share),
       statuses: statuses.map((id) => statusNames[id]).join(statusSeparator),
       every: seconds(effect.everyMs ?? 0),

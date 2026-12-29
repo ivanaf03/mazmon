@@ -1,0 +1,9 @@
+{
+  "id": "zoom-lens",
+  "name": "Telescopio",
+  "image": "items/zoom-lens.png",
+  "rarity": "common",
+  "effects": [
+    { "id": "distancePower", "bonus": 0.3, "distance": 180 }
+  ]
+}

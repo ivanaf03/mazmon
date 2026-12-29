@@ -1,0 +1,9 @@
+{
+  "id": "snowball",
+  "name": "Bola de Nieve",
+  "image": "items/snowball.png",
+  "rarity": "common",
+  "effects": [
+    { "id": "slowOnHit", "chance": 0.25, "speedMultiplier": 0.6, "durationMs": 1500, "restMs": 500 }
+  ]
+}

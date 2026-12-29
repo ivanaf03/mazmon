@@ -1,28 +1,34 @@
 import { COMBAT_EVENTS } from '../events.js';
 import { fighterEffects } from './heldEffects.js';
-import { HELD_HANDLERS, HOLDERS, periodicOutcomes } from './heldHandlers.js';
+import { handlersOf, periodicOutcomes } from './heldHandlers.js';
 
 const ALWAYS = () => true;
+const HELD_EVENTS = [COMBAT_EVENTS.fire, COMBAT_EVENTS.hit, COMBAT_EVENTS.hurt, COMBAT_EVENTS.kill];
 
-function listenerFor(eventName, { now, applyOutcome }) {
-  return (payload) => {
-    for (const holder of Object.values(HOLDERS)) {
-      const held = payload[holder]?.held;
-      for (const effect of held?.effects ?? []) {
-        const handler = HELD_HANDLERS[effect.id];
-        if (handler?.on !== eventName || handler.holder !== holder) continue;
-        const { when = ALWAYS } = handler;
-        if (!when(payload)) continue;
-        if (held.wake(effect, now())) handler.apply(effect, payload).forEach(applyOutcome);
-      }
-    }
-  };
+function outcomesOf(handler, effect, { payload, now }) {
+  const { holder, when = ALWAYS, ignoresRest = false } = handler;
+  if (!when(payload)) return [];
+  if (!ignoresRest && !payload[holder].held.wake(effect, now)) return [];
+  return handler.apply(effect, payload);
 }
 
-export function connectHeld(events, context) {
-  const disconnects = [COMBAT_EVENTS.hit, COMBAT_EVENTS.hurt].map((eventName) =>
-    events.on(eventName, listenerFor(eventName, context)),
+function reactionsTo(eventName, payload) {
+  return [payload.attacker, payload.target].filter(Boolean).flatMap((fighter) =>
+    fighterEffects(fighter).flatMap((effect) =>
+      handlersOf(effect)
+        .filter(({ on, holder }) => on === eventName && payload[holder] === fighter)
+        .map((handler) => ({ handler, effect })),
+    ),
   );
+}
+
+export function connectHeld(events, { now, roll, applyOutcome }) {
+  const listenerFor = (eventName) => (announcement) => {
+    const payload = { ...announcement, roll };
+    for (const { handler, effect } of reactionsTo(eventName, payload))
+      outcomesOf(handler, effect, { payload, now: now() }).forEach(applyOutcome);
+  };
+  const disconnects = HELD_EVENTS.map((eventName) => events.on(eventName, listenerFor(eventName)));
   return () => disconnects.forEach((disconnect) => disconnect());
 }
 

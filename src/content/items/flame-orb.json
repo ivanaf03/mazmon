@@ -1,0 +1,16 @@
+{
+  "id": "flame-orb",
+  "name": "Llamasfera",
+  "image": "items/flame-orb.png",
+  "rarity": "common",
+  "effects": [
+    {
+      "id": "burnOnHit",
+      "chance": 0.2,
+      "power": 3,
+      "tickMs": 600,
+      "durationMs": 3000,
+      "restMs": 500
+    }
+  ]
+}

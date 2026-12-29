@@ -2,6 +2,7 @@
   "id": "eviolite",
   "name": "Mineral Evol",
   "image": "items/eviolite.png",
+  "rarity": "rare",
   "effects": [
     { "id": "evolvingResist", "multiplier": 0.7 }
   ]

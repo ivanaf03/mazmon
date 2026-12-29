@@ -1,0 +1,9 @@
+{
+  "id": "light-clay",
+  "name": "Refleluz",
+  "image": "items/light-clay.png",
+  "rarity": "epic",
+  "effects": [
+    { "id": "barrier", "restMs": 15000 }
+  ]
+}

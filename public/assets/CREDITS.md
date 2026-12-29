@@ -76,7 +76,7 @@ The 18 images in `stones/` are item sprites from the Pokémon games, © Nintendo
 
 ## Items
 
-Same source, rights and command as the stones. Personal use only:
+Same source, rights and command as the stones. The command shrinks the ones bigger than 30 × 30 (Dado Trucado, Energía Potenciadora and Cordón Unión). Personal use only:
 
 - `items/revive.png`: Revivir.
 - `items/air-balloon.png`: Globo Helio.
@@ -118,6 +118,32 @@ Same source, rights and command as the stones. Personal use only:
 - `items/toxic-plate.png`: Tabla Tóxica.
 - `items/weakness-policy.png`: Seguro Debilidad.
 - `items/zap-plate.png`: Tabla Trueno.
+- `items/adrenaline-orb.png`: Nerviosfera.
+- `items/amulet-coin.png`: Moneda Amuleto.
+- `items/booster-energy.png`: Energía Potenciadora.
+- `items/bright-powder.png`: Polvo Brillo.
+- `items/cell-battery.png`: Pila.
+- `items/destiny-knot.png`: Lazo Destino.
+- `items/eject-button.png`: Botón Escape.
+- `items/flame-orb.png`: Llamasfera.
+- `items/float-stone.png`: Piedra Pómez.
+- `items/light-ball.png`: Bola Luminosa.
+- `items/light-clay.png`: Refleluz.
+- `items/linking-cord.png`: Cordón Unión.
+- `items/loaded-dice.png`: Dado Trucado.
+- `items/magmarizer.png`: Magmatizador.
+- `items/metronome.png`: Metrónomo.
+- `items/power-herb.png`: Hierba Única.
+- `items/reaper-cloth.png`: Tela Terrible.
+- `items/red-card.png`: Tarjeta Roja.
+- `items/ring-target.png`: Blanco.
+- `items/shed-shell.png`: Muda Concha.
+- `items/smoke-ball.png`: Bola de Humo.
+- `items/snowball.png`: Bola de Nieve.
+- `items/toxic-orb.png`: Toxisfera.
+- `items/twisted-spoon.png`: Cuchara Torcida.
+- `items/wide-lens.png`: Lupa.
+- `items/zoom-lens.png`: Telescopio.
 
 ## Berries
 

@@ -2,13 +2,13 @@ import { benchShareOf, boostedRatings, healingMultiplier } from '../combat/held/
 import { resizeHealth } from '../combat/health.js';
 import { maxHealthAt } from '../combat/stats.js';
 import { createRandom } from '../random/rng.js';
-import { pickOne } from '../random/pick.js';
+import { pickByRarity } from './itemRarity.js';
 import { replace } from './team.js';
 
 export const HELD_SLOTS = Object.freeze({ item: 'heldItem', berry: 'heldBerry' });
 
-export function rollHeldItem({ seed, floor, cell, itemIds }) {
-  return pickOne(itemIds, createRandom(seed).channel(`item/${floor}/${cell}`));
+export function rollHeldItem({ seed, floor, cell, items }, weights) {
+  return pickByRarity(items, weights, createRandom(seed).channel(`item/${floor}/${cell}`)).id;
 }
 
 export function heldIdsOf(member) {

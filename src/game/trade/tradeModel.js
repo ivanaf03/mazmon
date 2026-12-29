@@ -3,6 +3,7 @@ import { FLOOR_USES } from '../../core/run/runState.js';
 import { itemKeyFor } from '../assets/items.js';
 import { stoneKeyFor } from '../assets/stones.js';
 import { fillTemplate } from '../ui/format.js';
+import { rarityColorOf } from '../ui/itemRarity.js';
 import { describeEffects } from '../ui/itemText.js';
 
 export const TRADE_TABS = Object.freeze({ stones: 'stones', items: 'items' });
@@ -37,6 +38,7 @@ export function createTradeModel({ access, pokedex, balance, text }) {
       id,
       name: item.name,
       effect,
+      color: rarityColorOf(item),
       textureKey: itemKeyFor(id),
       description: fillTemplate(text.bag.item, { name: item.name, effect }),
     };

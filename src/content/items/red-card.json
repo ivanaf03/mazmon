@@ -1,0 +1,9 @@
+{
+  "id": "red-card",
+  "name": "Tarjeta Roja",
+  "image": "items/red-card.png",
+  "rarity": "rare",
+  "effects": [
+    { "id": "shockwave", "radius": 130, "speed": 260, "durationMs": 500, "restMs": 6000 }
+  ]
+}

@@ -2,6 +2,7 @@
   "id": "kings-rock",
   "name": "Roca del Rey",
   "image": "items/kings-rock.png",
+  "rarity": "rare",
   "effects": [
     { "id": "stunOnHit", "chance": 0.15, "durationMs": 600, "restMs": 500 }
   ]

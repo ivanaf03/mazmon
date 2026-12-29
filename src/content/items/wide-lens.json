@@ -1,0 +1,9 @@
+{
+  "id": "wide-lens",
+  "name": "Lupa",
+  "image": "items/wide-lens.png",
+  "rarity": "common",
+  "effects": [
+    { "id": "reach", "multiplier": 1.25 }
+  ]
+}

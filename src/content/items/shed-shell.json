@@ -1,0 +1,9 @@
+{
+  "id": "shed-shell",
+  "name": "Muda Concha",
+  "image": "items/shed-shell.png",
+  "rarity": "rare",
+  "effects": [
+    { "id": "entryPower", "multiplier": 1.4, "durationMs": 4000 }
+  ]
+}

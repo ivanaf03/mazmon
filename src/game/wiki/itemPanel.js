@@ -1,19 +1,24 @@
+import Phaser from 'phaser';
+import { rarityChance } from '../../core/run/itemRarity.js';
 import { itemKeyFor } from '../assets/items.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
+import { rarityColorOf } from '../ui/itemRarity.js';
 import { describeEffects, growsWithLevel } from '../ui/itemText.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 
-const LAYOUT = { iconSize: 60, textX: 72, nameY: 20, effectY: 64 };
+const LAYOUT = { iconSize: 60, textX: 72, nameY: 14, rarityY: 30, effectY: 64 };
 const FULL_PERCENT = 100;
 const EMPTY_TEXTURE = '__DEFAULT';
 
 export function createItemPanel(scene, config) {
-  const { x, y, width, text, typeChart, itemChance, reviveChance, reviveRatio } = config;
+  const { x, y, width, text, typeChart, itemChance, reviveChance, reviveRatio, itemRarities } =
+    config;
   const itemsText = text.wiki.items;
   const wrapped = { wordWrap: { width } };
   const percent = (ratio) => formatPercent(ratio * FULL_PERCENT, text);
   const icon = scene.add.image(x, y, EMPTY_TEXTURE).setOrigin(0).setVisible(false);
   const name = scene.add.text(x + LAYOUT.textX, y + LAYOUT.nameY, '', TEXT_STYLES.accent);
+  const rarityLine = scene.add.text(x + LAYOUT.textX, y + LAYOUT.rarityY, '', TEXT_STYLES.body);
   const paragraphs = [TEXT_STYLES.body, TEXT_STYLES.muted, TEXT_STYLES.muted].map((style) =>
     scene.add.text(x, 0, '', { ...style, ...wrapped }),
   );
@@ -41,6 +46,16 @@ export function createItemPanel(scene, config) {
     return item.effects ? heldParagraphs(item) : reviveParagraphs(item);
   }
 
+  function showRarity({ rarity }) {
+    rarityLine.setVisible(rarity !== undefined);
+    if (rarity === undefined) return;
+    const chance = percent(rarityChance(rarity, itemRarities));
+    const { rgba } = Phaser.Display.Color.IntegerToColor(rarityColorOf({ rarity }));
+    rarityLine
+      .setText(fillTemplate(itemsText.rarity, { rarity: text.rarities[rarity], chance }))
+      .setColor(rgba);
+  }
+
   function stack(contents) {
     let top = y + LAYOUT.effectY;
     paragraphs.forEach((paragraph, index) => {
@@ -56,6 +71,7 @@ export function createItemPanel(scene, config) {
         .setDisplaySize(LAYOUT.iconSize, LAYOUT.iconSize)
         .setVisible(true);
       name.setText(item.name);
+      showRarity(item);
       stack(paragraphsOf(item));
     },
   };

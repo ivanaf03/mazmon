@@ -2,6 +2,7 @@
   "id": "scope-lens",
   "name": "Periscopio",
   "image": "items/scope-lens.png",
+  "rarity": "rare",
   "effects": [
     { "id": "critChance", "bonus": 0.25 }
   ]

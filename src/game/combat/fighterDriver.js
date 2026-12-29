@@ -9,6 +9,13 @@ function speedOf(fighter) {
   return speed * speedMultiplierOf(statuses) * speedMultiplier(fighterEffects(fighter));
 }
 
+const BARRIER_MARK = Object.freeze({ barrier: true });
+
+function shownCombatant({ combatant, held }, now) {
+  if (!held?.hasBarrier(now)) return combatant;
+  return { ...combatant, statuses: { ...combatant.statuses, ...BARRIER_MARK } };
+}
+
 export function createFighterDriver({ controller, clock, enemyRules, leader }) {
   const turns = createAttackTurns(enemyRules.turns);
   let awakeAt = null;
@@ -46,7 +53,8 @@ export function createFighterDriver({ controller, clock, enemyRules, leader }) {
     if (fighter.aimsLive) fighter.aim = intent.aim;
     attack(fighter, intent, now);
     if (!fighter.alive) return;
-    fighter.overhead.update(fighter.actor, fighter.combatant, leader().combatant.level);
+    const shown = shownCombatant(fighter, now);
+    fighter.overhead.update(fighter.actor, shown, leader().combatant.level);
   }
 
   return {

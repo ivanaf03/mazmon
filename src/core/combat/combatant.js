@@ -73,6 +73,11 @@ export function dropMinimumHealth(combatant) {
   return { ...combatant, health: { ...combatant.health, minimum: 0 } };
 }
 
+export function retreatCombatant(combatant, healthRatio) {
+  const current = Math.ceil(combatant.health.max * healthRatio);
+  return { ...combatant, health: { ...combatant.health, minimum: 0, current } };
+}
+
 export function spareCombatant(combatant) {
   return { ...combatant, health: { ...combatant.health, minimum: LAST_HEALTH } };
 }

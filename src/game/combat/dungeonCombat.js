@@ -19,7 +19,19 @@ function showHurtFeedback(scene, { events, balance, audio, onHurt }) {
 }
 
 export function createDungeonCombat(scene, setup) {
-  const { balance, pokedex, effects, motifs, terrain, roll, now, audio, onDefeat, onHurt } = setup;
+  const {
+    balance,
+    pokedex,
+    effects,
+    motifs,
+    terrain,
+    roll,
+    now,
+    audio,
+    onDefeat,
+    onRetreat,
+    onHurt,
+  } = setup;
   const colorOf = createTypeColors(pokedex.typeChart);
   const fighters = createFighters();
   const parts = { colorOf, fighters };
@@ -46,9 +58,12 @@ export function createDungeonCombat(scene, setup) {
     feedback: createHitFeedback(scene, { config: balance.feedback, effects, now }),
     effects,
     colorOf,
+    attacks: parts.attacks,
     flashes: parts.attacks.flashes,
+    motifs,
     visuals: balance.attackVisuals,
     onDefeat,
+    onRetreat,
   });
   parts.controller = createAttackController({
     attacks: parts.attacks,

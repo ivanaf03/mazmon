@@ -2,6 +2,7 @@
   "id": "assault-vest",
   "name": "Chaleco Asalto",
   "image": "items/assault-vest.png",
+  "rarity": "rare",
   "effects": [
     { "id": "resist", "multiplier": 0.85 }
   ]

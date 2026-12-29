@@ -2,6 +2,7 @@ import { REWARD_KINDS } from '../../core/dungeon/rewards.js';
 import { itemKeyFor } from '../assets/items.js';
 import { stoneKeyFor } from '../assets/stones.js';
 import { fillTemplate } from '../ui/format.js';
+import { rarityColorOf } from '../ui/itemRarity.js';
 import { FILLS } from '../ui/theme.js';
 import { typeFillOf } from '../ui/typeChip.js';
 import { createItemDrop } from './itemDrop.js';
@@ -19,15 +20,19 @@ function stoneLook(type, { pokedex, text }) {
   return {
     textureKey: stoneKeyFor(type),
     color: typeFillOf(pokedex.typeChart, type),
+    glow: null,
     notice: fillTemplate(text.run.stoneFound, values),
   };
 }
 
 function itemLook(id, { pokedex, text }) {
-  const { name } = pokedex.getItem(id);
+  const item = pokedex.getItem(id);
+  const { name } = item;
+  const glow = rarityColorOf(item);
   return {
     textureKey: itemKeyFor(id),
-    color: FILLS.accent,
+    color: glow ?? FILLS.accent,
+    glow,
     notice: fillTemplate(text.run.itemFound, { name }),
   };
 }

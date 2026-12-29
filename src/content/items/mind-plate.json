@@ -2,6 +2,7 @@
   "id": "mind-plate",
   "name": "Tabla Mental",
   "image": "items/mind-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "psychic", "multiplier": 1.2 }
   ]

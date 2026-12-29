@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { TYPE_IDS } from './schemas.js';
 
 export const REQUIRED_ITEM_IDS = Object.freeze(['revive']);
+const ITEM_RARITIES = ['common', 'rare', 'epic'];
 
 const ITEM_ID = /^[a-z-]+$/;
 const ITEM_PATH = /^items\/[a-z-]+\.png$/;
@@ -12,6 +13,8 @@ const multiplier = z.number().positive();
 const share = z.number().positive().max(1);
 const amount = z.number().int().positive();
 const milliseconds = z.number().int().positive();
+const distance = z.number().positive();
+const count = z.number().int().positive();
 const type = z.enum(TYPE_IDS);
 const ailment = z.enum(['burn', 'slow', 'stun', 'paralyze', 'weaken', 'rend']);
 
@@ -48,14 +51,77 @@ const heldEffectSchema = z.discriminatedUnion('id', [
   effect('immunity', { statuses: z.array(ailment).min(1) }),
   effect('ailmentDuration', { multiplier }),
   effect('healOnWeakness', { amount, restMs: milliseconds }),
+  effect('executePower', { healthRatio: share, multiplier }),
+  effect('openingPower', { multiplier }),
+  effect('distancePower', { bonus: share, distance }),
+  effect('desperatePower', { bonus: share }),
+  effect('streakPower', { step: share, bonus: share, restMs: milliseconds }),
+  effect('teamPower', { bonus: share }),
+  effect('entryPower', { multiplier, durationMs: milliseconds }),
+  effect('neverResisted'),
+  effect('homing', { turnRate: z.number().positive() }),
+  effect('reach', { multiplier }),
+  effect('echo', { chance: share, delayMs: milliseconds }),
+  effect('burnOnHit', {
+    chance: share,
+    power: z.number().positive(),
+    tickMs: milliseconds,
+    durationMs: milliseconds,
+    restMs: milliseconds,
+  }),
+  effect('slowOnHit', {
+    chance: share,
+    speedMultiplier: share,
+    durationMs: milliseconds,
+    restMs: milliseconds,
+  }),
+  effect('chainOnHit', { chance: share, targets: count, radius: distance, damageRatio: share }),
+  effect('link', { damageRatio: share, radius: distance }),
+  effect('discharge', {
+    hits: count,
+    amount,
+    radius: distance,
+    delayMs: milliseconds,
+    restMs: milliseconds,
+  }),
+  effect('explodeOnKill', { healthRatio: share, radius: distance, delayMs: milliseconds }),
+  effect('poolOnKill', {
+    power: z.number().positive(),
+    radius: distance,
+    tickMs: milliseconds,
+    durationMs: milliseconds,
+  }),
+  effect('surgeOnKill', { multiplier, speedMultiplier: multiplier, durationMs: milliseconds }),
+  effect('shockwave', {
+    radius: distance,
+    speed: distance,
+    durationMs: milliseconds,
+    restMs: milliseconds,
+  }),
+  effect('vanish', {
+    speedMultiplier: multiplier,
+    durationMs: milliseconds,
+    restMs: milliseconds,
+  }),
+  effect('barrier', { restMs: milliseconds }),
+  effect('dodge', { chance: share }),
+  effect('eject', { healthRatio: share }),
+  effect('coinOnClear', { chance: share }),
+  effect('float'),
 ]);
 
-export const itemSchema = z.strictObject({
-  id: z.string().regex(ITEM_ID),
-  name: z.string().min(1),
-  image: z.string().regex(ITEM_PATH),
-  effects: z.array(heldEffectSchema).min(1).optional(),
-});
+export const itemSchema = z
+  .strictObject({
+    id: z.string().regex(ITEM_ID),
+    name: z.string().min(1),
+    image: z.string().regex(ITEM_PATH),
+    rarity: z.enum(ITEM_RARITIES).optional(),
+    effects: z.array(heldEffectSchema).min(1).optional(),
+  })
+  .refine(({ rarity, effects }) => (rarity === undefined) === (effects === undefined), {
+    message: 'Held items need a rarity, and only they have one',
+    path: ['rarity'],
+  });
 
 export const berrySchema = z.strictObject({
   id: z.string().regex(ITEM_ID),

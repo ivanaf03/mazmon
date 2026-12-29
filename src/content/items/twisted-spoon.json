@@ -1,0 +1,10 @@
+{
+  "id": "twisted-spoon",
+  "name": "Cuchara Torcida",
+  "image": "items/twisted-spoon.png",
+  "rarity": "rare",
+  "effects": [
+    { "id": "homing", "turnRate": 2.5 },
+    { "id": "power", "multiplier": 1.1 }
+  ]
+}

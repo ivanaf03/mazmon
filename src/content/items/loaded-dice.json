@@ -1,0 +1,9 @@
+{
+  "id": "loaded-dice",
+  "name": "Dado Trucado",
+  "image": "items/loaded-dice.png",
+  "rarity": "epic",
+  "effects": [
+    { "id": "echo", "chance": 0.2, "delayMs": 250 }
+  ]
+}

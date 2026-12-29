@@ -2,6 +2,7 @@
   "id": "earth-plate",
   "name": "Tabla Terrax",
   "image": "items/earth-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "ground", "multiplier": 1.2 }
   ]

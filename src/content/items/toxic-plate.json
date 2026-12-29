@@ -2,6 +2,7 @@
   "id": "toxic-plate",
   "name": "Tabla Tóxica",
   "image": "items/toxic-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "poison", "multiplier": 1.2 }
   ]

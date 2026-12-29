@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { shrinkSprite } from './sprites/shrinkSprite.js';
 
 const CONTENT_FOLDER = 'src/content';
 const ITEM_FOLDERS = ['stones', 'items'];
@@ -9,7 +10,8 @@ const ITEM_SPRITES_URL = 'https://raw.githubusercontent.com/PokeAPI/sprites/mast
 async function fetchSprite({ id, image }) {
   const response = await fetch(`${ITEM_SPRITES_URL}${id}.png`);
   if (!response.ok) throw new Error(`${id}: HTTP ${response.status}`);
-  writeFileSync(join(ASSETS_FOLDER, image), Buffer.from(await response.arrayBuffer()));
+  const sprite = shrinkSprite(Buffer.from(await response.arrayBuffer()));
+  writeFileSync(join(ASSETS_FOLDER, image), sprite);
 }
 
 function readItems(folder) {

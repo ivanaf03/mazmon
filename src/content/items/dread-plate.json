@@ -2,6 +2,7 @@
   "id": "dread-plate",
   "name": "Tabla Oscura",
   "image": "items/dread-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "dark", "multiplier": 1.2 }
   ]

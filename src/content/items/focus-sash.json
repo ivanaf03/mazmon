@@ -2,6 +2,7 @@
   "id": "focus-sash",
   "name": "Banda Focus",
   "image": "items/focus-sash.png",
+  "rarity": "epic",
   "effects": [
     { "id": "endure", "protectionMs": 1000 }
   ]

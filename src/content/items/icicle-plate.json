@@ -2,6 +2,7 @@
   "id": "icicle-plate",
   "name": "Tabla Helada",
   "image": "items/icicle-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "ice", "multiplier": 1.2 }
   ]

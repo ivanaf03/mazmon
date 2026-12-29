@@ -1,0 +1,9 @@
+{
+  "id": "power-herb",
+  "name": "Hierba Única",
+  "image": "items/power-herb.png",
+  "rarity": "common",
+  "effects": [
+    { "id": "openingPower", "multiplier": 1.6 }
+  ]
+}

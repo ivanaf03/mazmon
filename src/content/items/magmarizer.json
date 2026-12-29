@@ -1,0 +1,9 @@
+{
+  "id": "magmarizer",
+  "name": "Magmatizador",
+  "image": "items/magmarizer.png",
+  "rarity": "epic",
+  "effects": [
+    { "id": "explodeOnKill", "healthRatio": 0.2, "radius": 64, "delayMs": 80 }
+  ]
+}

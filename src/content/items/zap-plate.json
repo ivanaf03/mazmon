@@ -2,6 +2,7 @@
   "id": "zap-plate",
   "name": "Tabla Trueno",
   "image": "items/zap-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "electric", "multiplier": 1.2 }
   ]

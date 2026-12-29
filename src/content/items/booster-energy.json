@@ -1,0 +1,9 @@
+{
+  "id": "booster-energy",
+  "name": "Energía Potenciadora",
+  "image": "items/booster-energy.png",
+  "rarity": "common",
+  "effects": [
+    { "id": "surgeOnKill", "multiplier": 1.15, "speedMultiplier": 1.2, "durationMs": 3000 }
+  ]
+}

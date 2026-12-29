@@ -2,6 +2,7 @@
   "id": "draco-plate",
   "name": "Tabla Draco",
   "image": "items/draco-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "dragon", "multiplier": 1.2 }
   ]

@@ -1,0 +1,9 @@
+{
+  "id": "float-stone",
+  "name": "Piedra Pómez",
+  "image": "items/float-stone.png",
+  "rarity": "rare",
+  "effects": [
+    { "id": "float" }
+  ]
+}

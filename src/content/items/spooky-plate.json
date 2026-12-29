@@ -2,6 +2,7 @@
   "id": "spooky-plate",
   "name": "Tabla Terror",
   "image": "items/spooky-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "ghost", "multiplier": 1.2 }
   ]

@@ -1,0 +1,9 @@
+{
+  "id": "linking-cord",
+  "name": "Cordón Unión",
+  "image": "items/linking-cord.png",
+  "rarity": "common",
+  "effects": [
+    { "id": "teamPower", "bonus": 0.05 }
+  ]
+}

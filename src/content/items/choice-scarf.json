@@ -2,6 +2,7 @@
   "id": "choice-scarf",
   "name": "Pañuelo Elegido",
   "image": "items/choice-scarf.png",
+  "rarity": "rare",
   "effects": [
     { "id": "speed", "multiplier": 1.2 }
   ]

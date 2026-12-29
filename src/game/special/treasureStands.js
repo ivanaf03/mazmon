@@ -28,7 +28,8 @@ export function createTreasureStands(scene, context) {
   function describe({ id }) {
     const item = pokedex.getItem(id);
     const effect = describeEffects(item, { text, typeChart: pokedex.typeChart });
-    return fillTemplate(text.run.treasure.prompt, { name: item.name, effect });
+    const rarity = text.rarities[item.rarity];
+    return fillTemplate(text.run.treasure.prompt, { name: item.name, rarity, effect });
   }
 
   function take({ id, look, x, y }) {
