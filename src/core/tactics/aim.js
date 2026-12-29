@@ -1,6 +1,8 @@
 const MS_PER_SECOND = 1000;
+const DASH_SHAPE = 'dash';
 
-export function flightMsOf({ range, settings }, distance) {
+export function flightMsOf({ shape, range, settings }, distance) {
+  if (shape === DASH_SHAPE) return settings.durationMs;
   if (settings.speed) return (Math.min(distance, range) / settings.speed) * MS_PER_SECOND;
   return settings.flightMs ?? 0;
 }

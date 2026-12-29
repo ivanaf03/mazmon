@@ -1,0 +1,53 @@
+{
+  "pokemonId": 62,
+  "line": "Primero el agua, luego el puño. Trae toalla para las dos cosas.",
+  "warningMs": 500,
+  "strikes": [
+    {
+      "attack": {
+        "type": "water",
+        "shape": "stream",
+        "power": 1,
+        "range": 190,
+        "obstacles": "block",
+        "impact": 0.08,
+        "effects": [
+          {
+            "id": "push",
+            "speed": 90,
+            "durationMs": 60
+          }
+        ],
+        "settings": {
+          "speed": 260,
+          "radius": 4,
+          "spreadDegrees": 46,
+          "droplets": 16,
+          "durationMs": 800
+        }
+      }
+    },
+    {
+      "gapMs": 280,
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 8,
+        "range": 130,
+        "obstacles": "block",
+        "effects": [
+          {
+            "id": "push",
+            "speed": 200,
+            "durationMs": 150
+          }
+        ],
+        "settings": {
+          "radius": 20,
+          "durationMs": 190,
+          "slamRadius": 46
+        }
+      }
+    }
+  ]
+}

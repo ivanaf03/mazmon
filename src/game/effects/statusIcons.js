@@ -2,7 +2,9 @@ import { FILLS } from '../ui/theme.js';
 
 const ICON_PATTERNS = {
   burn: ['..#..', '.##..', '.###.', '#####', '.###.'],
+  toxin: ['..#..', '.###.', '#.#.#', '#####', '.#.#.'],
   slow: ['#.#.#', '.###.', '##.##', '.###.', '#.#.#'],
+  freeze: ['.###.', '#...#', '#.#.#', '#...#', '.###.'],
   stun: ['..#..', '.###.', '#####', '.###.', '..#..'],
   paralyze: ['...#.', '..#..', '.###.', '..#..', '.#...'],
   weaken: ['..#..', '..#..', '#.#.#', '.###.', '..#..'],
@@ -18,6 +20,7 @@ const PIXEL = 1;
 const FILLED = '#';
 const BACKDROP_COLOR = FILLS.statusBackdrop;
 const ICON_DEPTH = 1050;
+const FAINTEST_STACK = 0.4;
 
 function textureKeyFor(statusId) {
   return `status-${statusId}`;
@@ -30,6 +33,11 @@ function drawPattern(graphics, pattern, color) {
       if (cell === FILLED) graphics.fillRect(x + BORDER, y + BORDER, PIXEL, PIXEL);
     });
   });
+}
+
+function iconAlpha({ stacks, maxStacks }) {
+  if (maxStacks === undefined) return 1;
+  return FAINTEST_STACK + ((1 - FAINTEST_STACK) * stacks) / maxStacks;
 }
 
 export function createStatusTextures(scene, colors) {
@@ -65,6 +73,7 @@ export function createStatusIcons(scene, { spacing, gap }) {
       images
         .get(statusId)
         .setPosition(startX + index * spacing, actor.headY() - gap)
+        .setAlpha(iconAlpha(statuses[statusId]))
         .setVisible(true);
     });
   }

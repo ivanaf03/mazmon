@@ -16,7 +16,14 @@ function statusEffect(id, fields) {
 
 export const effectSchema = z.discriminatedUnion('id', [
   statusEffect('burn', { tickMs: milliseconds, power: positive }),
+  statusEffect('toxin', {
+    tickMs: milliseconds,
+    power: positive,
+    maxStacks: z.number().int().min(2),
+    burstMultiplier: positive,
+  }),
   statusEffect('slow', { speedMultiplier: fraction }),
+  statusEffect('freeze', { restMs: milliseconds }),
   statusEffect('stun', {}),
   statusEffect('paralyze', { chance: fraction }),
   statusEffect('weaken', { damageMultiplier: fraction }),
@@ -64,13 +71,26 @@ const bounceSettings = z.strictObject({
   growth: z.number().min(0),
 });
 
-const webSettings = z.strictObject({
-  radius: positive,
+const requiredEffects = z.array(effectSchema).min(1).refine(hasUniqueIds, 'Repeated effect');
+
+const zoneFields = {
   durationMs: milliseconds,
   tickMs: milliseconds,
   maxActive: count,
+  effects: requiredEffects,
+};
+
+const webSettings = z.strictObject({
+  ...zoneFields,
+  radius: positive,
   preyMultiplier: z.number().min(1),
-  effects: z.array(effectSchema).min(1).refine(hasUniqueIds, 'Repeated effect'),
+});
+
+const recallSettings = z.strictObject({
+  hoverMs: milliseconds,
+  speed: positive,
+  range: positive,
+  effects: requiredEffects,
 });
 
 const projectileSettings = z.strictObject({
@@ -82,6 +102,8 @@ const projectileSettings = z.strictObject({
   shards: shardSettings.optional(),
   bounces: bounceSettings.optional(),
   web: webSettings.optional(),
+  flightMultiplier: z.number().gt(1).optional(),
+  recall: recallSettings.optional(),
 });
 
 const streamSettings = z.strictObject({
@@ -90,18 +112,18 @@ const streamSettings = z.strictObject({
   durationMs: milliseconds,
 });
 
-const zoneSettings = z.strictObject({
-  durationMs: milliseconds,
-  tickMs: milliseconds,
-  power: positive,
+const bombSettings = z.strictObject({
+  count: z.number().int().min(2),
+  spacing: positive,
+  staggerMs: milliseconds,
 });
 
 const lobSettings = z.strictObject({
   radius: positive,
   flightMs: milliseconds,
   arcHeight: positive,
-  maxActive: count.optional(),
-  zone: zoneSettings,
+  bombs: bombSettings,
+  zone: z.strictObject(zoneFields),
 });
 
 const uniqueEffects = z.array(effectSchema).default([]).refine(hasUniqueIds, 'Repeated effect');
@@ -124,7 +146,11 @@ const executeRule = z.strictObject({
   damageMultiplier: z.number().gt(1),
 });
 
-const dashSettings = z.strictObject({ radius: positive, durationMs: milliseconds });
+const dashSettings = z.strictObject({
+  radius: positive,
+  durationMs: milliseconds,
+  slamRadius: positive.optional(),
+});
 
 const fissureSettings = z.strictObject({
   radius: positive,
@@ -174,8 +200,16 @@ export const attackSchema = z.discriminatedUnion('shape', [
   attackWith('lob', lobSettings, reachingObstacles),
   attackWith('dash', dashSettings, reachingObstacles, {
     finisher: finisherWith({ slamRadius: positive }),
+    chain: z.strictObject({ gapMs: milliseconds, powerRatio: fraction }).optional(),
   }),
   attackWith('fissure', fissureSettings, reachingObstacles),
   attackWith('shadowStep', shadowStepSettings, reachingObstacles),
   attackWith('wave', waveSettings, reachingObstacles),
 ]);
+
+const OWN_FIELDS = { id: true, name: true, cooldownMs: true };
+
+export const strikeSchema = z.discriminatedUnion(
+  'shape',
+  attackSchema.options.map((option) => option.omit(OWN_FIELDS)),
+);

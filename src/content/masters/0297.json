@@ -1,0 +1,30 @@
+{
+  "pokemonId": 297,
+  "line": "Una palmada mía apaga velas en la sala de al lado. No te acerques.",
+  "warningMs": 900,
+  "strikes": [
+    {
+      "gapMs": 750,
+      "times": 2,
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 12,
+        "range": 120,
+        "obstacles": "block",
+        "effects": [
+          {
+            "id": "push",
+            "speed": 280,
+            "durationMs": 200
+          }
+        ],
+        "settings": {
+          "radius": 20,
+          "durationMs": 180,
+          "slamRadius": 92
+        }
+      }
+    }
+  ]
+}

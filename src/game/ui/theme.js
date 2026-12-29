@@ -299,7 +299,9 @@ export const FEEDBACK_COLORS = {
   heal: 0x8cc66a,
   statuses: {
     burn: 0xf08030,
+    toxin: 0xc06ae0,
     slow: 0x98d8f8,
+    freeze: 0xe4fbff,
     stun: 0xf8d030,
     paralyze: 0xfff07a,
     weaken: 0xee99ac,

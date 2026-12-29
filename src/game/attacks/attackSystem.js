@@ -48,11 +48,6 @@ export function createAttackSystem(scene, options) {
   const updatingShapes = Object.values(shapes).filter((shape) => shape.update);
   const clearingShapes = Object.values(shapes).filter((shape) => shape.clearFrom);
 
-  function isAvailable(fighter, attack) {
-    const { maxActive } = attack.settings;
-    return maxActive === undefined || shapes[attack.shape].countActive(fighter, attack) < maxActive;
-  }
-
   function perform(fighter, attack, aim) {
     if (kit.isSmothered(fighter)) kit.fizzle(fighter, attack);
     else shapes[attack.shape].perform(fighter, attack, aim);
@@ -80,7 +75,6 @@ export function createAttackSystem(scene, options) {
   return {
     flashes: kit.flashes,
     animationFor: (attack) => shapes[attack.shape].animation,
-    isAvailable,
     perform,
     shoot: (fighter, attack, launches) => shapes.projectile.shoot(fighter, attack, launches),
     spill: (fighter, attack, { center, spec }) =>

@@ -39,5 +39,9 @@
     "settings": {
       "slamRadius": 40
     }
+  },
+  "chain": {
+    "gapMs": 270,
+    "powerRatio": 0.7
   }
 }

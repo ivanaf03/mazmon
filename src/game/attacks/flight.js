@@ -4,8 +4,8 @@ import { angleBetween } from '../../core/movement/direction.js';
 const MS_PER_SECOND = 1000;
 
 export function setVelocity(shot) {
-  const { angle, settings } = shot.flight;
-  shot.body.setVelocity(Math.cos(angle) * settings.speed, Math.sin(angle) * settings.speed);
+  const { angle, speed } = shot.flight;
+  shot.body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
 }
 
 function nearestFoe(kit, shot) {
@@ -35,10 +35,14 @@ function pullFoes(kit, shot) {
   }
 }
 
+export function flightProgress({ attack, traveled }) {
+  return Math.min(1, traveled / attack.range);
+}
+
 function grow(shot) {
-  const { settings, attack, traveled } = shot.flight;
+  const { settings } = shot.flight;
   if (!settings.endRadius) return;
-  const progress = Math.min(1, traveled / attack.range);
+  const progress = flightProgress(shot.flight);
   shot.flight.radius = settings.radius + (settings.endRadius - settings.radius) * progress;
 }
 

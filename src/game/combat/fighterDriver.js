@@ -43,8 +43,8 @@ export function createFighterDriver({ controller, clock, enemyRules, leader }) {
     attacks.forEach((wanted, slotIndex) => {
       if (wanted && mayAttack(fighter)) controller.request(fighter, slotIndex, aim, now);
     });
-    controller.update(fighter, now);
-    if (wasWarning && !fighter.warning) turns.finish(fighter.id, now);
+    controller.update(fighter, aim, now);
+    if (wasWarning && !fighter.warning) turns.finish(fighter.id, now, fighter.restMs);
   }
 
   function drive(fighter, { now, delta }) {

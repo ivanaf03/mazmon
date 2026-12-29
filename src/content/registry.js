@@ -3,6 +3,7 @@ import { readBossPatterns, readBosses } from './bosses.js';
 import { attachEvolutions } from './evolutions.js';
 import { REQUIRED_ITEM_IDS, berrySchema, itemSchema } from './itemSchema.js';
 import { readLegends } from './legends.js';
+import { readMasters } from './masters.js';
 import { readPieces } from './pieces.js';
 import { readEnvironments, readFloors, readRooms } from './places.js';
 import { SEPARATOR, addUnique, deepFreeze, readFolder, validate } from './readFiles.js';
@@ -166,6 +167,14 @@ function legendLookups({ legendsById, pokemonById }) {
   };
 }
 
+function masterLookups({ mastersById }) {
+  const masters = deepFreeze([...mastersById.values()]);
+  return {
+    allMasters: () => masters,
+    getMaster: (pokemonId) => lookupOrThrow(mastersById, pokemonId, 'dojo master'),
+  };
+}
+
 function createLookups(content) {
   const { pokemonById, typeChart, attacksByType, stonesByType, itemsById } = content;
   const berries = deepFreeze(content.berries);
@@ -199,6 +208,7 @@ function createLookups(content) {
     ...placeLookups(content),
     ...bossLookups(content),
     ...legendLookups(content),
+    ...masterLookups(content),
   });
 }
 
@@ -221,6 +231,7 @@ export function buildRegistry(files) {
   const berries = readBerries(files, itemsById, errors);
   const environmentsById = readEnvironments(files, typesById, errors);
   const legendsById = readLegends(files, { pokemonById, environmentsById }, errors);
+  const mastersById = readMasters(files, pokemonById, errors);
   const rooms = readRooms(files, errors);
   const pieces = readPieces(files, errors);
   const floors = readFloors(files, environmentsById, errors);
@@ -244,6 +255,7 @@ export function buildRegistry(files) {
     patternsByType,
     bossesById,
     legendsById,
+    mastersById,
   });
 }
 
@@ -253,6 +265,7 @@ const contentFiles = import.meta.glob(
     './sprites/*.json',
     './types/*.json',
     './attacks/*.json',
+    './masters/*.json',
     './stones/*.json',
     './items/*.json',
     './berries/*.json',

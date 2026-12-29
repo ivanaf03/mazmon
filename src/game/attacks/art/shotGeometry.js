@@ -17,7 +17,7 @@ const SHOT_LOOKS = {
   poison: { radii: [4, 5, 6], frames: 4 },
   ground: { radii: [4, 6], frames: 4 },
   flying: { radii: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], frames: 4 },
-  psychic: { radii: [4, 6], frames: 4 },
+  psychic: { radii: [4, 5, 6, 7, 8], frames: 4 },
   bug: { radii: [4, 6], frames: 2, reach: 2.2 },
   rock: { radii: [2, 4, 6, 10], frames: 4 },
   ghost: { radii: [4, 6, 9], frames: 4 },

@@ -3,24 +3,41 @@
   "name": "Chuzos",
   "type": "ice",
   "shape": "projectile",
-  "power": 11,
-  "cooldownMs": 720,
-  "range": 115,
+  "power": 8,
+  "cooldownMs": 900,
+  "range": 165,
   "obstacles": "block",
-  "impact": 0.5,
-  "expectedHits": 1.6,
+  "impact": 0.35,
+  "expectedHits": 2.2,
   "effects": [
     {
       "id": "slow",
-      "durationMs": 1500,
-      "speedMultiplier": 0.6
+      "durationMs": 2000,
+      "speedMultiplier": 0.5
     }
   ],
   "settings": {
-    "speed": 210,
+    "speed": 240,
     "radius": 4,
     "count": 12,
     "spreadDegrees": 360,
-    "pierce": 1
+    "pierce": 3,
+    "recall": {
+      "hoverMs": 180,
+      "speed": 320,
+      "range": 420,
+      "effects": [
+        {
+          "id": "freeze",
+          "durationMs": 900,
+          "restMs": 2500
+        },
+        {
+          "id": "slow",
+          "durationMs": 2000,
+          "speedMultiplier": 0.5
+        }
+      ]
+    }
   }
 }

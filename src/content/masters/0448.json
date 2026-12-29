@@ -1,0 +1,42 @@
+{
+  "pokemonId": 448,
+  "line": "Tu aura está en el suelo. Tú la seguirás en tres movimientos.",
+  "warningMs": 450,
+  "strikes": [
+    {
+      "gapMs": 380,
+      "times": 2,
+      "attack": {
+        "type": "fighting",
+        "shape": "projectile",
+        "power": 6,
+        "range": 300,
+        "obstacles": "block",
+        "settings": {
+          "speed": 230,
+          "radius": 8
+        }
+      }
+    },
+    {
+      "gapMs": 450,
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 8,
+        "range": 160,
+        "obstacles": "block",
+        "effects": [
+          {
+            "id": "stun",
+            "durationMs": 250
+          }
+        ],
+        "settings": {
+          "radius": 20,
+          "durationMs": 210
+        }
+      }
+    }
+  ]
+}

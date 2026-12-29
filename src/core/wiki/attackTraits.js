@@ -40,9 +40,9 @@ const SETTING_TRAITS = [
   },
   { id: 'grows', applies: ({ settings }) => settings.endRadius > 0, values: NO_VALUES },
   {
-    id: 'maxActive',
-    applies: ({ settings }) => settings.maxActive !== undefined,
-    values: ({ maxActive }) => ({ maxActive }),
+    id: 'bombs',
+    applies: ({ settings }) => settings.bombs !== undefined,
+    values: ({ bombs }) => ({ count: bombs.count }),
   },
   {
     id: 'bounces',
@@ -66,17 +66,23 @@ const SETTING_TRAITS = [
     applies: ({ settings }) => settings.web !== undefined,
     values: ({ web }) => ({ preyMultiplier: web.preyMultiplier }),
   },
+  { id: 'recall', applies: ({ settings }) => settings.recall !== undefined, values: NO_VALUES },
   { id: 'pull', applies: ({ settings }) => settings.pull !== undefined, values: NO_VALUES },
   {
     id: 'shards',
     applies: ({ settings }) => settings.shards !== undefined,
     values: ({ shards }) => ({ count: shards.count }),
   },
+  {
+    id: 'flightPower',
+    applies: ({ settings }) => settings.flightMultiplier !== undefined,
+    values: ({ flightMultiplier }) => ({ flightMultiplier }),
+  },
   { id: 'homing', applies: ({ settings }) => settings.homingTurnRate > 0, values: NO_VALUES },
   {
     id: 'zone',
     applies: ({ settings }) => settings.zone !== undefined,
-    values: ({ zone }) => ({ ...zone }),
+    values: ({ zone }) => ({ durationMs: zone.durationMs, tickMs: zone.tickMs }),
   },
 ];
 
@@ -114,6 +120,11 @@ function effectTraits(effects = []) {
   return effects.map(({ id, ...values }) => ({ id, values }));
 }
 
+function recallEffectTraits({ effects, settings }) {
+  const known = new Set(effects.map(({ id }) => id));
+  return effectTraits(settings.recall?.effects.filter(({ id }) => !known.has(id)));
+}
+
 export function attackTraits(attack) {
   return [
     ...settingTraits(attack),
@@ -122,5 +133,6 @@ export function attackTraits(attack) {
     ...executeTraits(attack),
     ...finisherTraits(attack),
     ...effectTraits(attack.effects),
+    ...recallEffectTraits(attack),
   ];
 }

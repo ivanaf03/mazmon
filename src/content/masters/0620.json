@@ -1,0 +1,55 @@
+{
+  "pokemonId": 620,
+  "line": "Entro, salgo y tú sigues saludando. La cortesía te pierde.",
+  "warningMs": 400,
+  "strikes": [
+    {
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 8,
+        "range": 150,
+        "obstacles": "block",
+        "settings": {
+          "radius": 18,
+          "durationMs": 150
+        }
+      }
+    },
+    {
+      "gapMs": 260,
+      "attack": {
+        "type": "fighting",
+        "shape": "wave",
+        "power": 9,
+        "range": 125,
+        "obstacles": "block",
+        "effects": [
+          {
+            "id": "push",
+            "speed": 240,
+            "durationMs": 180
+          }
+        ],
+        "settings": {
+          "durationMs": 420,
+          "erasesShots": true
+        }
+      }
+    },
+    {
+      "gapMs": 420,
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 8,
+        "range": 150,
+        "obstacles": "block",
+        "settings": {
+          "radius": 18,
+          "durationMs": 150
+        }
+      }
+    }
+  ]
+}

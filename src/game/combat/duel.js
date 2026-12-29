@@ -2,10 +2,10 @@ import { spareCombatant } from '../../core/combat/combatant.js';
 import { COMBAT_EVENTS } from '../../core/combat/events.js';
 import { calmLeader, duelRounds } from '../../core/run/duel.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
+import { createCinematics } from '../boss/cinematic/cinematics.js';
 import { ELITE_MOMENTS } from '../boss/cinematic/stagings.js';
 import { centerPosition } from '../rooms/placement.js';
 import { createAlpha } from './alpha.js';
-import { createEliteIntro } from './eliteIntro.js';
 import { arrivalPositions } from './roomSpawns.js';
 
 const LAST_HEALTH = 1;
@@ -16,15 +16,11 @@ function rivalPositions({ balance, spawnContext, squad }, newcomers) {
 }
 
 export function createDuel(scene, context) {
-  const { rivals, squad, balance, text, audio, effects, combat, attacks, fighters } = context;
-  const { now, vanish, banterRoll, color, onRound, onEnd } = context;
-  const { mercyMs, multipliers, rounds } = balance.specialRooms.dojo;
+  const { rivals, squad, balance, pokedex, audio, effects, combat, attacks, fighters } = context;
+  const { now, vanish, color, onRound, onEnd } = context;
+  const { aim, mercyMs, multipliers, restMs, rounds } = balance.specialRooms.dojo;
   const { level } = squad.fighter.combatant;
-  const intro = createEliteIntro(scene, {
-    moment: ELITE_MOMENTS.master,
-    lines: text.run.dojo.masterLines,
-    roll: banterRoll,
-  });
+  const cinematics = createCinematics(scene);
   let pendingRounds = duelRounds(rivals, rounds);
   let alphas = [];
   let isOver = false;
@@ -39,6 +35,17 @@ export function createDuel(scene, context) {
     else if (standing().length > 0) hasLost = true;
   });
 
+  function introduce(newcomers) {
+    newcomers.forEach((pokemon, index) =>
+      cinematics.play({
+        pokemon,
+        moment: ELITE_MOMENTS.master,
+        line: pokedex.getMaster(pokemon.id).line,
+        onDone: index === 0 ? () => onRound(newcomers) : undefined,
+      }),
+    );
+  }
+
   function startRound() {
     const [newcomers, ...later] = pendingRounds;
     pendingRounds = later;
@@ -48,14 +55,14 @@ export function createDuel(scene, context) {
         pokemon,
         level,
         multipliers,
-        traits: { isRival: true },
+        traits: { isRival: true, aim, restMs, technique: pokedex.getMaster(pokemon.id) },
         position: positions[row],
         row,
       }),
     );
     alphas.forEach(({ fighter }) => effects.reward(fighter.actor, color));
     audio.play(SOUND_EVENTS.bossWarning);
-    intro.play(newcomers, () => onRound(newcomers));
+    introduce(newcomers);
   }
 
   function close(hasWon) {

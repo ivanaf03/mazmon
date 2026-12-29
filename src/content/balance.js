@@ -98,8 +98,8 @@ export const balance = {
       droplets: 160,
       streams: 10,
       flashes: 64,
-      zones: 32,
-      casts: 12,
+      zones: 48,
+      casts: 36,
       slashes: 8,
     },
   },
@@ -181,6 +181,7 @@ export const balance = {
       resisted: { flashMs: 120, knockbackScale: 0.4, sparks: 0 },
     },
     critical: { sparks: 6 },
+    rupture: { radius: 22, count: 16 },
     statusIcon: { spacing: 6, gap: 20 },
     levelTag: { gap: 4 },
     healthBar: {
@@ -201,6 +202,7 @@ export const balance = {
     slowSpeed: 150,
     shortRange: 96,
     preyShare: 0.5,
+    flightShare: 0.5,
   },
   testRoom: {
     roomProgress: 0.5,
@@ -451,7 +453,7 @@ export const balance = {
     hosts: {
       trade: [352],
       altar: [442],
-      dojo: [68, 106, 107, 237, 297, 448],
+      dojo: [62, 68, 106, 107, 237, 257, 286, 297, 448, 475, 534, 620],
       lookout: [178],
       champion: [445, 442, 407, 468, 448, 350],
     },
@@ -465,7 +467,9 @@ export const balance = {
       rounds: [1, 2],
       levels: 2,
       mercyMs: 1500,
-      multipliers: { health: 4, attack: 1.5, defense: 1.2, speed: 1.1 },
+      restMs: 800,
+      aim: { lead: 0.8, maxDistance: 110 },
+      multipliers: { health: 4, attack: 1.25, defense: 1.2, speed: 1.1 },
     },
     champion: {
       coins: 5,
@@ -505,7 +509,10 @@ export const balance = {
       second: { waitMs: 1050, moveSpeedRatio: 0.3 },
     },
     attackSlowdown: { first: 1.15, second: 1.25 },
-    statusResistance: { slowStrength: 0.5, ignored: ['stun', 'paralyze', 'stagger', 'push'] },
+    statusResistance: {
+      slowStrength: 0.5,
+      ignored: ['stun', 'paralyze', 'freeze', 'stagger', 'push'],
+    },
     move: {
       power: 14,
       rangeMultiplier: 1.6,

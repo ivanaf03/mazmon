@@ -3,19 +3,45 @@
   "name": "Bomba Lodo",
   "type": "poison",
   "shape": "lob",
-  "power": 7,
-  "cooldownMs": 1500,
-  "range": 190,
+  "power": 4,
+  "cooldownMs": 1100,
+  "range": 200,
   "obstacles": "block",
+  "impact": 0.12,
+  "expectedHits": 2,
+  "effects": [
+    {
+      "id": "toxin",
+      "durationMs": 4000,
+      "tickMs": 600,
+      "power": 8,
+      "maxStacks": 10,
+      "burstMultiplier": 2
+    }
+  ],
   "settings": {
-    "radius": 26,
-    "maxActive": 2,
-    "flightMs": 450,
-    "arcHeight": 30,
+    "radius": 18,
+    "flightMs": 300,
+    "arcHeight": 26,
+    "bombs": {
+      "count": 3,
+      "spacing": 22,
+      "staggerMs": 80
+    },
     "zone": {
-      "durationMs": 2400,
-      "tickMs": 400,
-      "power": 4
+      "durationMs": 1600,
+      "tickMs": 800,
+      "maxActive": 6,
+      "effects": [
+        {
+          "id": "toxin",
+          "durationMs": 4000,
+          "tickMs": 600,
+          "power": 8,
+          "maxStacks": 10,
+          "burstMultiplier": 2
+        }
+      ]
     }
   }
 }

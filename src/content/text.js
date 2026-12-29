@@ -365,7 +365,9 @@ export const text = {
     float: 'Flota sobre los obstáculos, como un tipo Volador',
     statusNames: {
       burn: 'quemaduras',
+      toxin: 'envenenamiento',
       slow: 'ralentización',
+      freeze: 'congelación',
       stun: 'aturdimiento',
       paralyze: 'parálisis',
       weaken: 'debilitamiento',
@@ -584,18 +586,6 @@ export const text = {
         weak: '{leader} no está para duelos: cúralo antes',
       },
       round: '¡Duelo! {leader} contra {names}, sin relevos',
-      masterLines: [
-        'Descálzate antes de pisar el tatami.',
-        'Primera lección: agacharse. Empezamos ya.',
-        'Aquí se saluda, se pelea y se friega. En ese orden.',
-        'Mi cinturón es negro. Era blanco, pero entreno mucho.',
-        'He roto mil ladrillos. Ninguno se quejó.',
-        'La clase de prueba es gratis. La camilla, no.',
-        'Entreno desde antes del amanecer. Tengo sueño y mal genio.',
-        'El dolor es pasajero. Mis agujetas, no.',
-        'Respira hondo. Luego te va a costar.',
-        'La paciencia es una virtud. Yo entreno las otras.',
-      ],
       won: 'Los {count} maestros se inclinan ante {leader}',
       lost: '{leader} se rinde: el duelo acaba sin premio',
     },
@@ -920,6 +910,8 @@ export const text = {
       },
       traits: {
         multiShot: '{count} proyectiles en abanico de {spreadDegrees}°',
+        flightPower:
+          'Gana fuerza en vuelo: hasta el {flightMultiplier} del daño al final del alcance',
         homing: 'Se curva hacia el enemigo más cercano',
         passesObstacles: 'Atraviesa los obstáculos',
         breaksObstacles: 'Rompe los obstáculos que toca',
@@ -927,7 +919,8 @@ export const text = {
         nova: '{count} proyectiles en círculo a tu alrededor',
         flame: 'Lanza {droplets} llamaradas en {durationMs} s',
         grows: 'Crece mientras avanza',
-        maxActive: 'Como mucho {maxActive} activos a la vez',
+        bombs: 'Lanza {count} bombas seguidas alrededor de donde apuntas',
+        recall: 'Al final del alcance se detienen, vuelven hacia ti y golpean otra vez',
         bounces:
           'Rebota hasta {count} veces en muros y obstáculos. Cada rebote sube su daño al {powerMultiplier}',
         web: 'Deja una telaraña de {durationMs} s, {maxActive} como mucho. Quien la pisa va al {speedMultiplier} de velocidad',
@@ -940,7 +933,7 @@ export const text = {
         shadowStep: 'Apareces junto a donde apuntas y das un tajo',
         wave: 'Una onda crece a tu alrededor',
         erasesShots: 'Borra proyectiles enemigos (no los de los jefes)',
-        zone: 'Deja una zona que hace {power} de daño cada {tickMs} s durante {durationMs} s',
+        zone: 'Cada bomba deja un charco de {durationMs} s que aplica su efecto cada {tickMs} s',
         critical: 'Probabilidad de crítico: {critChance}',
         execute:
           'Hace el {damageMultiplier} del daño a quien tiene menos del {healthRatio} de vida',
@@ -952,7 +945,11 @@ export const text = {
         brace: 'Si aciertas, nada te golpea durante {durationMs} s',
         rampage: 'Si derrota al rival, recarga al instante',
         burn: 'Quema: {power} de daño cada {tickMs} s durante {durationMs} s',
+        toxin:
+          'Envenena {durationMs} s. Cada impacto suma una carga y sube el daño, que llega cada {tickMs} s. Con {maxStacks} cargas la toxina estalla: {burstMultiplier} de {power} de daño',
         slow: 'Ralentiza: velocidad al {speedMultiplier} durante {durationMs} s',
+        freeze:
+          'Al volver, congela {durationMs} s a quien ya estaba ralentizado. No puede repetirse hasta {restMs} s después',
         stun: 'Aturde durante {durationMs} s',
         paralyze: 'Paraliza {durationMs} s con probabilidad del {chance}',
         stagger: 'Corta la carga del rival y retrasa sus ataques {delayMs} s',
