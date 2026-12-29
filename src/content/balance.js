@@ -299,6 +299,7 @@ export const balance = {
       reducedEffects: false,
       largerText: false,
       highContrast: false,
+      cursor: 'hand',
     },
     volumeStep: 0.1,
   },

@@ -109,6 +109,10 @@ function addReadabilitySettings(settings) {
   return { ...settings, reducedEffects: false, largerText: false, highContrast: false };
 }
 
+function addCursorSetting(settings) {
+  return { ...settings, cursor: 'hand' };
+}
+
 export const MIGRATIONS = Object.freeze({
   collection: [
     addPlayerStats,
@@ -131,6 +135,6 @@ export const MIGRATIONS = Object.freeze({
     closeRunWithOldRooms,
     addRunChampions,
   ],
-  settings: [addReadabilitySettings],
+  settings: [addReadabilitySettings, addCursorSetting],
   hints: [],
 });

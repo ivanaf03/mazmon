@@ -17,6 +17,10 @@
       #game {
         width: 100%;
         height: 100%;
+        cursor: var(--cursor-idle, auto);
+      }
+      #game canvas[style*='cursor: pointer'] {
+        cursor: var(--cursor-use, pointer) !important;
       }
     </style>
   </head>

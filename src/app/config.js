@@ -42,6 +42,7 @@ import { WikiItems } from '../game/scenes/WikiItems.js';
 import { WikiMoves } from '../game/scenes/WikiMoves.js';
 import { WikiStones } from '../game/scenes/WikiStones.js';
 import { WikiTypes } from '../game/scenes/WikiTypes.js';
+import { installCursor } from '../game/ui/cursor.js';
 import { installSceneTransitions } from '../game/ui/sceneTransition.js';
 import { COLORS } from '../game/ui/theme.js';
 import { installViewport } from '../game/ui/viewport.js';
@@ -178,6 +179,7 @@ export function createGameConfig() {
       postBoot: (game) => {
         uploadTexturesOnce(game);
         installViewport(game);
+        installCursor(game);
         installSceneTransitions(game);
       },
     },

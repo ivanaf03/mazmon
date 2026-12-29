@@ -20,6 +20,7 @@
     "make-bosses": "node tools/make-bosses.js",
     "recolor-tilesets": "node tools/recolor-tileset.js",
     "make-logo": "node tools/make-logo.js",
+    "make-cursors": "node tools/make-cursors.js",
     "make-capsule-art": "node tools/make-capsule-art.js",
     "make-rest-art": "node tools/make-rest-art.js",
     "make-attack-art": "node tools/make-attack-art.js",
