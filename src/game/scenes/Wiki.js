@@ -27,6 +27,7 @@ export class Wiki extends Phaser.Scene {
     const collection = this.registry.get('collection');
     addWikiTabs(this, { ...WIKI_LAYOUT.tabs, text, current: 'pokemon' });
     const balance = this.registry.get('balance');
+    const isKnown = (pokemon) => has(collection, pokemon.id);
     const openEvolution = (pokemon) => goTo(this, WIKI_EVOLUTION_SCENE, { pokemonId: pokemon.id });
     const browser = createPokemonBrowser(this, {
       text,
@@ -36,8 +37,8 @@ export class Wiki extends Phaser.Scene {
       initialId: this.pokemonId,
       onConfirm: openEvolution,
       onEvolution: openEvolution,
-      entries: pokedex.allPokemon(),
-      isKnown: (pokemon) => has(collection, pokemon.id),
+      entries: pokedex.allPokemon().filter((pokemon) => !pokemon.isExclusive || isKnown(pokemon)),
+      isKnown,
       layout: WIKI_BROWSER_LAYOUT,
     });
     addBackControl(this, {

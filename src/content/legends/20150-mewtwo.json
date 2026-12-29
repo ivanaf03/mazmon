@@ -1,0 +1,22 @@
+{
+  "pokemonId": 20150,
+  "environment": "crystal",
+  "prompt": "E: acercarse al cristal",
+  "scenes": [
+    {
+      "staging": "aura",
+      "title": "Cristal oscuro",
+      "line": "No te acerques. El cristal de mi hombro se alimenta de lo que me rodea."
+    },
+    {
+      "staging": "sorrow",
+      "title": "El precio",
+      "line": "Acepté su poder para salvar a alguien. Ese alguien pasó años intentando salvarme a mí."
+    },
+    {
+      "staging": "unleash",
+      "title": "Un combate digno",
+      "line": "El cristal pide combate. Démosle uno que merezca la pena. Si pierdo el control... corre."
+    }
+  ]
+}

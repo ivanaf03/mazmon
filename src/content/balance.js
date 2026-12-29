@@ -134,7 +134,7 @@ export const balance = {
       boss: ['ally', 'item'],
       stone: ['stone'],
       ally: ['ally'],
-      elder: ['ally'],
+      legend: ['ally'],
       horde: ['item', 'stone', 'revive'],
     },
     itemRarities: { common: 50, rare: 35, epic: 15 },
@@ -219,7 +219,6 @@ export const balance = {
   recruit: {
     surprise: { chance: 0.05, floorsAhead: 2 },
     legendaryFromFloor: 6,
-    elderId: 10094,
     rareRarities: ['rare', 'veryRare', 'epic'],
     interactDistance: 28,
     entrance: {
@@ -415,7 +414,7 @@ export const balance = {
         garden: { chance: 0.5, fromFloor: 1 },
       },
       rareRooms: {
-        elder: { chance: 0.01, fromFloor: 1 },
+        legend: { chance: 0.02, fromFloor: 1 },
         champion: { chance: 0.025, fromFloor: 6 },
       },
     },

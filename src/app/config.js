@@ -9,6 +9,7 @@ import { findUnhandledEffects } from '../core/combat/effects/handlers.js';
 import { parseSeed } from '../core/random/seed.js';
 import { attackTraits } from '../core/wiki/attackTraits.js';
 import { uploadTexturesOnce } from '../game/assets/textureUpload.js';
+import { STAGINGS } from '../game/boss/cinematic/stagings.js';
 import { createFloorPlanner } from '../game/run/floorPlanner.js';
 import { Account } from '../game/scenes/Account.js';
 import { Bag } from '../game/scenes/Bag.js';
@@ -39,6 +40,7 @@ import { WikiBiomes } from '../game/scenes/WikiBiomes.js';
 import { WikiBosses } from '../game/scenes/WikiBosses.js';
 import { WikiEvolution } from '../game/scenes/WikiEvolution.js';
 import { WikiItems } from '../game/scenes/WikiItems.js';
+import { WikiLegends } from '../game/scenes/WikiLegends.js';
 import { WikiMoves } from '../game/scenes/WikiMoves.js';
 import { WikiStones } from '../game/scenes/WikiStones.js';
 import { WikiTypes } from '../game/scenes/WikiTypes.js';
@@ -93,6 +95,12 @@ function assertFloorNewsDescribed() {
   if (missing.length > 0) throw new Error(`text.js floorIntro.news: missing ${missing.join(', ')}`);
 }
 
+function assertLegendsStaged() {
+  const ids = pokedex.allLegends().flatMap(({ scenes }) => scenes.map(({ staging }) => staging));
+  const missing = [...new Set(ids)].filter((id) => !STAGINGS[id]);
+  if (missing.length > 0) throw new Error(`Legends without staging: ${missing.join(', ')}`);
+}
+
 function assertBossPatternsFair() {
   const slowestSpeed = slowestSpeedOf(balance.formulas, balance.boss.slowestSpeedRating);
   const limits = {
@@ -114,6 +122,7 @@ export function createGameConfig() {
   assertBossPatternsFair();
   assertHeldEffectsDescribed();
   assertFloorNewsDescribed();
+  assertLegendsStaged();
   assertSoundsListed();
   assertCapsuleEffectsListed();
   return {
@@ -133,6 +142,7 @@ export function createGameConfig() {
       Boot,
       Menu,
       Wiki,
+      WikiLegends,
       Stats,
       CapsuleMachine,
       WikiTypes,

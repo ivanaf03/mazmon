@@ -1,0 +1,22 @@
+{
+  "pokemonId": 10094,
+  "environment": "hearth",
+  "prompt": "E: escuchar al anciano",
+  "scenes": [
+    {
+      "staging": "greet",
+      "title": "Anciano humilde",
+      "line": "Soy un humilde Pikachu anciano. Perdona que no me levante: estas patas han recorrido muchas regiones."
+    },
+    {
+      "staging": "memory",
+      "title": "Viejos recuerdos",
+      "line": "Las recorrí con un chico de gorra roja, de Pueblo Paleta. Nunca me obligó a entrar en la Poké Ball. Ni yo quise evolucionar."
+    },
+    {
+      "staging": "spark",
+      "title": "¡Aún con chispa!",
+      "line": "Tardó años en ganar una Liga y jamás se rindió. Tú tampoco lo hagas. Aún me queda chispa... ¡Pika, pika... CHUUU!"
+    }
+  ]
+}

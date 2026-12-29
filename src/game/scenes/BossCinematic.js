@@ -42,7 +42,7 @@ export class BossCinematic extends Phaser.Scene {
     else this.finish();
   }
 
-  play({ pokemon, moment, line }) {
+  play({ pokemon, moment, title, line }) {
     const staging = STAGINGS[moment];
     const color = staging.color ?? typeFillOf(this.typeChart, pokemon.types[0]);
     const roll = createRandom(pokemon.id).channel(EFFECTS_CHANNEL);
@@ -51,7 +51,7 @@ export class BossCinematic extends Phaser.Scene {
     const effects = createEffectKit(this, { config: this.balance.effects, roll });
     const speech = createSpeechBox(this, {
       name: pokemon.name,
-      moment: this.text.boss.cinematic.moments[moment],
+      moment: title ?? this.text.boss.cinematic.moments[moment],
       line,
       hint: this.text.cinematic.hint,
       perCharacterMs: this.balance.cinematic.perCharacterMs,

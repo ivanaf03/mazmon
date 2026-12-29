@@ -1,0 +1,22 @@
+{
+  "pokemonId": 10061,
+  "environment": "vigil",
+  "prompt": "E: acercarse a la flor",
+  "scenes": [
+    {
+      "staging": "drift",
+      "title": "Flor Eterna",
+      "line": "Un rey me quiso tanto que no supo dejarme morir. Construyó una máquina y volví. Otros pagaron el precio."
+    },
+    {
+      "staging": "sorrow",
+      "title": "Tres mil años",
+      "line": "Al saberlo, me marché. Él me buscó tres mil años. Yo también miraba atrás, a veces."
+    },
+    {
+      "staging": "bloom",
+      "title": "Nunca se marchita",
+      "line": "Volví cuando aprendió a sonreír en un combate. Mi flor no se marchita. Llévala contigo."
+    }
+  ]
+}

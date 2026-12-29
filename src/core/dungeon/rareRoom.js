@@ -2,7 +2,7 @@ import { pickOne } from '../random/pick.js';
 import { describeAddedRoom, emptySpots } from './emptySpots.js';
 import { ROOM_CLASSES, oppositeSide } from './layout.js';
 
-const LONELY_CLASSES = [ROOM_CLASSES.secret, ROOM_CLASSES.elder];
+const LONELY_CLASSES = [ROOM_CLASSES.secret, ROOM_CLASSES.legend];
 
 function withDoor(room, side, cell) {
   return { ...room, doors: { ...room.doors, [side]: cell } };

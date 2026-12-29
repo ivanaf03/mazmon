@@ -35,7 +35,7 @@ export const MAP_MARKERS = Object.freeze({
   champion: 'champion',
 });
 
-const UNCOUNTED_CLASSES = [ROOM_CLASSES.secret, ROOM_CLASSES.elder, ROOM_CLASSES.champion];
+const UNCOUNTED_CLASSES = [ROOM_CLASSES.secret, ROOM_CLASSES.legend, ROOM_CLASSES.champion];
 const HERE = [MAP_STATES.current, MAP_STATES.combat];
 
 function stateOf(run, room) {

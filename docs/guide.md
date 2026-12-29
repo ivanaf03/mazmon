@@ -73,7 +73,7 @@ Run loop (ten floors, recruits and evolutions are kept)
 - **Levels:** see [Levels and experience](#levels-and-experience).
 - **Stones:** see [Stones and evolution](#stones-and-evolution).
 - **Menu:** _Jugar_, _Continuar_ when there is a saved run, the capsule machine, _Wiki_, _Estadísticas_, _Ajustes_, _Créditos_ and the test room.
-- **Wiki:** tabs for Pokémon, types, moves, items, stones, biomes and bosses. _Pokémon_ shows the sprite, name, types, rarity, chance and the real stats at any level from 1 to 100 with a slider; Enter opens its evolution line. _Piedras_ shows each stone, its type and who uses it, and _Objetos_ what each item does. Forms not in the collection stay as silhouettes with "???".
+- **Wiki:** tabs for Pokémon, legends, types, moves, items, stones, biomes and bosses. _Leyendas_ has a gap with a question mark per legend; recruiting one fills it with its sprite and its whole story, and only then does it appear in _Pokémon_. _Pokémon_ shows the sprite, name, types, rarity, chance and the real stats at any level from 1 to 100 with a slider; Enter opens its evolution line. _Piedras_ shows each stone, its type and who uses it, and _Objetos_ what each item does. Forms not in the collection stay as silhouettes with "???".
 - **Defeat:** the run ends when the whole team has fallen. The defeat screen returns to the menu by itself after a few seconds.
 - **Accounts:** optional. Without an account everything is saved in the browser.
 
@@ -222,7 +222,18 @@ The resource pack ships one file with all 1025 entries, using compact keys. Only
 | `e`  | Evolutions, as pairs of number and stone types. Written by `npm run fetch-evolutions` | `evolutions` |
 | `x`  | `true` for a Pokémon outside the pool: no capsules, wild enemies or usual allies   | `isExclusive`         |
 
-**Ash's Pikachu** is the only record that was not in the pack and the only one with `x`. Its `id` is 10094, the PokeAPI number of Pikachu with the original cap, and its original stats are those of the partner Pikachu (`pikachu-starter`). It does not evolve. `balance.recruit.elderId` puts it in the elder room.
+**Legends** are the six records that were not in the pack and the only ones with `x`. None of them evolves, and they follow the same formulas as everybody else.
+
+| `id` | Legend | Stats |
+| ---- | ------ | ----- |
+| 10061 | Floette Flor Eterna | Lowered to the average rating of Ash's Pikachu (44). The official ones would give 61, too strong for floor 1 |
+| 10094 | Pikachu de Ash | Those of the partner Pikachu (`pikachu-starter`) |
+| 20000 | MissingNo. | Own: a lot of attack and speed, almost no health or defense. Average 44 |
+| 20150 | Mewtwo Oscuro | A little above Mewtwo (82 against 80), and Psychic and Dark |
+| 20249 | Lugia Oscuro | A little above Lugia (79 against 76), and Dark and Flying |
+| 20251 | Celebi rosa | The same as Celebi |
+
+10061 and 10094 are PokeAPI numbers. The ones from 20000 on are ours. Each legend has a file in `src/content/legends` with its environment, the prompt of its room and its scenes; the registry fails at startup if one is missing.
 
 Type index order: 0 Normal, 1 Fighting, 2 Flying, 3 Poison, 4 Ground, 5 Rock, 6 Bug, 7 Ghost, 8 Steel, 9 Fire, 10 Water, 11 Grass, 12 Electric, 13 Psychic, 14 Ice, 15 Dragon, 16 Dark, 17 Fairy.
 
@@ -378,7 +389,7 @@ Each type has its own environment. Seven are drawn by hand; the other eleven are
 | powerplant | Electric, Steel, Poison, Psychic | lightning |
 | foundry | Steel, Fire, Electric, Rock | lightning |
 
-There is one more, `champion` (Salón de la campeona, drawn from ruins with gold accents), only for Cynthia's room. `isExclusive` in its file keeps it out of combat rooms, the menu and the wiki; the test room does list it.
+There is one more, `champion` (Salón de la campeona, drawn from ruins with gold accents), only for Cynthia's room, and one per legend: `hearth` (Ash's Pikachu, from meadow), `vigil` (Floette, from meadow), `sunless` (Celebi, from forest), `laboratory` (Lugia, from ruins), `crystal` (Mewtwo, from cave) and `corrupted` (MissingNo., from ruins, with torn rows: the `tear` of its recipe). `isExclusive` in their files keeps them out of combat rooms, the menu and the wiki; the test room does list them.
 
 ### How a floor is generated
 
@@ -391,7 +402,7 @@ A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.c
 5. The farthest dead end is the boss. Another dead end is the rest room, with the lantern that heals the team.
 6. If rooms are missing or the boss touches the start, discard the map and repeat. It takes milliseconds.
 
-Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one guardian on floors 1 to 5 and two on floors 6 to 10, in dead ends when possible and never next to each other; and each remaining combat room has a 2.5 % chance of holding only a stone and another 2.5 % of holding only an ally. In between it places the extras of `balance.dungeon.specials.extras`, also in dead ends when possible. Last, `core/dungeon/elderRoom.js` may add the old Pikachu and `core/dungeon/secretRoom.js` adds the hidden room.
+Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one guardian on floors 1 to 5 and two on floors 6 to 10, in dead ends when possible and never next to each other; and each remaining combat room has a 2.5 % chance of holding only a stone and another 2.5 % of holding only an ally. In between it places the extras of `balance.dungeon.specials.extras`, also in dead ends when possible. Last, `core/dungeon/rareRoom.js` may add the room of a legend and `core/dungeon/secretRoom.js` adds the hidden room.
 
 ### Special rooms
 
@@ -405,7 +416,7 @@ Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one gu
 | Dojo | `dojo` | 30 % from floor 3 | The leader alone against three alpha masters of its level: first one, then two at once. Winning gives the leader two levels; losing leaves it with 1 HP |
 | Sala oculta | `secret` | Every floor | Behind a cracked wall, on top of the room count of the floor |
 | Jardín de bayas | `garden` | 50 % of the floors | Three trees, each with a different berry. All three can be taken |
-| Un rincón tranquilo | `elder` | 1 % of the floors | Ash's Pikachu, now old, remembers his travels in a short cinematic and then can be recruited like any ally. It appears nowhere else |
+| Sala de una leyenda | `legend` | 2 % of the floors | One of the six legends tells its story in a short cinematic and then can be recruited like any ally. They appear nowhere else |
 | Sala de Cynthia | `champion` | 2.5 % from floor 6 | Garchomp waits in the middle. The whole team against the six Pokémon of the champion of Sinnoh at once. Winning gives five coins and one of the six |
 
 - **Hidden room:** it takes the empty cell that touches the most rooms, at least two and never the boss. Each of those rooms shows a small crack in the wall. Any attack of the leader that reaches the crack opens it, once the room is calm. No text mentions it, and the count of cleared rooms ignores it.
@@ -413,8 +424,8 @@ Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one gu
 - **Dojo:** nobody can switch or use the bag during the duel, and the leader never falls (`squad.setDueling`). The masters come in the rounds of `balance.specialRooms.dojo.rounds` (one, then two at once), with no healing in between. They glow red like guardians, each with its own health bar, and have the level of the leader and the multipliers of `balance.specialRooms.dojo`. Each round opens with the cinematic of its masters. The two levels stop at the level of the floor boss: a leader already there is turned away. The fight is `game/combat/duel.js`.
 - **Explosions:** the guardian, the last dojo master of each round, Kecleon after a trade and Spiritomb after the pact go out with the slow motion and bursts of a boss (`game/effects/blast.js`, numbers in `balance.boss.victory`). The doors and the rewards wait until it ends.
 - **Berry garden:** always in the garden environment. The berries come from the seed and the ones already taken are kept in `harvested`, inside the run.
-- **Old Pikachu:** an extra room with a single door, on top of the room count. It looks like any unexplored room on the map, even after a vision of Xatu.
-- **Cynthia's room:** another extra room with a single door, added after the hidden room so it never moves the rest of the floor (`core/dungeon/rareRoom.js`, shared with the old Pikachu). It looks unexplored until the player walks in; then its crown stays on the map until the prize is chosen. The map legend does not mention it.
+- **Legends:** an extra room with a single door, on top of the room count. It looks like any unexplored room on the map, even after a vision of Xatu. The seed picks who waits among those allowed on the floor: the legendary ones (Celebi, Lugia and Mewtwo) only from floor 6, like any legendary. Over a full run, 18 % meet one; each of the other three appears in 5 % of the runs and each legendary in 1.7 %. The room has the environment and the name of its legend. Each scene names a staging of `game/boss/cinematic/legendStagings.js`, and `{seed}` in a line becomes the seed of the run.
+- **Cynthia's room:** another extra room with a single door, added after the hidden room so it never moves the rest of the floor (`core/dungeon/rareRoom.js`, shared with the legends). It looks unexplored until the player walks in; then its crown stays on the map until the prize is chosen. The map legend does not mention it.
   - **Fight** (`game/combat/championFight.js`): all six have the level of the floor boss. Garchomp has the multipliers of a guardian, a glow and the big bar; the other five have twice the health and a small bar. Switching and the bag work, and losing the team ends the run. When Garchomp is the last one standing it gets angry: red and 25 % faster. They give no experience. Leaving the game in the middle finds the room calm again.
   - **Prize** (`game/special/championPrize.js`): the six wait in a half circle and the player recruits one, at the level of the floor boss. The choice waits if the player leaves. The run counts the victory in `stats.champions`, and the statistics show it once there is one.
   - Numbers in `balance.specialRooms.champion`, lines in `text.run.champion`, and its own environment and music.
@@ -441,7 +452,7 @@ Difficulty comes from levels, species and behavior, never from hidden multiplier
 | 9 | 15 | 80 to 88 | 90 | 2 | crypt | 8 | 0.77 |
 | 10 | 15 | 90 to 98 | 100 | 2 | lair | 9, Arceus 10 | 0.74, Arceus 0.7 |
 
-- **Rooms:** the hidden room, the old Pikachu and Cynthia's room are not counted in the table.
+- **Rooms:** the hidden room, the room of a legend and Cynthia's room are not counted in the table.
 - **Room level:** rises with the distance to the start, from the floor's first level to its last.
 - **Who appears:** species whose average rating is inside the strength band of the floor (`strength` in its file), for enemies and allies alike. The band rises on every floor: 8 to 27, 13 to 32, 18 to 37, 23 to 42, 28 to 47, 33 to 51, 37 to 55, 41 to 60, 45 to 66 and 49 to 100. Evolved forms from level 20 and final forms from level 40, except those with an average rating under 20 (cocoons and Shedinja), which appear from the first floor. Every non-legendary Pokémon can be an enemy on some floor.
 - **How many:** 2.6 + 0.06 × level, times the rhythm, between 3 and 12.
@@ -568,6 +579,7 @@ That is why the script converts each `AnimData.xml` into a small manifest, `src/
 - Jellicent, Sirfetch'd, Toedscool, Pyroar and Raging Bolt use `Swing` as their attack. Ten more of the 50 have only `Idle`, or `Idle` and `Walk`, and enter with those.
 - **Drawn sprites:** the 37 that SpriteCollab has not drawn play with a sprite of our own, with eight directions and the six animations. `tools/sprites/drawn` renders them as pixel art from a small model per Pokémon in `drawn/models`. They are saved as `drawn.png`, never `sheet.png`, so every run of the script tries the real sprite again and replaces the drawing when it exists.
 - **Ash's Pikachu:** SpriteCollab has its portrait but no sheet with the cap. `npm run make-ash-pikachu` draws the cap from `tools/sprites/ashCap` over the sheet of Pikachu, following the head marks SpriteCollab publishes.
+- **MissingNo.:** the one in SpriteCollab is a template, so `npm run make-missingno` draws ours with its portrait, from `tools/sprites/missingno`: eight directions and the six actions. The other four legends use their sheets of SpriteCollab.
 - **Portrait tokens:** only a Pokémon with neither a sheet nor a model plays as a token: its portrait cut into a still 26 px circle with a ring in the color of its first type. Today there are none.
 - **Why 50 are missing:** the Nintendo DS Mystery Dungeon games stopped at the fourth generation. From the fifth on, volunteers draw them by hand, one by one, and these 50 have not had their turn. Run `fetch-pokemon.js` from time to time and any that get sprites will enter on their own.
 - `spriteStatus` in `pokemon.json` is a snapshot from when the file was made. No rule reads it: every Pokémon can appear, whoever drew its sprite. To know whether a Pokémon has a sprite, look at `pokemon.sprite`, which comes from the manifests.
@@ -771,6 +783,7 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 | A room                            | A Tiled structure in `content/rooms`, pieces in `content/pieces` | Code                                             |
 | An environment                    | A 40-piece sheet and a file in `content/environments`    | The maps and the code                            |
 | A boss                            | A file in `content/bosses`                               | Combat                                           |
+| A legend | A record with `x` in `pokemon.json`, its sprites, an exclusive environment, a file in `content/legends` and its number in the Supabase checks. A new gesture goes in `legendStagings.js` | `core`, the wiki and the rooms |
 | A stone                           | A file in `content/stones`, then `npm run fetch-stones`  | The bag, the wiki and evolution                  |
 | A held item                       | A file in `content/items`, then `npm run fetch-stones`. If its effect is new, `itemSchema.js`, `core/combat/held` and `text.heldEffects` | Attacks, enemies and rooms |
 | A berry | A file in `content/berries`, then `npm run fetch-berries`. If its effect is new, the same as a held item | The garden, the bag and the wiki |
@@ -810,7 +823,10 @@ begin;
 
 create table public.recruits (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
-  pokemon_id smallint not null check (pokemon_id between 1 and 1025 or pokemon_id = 10094),
+  pokemon_id smallint not null check (
+    pokemon_id between 1 and 1025
+    or pokemon_id in (10061, 10094, 20000, 20150, 20249, 20251)
+  ),
   recruited_at timestamptz not null default now(),
   primary key (user_id, pokemon_id)
 );
@@ -904,7 +920,10 @@ create table public.rankings (
     and nickname !~ '[[:cntrl:]]'
   ),
   elapsed_ms integer check (elapsed_ms >= 300000),
-  starter_id smallint check (starter_id between 1 and 1025 or starter_id = 10094),
+  starter_id smallint check (
+    starter_id between 1 and 1025
+    or starter_id in (10061, 10094, 20000, 20150, 20249, 20251)
+  ),
   achieved_at timestamptz,
   check (num_nonnulls(elapsed_ms, starter_id, achieved_at) in (0, 3))
 );
@@ -982,20 +1001,26 @@ commit;
 
 ### Updating an older database
 
-A project created before Ash's Pikachu rejects its number, and one rejected recruit stops the whole sync of that account. Run this before deploying the version that adds it:
+A project created before the legends rejects their numbers, and one rejected recruit stops the whole sync of that account. Run this before deploying the version that adds them:
 
 ```sql
 begin;
 
 alter table public.recruits
-  drop constraint recruits_pokemon_id_check,
+  drop constraint if exists recruits_pokemon_id_check,
   add constraint recruits_pokemon_id_check
-    check (pokemon_id between 1 and 1025 or pokemon_id = 10094);
+    check (
+      pokemon_id between 1 and 1025
+      or pokemon_id in (10061, 10094, 20000, 20150, 20249, 20251)
+    );
 
 alter table public.rankings
-  drop constraint rankings_starter_id_check,
+  drop constraint if exists rankings_starter_id_check,
   add constraint rankings_starter_id_check
-    check (starter_id between 1 and 1025 or starter_id = 10094);
+    check (
+      starter_id between 1 and 1025
+      or starter_id in (10061, 10094, 20000, 20150, 20249, 20251)
+    );
 
 commit;
 ```

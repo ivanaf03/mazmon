@@ -17,6 +17,7 @@
     "print-floor": "node tools/print-floor.js",
     "make-ratings": "node tools/make-ratings.js",
     "make-ash-pikachu": "node tools/make-ash-pikachu.js",
+    "make-missingno": "node tools/make-missingno.js",
     "make-bosses": "node tools/make-bosses.js",
     "recolor-tilesets": "node tools/recolor-tileset.js",
     "make-logo": "node tools/make-logo.js",

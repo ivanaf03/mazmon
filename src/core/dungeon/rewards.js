@@ -25,11 +25,11 @@ function rewardsFor({ roomClass }, rules, roll) {
   return [pickWeighted(Object.keys(weights), (kind) => weights[kind], roll)];
 }
 
-function allyRollerFor({ roomClass }, { usual, ahead, rare, elder }) {
+function allyRollerFor({ roomClass }, { usual, ahead, rare, legend }) {
   const special = {
     [ROOM_CLASSES.secret]: ahead,
     [ROOM_CLASSES.altar]: rare,
-    [ROOM_CLASSES.elder]: elder,
+    [ROOM_CLASSES.legend]: legend,
   };
   return special[roomClass] ?? usual;
 }

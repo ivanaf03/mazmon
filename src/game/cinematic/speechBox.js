@@ -1,4 +1,12 @@
-import { AMBIENT_LOOPS, DEPTHS, DURATIONS, COLORS, SPACING, TEXT_STYLES } from '../ui/theme.js';
+import {
+  AMBIENT_LOOPS,
+  COLORS,
+  DEPTHS,
+  DURATIONS,
+  FONT_SIZES,
+  SPACING,
+  TEXT_STYLES,
+} from '../ui/theme.js';
 import { layoutOf } from '../ui/viewport.js';
 import { SPEECH_BAR_HEIGHT } from './frame.js';
 import { stageCenter } from './slash.js';
@@ -20,6 +28,8 @@ function createHeading(scene, { name, moment }) {
     scene.add.text(x, y + HEADING.nameOffsetY, name, NAME_STYLE),
     scene.add.text(x, y + HEADING.momentOffsetY, moment, MOMENT_STYLE),
   ].map((label) => label.setOrigin(0, 0.5).setAlpha(0).setDepth(DEPTHS.interface));
+  const [nameLabel] = labels;
+  if (nameLabel.width > width - x) nameLabel.setFontSize(FONT_SIZES.title);
   scene.tweens.add({
     targets: labels,
     x: { from: x + HEADING.startOffset, to: x },

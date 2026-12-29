@@ -8,6 +8,7 @@ const PORTRAIT_INSET = 2;
 const SELECTION_LINE_WIDTH = 2;
 const EMPTY_TEXTURE = '__DEFAULT';
 const SCROLLBAR = { width: 3, gap: 1 };
+const NUMBER_LABEL = ({ id }) => pokemonNumber(id);
 
 function createCell(scene, position, size, onPress) {
   const background = scene.add
@@ -27,6 +28,7 @@ function createCell(scene, position, size, onPress) {
 
 export function createWikiGrid(scene, config) {
   const { x, y, columns, rows, cellSize, portraits, isKnown, emptyMessage, onSelect } = config;
+  const { hiddenLabelOf = NUMBER_LABEL } = config;
   let entries = [];
   let firstRow = 0;
   let selected = -1;
@@ -78,7 +80,7 @@ export function createWikiGrid(scene, config) {
       return;
     }
     cell.background.setFillStyle(FILLS.hiddenCell);
-    cell.label.setText(pokemonNumber(pokemon.id)).setVisible(true);
+    cell.label.setText(hiddenLabelOf(pokemon)).setVisible(true);
   }
 
   function renderSelection() {

@@ -1,0 +1,22 @@
+{
+  "pokemonId": 20000,
+  "environment": "corrupted",
+  "prompt": "E: ERR0R",
+  "scenes": [
+    {
+      "staging": "glitch",
+      "title": "N.º ???",
+      "line": "SALA N0 ENC0NTRADA. Tú tampoco."
+    },
+    {
+      "staging": "corrupt",
+      "title": "Bajo el suelo",
+      "line": "He mirado bajo el suelo. No hay suelo. Hay números. Uno eres tú: {seed}."
+    },
+    {
+      "staging": "crash",
+      "title": "¿SÍ / SÍ?",
+      "line": "No me c¤rrijas. Los que corrigen, b¤rran. ¤¤¤ quiere unirse."
+    }
+  ]
+}

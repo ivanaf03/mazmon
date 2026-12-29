@@ -6,6 +6,7 @@ const BACK_BUTTON_WIDTH = 80;
 
 const WIKI_TABS = [
   { key: 'pokemon', scene: 'Wiki' },
+  { key: 'legends', scene: 'WikiLegends' },
   { key: 'types', scene: 'WikiTypes' },
   { key: 'moves', scene: 'WikiMoves' },
   { key: 'biomes', scene: 'WikiBiomes' },

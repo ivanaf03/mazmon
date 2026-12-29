@@ -1,0 +1,22 @@
+{
+  "pokemonId": 20249,
+  "environment": "laboratory",
+  "prompt": "E: llamarle por su nombre",
+  "scenes": [
+    {
+      "staging": "locked",
+      "title": "Sujeto XD001",
+      "line": "...XD001. Ese es el nombre que me pusieron. El otro... no lo recuerdo."
+    },
+    {
+      "staging": "storm",
+      "title": "Corazón cerrado",
+      "line": "Me cerraron el corazón y me dieron órdenes. Levanté un barco entero del mar. No sentí nada."
+    },
+    {
+      "staging": "purify",
+      "title": "Lugia",
+      "line": "Alguien no huyó. Se quedó hasta que oí el mar de nuevo. Tú tampoco huyes. ...Lugia. Era Lugia."
+    }
+  ]
+}

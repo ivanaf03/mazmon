@@ -11,9 +11,15 @@ const NEXT_TAB_INTENT = 'nextTab';
 const NEXT = 1;
 const PREVIOUS = -1;
 
+function filledWidth(buttons) {
+  return buttons.reduce((total, button) => total + button.width(), 0);
+}
+
 function placeInRow(buttons, { x, width, gap }) {
-  const filled = buttons.reduce((total, button) => total + button.width(), 0);
-  const room = (width - SPACING.small - filled) / Math.max(1, buttons.length - 1);
+  const available = width - SPACING.small;
+  const fit = available / filledWidth(buttons);
+  if (fit < 1) buttons.forEach((button) => button.shrinkLabel(fit));
+  const room = (available - filledWidth(buttons)) / Math.max(1, buttons.length - 1);
   const spacing = Phaser.Math.Clamp(room, 0, gap);
   buttons.reduce((left, button) => {
     button.setX(left);
