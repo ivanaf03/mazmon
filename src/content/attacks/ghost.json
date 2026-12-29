@@ -9,7 +9,7 @@
   "obstacles": "pass",
   "impact": 0.7,
   "settings": {
-    "speed": 170,
+    "speed": 190,
     "radius": 9,
     "pierce": 1
   }

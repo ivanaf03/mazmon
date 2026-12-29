@@ -3,7 +3,7 @@
   "name": "Dragoaliento",
   "type": "dragon",
   "shape": "stream",
-  "power": 2.25,
+  "power": 2.4,
   "cooldownMs": 850,
   "range": 130,
   "obstacles": "block",
