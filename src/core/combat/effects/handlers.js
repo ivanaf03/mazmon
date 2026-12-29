@@ -1,4 +1,5 @@
 import { chain } from './chain.js';
+import { freeze } from './freeze.js';
 import { heal } from './heal.js';
 import { brace, evade } from './protection.js';
 import { push } from './push.js';
@@ -8,11 +9,13 @@ import { statusEffect } from './statusEffect.js';
 
 export const EFFECT_HANDLERS = Object.freeze({
   burn: statusEffect,
+  toxin: statusEffect,
   slow: statusEffect,
   stun: statusEffect,
   paralyze: statusEffect,
   weaken: statusEffect,
   rend: statusEffect,
+  freeze,
   stagger,
   push,
   heal,

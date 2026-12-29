@@ -49,5 +49,14 @@ export function createHitFeedback(scene, { config, effects, now }) {
     });
   }
 
-  return { showStrike, showContact, showTick };
+  function showRupture(target) {
+    const { x, y } = target.actor;
+    const { radius, count } = config.rupture;
+    const color = FEEDBACK_COLORS.statuses.toxin;
+    effects.flash({ x, y }, { color, radius });
+    effects.burst({ x, y }, { color, count, distance: radius });
+    shakeIfPlayer(target);
+  }
+
+  return { showStrike, showContact, showTick, showRupture };
 }

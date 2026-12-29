@@ -3,21 +3,21 @@
   "name": "Ascuas",
   "type": "fire",
   "shape": "projectile",
-  "power": 4,
-  "cooldownMs": 320,
+  "power": 8,
+  "cooldownMs": 1200,
   "range": 225,
   "obstacles": "block",
-  "impact": 0.6,
+  "impact": 1,
   "effects": [
     {
       "id": "burn",
       "durationMs": 3000,
-      "tickMs": 600,
-      "power": 5
+      "tickMs": 500,
+      "power": 8
     }
   ],
   "settings": {
     "speed": 255,
-    "radius": 3
+    "radius": 6
   }
 }

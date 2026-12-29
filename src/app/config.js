@@ -69,8 +69,27 @@ function bossPatternEffects() {
     );
 }
 
+function assertMastersTrained() {
+  const hosts = balance.specialRooms.hosts.dojo;
+  const trained = pokedex.allMasters().map(({ pokemonId }) => pokemonId);
+  const unmatched = [
+    ...hosts.filter((id) => !trained.includes(id)),
+    ...trained.filter((id) => !hosts.includes(id)),
+  ];
+  if (unmatched.length > 0)
+    throw new Error(`Dojo masters without file or host entry: ${unmatched.join(', ')}`);
+}
+
+function masterStrikes() {
+  return pokedex.allMasters().flatMap(({ strikes }) => strikes.map(({ attack }) => attack));
+}
+
 function assertEffectsHandled() {
-  const unhandled = findUnhandledEffects([...pokedex.allAttacks(), ...bossPatternEffects()]);
+  const unhandled = findUnhandledEffects([
+    ...pokedex.allAttacks(),
+    ...masterStrikes(),
+    ...bossPatternEffects(),
+  ]);
   if (unhandled.length > 0) throw new Error(`Effects without handler: ${unhandled.join(', ')}`);
 }
 
@@ -119,6 +138,7 @@ function assertBossPatternsFair() {
 }
 
 export function createGameConfig() {
+  assertMastersTrained();
   assertEffectsHandled();
   assertTraitsDescribed();
   assertBossPatternsFair();

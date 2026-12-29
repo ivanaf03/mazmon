@@ -1,0 +1,44 @@
+{
+  "pokemonId": 68,
+  "line": "Tengo cuatro brazos y cuatro golpes. El último no solo le duele a quien toca.",
+  "warningMs": 450,
+  "strikes": [
+    {
+      "gapMs": 260,
+      "times": 3,
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 6,
+        "range": 100,
+        "obstacles": "block",
+        "settings": {
+          "radius": 18,
+          "durationMs": 170
+        }
+      }
+    },
+    {
+      "gapMs": 420,
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 11,
+        "range": 84,
+        "obstacles": "block",
+        "effects": [
+          {
+            "id": "push",
+            "speed": 200,
+            "durationMs": 150
+          }
+        ],
+        "settings": {
+          "radius": 18,
+          "durationMs": 170,
+          "slamRadius": 56
+        }
+      }
+    }
+  ]
+}

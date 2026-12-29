@@ -88,10 +88,10 @@ export function addStatus(combatant, effect) {
 }
 
 export function tickCombatant(combatant, delta) {
-  const { statuses, damage } = updateStatuses(combatant.statuses, delta);
+  const { statuses, damage, ruptured } = updateStatuses(combatant.statuses, delta);
   const ticked = { ...combatant, statuses };
-  if (damage === 0) return { combatant: ticked, damage };
-  return { combatant: hurtCombatant(ticked, damage), damage };
+  if (damage === 0) return { combatant: ticked, damage, ruptured };
+  return { combatant: hurtCombatant(ticked, damage), damage, ruptured };
 }
 
 export function isDefeated(combatant) {

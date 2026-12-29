@@ -1,4 +1,5 @@
-import { clampToRange, isInCircle } from '../../core/combat/geometry.js';
+import { clampToRange, isInCircle, pointAt } from '../../core/combat/geometry.js';
+import { angleBetween } from '../../core/movement/direction.js';
 import { createCasts } from './casts.js';
 import { drawCircle } from './drawing.js';
 import { showProp } from './props.js';
@@ -6,9 +7,16 @@ import { positionOf, strikeFoesWhere, styleFor } from './targeting.js';
 
 const BOMB_RADIUS = 5;
 const BOMB_ANGLE = 0;
+const FULL_TURN = Math.PI * 2;
 
-function bombAt({ from, center, elapsedMs, attack }) {
-  const { flightMs, arcHeight } = attack.settings;
+function clusterAround(center, angle, { count, spacing }) {
+  return Array.from({ length: count }, (unused, index) =>
+    pointAt(center, angle + (FULL_TURN * index) / count, spacing),
+  );
+}
+
+function bombAt({ from, center, elapsedMs, flightMs, attack }) {
+  const { arcHeight } = attack.settings;
   const progress = Math.min(1, elapsedMs / flightMs);
   return {
     x: from.x + (center.x - from.x) * progress,
@@ -33,7 +41,7 @@ export function createLobShape(kit) {
 
   const casts = createCasts(kit, {
     advance(cast) {
-      if (cast.elapsedMs < cast.attack.settings.flightMs) return true;
+      if (cast.elapsedMs < cast.flightMs) return true;
       land(cast);
       return false;
     },
@@ -49,11 +57,13 @@ export function createLobShape(kit) {
     animation: 'shoot',
     perform(fighter, attack, aim) {
       const from = positionOf(fighter);
-      casts.start({ fighter, attack, from, center: clampToRange(from, aim, attack.range) });
+      const { bombs, flightMs } = attack.settings;
+      const target = clampToRange(from, aim, attack.range);
+      clusterAround(target, angleBetween(from, aim), bombs).forEach((center, index) => {
+        const landsAfterMs = flightMs + index * bombs.staggerMs;
+        casts.start({ fighter, attack, from, center, flightMs: landsAfterMs });
+      });
     },
-    countActive: (fighter, attack) =>
-      casts.active().filter((cast) => cast.fighter === fighter && cast.attack.id === attack.id)
-        .length + kit.zones.countActive(fighter, attack),
     landingsAgainst: (team) =>
       casts
         .active()

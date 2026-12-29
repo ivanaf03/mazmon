@@ -10,22 +10,22 @@ function criticalFactor(attack) {
   return 1 + (attack.critChance ?? chance) * (multiplier - 1);
 }
 
+function stacksPerUse({ expectedHits, settings: { zone } }) {
+  const zoneTicks = zone ? Math.floor(zone.durationMs / zone.tickMs) : 0;
+  return expectedHits * (1 + zoneTicks);
+}
+
+function effectDps({ power, tickMs, maxStacks, burstMultiplier }, attack) {
+  const fullDps = (power * MS_PER_SECOND) / tickMs;
+  if (maxStacks === undefined) return fullDps;
+  const fillMs = (attack.cooldownMs * maxStacks) / stacksPerUse(attack);
+  return fullDps / 2 + (power * burstMultiplier * MS_PER_SECOND) / fillMs;
+}
+
 function statusDps(attack) {
   return attack.effects
     .filter((effect) => effect.tickMs)
-    .reduce((sum, effect) => sum + (effect.power * MS_PER_SECOND) / effect.tickMs, 0);
-}
-
-function zoneDamagePerUse(attack) {
-  const zone = attack.settings.zone;
-  if (!zone) return 0;
-  return Math.floor(zone.durationMs / zone.tickMs) * zone.power;
-}
-
-function minimumIntervalMs({ cooldownMs, settings }) {
-  const { maxActive, zone, flightMs } = settings;
-  if (maxActive === undefined) return cooldownMs;
-  return Math.max(cooldownMs, (flightMs + zone.durationMs) / maxActive);
+    .reduce((sum, effect) => sum + effectDps(effect, attack), 0);
 }
 
 function executeFactor({ execute }) {
@@ -47,8 +47,19 @@ function preyFactor({ settings }) {
   return 1 + (settings.web.preyMultiplier - 1) * balance.dpsCheck.preyShare;
 }
 
+function flightFactor({ settings: { flightMultiplier = 1 } }) {
+  return 1 + (flightMultiplier - 1) * balance.dpsCheck.flightShare;
+}
+
 function damageFactor(attack) {
-  const factors = [criticalFactor, executeFactor, rendFactor, weaknessFactor, preyFactor];
+  const factors = [
+    criticalFactor,
+    executeFactor,
+    rendFactor,
+    weaknessFactor,
+    preyFactor,
+    flightFactor,
+  ];
   return factors.reduce((total, factorOf) => total * factorOf(attack), 1);
 }
 
@@ -60,12 +71,11 @@ function averageHit(attack, attacker) {
 }
 
 export function damagePerUse(attack, attacker) {
-  const zone = zoneDamagePerUse(attack) * levelGrowth(attacker.level, balance.formulas);
-  return averageHit(attack, attacker) * attack.expectedHits + zone;
+  return averageHit(attack, attacker) * attack.expectedHits;
 }
 
 export function attackDps(attack, attacker) {
   const perUse = damagePerUse(attack, attacker);
   const status = statusDps(attack) * levelGrowth(attacker.level, balance.formulas);
-  return (perUse * MS_PER_SECOND) / minimumIntervalMs(attack) + status;
+  return (perUse * MS_PER_SECOND) / attack.cooldownMs + status;
 }

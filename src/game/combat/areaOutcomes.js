@@ -45,7 +45,7 @@ export function createAreaOutcomes(context, { applyStatus }) {
     },
     repeat({ attackerId, attack }) {
       const attacker = fighters.get(attackerId);
-      if (!attacker.alive || !attacks.isAvailable(attacker, attack)) return;
+      if (!attacker.alive) return;
       effects.status(attacker.actor, FEEDBACK_COLORS.held);
       attacks.perform(attacker, attack, attacker.aim);
     },

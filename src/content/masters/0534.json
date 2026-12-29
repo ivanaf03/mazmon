@@ -1,0 +1,45 @@
+{
+  "pokemonId": 534,
+  "line": "Dejé los pilares fuera. El suelo me sirve igual.",
+  "warningMs": 600,
+  "strikes": [
+    {
+      "gapMs": 400,
+      "times": 3,
+      "attack": {
+        "type": "rock",
+        "shape": "fissure",
+        "power": 3.5,
+        "range": 230,
+        "obstacles": "block",
+        "settings": {
+          "radius": 20,
+          "spacing": 22,
+          "stepMs": 45
+        }
+      }
+    },
+    {
+      "gapMs": 450,
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 8,
+        "range": 90,
+        "obstacles": "block",
+        "effects": [
+          {
+            "id": "push",
+            "speed": 220,
+            "durationMs": 160
+          }
+        ],
+        "settings": {
+          "radius": 18,
+          "durationMs": 180,
+          "slamRadius": 60
+        }
+      }
+    }
+  ]
+}

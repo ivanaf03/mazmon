@@ -27,10 +27,13 @@ The move table (type, move, shape, effect, environment) and the rules are in `do
 - Damage goes through the damage function in `core/combat`, with the soft type advantage: x1.5 effective, x0.67 resisted, no immunities, no stacking.
 - A single-type Pokémon only has the left-click move, which recharges 20 % faster. Two types: first on left click, second on right click, with a shared cooldown: using one makes both wait.
 - `finisher` (projectile and dash) replaces one use in every `every` with a stronger one: Fighting's combo, which drops after `windowMs`, and Normal's star, which always hits as an effective type (`matchesWeakness`). Bosses never use it.
+- `chain` (dash) makes enemies do the whole finisher combo after one warning. It needs a `finisher`.
+- The technique of a dojo master is a file in `src/content/masters`, validated by `masters.js`, plus its id in `balance.specialRooms.hosts.dojo`. Keep each hit under a third of an average health bar and leave a gap to dodge.
+- `settings.flightMultiplier` belongs to Psychic.
 - `execute` multiplies damage on targets under a share of their health. It belongs to Dark.
 - `evade` and `brace` make the attacker immune while attacking and after landing a hit. Only for melee moves (Fighting and Dark). Enemies get them, bosses do not.
-- `settings.maxActive` (lob) limits how many bombs and puddles one creature can have active. Bosses ignore it.
-- `settings.bounces` and `settings.web` (projectile) belong to Steel and Bug: do not reuse them for another type.
+- `zone.maxActive` (lob) and `web.maxActive` limit the puddles or webs of one creature: a new one replaces the oldest.
+- `settings.bounces` and `settings.web` (projectile) belong to Steel and Bug, `settings.recall` to Ice and the `toxin` status to Poison: do not reuse them for another type.
 - Enemies dodge shots and lobs and walk out of zones. Judge a move in a real fight, not only with `dps-table`: lobs and slow shots land less often than the table assumes.
 - A new shot radius for a type goes in `SHOT_LOOKS` (`game/attacks/art/shotGeometry.js`), then `npm run make-attack-art`, so the sprite matches the hitbox. It applies to boss shots too.
 - Any attack used inside a solid obstacle fizzles and spends its cooldown, except for bosses.

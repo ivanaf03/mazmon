@@ -1,0 +1,28 @@
+{
+  "pokemonId": 106,
+  "line": "Mis piernas cruzan media sala. Correr hacia atrás es darme la razón.",
+  "warningMs": 550,
+  "strikes": [
+    {
+      "gapMs": 400,
+      "times": 2,
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 10,
+        "range": 230,
+        "obstacles": "block",
+        "effects": [
+          {
+            "id": "stun",
+            "durationMs": 250
+          }
+        ],
+        "settings": {
+          "radius": 20,
+          "durationMs": 240
+        }
+      }
+    }
+  ]
+}

@@ -30,13 +30,21 @@ function spawnPlayer(scene, context) {
   return player;
 }
 
-function enemySpec(context, { position, pokemon, level, isGuardian = false }, target) {
+function enemySpec(context, { position, pokemon, level, isGuardian = false, aim = null }, target) {
   const { enemy, actor } = context.balance;
   const style = combatStyleOf(pokemon, context.pokedex.attackForType(pokemon.types[0]), enemy);
   const profile = enemy.styles[style];
   const config = {
     ...enemy,
-    profile: { ...profile, hides: profile.hides && !isGuardian },
+    profile: {
+      ...profile,
+      lead: aim?.lead ?? profile.lead,
+      hides: profile.hides && !isGuardian,
+    },
+    tactics: {
+      ...enemy.tactics,
+      leadMaxDistance: aim?.maxDistance ?? enemy.tactics.leadMaxDistance,
+    },
     hurtRadius: actor.hurtRadius,
     navigator: context.navigator,
     senses: context.senses,
@@ -95,10 +103,11 @@ export function arrivalPositions(context, { wave, player }) {
 }
 
 export function spawnEnemy(scene, context, { position, pokemon, level, traits = {} }, player) {
-  const { isGuardian } = traits;
+  const { isGuardian, aim, ...ownTraits } = traits;
   const spec = {
-    ...enemySpec(context, { position, pokemon, level, isGuardian }, player),
-    ...traits,
+    ...enemySpec(context, { position, pokemon, level, isGuardian, aim }, player),
+    ...ownTraits,
+    isGuardian,
   };
   const enemy = spawnFighter(scene, spec, fighterContext(context));
   enemy.actor.setCollideWorldBounds(true);

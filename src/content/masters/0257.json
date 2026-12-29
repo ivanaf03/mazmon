@@ -1,0 +1,53 @@
+{
+  "pokemonId": 257,
+  "line": "Entreno con las patas ardiendo. Tú vas a entrenar huyendo.",
+  "warningMs": 500,
+  "strikes": [
+    {
+      "attack": {
+        "type": "fire",
+        "shape": "dash",
+        "power": 5,
+        "range": 190,
+        "obstacles": "block",
+        "effects": [
+          {
+            "id": "burn",
+            "durationMs": 2000,
+            "tickMs": 500,
+            "power": 2
+          }
+        ],
+        "settings": {
+          "radius": 20,
+          "durationMs": 230
+        }
+      }
+    },
+    {
+      "gapMs": 300,
+      "attack": {
+        "type": "fire",
+        "shape": "projectile",
+        "power": 3.5,
+        "range": 190,
+        "obstacles": "block",
+        "impact": 0.5,
+        "effects": [
+          {
+            "id": "burn",
+            "durationMs": 2000,
+            "tickMs": 500,
+            "power": 2
+          }
+        ],
+        "settings": {
+          "speed": 200,
+          "radius": 4,
+          "count": 5,
+          "spreadDegrees": 76
+        }
+      }
+    }
+  ]
+}

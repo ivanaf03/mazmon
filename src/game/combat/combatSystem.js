@@ -169,6 +169,7 @@ export function createCombatSystem(context) {
       if (fighter.shielded) continue;
       const ticked = tickCombatant(fighter.combatant, delta);
       fighter.combatant = ticked.combatant;
+      if (ticked.ruptured) feedback.showRupture(fighter);
       if (ticked.damage > 0) wound(fighter, ticked.damage);
       if (fighter.alive && fighters.foesOf(fighter).length > 0)
         tickHeld(fighter, delta, applyOutcome);

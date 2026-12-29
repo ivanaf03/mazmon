@@ -3,6 +3,7 @@ import { DEPTHS } from '../ui/theme.js';
 import { SHOT_TEXTURE } from './art/shotArt.js';
 import { fanAngles } from './fan.js';
 import { setVelocity, steerShot } from './flight.js';
+import { beginRecall, canBeRecalled, isRecallOver, steerRecall } from './recall.js';
 import { burstShot, checkHits, endFlight, meetTerrain, releaseShot } from './shotContact.js';
 import { dressShot, fitBody } from './shotLook.js';
 
@@ -18,6 +19,9 @@ function createShot(scene, pool) {
     attack: null,
     settings: null,
     radius: 0,
+    speed: 0,
+    maxTravel: 0,
+    recall: null,
     bounces: 0,
     spentHits: 0,
     last: { x: 0, y: 0 },
@@ -40,17 +44,25 @@ function leaveTrail(kit, shot, delta) {
   kit.effects.trail({ x: shot.x, y: shot.y }, kit.colorOf(flight.attack.type));
 }
 
+function continueFlight(kit, shot) {
+  const { flight } = shot;
+  const isSpent = flight.traveled >= flight.maxTravel;
+  if (isSpent && canBeRecalled(shot)) beginRecall(shot);
+  else if (isSpent || isRecallOver(kit, shot)) endFlight(kit, shot, kit.effectRules.burst.fizzle);
+  else meetTerrain(kit, shot);
+}
+
 function advance(kit, shot, delta) {
   const { flight } = shot;
   flight.elapsedMs += delta;
-  flight.traveled += (flight.settings.speed * delta) / MS_PER_SECOND;
+  flight.traveled += (flight.speed * delta) / MS_PER_SECOND;
   checkHits(kit, shot);
   if (!shot.active) return;
-  if (flight.traveled >= flight.attack.range) endFlight(kit, shot, kit.effectRules.burst.fizzle);
-  else meetTerrain(kit, shot);
+  continueFlight(kit, shot);
   if (!shot.active) return;
   leaveTrail(kit, shot, delta);
-  steerShot(kit, shot, delta);
+  if (flight.recall) steerRecall(shot, delta);
+  else steerShot(kit, shot, delta);
   dressShot(kit, shot);
   flight.last.x = shot.x;
   flight.last.y = shot.y;
@@ -93,6 +105,9 @@ export function createProjectiles(kit, size) {
       angle,
       settings,
       radius: settings.radius,
+      speed: settings.speed,
+      maxTravel: attack.range,
+      recall: null,
       traveled: 0,
       elapsedMs: 0,
       launchTile: kit.terrain.tileAt(origin),
@@ -152,7 +167,7 @@ export function createProjectiles(kit, size) {
         x,
         y,
         angle: flight.angle,
-        speed: flight.settings.speed,
+        speed: flight.speed,
         radius: flight.radius,
         rule: flight.attack.obstacles,
       }));

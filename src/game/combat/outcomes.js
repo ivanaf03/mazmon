@@ -16,6 +16,7 @@ import { FEEDBACK_COLORS } from '../ui/theme.js';
 import { createAreaOutcomes } from './areaOutcomes.js';
 
 const ZAP_WIDTH = 1;
+const PLAYER_TEAM = 'player';
 
 function livingFighter(fighters, id) {
   const fighter = fighters.get(id);
@@ -47,9 +48,17 @@ export function createOutcomeHandlers(context) {
     return resisted && target.adaptStatus ? target.adaptStatus(resisted) : resisted;
   }
 
-  function mitigatedEffect({ combatant }, effect) {
+  function fairPower({ team, combatant }, { tickMs, durationMs, maxStacks }, power) {
+    if (team !== PLAYER_TEAM || maxStacks !== undefined) return power;
+    const ticks = Math.max(1, Math.floor(durationMs / tickMs));
+    const highest = Math.floor((combatant.health.max * rules.maxHitRatio) / ticks);
+    return Math.min(power, Math.max(rules.minimumDamage, highest));
+  }
+
+  function mitigatedEffect(target, effect) {
     if (effect.power === undefined) return effect;
-    return { ...effect, power: mitigatedDamage(effect.power, combatant, rules) };
+    const power = mitigatedDamage(effect.power, target.combatant, rules);
+    return { ...effect, power: fairPower(target, effect, power) };
   }
 
   function applyStatus({ targetId, effect }) {

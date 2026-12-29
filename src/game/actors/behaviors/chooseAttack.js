@@ -17,8 +17,8 @@ export function createAttackChoice(target, slots, { lead, warningMs, senses, nav
     wasCharging = charging;
   }
 
-  function aimWith(attack, actor) {
-    const delayMs = warningMs + flightMsOf(attack, distanceBetween(actor, target));
+  function aimWith({ attack, warningMs: ownWarningMs = warningMs }, actor) {
+    const delayMs = ownWarningMs + flightMsOf(attack, distanceBetween(actor, target));
     const ahead = leadPoint(target, target.body.velocity, { ...lead, delayMs });
     return navigator.hasClearShot(actor, ahead, attack.obstacles) ? ahead : target;
   }
@@ -29,7 +29,7 @@ export function createAttackChoice(target, slots, { lead, warningMs, senses, nav
     const chosen = inReach[favorite] ? favorite : inReach.indexOf(true);
     return {
       attacks: inReach.map((unused, index) => index === chosen),
-      aim: aimWith(attacks[Math.max(0, chosen)], actor),
+      aim: aimWith(slots[Math.max(0, chosen)], actor),
     };
   };
 }

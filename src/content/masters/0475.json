@@ -1,0 +1,22 @@
+{
+  "pokemonId": 475,
+  "line": "Estoy aquí. Y ahora ahí. No me busques: te encuentro yo.",
+  "warningMs": 450,
+  "strikes": [
+    {
+      "gapMs": 440,
+      "times": 3,
+      "attack": {
+        "type": "psychic",
+        "shape": "shadowStep",
+        "power": 3.4,
+        "range": 170,
+        "obstacles": "pass",
+        "settings": {
+          "slashRange": 42,
+          "arcDegrees": 150
+        }
+      }
+    }
+  ]
+}

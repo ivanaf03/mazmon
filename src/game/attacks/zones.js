@@ -76,7 +76,6 @@ export function createZones(kit, size) {
     update,
     clearFrom: (fighter) =>
       zones.filter((zone) => zone.active && zone.fighter === fighter).forEach(release),
-    countActive: (fighter, attack) => activeOf(fighter, attack).length,
     hasTrapped: ({ team }, foe) =>
       zones.some(
         (zone) =>

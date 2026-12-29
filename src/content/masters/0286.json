@@ -1,0 +1,67 @@
+{
+  "pokemonId": 286,
+  "line": "Respira tranquilo, solo son esporas. Lo malo viene después.",
+  "warningMs": 450,
+  "strikes": [
+    {
+      "attack": {
+        "type": "grass",
+        "shape": "lob",
+        "power": 4,
+        "range": 200,
+        "obstacles": "block",
+        "impact": 0.2,
+        "settings": {
+          "radius": 22,
+          "flightMs": 420,
+          "arcHeight": 30,
+          "bombs": {
+            "count": 4,
+            "spacing": 38,
+            "staggerMs": 80
+          },
+          "zone": {
+            "durationMs": 2200,
+            "tickMs": 300,
+            "maxActive": 8,
+            "effects": [
+              {
+                "id": "slow",
+                "durationMs": 500,
+                "speedMultiplier": 0.55
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "gapMs": 450,
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 7,
+        "range": 130,
+        "obstacles": "block",
+        "settings": {
+          "radius": 18,
+          "durationMs": 180
+        }
+      }
+    },
+    {
+      "gapMs": 260,
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 7,
+        "range": 130,
+        "obstacles": "block",
+        "settings": {
+          "radius": 18,
+          "durationMs": 180
+        }
+      }
+    }
+  ]
+}

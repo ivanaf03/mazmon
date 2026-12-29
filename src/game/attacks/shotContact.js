@@ -1,6 +1,6 @@
 import { distanceBetween, reflectAngle } from '../../core/combat/geometry.js';
 import { drawWeb } from './drawing.js';
-import { setVelocity } from './flight.js';
+import { flightProgress, setVelocity } from './flight.js';
 
 export function releaseShot(shot) {
   shot.body.stop();
@@ -29,9 +29,18 @@ function canHit({ flight }, foe, now) {
   return flight.settings.rehitMs !== undefined && now - lastHit >= flight.settings.rehitMs;
 }
 
-function attackAgainst(kit, { attack, settings, fighter }, foe) {
-  if (!settings.web || !kit.zones.hasTrapped(fighter, foe)) return attack;
-  return { ...attack, power: attack.power * settings.web.preyMultiplier };
+function preyBoost(kit, { settings, fighter }, foe) {
+  return settings.web && kit.zones.hasTrapped(fighter, foe) ? settings.web.preyMultiplier : 1;
+}
+
+function flightBoost(flight) {
+  const { flightMultiplier = 1 } = flight.settings;
+  return 1 + (flightMultiplier - 1) * flightProgress(flight);
+}
+
+function attackAgainst(kit, flight, foe) {
+  const { attack } = flight;
+  return { ...attack, power: attack.power * preyBoost(kit, flight, foe) * flightBoost(flight) };
 }
 
 export function checkHits(kit, shot) {

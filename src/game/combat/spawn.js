@@ -13,15 +13,19 @@ export function slotsFor(pokemon, { pokedex, balance }) {
   }));
 }
 
+function techniqueSlot({ strikes: [opening, ...followUps], warningMs }, cooldownMs) {
+  return { attack: opening.attack, cooldownMs, readyAt: 0, warningMs, followUps };
+}
+
 export function combatantFor(pokemon, { level, immortal, invulnerabilityMs }, formulas) {
   return createCombatant({ pokemon, level, immortal, invulnerabilityMs }, formulas);
 }
 
 export function spawnFighter(scene, spec, context) {
-  const { pokemon, position, behaviorFor, ...traits } = spec;
+  const { pokemon, position, behaviorFor, technique, ...traits } = spec;
   const showsOwnBar = traits.isBoss || traits.isGuardian || traits.isRival || traits.isDecoy;
   const { balance, fighters, looks, levelText } = context;
-  const slots = slotsFor(pokemon, context);
+  const slots = technique ? [techniqueSlot(technique, traits.restMs)] : slotsFor(pokemon, context);
   const actor = new Actor(scene, {
     ...position,
     textureKey: textureKeyFor(pokemon.id),

@@ -2,9 +2,9 @@ export function createAttackTurns({ maxAttackers, pauseMs, turnMs }) {
   const expiresAt = new Map();
   const restsUntil = new Map();
 
-  function finish(id, now) {
+  function finish(id, now, restMs = pauseMs) {
     expiresAt.delete(id);
-    restsUntil.set(id, now + pauseMs);
+    restsUntil.set(id, now + restMs);
   }
 
   function dropStale(contenders, now) {

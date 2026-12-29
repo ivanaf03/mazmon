@@ -1,0 +1,33 @@
+{
+  "pokemonId": 237,
+  "line": "Mientras giro, nada me toca. Cuando paro, me mareo un poco.",
+  "warningMs": 500,
+  "strikes": [
+    {
+      "gapMs": 350,
+      "times": 2,
+      "attack": {
+        "type": "fighting",
+        "shape": "dash",
+        "power": 6,
+        "range": 230,
+        "obstacles": "block",
+        "effects": [
+          {
+            "id": "evade",
+            "durationMs": 1300
+          },
+          {
+            "id": "push",
+            "speed": 220,
+            "durationMs": 160
+          }
+        ],
+        "settings": {
+          "radius": 30,
+          "durationMs": 1300
+        }
+      }
+    }
+  ]
+}

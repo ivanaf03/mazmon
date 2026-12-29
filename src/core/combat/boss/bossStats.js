@@ -52,6 +52,7 @@ export function bossShotAttack(attack, { shot, passesObstacles }) {
 }
 
 function scaledSettings(attack, rangeMultiplier) {
+  if (attack.shape === PROJECTILE_SHAPE) return { ...attack.settings, flightMultiplier: undefined };
   if (attack.shape !== LOB_SHAPE) return attack.settings;
   return { ...attack.settings, radius: attack.settings.radius * rangeMultiplier };
 }
