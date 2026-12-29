@@ -258,6 +258,7 @@ export class Dungeon extends Phaser.Scene {
     this.clock.advance(rawDelta);
     if (this.locked || this.intro) return;
     this.driver.wake();
+    this.fighters.living().forEach(({ actor }) => this.terrain.contain(actor));
     const delta = rawDelta * this.speedScale;
     this.navigator.update(delta, feetOf(this.player.actor));
     this.attacks.update(delta);

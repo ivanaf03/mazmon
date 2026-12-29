@@ -5,6 +5,7 @@ import { TEST_SETUP_KEY, defaultSetup, setupChoices } from '../testRoom/setupOpt
 import { setupRowDefinitions } from '../testRoom/setupRows.js';
 import { addBackControl } from '../ui/backControl.js';
 import { openChoiceMenu } from '../ui/choiceMenu.js';
+import { shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { createButton } from '../ui/kit/button.js';
 import { createForm } from '../ui/kit/form.js';
@@ -16,9 +17,12 @@ import { VIEW } from '../ui/viewport.js';
 
 const LAYOUT = {
   titleY: 12,
-  startY: 251,
+  titleHeight: 27,
+  startY: 250,
+  startHeight: 17,
   startWidth: 120,
-  helpY: 269,
+  helpY: 270,
+  helpHeight: 14,
   panel: { x: 6, y: 23, width: 468, height: 218 },
   form: { x: 10, y: 24, width: 460, rowHeight: 12, labelWidth: 142 },
   back: { x: 4, y: 2, origin: [0, 0] },
@@ -41,7 +45,8 @@ export class TestSetup extends Phaser.Scene {
   create() {
     const text = this.text.testRoom;
     const centerX = VIEW.width / 2;
-    this.add.text(centerX, LAYOUT.titleY, text.title, TEXT_STYLES.title).setOrigin(0.5);
+    const title = this.add.text(centerX, LAYOUT.titleY, text.title, TEXT_STYLES.title);
+    shrinkText(title.setOrigin(0.5), { height: LAYOUT.titleHeight });
     createPanel(this, LAYOUT.panel);
     this.form = createForm(this, {
       ...LAYOUT.form,
@@ -55,11 +60,13 @@ export class TestSetup extends Phaser.Scene {
       x: centerX,
       y: LAYOUT.startY,
       width: LAYOUT.startWidth,
+      maxHeight: LAYOUT.startHeight,
       label: text.start,
       onPress: () => this.start(),
       onHover: () => this.focusRow(this.form.size),
     });
-    this.add.text(centerX, LAYOUT.helpY, text.help, TEXT_STYLES.muted).setOrigin(0.5, 1);
+    const help = this.add.text(centerX, LAYOUT.helpY, text.help, TEXT_STYLES.muted);
+    shrinkText(help.setOrigin(0.5, 1), { height: LAYOUT.helpHeight });
     addBackControl(this, {
       ...LAYOUT.back,
       label: this.text.back,

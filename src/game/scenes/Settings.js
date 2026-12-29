@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../platform/input.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
-import { addBackControl } from '../ui/backControl.js';
+import { addPanelBackControl } from '../ui/backControl.js';
 import { openChoiceMenu } from '../ui/choiceMenu.js';
 import { CURSOR_IDS } from '../ui/cursorGeometry.js';
 import { formatPercent } from '../ui/format.js';
@@ -12,7 +12,6 @@ import { changeSettings } from '../ui/settingsStore.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
-import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 import { CONTROLS_SCENE } from './Controls.js';
 
 const PANEL = { width: 372, height: 250 };
@@ -62,8 +61,7 @@ export class Settings extends Phaser.Scene {
       ],
     });
     this.form.focus(0);
-    addBackControl(this, {
-      ...WIKI_LAYOUT.back,
+    addPanelBackControl(this, area, {
       label: this.text.back,
       onBack: () => this.close(),
     });

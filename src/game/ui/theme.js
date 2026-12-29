@@ -175,9 +175,11 @@ export const FILLS = {
   bossIntro: { band: 0x0b0908, accent: 0xd85a45 },
   health: { good: 0x8cc66a, warning: 0xf09a3c, danger: 0xd85a45, trail: 0xfff1d6 },
   minimap: {
-    states: { current: 0xffe3b0, combat: 0xff8a75, cleared: 0xa8957d, unexplored: 0x7d6a5a },
-    rooms: { current: 0x5a4526, combat: 0x5a2a20, cleared: 0x3a2c20, unexplored: 0x17120f },
-    link: 0xa8957d,
+    states: { current: 0xffe3b0, combat: 0xff8a75, cleared: 0xb9a78f, unexplored: 0x5a4c40 },
+    rooms: { current: 0x5a4526, combat: 0x5a2a20, cleared: 0x5e4a38, unexplored: 0x17120f },
+    link: 0xb9a78f,
+    unknown: 0x9c8c78,
+    entrance: 0xffb54d,
     markers: {
       boss: 0xd85a45,
       guardian: 0xffa23a,

@@ -1,3 +1,4 @@
+import { fontSizeOf, shrinkText } from '../fitText.js';
 import { FILLS, TEXT_STYLES } from '../theme.js';
 
 export function createChip(scene, { x, y, width, height, label = '', fill = FILLS.unknownType }) {
@@ -5,6 +6,9 @@ export function createChip(scene, { x, y, width, height, label = '', fill = FILL
   const text = scene.add
     .text(x + width / 2, y + height / 2, label, TEXT_STYLES.chip)
     .setOrigin(0.5);
+  const fullSize = fontSizeOf(text);
+  const fit = () => shrinkText(text, { width }, fullSize);
+  fit();
 
   return {
     box,
@@ -12,6 +16,7 @@ export function createChip(scene, { x, y, width, height, label = '', fill = FILL
     show(newLabel, newFill) {
       box.setFillStyle(newFill);
       text.setText(newLabel);
+      fit();
     },
     setVisible(visible) {
       box.setVisible(visible);

@@ -141,6 +141,10 @@ export class Actor extends Phaser.Physics.Arcade.Sprite {
 
   teleport(destination) {
     this.body.reset(destination.x, destination.y);
+    this.alignBodyToFeet();
+    this.body.updateFromGameObject();
+    this.body.prev.copy(this.body.position);
+    this.body.prevFrame.copy(this.body.position);
   }
 
   flash(feedback) {

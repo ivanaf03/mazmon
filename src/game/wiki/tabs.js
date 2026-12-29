@@ -2,7 +2,7 @@ import { createTabs } from '../ui/kit/tabs.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { SPACING } from '../ui/theme.js';
 
-const BACK_BUTTON_WIDTH = 80;
+const BACK_BUTTON_WIDTH = 86;
 
 const WIKI_TABS = [
   { key: 'pokemon', scene: 'Wiki' },

@@ -12,7 +12,7 @@ export function mapIconsOf({ state, markers }) {
 }
 
 function iconColorOf(icon) {
-  return FILLS.minimap.markers[icon] ?? FILLS.minimap.states.unexplored;
+  return FILLS.minimap.markers[icon] ?? FILLS.minimap.unknown;
 }
 
 export function drawMapRoom(graphics, state, { x, y, width, height }) {
@@ -38,7 +38,7 @@ export function drawMapIcons(graphics, icons, { x, y, width, height, pixel = 1 }
   );
 }
 
-export function drawMapLink(graphics, { start, end, thickness }) {
+function drawMapLink(graphics, { start, end, thickness }) {
   graphics
     .fillStyle(FILLS.minimap.link)
     .fillRect(
@@ -47,4 +47,29 @@ export function drawMapLink(graphics, { start, end, thickness }) {
       Math.abs(end.x - start.x) + thickness,
       Math.abs(end.y - start.y) + thickness,
     );
+}
+
+export function drawMapEntrance(graphics, { start, end, depth }) {
+  const isHorizontal = start.y === end.y;
+  const direction = isHorizontal ? Math.sign(end.x - start.x) : Math.sign(end.y - start.y);
+  const middle = {
+    x: Math.floor((start.x + end.x) / 2),
+    y: Math.floor((start.y + end.y) / 2),
+  };
+  graphics.fillStyle(FILLS.minimap.entrance);
+  for (let step = 0; step < depth; step += 1) {
+    const along = direction * (step - Math.floor(depth / 2));
+    const reach = depth - 1 - step;
+    const breadth = 2 * reach + 1;
+    if (isHorizontal) graphics.fillRect(middle.x + along, middle.y - reach, 1, breadth);
+    else graphics.fillRect(middle.x - reach, middle.y + along, breadth, 1);
+  }
+}
+
+export function drawMapLinks(graphics, links, { middleOf, thickness, depth }) {
+  links.forEach(({ from, to, isEntrance }) => {
+    const ends = { start: middleOf(from), end: middleOf(to) };
+    if (isEntrance) drawMapEntrance(graphics, { ...ends, depth });
+    else drawMapLink(graphics, { ...ends, thickness });
+  });
 }

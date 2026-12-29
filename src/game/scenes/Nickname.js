@@ -6,6 +6,7 @@ import {
   isNicknameValid,
 } from '../../core/meta/nickname.js';
 import { addBackControl } from '../ui/backControl.js';
+import { fontSizeOf, shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { createButton } from '../ui/kit/button.js';
 import { addCenteredPanel } from '../ui/kit/overlay.js';
@@ -18,7 +19,14 @@ import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 
 const PANEL = { width: 320, height: 150 };
 const FIELD = { width: 200, height: 16 };
-const LAYOUT = { titleY: 20, fieldY: 40, bodyY: 66, buttonY: 128, buttonWidth: 140 };
+const LAYOUT = {
+  titleY: 20,
+  fieldY: 40,
+  bodyY: 64,
+  bodyHeight: 58,
+  buttonY: 132,
+  buttonWidth: 140,
+};
 const ENTER_KEY = `${Phaser.Input.Keyboard.Events.KEY_DOWN}ENTER`;
 
 export class Nickname extends Phaser.Scene {
@@ -38,12 +46,14 @@ export class Nickname extends Phaser.Scene {
     this.isVisiting = trackVisit(this);
     this.add.text(centerX, top + LAYOUT.titleY, this.text.title, TEXT_STYLES.title).setOrigin(0.5);
     this.body = this.add
-      .text(centerX, top + LAYOUT.bodyY, fillTemplate(this.text.body, NICKNAME_LENGTH), {
+      .text(centerX, top + LAYOUT.bodyY, '', {
         ...TEXT_STYLES.muted,
         align: 'center',
         lineSpacing: SPACING.tiny,
       })
       .setOrigin(0.5, 0);
+    this.bodySize = fontSizeOf(this.body);
+    this.showBody(fillTemplate(this.text.body, NICKNAME_LENGTH));
     this.saveButton = createButton(this, {
       x: centerX,
       y: top + LAYOUT.buttonY,
@@ -83,9 +93,13 @@ export class Nickname extends Phaser.Scene {
     this.saveButton.setDisabled(this.isBusy || !isNicknameValid(cleanNickname(this.nickname)));
   }
 
+  showBody(message) {
+    shrinkText(this.body.setText(message), { height: LAYOUT.bodyHeight }, this.bodySize);
+  }
+
   setBusy(isBusy, message) {
     this.isBusy = isBusy;
-    this.body.setText(message);
+    this.showBody(message);
     this.refresh();
   }
 

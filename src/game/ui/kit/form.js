@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { shrinkText } from '../fitText.js';
 import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
 import { createControl } from './formControls.js';
 
@@ -30,6 +31,7 @@ function createRow(scene, { definition, area, labelWidth, onHover }) {
   const label = scene.add
     .text(area.x + LABEL_INSET, middle, definition.label, TEXT_STYLES.body)
     .setOrigin(...MIDDLE_LEFT);
+  shrinkText(label, { width: labelWidth - LABEL_INSET - SPACING.tiny });
   const controlArea = {
     x: area.x + labelWidth,
     y: area.y,

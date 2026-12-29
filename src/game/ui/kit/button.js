@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS, DURATIONS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
 import { SOUND_EVENTS } from '../../audio/soundEvents.js';
+import { fontSizeOf, shrinkText } from '../fitText.js';
 
 const AUDIO_KEY = 'audio';
 
@@ -14,6 +15,7 @@ const PADDING = {
 const MARKER = { width: 4, height: 6, gap: SPACING.small };
 const PRESS_OFFSET = 1;
 const BORDER_WIDTH = 1;
+const LABEL_MARGIN = SPACING.small;
 const INVISIBLE = 0;
 const UNDERLINE_HEIGHT = 1;
 
@@ -49,8 +51,9 @@ function createParts(scene, config) {
 function layoutParts(parts, config) {
   const { box, underline, marker, text } = parts;
   const padding = PADDING[config.variant];
+  if (config.width) shrinkText(text, { width: config.width - LABEL_MARGIN * 2 }, config.labelSize);
   const width = config.width ?? text.width + padding.x * 2;
-  const height = text.height + padding.y * 2;
+  const height = Math.min(text.height + padding.y * 2, config.maxHeight);
   const left = config.x - width * config.origin[0];
   const top = config.y - height * config.origin[1];
   box.setPosition(left, top).setSize(width, height);
@@ -70,10 +73,12 @@ export function createButton(scene, config) {
     variant: BUTTON_VARIANTS.framed,
     origin: CENTERED,
     depth: 0,
+    maxHeight: Infinity,
     ...definedEntries(config),
   };
   const parts = createParts(scene, settings);
   const { box, underline, marker, text } = parts;
+  settings.labelSize = fontSizeOf(text);
   layoutParts(parts, settings);
   const flags = {
     hovered: false,
@@ -150,8 +155,8 @@ export function createButton(scene, config) {
       render();
     },
     shrinkLabel(ratio) {
-      const size = Number.parseFloat(text.style.fontSize);
-      text.setFontSize(`${Math.floor(size * ratio)}px`);
+      settings.labelSize = Math.floor(settings.labelSize * ratio);
+      text.setFontSize(settings.labelSize);
       layoutParts(parts, settings);
     },
     isDisabled: () => flags.disabled,

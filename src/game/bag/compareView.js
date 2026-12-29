@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { stoneKeyFor } from '../assets/stones.js';
+import { shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { createButton } from '../ui/kit/button.js';
 import { drawPanel } from '../ui/kit/panel.js';
@@ -43,11 +44,10 @@ function createSide(scene, x, { typeChart, portraits }) {
     types.forEach((type, index) => {
       const y = index * (CHIP.height + CHIP.gap);
       const fill = typeFillOf(typeChart, type);
+      const label = scene.add.text(0, y + CHIP.height / 2, typeChart[type].name, TEXT_STYLES.chip);
       chips.add([
         scene.add.rectangle(0, y, CHIP.width, CHIP.height, fill).setOrigin(0.5, 0),
-        scene.add
-          .text(0, y + CHIP.height / 2, typeChart[type].name, TEXT_STYLES.chip)
-          .setOrigin(0.5),
+        shrinkText(label.setOrigin(0.5), { width: CHIP.width }),
       ]);
     });
   }

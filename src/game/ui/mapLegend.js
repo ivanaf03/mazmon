@@ -1,14 +1,30 @@
 import { MAP_MARKERS, MAP_STATES } from '../../core/run/minimap.js';
-import { drawMapIcons, drawMapRoom, mapIconsOf } from './mapRoom.js';
+import { drawMapEntrance, drawMapIcons, drawMapRoom, mapIconsOf } from './mapRoom.js';
 import { SPACING, TEXT_STYLES } from './theme.js';
 
 const ROW_HEIGHT = 13;
 const ICON = { width: 11, height: 9 };
 const TEXT_OFFSET_Y = -1;
+const ENTRANCE_ID = 'entrance';
+const ENTRANCE_DEPTH = 5;
+
+function drawEntrance(graphics, { x, y, width, height }) {
+  const middleY = y + Math.floor(height / 2);
+  drawMapEntrance(graphics, {
+    start: { x, y: middleY },
+    end: { x: x + width - 1, y: middleY },
+    depth: ENTRANCE_DEPTH,
+  });
+}
 
 function drawState(graphics, state, box) {
   drawMapRoom(graphics, state, box);
   drawMapIcons(graphics, mapIconsOf({ state, markers: [] }), box);
+}
+
+function drawPlace(graphics, id, box) {
+  if (id === ENTRANCE_ID) drawEntrance(graphics, box);
+  else drawState(graphics, id, box);
 }
 
 function drawMarker(graphics, marker, box) {
@@ -30,7 +46,7 @@ const COMMON_MARKERS = Object.values(MAP_MARKERS).filter(
 );
 
 const ROWS = [
-  { ids: Object.values(MAP_STATES), draw: drawState },
+  { ids: [...Object.values(MAP_STATES), ENTRANCE_ID], draw: drawPlace },
   { ids: COMMON_MARKERS, draw: drawMarker },
   { ids: SPECIAL_MARKERS, draw: drawMarker },
 ];

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { animationKey, resolveAction } from '../actors/animations.js';
 import { spriteDataFor, textureKeyFor } from '../assets/pokemonSprites.js';
 import { stoneKeyFor } from '../assets/stones.js';
-import { fitText } from '../ui/fitText.js';
+import { fitText, shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { TEXT_STYLES } from '../ui/theme.js';
 import { typeFillOf } from '../ui/typeChip.js';
@@ -45,9 +45,10 @@ function createChips(scene, pokemon, typeChart) {
   const { width, height, gap } = LAYOUT.chip;
   return pokemon.types.flatMap((type, index) => {
     const y = LAYOUT.chipsY + index * (height + gap);
+    const label = scene.add.text(0, y + height / 2, typeChart[type].name, TEXT_STYLES.chip);
     return [
       scene.add.rectangle(0, y, width, height, typeFillOf(typeChart, type)).setOrigin(0.5, 0),
-      scene.add.text(0, y + height / 2, typeChart[type].name, TEXT_STYLES.chip).setOrigin(0.5),
+      shrinkText(label.setOrigin(0.5), { width }),
     ];
   });
 }
@@ -72,6 +73,7 @@ function lineTexts({ member, stats }, { text, compact }) {
 export function createPokemonColumn(scene, { entry, typeChart, text, compact = false }) {
   const { pokemon, stoneType } = entry;
   const name = scene.add.text(0, LAYOUT.nameY, pokemon.name, TEXT_STYLES.body).setOrigin(0.5, 0);
+  shrinkText(name, { height: LAYOUT.chipsY - LAYOUT.nameY + 1 });
   if (compact) fitText(name, pokemon.name, COMPACT_NAME_WIDTH);
   const lines = lineTexts(entry, { text, compact }).map((line, index) =>
     scene.add

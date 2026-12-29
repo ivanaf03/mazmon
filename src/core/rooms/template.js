@@ -60,6 +60,7 @@ export function readTemplate(map, layout) {
       outerLayer: layout.outerLayer,
       breakableLayer: layout.breakableLayer,
       interior: layout.interior,
+      doors: layout.doors,
     },
   };
 }

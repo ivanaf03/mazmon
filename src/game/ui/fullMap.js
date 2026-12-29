@@ -1,14 +1,23 @@
 import { currentCell, revealedBounds } from '../../core/run/minimap.js';
 import { fillTemplate } from './format.js';
 import { createMapLegend } from './mapLegend.js';
-import { drawMapIcons, drawMapLink, drawMapRoom, mapIconsOf } from './mapRoom.js';
-import { AMBIENT_LOOPS, DURATIONS, FILLS, HUD_DEPTHS, SPACING, TEXT_STYLES } from './theme.js';
+import { drawMapIcons, drawMapLinks, drawMapRoom, mapIconsOf } from './mapRoom.js';
+import {
+  AMBIENT_LOOPS,
+  DURATIONS,
+  FILLS,
+  HUD_DEPTHS,
+  HUD_STRIP,
+  SPACING,
+  TEXT_STYLES,
+} from './theme.js';
 import { usesReducedEffects } from './reducedEffects.js';
 import { centerOfArea, playAreaOf } from './viewport.js';
 
-const ROOM = { width: 56, height: 27, gap: 6 };
+const ROOM = { width: 56, height: 27, gap: 12 };
 const HEADER_HEIGHT = 14;
 const LINK_WIDTH = 6;
+const ENTRANCE_DEPTH = 5;
 const BORDER_WIDTH = 1;
 const ICON_PIXEL = 2;
 const PORTRAIT = { scale: 0.6, size: 24 };
@@ -35,15 +44,14 @@ function createHeader(scene) {
   };
 }
 
-function gridSizeOf({ columns, rows }) {
-  return {
-    width: columns * (ROOM.width + ROOM.gap) - ROOM.gap,
-    height: rows * (ROOM.height + ROOM.gap) - ROOM.gap,
-  };
+function gapFor(count, size, available) {
+  if (count === 1) return ROOM.gap;
+  return Math.min(ROOM.gap, Math.floor((available - count * size) / (count - 1)));
 }
 
 export function createFullMap(scene, { text, portraits }) {
-  const center = centerOfArea(playAreaOf(scene));
+  const playArea = playAreaOf(scene);
+  const center = centerOfArea(playArea);
   const panel = scene.add
     .rectangle(0, 0, 1, 1, FILLS.plate.color, FILLS.plate.alpha)
     .setOrigin(0)
@@ -63,11 +71,12 @@ export function createFullMap(scene, { text, portraits }) {
   let view = null;
   let leader = null;
   let origin = null;
+  let step = null;
 
   function boxOf({ x, y }) {
     return {
-      x: origin.x + x * (ROOM.width + ROOM.gap),
-      y: origin.y + y * (ROOM.height + ROOM.gap),
+      x: origin.x + x * step.x,
+      y: origin.y + y * step.y,
       width: ROOM.width,
       height: ROOM.height,
     };
@@ -78,9 +87,17 @@ export function createFullMap(scene, { text, portraits }) {
     return { x: box.x + box.width / 2, y: box.y + Math.floor(box.height / 2) };
   }
 
+  function measureGrid({ columns, rows }) {
+    const frame = HEADER_HEIGHT + legend.height + 4 * SPACING.medium + 2 * HUD_STRIP.height;
+    const gapX = gapFor(columns, ROOM.width, playArea.width - 2 * SPACING.medium);
+    const gapY = gapFor(rows, ROOM.height, playArea.height - frame);
+    step = { x: ROOM.width + gapX, y: ROOM.height + gapY };
+    return { width: columns * step.x - gapX, height: rows * step.y - gapY };
+  }
+
   function layOut() {
     const bounds = revealedBounds(view.cells);
-    const grid = gridSizeOf(bounds);
+    const grid = measureGrid(bounds);
     const width = Math.max(grid.width, legend.width, header.width()) + 2 * SPACING.medium;
     const height = HEADER_HEIGHT + grid.height + legend.height + 4 * SPACING.medium;
     const left = Math.round(center.x - width / 2);
@@ -94,8 +111,8 @@ export function createFullMap(scene, { text, portraits }) {
     });
     legend.container.setPosition(center.x, gridTop + grid.height + SPACING.medium);
     origin = {
-      x: Math.round(center.x - grid.width / 2) - bounds.x * (ROOM.width + ROOM.gap),
-      y: gridTop - bounds.y * (ROOM.height + ROOM.gap),
+      x: Math.round(center.x - grid.width / 2) - bounds.x * step.x,
+      y: gridTop - bounds.y * step.y,
     };
   }
 
@@ -127,9 +144,11 @@ export function createFullMap(scene, { text, portraits }) {
     ]);
     layOut();
     rooms.clear();
-    view.links.forEach(({ from, to }) =>
-      drawMapLink(rooms, { start: middleOf(from), end: middleOf(to), thickness: LINK_WIDTH }),
-    );
+    drawMapLinks(rooms, view.links, {
+      middleOf,
+      thickness: LINK_WIDTH,
+      depth: ENTRANCE_DEPTH,
+    });
     view.cells.forEach(drawRoom);
     placeLeader();
   }

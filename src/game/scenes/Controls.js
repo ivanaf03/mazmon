@@ -9,7 +9,7 @@ import {
 import { keyNameOf, listenNavigation } from '../../platform/input.js';
 import { applyKeys, currentKeys } from '../../platform/keyBindings.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
-import { addBackControl } from '../ui/backControl.js';
+import { addPanelBackControl } from '../ui/backControl.js';
 import { fillTemplate } from '../ui/format.js';
 import { keyLabel } from '../ui/keyText.js';
 import { createForm } from '../ui/kit/form.js';
@@ -18,7 +18,6 @@ import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
 import { changeSettings } from '../ui/settingsStore.js';
 import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
-import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 
 export const CONTROLS_SCENE = 'Controls';
 const PANEL = { width: 420, height: 236 };
@@ -57,8 +56,7 @@ export class Controls extends Phaser.Scene {
     ];
     this.column = 0;
     this.forms[this.column].focus(0);
-    addBackControl(this, {
-      ...WIKI_LAYOUT.back,
+    addPanelBackControl(this, area, {
       label: this.text.back,
       onBack: () => this.goBack(),
     });

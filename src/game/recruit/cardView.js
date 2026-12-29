@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { createButton } from '../ui/kit/button.js';
 import { drawPanel } from '../ui/kit/panel.js';
@@ -13,9 +14,13 @@ const LAYOUT = {
   columnY: TOP + 18,
   attacksY: TOP + 22 + COLUMN_HEIGHT,
   newsY: TOP + 204,
+  attacksHeight: 28,
+  newsHeight: 18,
   buttonsY: TOP + 231,
+  buttonsHeight: 17,
   buttonsSpacing: 90,
   helpY: TOP + 240,
+  helpHeight: 14,
   textWidth: 204,
 };
 const FRAME_LINE_WIDTH = 1;
@@ -36,26 +41,27 @@ function collectionLine({ owned, unlockedLeader, text }) {
   return { label: owned ? text.recruit.owned : text.recruit.newEntry, style: TEXT_STYLES.muted };
 }
 
+function addLine(scene, y, { label, style, ...limits }) {
+  return shrinkText(scene.add.text(0, y, label, style).setOrigin(0.5, 0), limits);
+}
+
 function createLines(scene, config) {
   const { entry, rarityColor, attackNames, text } = config;
-  const news = collectionLine(config);
-  const centered = (y, label, style) => scene.add.text(0, y, label, style).setOrigin(0.5, 0);
+  const width = LAYOUT.textWidth;
+  const attacks = {
+    label: fillTemplate(text.recruit.attacks, { attacks: attackNames.join(ATTACK_SEPARATOR) }),
+    style: { ...TEXT_STYLES.body, align: 'center', wordWrap: { width } },
+  };
+  const rarity = {
+    label: text.rarities[entry.pokemon.rarity],
+    style: { ...TEXT_STYLES.body, color: colorString(rarityColor) },
+  };
+  const help = { label: text.recruit.help, style: TEXT_STYLES.muted };
   return [
-    centered(LAYOUT.rarityY, text.rarities[entry.pokemon.rarity], {
-      ...TEXT_STYLES.body,
-      color: colorString(rarityColor),
-    }),
-    centered(
-      LAYOUT.attacksY,
-      fillTemplate(text.recruit.attacks, { attacks: attackNames.join(ATTACK_SEPARATOR) }),
-      {
-        ...TEXT_STYLES.body,
-        align: 'center',
-        wordWrap: { width: LAYOUT.textWidth },
-      },
-    ),
-    centered(LAYOUT.newsY, news.label, news.style),
-    centered(LAYOUT.helpY, text.recruit.help, TEXT_STYLES.muted),
+    addLine(scene, LAYOUT.rarityY, rarity),
+    addLine(scene, LAYOUT.attacksY, { ...attacks, height: LAYOUT.attacksHeight }),
+    addLine(scene, LAYOUT.newsY, { ...collectionLine(config), width, height: LAYOUT.newsHeight }),
+    addLine(scene, LAYOUT.helpY, { ...help, width, height: LAYOUT.helpHeight }),
   ];
 }
 
@@ -76,6 +82,7 @@ export function createCardView(scene, config) {
       x: (index - (choices.length - 1) / 2) * LAYOUT.buttonsSpacing,
       y: LAYOUT.buttonsY,
       width: BUTTON_WIDTH,
+      maxHeight: LAYOUT.buttonsHeight,
       label: choice.label,
       onPress: choice.onPress,
       onHover: () => focus(index),

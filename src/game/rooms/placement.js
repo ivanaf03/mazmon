@@ -1,6 +1,6 @@
 import { placeEnemies } from '../../core/rooms/enemyPlacement.js';
 import { SCATTER, formationTiles, pickFormation } from '../../core/rooms/formations.js';
-import { centerTile, nearestWalkable } from '../../core/rooms/reach.js';
+import { centerTile, nearestApart, nearestWalkable } from '../../core/rooms/reach.js';
 import { entryTile, spawnsNamed } from '../../core/rooms/spawns.js';
 import { centerOf, tileOf } from '../../core/rooms/tiles.js';
 
@@ -25,6 +25,14 @@ export function centerPosition(room, feet) {
 
 export function openPositionNear(room, point, feet) {
   return openPositionAt(room, tileOf(room.model, room.toLocal(point)), feet);
+}
+
+export function openPositionsNear(room, points, feet) {
+  const wanted = points.map((point) => tileOf(room.model, room.toLocal(point)));
+  return nearestApart(room.model, wanted).map((tile, index) => {
+    const isFree = tile.x === wanted[index].x && tile.y === wanted[index].y;
+    return isFree ? points[index] : actorPositionAt(room, centerOf(room.model, tile), feet);
+  });
 }
 
 export function entryTileOf({ layout, sides, entrySide }) {

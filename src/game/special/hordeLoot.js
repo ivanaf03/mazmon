@@ -1,7 +1,7 @@
 import { distanceBetween } from '../../core/combat/geometry.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { shakeCamera } from '../effects/cameraEffects.js';
-import { centerPosition } from '../rooms/placement.js';
+import { centerPosition, openPositionsNear } from '../rooms/placement.js';
 import { floatForever } from '../run/itemDrop.js';
 import { rewardLook } from '../run/rewardDrop.js';
 import { showNotice } from '../ui/notice.js';
@@ -18,13 +18,15 @@ export function createHordeLoot(scene, context) {
   const center = centerPosition(room, balance.actor.feet);
   const prompt = createPrompt(scene);
   const drops = flow.roomDrops();
+  const row = drops.map((drop, index) => ({
+    x: center.x + (index - (drops.length - 1) / 2) * horde.lootSpacing,
+    y: center.y,
+  }));
+  const spots = openPositionsNear(room, row, balance.actor.feet);
   let loot = drops.map(({ kind, id }, index) => {
     const { textureKey } = rewardLook(kind, id, context);
-    const x = center.x + (index - (drops.length - 1) / 2) * horde.lootSpacing;
-    const image = scene.add
-      .image(x, center.y, textureKey)
-      .setScale(balance.itemDrop.scale)
-      .setDepth(center.y);
+    const { x, y } = spots[index];
+    const image = scene.add.image(x, y, textureKey).setScale(balance.itemDrop.scale).setDepth(y);
     floatForever(scene, image);
     return image;
   });

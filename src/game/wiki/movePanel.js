@@ -1,3 +1,4 @@
+import { fontSizeOf, shrinkText } from '../ui/fitText.js';
 import { COLORS, TEXT_STYLES } from '../ui/theme.js';
 import { createTypeChip } from '../ui/typeChip.js';
 import { STAT_KEYS, describeSingleTypeBonus, describeStats, describeTraits } from './moveText.js';
@@ -34,8 +35,11 @@ export function createMovePanel(scene, config) {
     '',
     wrapped(TEXT_STYLES.body, width),
   );
-  const note = describeSingleTypeBonus(singleTypeCooldownMultiplier, text);
-  scene.add.text(x, bottom, note, wrapped(TEXT_STYLES.muted, width)).setOrigin(...BOTTOM_LEFT);
+  const noteText = describeSingleTypeBonus(singleTypeCooldownMultiplier, text);
+  const note = scene.add
+    .text(x, bottom, noteText, wrapped(TEXT_STYLES.muted, width))
+    .setOrigin(...BOTTOM_LEFT);
+  const fullSize = fontSizeOf(effects);
 
   function show(attack) {
     name.setText(attack.name);
@@ -44,6 +48,7 @@ export function createMovePanel(scene, config) {
     const traits = describeTraits(attack, units);
     const lines = traits.length > 0 ? traits.map((trait) => BULLET + trait) : [movesText.noEffects];
     effects.setText(lines.join(LINE_BREAK));
+    shrinkText(effects, { height: bottom - note.height - effects.y }, fullSize);
   }
 
   return { show };

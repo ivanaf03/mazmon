@@ -171,7 +171,6 @@ export const floorSchema = z.strictObject({
   environment: z.string().regex(ENVIRONMENT_ID),
   boss: z.strictObject({ count: positiveInteger.max(MAX_BOSSES), ...bossTuning }),
   finalBoss: z.strictObject({ pokemonId: positiveInteger, ...bossTuning }).optional(),
-  news: z.array(z.string().min(1)).default([]),
 });
 
 const STONE_ID = /^[a-z-]+$/;
