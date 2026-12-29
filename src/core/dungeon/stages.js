@@ -6,6 +6,12 @@ export function isEvolved(pokemon) {
   return pokemon.evolvesFrom !== null;
 }
 
+export function originOf(pokemon, getPokemon) {
+  let origin = pokemon;
+  while (origin.evolvesFrom !== null) origin = getPokemon(origin.evolvesFrom);
+  return origin;
+}
+
 function isFinalForm(pokemon) {
   return isEvolved(pokemon) && pokemon.evolutions.length === 0;
 }

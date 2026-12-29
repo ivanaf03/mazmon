@@ -1,6 +1,7 @@
 import { canPull, pullCapsule } from '../../core/meta/capsule.js';
 import { availableCoins } from '../../core/meta/wallet.js';
 import { SAVE_KINDS } from '../../core/run/saveFormat.js';
+import { leaderUnlockedBy } from '../../core/run/starters.js';
 import { RARITY_COLORS } from '../ui/theme.js';
 
 const COLLECTION_KEY = 'collection';
@@ -21,12 +22,14 @@ export function createCoinPurse(registry) {
         recruit,
         cost,
       });
+      const pokemon = pokedex.getPokemon(result.pokemonId);
+      const unlockedLeader = leaderUnlockedBy(pokemon, collection(), pokedex.getPokemon);
       registry.set(COLLECTION_KEY, updated);
       registry.get('saves').save(SAVE_KINDS.collection, updated);
-      const pokemon = pokedex.getPokemon(result.pokemonId);
       return {
         pokemon,
         isNew: result.isNew,
+        unlockedLeader,
         color: RARITY_COLORS[pokemon.rarity],
         rule: capsule.rarityEffects[pokemon.rarity],
         rarityShown: false,

@@ -12,8 +12,8 @@ const LAYOUT = {
   rarityY: TOP + 4,
   columnY: TOP + 18,
   attacksY: TOP + 22 + COLUMN_HEIGHT,
-  ownedY: TOP + 205,
-  buttonsY: TOP + 224,
+  newsY: TOP + 204,
+  buttonsY: TOP + 231,
   buttonsSpacing: 90,
   helpY: TOP + 240,
   textWidth: 204,
@@ -27,8 +27,18 @@ function colorString(color) {
   return Phaser.Display.Color.IntegerToColor(color).rgba;
 }
 
+function collectionLine({ owned, unlockedLeader, text }) {
+  if (unlockedLeader)
+    return {
+      label: fillTemplate(text.recruit.unlocksLeader, unlockedLeader),
+      style: TEXT_STYLES.success,
+    };
+  return { label: owned ? text.recruit.owned : text.recruit.newEntry, style: TEXT_STYLES.muted };
+}
+
 function createLines(scene, config) {
-  const { entry, owned, rarityColor, attackNames, text } = config;
+  const { entry, rarityColor, attackNames, text } = config;
+  const news = collectionLine(config);
   const centered = (y, label, style) => scene.add.text(0, y, label, style).setOrigin(0.5, 0);
   return [
     centered(LAYOUT.rarityY, text.rarities[entry.pokemon.rarity], {
@@ -44,7 +54,7 @@ function createLines(scene, config) {
         wordWrap: { width: LAYOUT.textWidth },
       },
     ),
-    centered(LAYOUT.ownedY, owned ? text.recruit.owned : text.recruit.newEntry, TEXT_STYLES.muted),
+    centered(LAYOUT.newsY, news.label, news.style),
     centered(LAYOUT.helpY, text.recruit.help, TEXT_STYLES.muted),
   ];
 }

@@ -1,14 +1,12 @@
-import { add as addToCollection } from '../../core/run/collection.js';
 import { heldIdsOf } from '../../core/run/heldItems.js';
-import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { add as addMember, replace } from '../../core/run/team.js';
 import { fillTemplate } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
 import { dropDuplicateCoin } from './coinDrop.js';
+import { addToCollection } from './collectionStore.js';
 import { newMember } from './squad.js';
 
 export const RECRUIT_CARD_SCENE = 'RecruitCard';
-const COLLECTION_KEY = 'collection';
 
 export function createRecruitDesk(scene, context) {
   const { flow, squad, pokedex, balance, text, saves } = context;
@@ -31,9 +29,7 @@ export function createRecruitDesk(scene, context) {
         ? addMember(team, member, maxSize)
         : replace(team, replaceIndex, member),
     );
-    const collection = addToCollection(scene.registry.get(COLLECTION_KEY), pokemon.id);
-    scene.registry.set(COLLECTION_KEY, collection);
-    saves.save(SAVE_KINDS.collection, collection);
+    addToCollection(scene.registry, saves, pokemon.id);
     showNotice(scene, joinedNotice(pokemon, returned));
   }
 

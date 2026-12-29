@@ -33,6 +33,7 @@ export function createPokemonBrowser(scene, config) {
     formulas: balance.formulas,
     maxLevel: config.maxLevel,
     onEvolution: config.onEvolution,
+    noteOf: config.noteOf,
     loadOptions: { typeChart: pokedex.typeChart, fallbackSize: balance.actor.fallbackSpriteSize },
   });
   const grid = createWikiGrid(scene, {

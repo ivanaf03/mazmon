@@ -11,6 +11,7 @@ import { createDetailSprite } from './detailSprite.js';
 const BEST_RATINGS = { stats: { attack: 100, health: 100, defense: 100, speed: 100 } };
 const FIRST_LEVEL = 1;
 const TOKEN_DIRECTIONS = 1;
+const NO_NOTE = () => '';
 const LAYOUT = {
   padding: 6,
   spriteCenterY: 36,
@@ -26,7 +27,7 @@ const LAYOUT = {
   bar: { width: 82, height: 5, offsetY: 5, valueGap: 6 },
   rarityY: 159,
   floorsY: 171,
-  noteY: 183,
+  noteY: 182,
   evolutionY: 208,
 };
 
@@ -87,7 +88,7 @@ function allyFloorsText({ isExclusive }, floors, wording) {
 
 export function createDetailPanel(scene, config) {
   const { x, y, width, height, text, typeChart, allyFloorsOf, isKnown, loadOptions } = config;
-  const { formulas, maxLevel = FIRST_LEVEL, onEvolution = null } = config;
+  const { formulas, maxLevel = FIRST_LEVEL, onEvolution = null, noteOf = NO_NOTE } = config;
   const left = x + LAYOUT.padding;
   const centerX = x + width / 2;
   const wikiText = text.wiki;
@@ -168,7 +169,8 @@ export function createDetailPanel(scene, config) {
     lines.name.setText(known ? pokemon.name : wikiText.unknown);
     lines.rarity.setText(fillTemplate(wikiText.rarity, { rarity: text.rarities[pokemon.rarity] }));
     lines.floors.setText(allyFloorsText(pokemon, allyFloorsOf(pokemon), wikiText.allyFloors));
-    lines.note.setText(pokemon.sprite?.directions === TOKEN_DIRECTIONS ? wikiText.token : '');
+    const token = pokemon.sprite?.directions === TOKEN_DIRECTIONS ? wikiText.token : '';
+    lines.note.setText(noteOf(pokemon) || token);
   }
 
   function show(pokemon) {

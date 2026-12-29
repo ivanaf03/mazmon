@@ -3,6 +3,7 @@ import { statsAt } from '../../core/combat/stats.js';
 import { createHeldLookup } from '../../core/run/heldItems.js';
 import { has } from '../../core/run/collection.js';
 import { usableStoneFor } from '../../core/run/evolve.js';
+import { leaderUnlockedBy } from '../../core/run/starters.js';
 import { isFull } from '../../core/run/team.js';
 import { listenNavigation, listenSlotKeys } from '../../platform/input.js';
 import { createCardView } from '../recruit/cardView.js';
@@ -76,9 +77,11 @@ export class RecruitCard extends Phaser.Scene {
 
   showCard() {
     const { pokemon, text } = this;
+    const collection = this.registry.get('collection');
     const view = createCardView(this, {
       entry: this.entryOf(this.request.newcomer),
-      owned: has(this.registry.get('collection'), pokemon.id),
+      owned: has(collection, pokemon.id),
+      unlockedLeader: leaderUnlockedBy(pokemon, collection, this.pokedex.getPokemon),
       rarityColor: RARITY_COLORS[pokemon.rarity],
       attackNames: pokemon.types.map((type) => this.pokedex.attackForType(type).name),
       typeChart: this.pokedex.typeChart,
