@@ -1,5 +1,6 @@
 import { distanceBetween, pointAt } from '../../core/combat/geometry.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
+import { ROOM_DEPTHS } from '../rooms/obstacleArt.js';
 import { centerPosition } from '../rooms/placement.js';
 import { showNotice } from '../ui/notice.js';
 import { AMBIENT_LOOPS, DURATIONS } from '../ui/theme.js';
@@ -7,6 +8,7 @@ import { AMBIENT_LOOPS, DURATIONS } from '../ui/theme.js';
 const FULL_TURN = Math.PI * 2;
 const DIRECTIONS = 8;
 const FLOAT_HEIGHT = 3;
+const GLOW = { drop: 8, width: 18, height: 7, alpha: 0.55 };
 const APPEAR_EASE = 'Back.easeOut';
 const FLOAT_EASE = 'Sine.easeInOut';
 
@@ -31,10 +33,17 @@ export function floatForever(scene, sprite) {
   });
 }
 
+function addGlow(scene, { x, y }, color) {
+  return scene.add
+    .ellipse(x, y + GLOW.drop, GLOW.width, GLOW.height, color, GLOW.alpha)
+    .setDepth(ROOM_DEPTHS.walls + 1);
+}
+
 export function createItemDrop(scene, context, { firstAngle, pending, take }) {
   const { balance, room, terrain, effects, audio } = context;
   const { scale, distance, pickupDistance } = balance.itemDrop;
   let sprite = null;
+  let glow = null;
   let armed = false;
 
   function show(animated) {
@@ -43,6 +52,7 @@ export function createItemDrop(scene, context, { firstAngle, pending, take }) {
     const { feet } = balance.actor;
     const spot = spotBeside(centerPosition(room, feet), { terrain, feet, distance, firstAngle });
     sprite = scene.add.image(spot.x, spot.y, item.textureKey).setScale(scale).setDepth(spot.y);
+    glow = item.glow === null ? null : addGlow(scene, spot, item.glow);
     if (!animated) {
       armed = true;
       floatForever(scene, sprite);
@@ -68,6 +78,7 @@ export function createItemDrop(scene, context, { firstAngle, pending, take }) {
     armed = false;
     scene.tweens.killTweensOf(sprite);
     sprite.destroy();
+    glow?.destroy();
     sprite = null;
     effects.reward(spot, color);
     audio.play(SOUND_EVENTS.itemFound);

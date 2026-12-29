@@ -1,0 +1,9 @@
+{
+  "id": "metronome",
+  "name": "Metrónomo",
+  "image": "items/metronome.png",
+  "rarity": "epic",
+  "effects": [
+    { "id": "streakPower", "step": 0.04, "bonus": 0.4, "restMs": 200 }
+  ]
+}

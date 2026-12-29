@@ -182,11 +182,15 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 
 ### Held items
 
-- 39 items from the Pokémon games, one file each in `src/content/items`, all equally likely: 18 that boost the moves of one type by 20 % and 21 with other effects.
+- 65 items from the Pokémon games, one file each in `src/content/items`: 18 that boost the moves of one type by 20 % and 47 with other effects.
+- Each one has a `rarity`: 34 common, 19 rare and 12 epic. `core/run/itemRarity.js` first draws the rarity with `balance.rewards.itemRarities` (50, 35 and 15) and then an item of that rarity, all equally likely. Every room draws the same way. The color of the rarity frames the item in the bag, the trade and the wiki, and lights it on the floor and on pedestals.
 - Each Pokémon holds one (`heldItem` of the member). The _Equipar_ tab of the bag puts it on, swaps it or takes it off, out of combat. The old one goes back to the bag, also when its holder is replaced by an ally. Evolving keeps it.
 - Combat effects work only while the holder leads. Huevo Suerte and Repartir Exp also work from the bench, and Raíz Grande boosts every healing.
 - An item is a list of effects with their numbers, validated by `src/content/itemSchema.js`. The text the player reads is built from those numbers with `text.heldEffects`.
-- `core/combat/held/heldEffects.js` has the passive ones (damage, resistance, speed, recharge), `heldHandlers.js` the ones that react to a combat announcement or tick every few seconds, and `game/combat/heldGuards.js` the ones that stop a hit (Globo Helio, Banda Focus).
+- `core/combat/held/heldEffects.js` has the passive ones (damage, resistance, speed, recharge), `heldAttack.js` the ones that change the move itself (range, homing), `heldHandlers.js` and `heldAreas.js` the ones that react to a combat announcement or tick every few seconds, and `game/combat/heldGuards.js` the ones that stop a hit (Globo Helio, Banda Focus, Refleluz, Polvo Brillo, Botón Escape).
+- A reaction returns outcomes, which `game/combat/outcomes.js` and `areaOutcomes.js` carry out. One with `delayMs` waits in `delayedOutcomes.js`: explosions and repeated moves use it, so a chain of defeats never nests inside the first one.
+- A defeat by burn or terrain counts as the leader's, so Magmatizador, Toxisfera and Energía Potenciadora also work with it.
+- Moneda Amuleto (`game/run/amuletCoin.js`) draws from the seed and the room, so repeating a room does not change its luck.
 - Fixed amounts of health and damage grow with the level like health does. `restMs` is the minimum time between two uses, so fast moves do not multiply the effect.
 - What is spent once per room comes back in the next one. Regeneration only counts with enemies alive.
 

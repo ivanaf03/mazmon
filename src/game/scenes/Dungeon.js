@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { COMBAT_EVENTS } from '../../core/combat/events.js';
+import { ROOM_CLASSES } from '../../core/dungeon/layout.js';
 import { createRandom } from '../../core/random/rng.js';
 import { seedFromTime } from '../../core/random/seed.js';
 import { isEmpty } from '../../core/run/bag.js';
@@ -26,6 +27,7 @@ import { createNavigator, feetOf } from '../rooms/navigator.js';
 import { createRoom } from '../rooms/roomLoader.js';
 import { createTerrain } from '../rooms/terrain.js';
 import { fadeInThenUnlock, lockAndFadeOut } from '../rooms/transition.js';
+import { rewardAmuletCoin } from '../run/amuletCoin.js';
 import { createBagAccess, openBag } from '../run/bagControl.js';
 import { rewardCleanClear } from '../run/cleanClear.js';
 import { grantCoins } from '../run/coinDrop.js';
@@ -226,6 +228,17 @@ export class Dungeon extends Phaser.Scene {
         text: this.text,
       });
     }
+    if (this.visit.planned.roomClass === ROOM_CLASSES.combat) {
+      rewardAmuletCoin(this, {
+        events: this.combat.events,
+        squad: this.squad,
+        run: this.session.run,
+        saves: this.saves,
+        effects: this.effects,
+        amount: this.balance.coins.perAmulet,
+        text: this.text,
+      });
+    }
     this.minimapWatch = createMinimapWatch(this, {
       area: minimapArea(this.roomLayout, this.registry.get(HUD_KEYS.room).cells),
       fighters: this.fighters,
@@ -278,6 +291,7 @@ export class Dungeon extends Phaser.Scene {
       now: () => this.clock.now(),
       audio: this.audio,
       onDefeat: (fighter) => this.onDefeat(fighter),
+      onRetreat: () => this.relieveLeader(),
       onHurt: ({ target, amount }) => this.flow?.countDamage(target.team, amount),
     });
     Object.assign(this, { colorOf, fighters, attacks, combat });
@@ -570,6 +584,11 @@ export class Dungeon extends Phaser.Scene {
     if (!this.squad.switchTo(index, this.clock.now())) return;
     this.audio.play(SOUND_EVENTS.switch);
     this.hints?.done(HINT_IDS.switch);
+  }
+
+  relieveLeader() {
+    this.squad.sendNextIn(this.clock.now());
+    this.audio.play(SOUND_EVENTS.switch);
   }
 
   interact() {

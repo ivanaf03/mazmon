@@ -2,6 +2,7 @@
   "id": "exp-share",
   "name": "Repartir Exp",
   "image": "items/exp-share.png",
+  "rarity": "epic",
   "effects": [
     { "id": "benchExperience", "share": 1 }
   ]

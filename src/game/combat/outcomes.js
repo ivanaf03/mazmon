@@ -13,6 +13,7 @@ import { mitigatedDamage, unmitigatedDamage } from '../../core/combat/damage.js'
 import { chainPath } from '../../core/combat/effects/chainPath.js';
 import { drawBolt } from '../attacks/drawing.js';
 import { FEEDBACK_COLORS } from '../ui/theme.js';
+import { createAreaOutcomes } from './areaOutcomes.js';
 
 const ZAP_WIDTH = 1;
 
@@ -51,7 +52,21 @@ export function createOutcomeHandlers(context) {
     return { ...effect, power: mitigatedDamage(effect.power, combatant, rules) };
   }
 
+  function applyStatus({ targetId, effect }) {
+    const target = livingFighter(fighters, targetId);
+    if (!target) return;
+    const adapted = adaptedEffect(target, effect);
+    if (!adapted) return;
+    target.combatant = addStatus(target.combatant, mitigatedEffect(target, adapted));
+    const color = FEEDBACK_COLORS.statuses[adapted.id];
+    if (color !== undefined) effects.status(target.actor, color);
+  }
+
   return {
+    ...createAreaOutcomes(context, { applyStatus }),
+    applyStatus,
+    tally: ({ targetId, id }) => fighters.get(targetId).held.tally(id),
+    clearTally: ({ targetId, id }) => fighters.get(targetId).held.clearTally(id),
     stagger({ targetId, effect }) {
       const target = livingFighter(fighters, targetId);
       if (!target || !adaptedEffect(target, effect)) return;
@@ -61,15 +76,6 @@ export function createOutcomeHandlers(context) {
         slot.readyAt = Math.max(slot.readyAt, earliest);
       });
       effects.status(target.actor, FEEDBACK_COLORS.stagger);
-    },
-    applyStatus({ targetId, effect }) {
-      const target = livingFighter(fighters, targetId);
-      if (!target) return;
-      const adapted = adaptedEffect(target, effect);
-      if (!adapted) return;
-      target.combatant = addStatus(target.combatant, mitigatedEffect(target, adapted));
-      const color = FEEDBACK_COLORS.statuses[adapted.id];
-      if (color !== undefined) effects.status(target.actor, color);
     },
     protect({ targetId, durationMs }) {
       const target = livingFighter(fighters, targetId);

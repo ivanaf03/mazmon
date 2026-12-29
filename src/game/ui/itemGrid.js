@@ -86,7 +86,7 @@ export function createItemGrid(scene, config) {
   function draw() {
     cells.forEach(({ frame }, index) => {
       const isFocused = index === focused;
-      const border = index === hovered ? FILLS.frame : FILLS.border;
+      const border = index === hovered ? FILLS.frame : (items[index].color ?? FILLS.border);
       frame.setStrokeStyle(
         isFocused ? LINE.focused : LINE.normal,
         isFocused ? FILLS.selection : border,

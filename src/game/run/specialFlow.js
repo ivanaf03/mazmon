@@ -1,5 +1,5 @@
 import { ROOM_CLASSES } from '../../core/dungeon/layout.js';
-import { rollOffers } from '../../core/run/offers.js';
+import { rollItemOffers, rollOffers } from '../../core/run/offers.js';
 import {
   FLOOR_USES,
   harvestBerry,
@@ -16,14 +16,24 @@ export function createSpecialFlow({ session, planned, pokedex, balance, readRun,
   const { plan } = session;
   const { cell, roomClass } = planned;
   const { treasure, trade, garden } = balance.specialRooms;
-  const itemIds = pokedex.allHeldItems().map(({ id }) => id);
   const berryIds = pokedex.allBerries().map(({ id }) => id);
   const stoneTypes = pokedex.allStones().map(({ type }) => type);
-  const tradedIds = { [FLOOR_USES.stoneTrade]: stoneTypes, [FLOOR_USES.itemTrade]: itemIds };
 
   function offersOf(kind, ids, count) {
     const { seed, floor } = readRun();
     return rollOffers({ seed, floor, cell, kind, ids }, count);
+  }
+
+  function itemOffersOf(kind, count) {
+    const { seed, floor } = readRun();
+    const items = pokedex.allHeldItems();
+    const weights = balance.rewards.itemRarities;
+    return rollItemOffers({ seed, floor, cell, kind, items, weights }, count);
+  }
+
+  function tradeOffers(use) {
+    if (use === FLOOR_USES.itemTrade) return itemOffersOf(use, trade.offers);
+    return offersOf(use, stoneTypes, trade.offers);
   }
 
   function gardenBerries() {
@@ -47,13 +57,13 @@ export function createSpecialFlow({ session, planned, pokedex, balance, readRun,
     treasureOffers() {
       const isTaken = isUsed(readRun(), FLOOR_USES.treasure);
       if (roomClass !== ROOM_CLASSES.treasure || isTaken) return [];
-      return offersOf(FLOOR_USES.treasure, itemIds, treasure.offers);
+      return itemOffersOf(FLOOR_USES.treasure, treasure.offers);
     },
     takeTreasure: (itemId) => settle(takeTreasure(readRun(), itemId)),
     isAltarUsed: () => isUsed(readRun(), FLOOR_USES.altar),
     isTradeOpen: () => isTradeOpen(readRun()),
     isTradeUsed: (use) => isUsed(readRun(), use),
-    tradeOffers: (use) => offersOf(use, tradedIds[use], trade.offers),
+    tradeOffers,
     trade: (change) => settle(recordTrade(readRun(), change)),
     isFloorSeen: () => isUsed(readRun(), FLOOR_USES.lookout),
     seeFloor: () => settle(markUsed(readRun(), FLOOR_USES.lookout)),

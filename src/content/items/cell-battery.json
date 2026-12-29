@@ -1,0 +1,9 @@
+{
+  "id": "cell-battery",
+  "name": "Pila",
+  "image": "items/cell-battery.png",
+  "rarity": "rare",
+  "effects": [
+    { "id": "discharge", "hits": 8, "amount": 14, "radius": 70, "delayMs": 80, "restMs": 150 }
+  ]
+}

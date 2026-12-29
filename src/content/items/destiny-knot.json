@@ -1,0 +1,9 @@
+{
+  "id": "destiny-knot",
+  "name": "Lazo Destino",
+  "image": "items/destiny-knot.png",
+  "rarity": "epic",
+  "effects": [
+    { "id": "link", "damageRatio": 0.3, "radius": 110 }
+  ]
+}

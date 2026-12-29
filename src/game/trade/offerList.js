@@ -49,7 +49,7 @@ export function createOfferList(scene, { x, y, width, offers, onPick }) {
   function draw() {
     rows.forEach(({ frame, mark }, index) => {
       const isFocused = index === focused;
-      const border = index === hovered ? FILLS.frame : FILLS.border;
+      const border = index === hovered ? FILLS.frame : (offers[index].color ?? FILLS.border);
       frame.setFillStyle(index === chosen ? FILLS.pressed : FILLS.cell);
       frame.setStrokeStyle(
         isFocused ? LINE.focused : LINE.normal,

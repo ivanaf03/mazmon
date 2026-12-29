@@ -13,12 +13,15 @@ import {
   outgoingDamageModifiers,
 } from '../../core/combat/effects/statuses.js';
 import { scaleEffect } from '../../core/combat/effects/scaleEffect.js';
+import { distanceBetween } from '../../core/combat/geometry.js';
 import { connectHeld, tickHeld } from '../../core/combat/held/connectHeld.js';
+import { createDelayedOutcomes } from '../../core/combat/held/delayedOutcomes.js';
 import {
   attackModifiers,
   criticalBonus,
   fighterEffects,
   hasEffect,
+  heldMatchup,
   resistanceModifiers,
 } from '../../core/combat/held/heldEffects.js';
 import { applyModifiers, executeModifiers } from '../../core/combat/modifiers.js';
@@ -32,18 +35,26 @@ const PLAYER_TEAM = 'player';
 function damageFor(attacker, target, attack, context) {
   const { typeChart, critical } = context.rules;
   const held = fighterEffects(attacker);
-  const matchup = matchupOf(typeChart, attack.type, target.combatant.types);
+  const matchup = heldMatchup(held, matchupOf(typeChart, attack.type, target.combatant.types));
+  const strike = {
+    attackType: attack.type,
+    matchup,
+    held: attacker.held,
+    holder: attacker.combatant,
+    target: target.combatant,
+    distance: distanceBetween(attacker.actor, target.actor),
+  };
   const hit = {
     power: attack.power,
     attacker: attacker.combatant,
-    attackType: attack.type,
+    matchup,
     defender: target.combatant,
     critChance: (attack.critChance ?? critical.chance) + criticalBonus(held),
     modifiers: [
       ...outgoingDamageModifiers(attacker.combatant.statuses),
       ...incomingDamageModifiers(target.combatant.statuses),
       ...executeModifiers(attack, target.combatant.health),
-      ...attackModifiers(held, { attackType: attack.type, matchup }),
+      ...attackModifiers(held, strike),
       ...resistanceModifiers(target),
     ],
   };
@@ -69,16 +80,24 @@ function absorbed(target, { amount }) {
 }
 
 export function createCombatSystem(context) {
-  const { fighters, feedback, onDefeat, now } = context;
+  const { fighters, feedback, onDefeat, onRetreat, now } = context;
   const events = createCombatEvents();
   const guards = createHeldGuards(context);
+
+  function creditFor(attacker, target) {
+    return attacker ?? fighters.foesOf(target)[0] ?? null;
+  }
 
   function afterDamage(attacker, target, damage, attack = null) {
     guards.endure(target);
     events.emit(COMBAT_EVENTS.hurt, { attacker, target, ...damage });
+    if (guards.retreats(target)) {
+      onRetreat(target);
+      return;
+    }
     if (!isDefeated(target.combatant)) return;
     fighters.remove(target);
-    events.emit(COMBAT_EVENTS.kill, { attacker, target, attack });
+    events.emit(COMBAT_EVENTS.kill, { attacker: creditFor(attacker, target), target, attack });
     onDefeat(target);
   }
 
@@ -145,6 +164,7 @@ export function createCombatSystem(context) {
   }
 
   function update(delta) {
+    delayed.update(delta);
     for (const fighter of fighters.living()) {
       if (fighter.shielded) continue;
       const ticked = tickCombatant(fighter.combatant, delta);
@@ -165,10 +185,13 @@ export function createCombatSystem(context) {
 
   const system = { events, strike, touch, hurt, scorch, afflict, update };
   const outcomes = createOutcomeHandlers({ ...context, combat: system, now });
-  const applyOutcome = (outcome) => outcomes[outcome.kind](outcome);
+  const applyNow = (outcome) => outcomes[outcome.kind](outcome);
+  const delayed = createDelayedOutcomes(applyNow);
+  const applyOutcome = (outcome) =>
+    outcome.delayMs === undefined ? applyNow(outcome) : delayed.add(outcome);
   const disconnects = [
     connectEffects(events, EFFECT_HANDLERS, applyOutcome),
-    connectHeld(events, { now, applyOutcome }),
+    connectHeld(events, { now, roll: context.roll, applyOutcome }),
   ];
   system.destroy = () => {
     disconnects.forEach((disconnect) => disconnect());

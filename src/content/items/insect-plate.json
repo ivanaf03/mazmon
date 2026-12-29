@@ -2,6 +2,7 @@
   "id": "insect-plate",
   "name": "Tabla Bicho",
   "image": "items/insect-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "bug", "multiplier": 1.2 }
   ]

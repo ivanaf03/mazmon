@@ -2,6 +2,7 @@
   "id": "silk-scarf",
   "name": "Pañuelo de Seda",
   "image": "items/silk-scarf.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "normal", "multiplier": 1.2 }
   ]

@@ -1,4 +1,5 @@
 import { createDashShape } from './dash.js';
+import { drawCircle } from './drawing.js';
 import { createFissureShape } from './fissure.js';
 import { createFlashes } from './flashes.js';
 import { createLobShape } from './lob.js';
@@ -82,6 +83,8 @@ export function createAttackSystem(scene, options) {
     isAvailable,
     perform,
     shoot: (fighter, attack, launches) => shapes.projectile.shoot(fighter, attack, launches),
+    spill: (fighter, attack, { center, spec }) =>
+      kit.zones.spawn({ fighter, attack, center, spec, draw: drawCircle, hasMotifs: true }),
     dangersFor,
     update,
     clearFrom,

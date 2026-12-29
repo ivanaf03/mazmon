@@ -2,6 +2,7 @@
   "id": "black-sludge",
   "name": "Lodo Negro",
   "image": "items/black-sludge.png",
+  "rarity": "common",
   "effects": [
     { "id": "typeRegen", "type": "poison", "amount": 3, "everyMs": 5000 },
     { "id": "typeWear", "type": "poison", "amount": 2, "everyMs": 5000 }

@@ -2,6 +2,7 @@
   "id": "rocky-helmet",
   "name": "Casco Dentado",
   "image": "items/rocky-helmet.png",
+  "rarity": "common",
   "effects": [
     { "id": "thorns", "amount": 5 }
   ]

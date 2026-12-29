@@ -4,6 +4,7 @@ import { listenNavigation } from '../../platform/input.js';
 import { itemKeyFor } from '../assets/items.js';
 import { addBackControl } from '../ui/backControl.js';
 import { createItemGrid } from '../ui/itemGrid.js';
+import { rarityColorOf } from '../ui/itemRarity.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { createItemPanel } from '../wiki/itemPanel.js';
@@ -42,10 +43,15 @@ export class WikiItems extends Phaser.Scene {
       itemChance: rewardChance(REWARD_KINDS.item, rewards),
       reviveChance: rewardChance(REWARD_KINDS.revive, rewards),
       reviveRatio: revives.healthRatio,
+      itemRarities: rewards.itemRarities,
     });
     const grid = createItemGrid(this, {
       ...LAYOUT.grid,
-      items: items.map(({ id }) => ({ textureKey: itemKeyFor(id), caption: NO_CAPTION })),
+      items: items.map((item) => ({
+        textureKey: itemKeyFor(item.id),
+        color: rarityColorOf(item),
+        caption: NO_CAPTION,
+      })),
       onPreview: (index) => panel.show(items[index]),
     });
     grid.focus(0);

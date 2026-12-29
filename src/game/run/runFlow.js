@@ -190,8 +190,8 @@ export function createRunFlow(scene, context) {
 
   function rollRoomItem() {
     const { seed, floor } = run;
-    const itemIds = pokedex.allHeldItems().map(({ id }) => id);
-    return rollHeldItem({ seed, floor, cell, itemIds });
+    const place = { seed, floor, cell, items: pokedex.allHeldItems() };
+    return rollHeldItem(place, balance.rewards.itemRarities);
   }
 
   function roomDrops() {

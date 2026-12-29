@@ -1,0 +1,9 @@
+{
+  "id": "ring-target",
+  "name": "Blanco",
+  "image": "items/ring-target.png",
+  "rarity": "rare",
+  "effects": [
+    { "id": "neverResisted" }
+  ]
+}

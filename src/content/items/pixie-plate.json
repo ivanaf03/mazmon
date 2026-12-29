@@ -2,6 +2,7 @@
   "id": "pixie-plate",
   "name": "Tabla Duende",
   "image": "items/pixie-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "fairy", "multiplier": 1.2 }
   ]

@@ -3,6 +3,7 @@ import { HELD_SLOTS, heldIdsOf } from '../../core/run/heldItems.js';
 import { hasEffect } from '../../core/combat/held/heldEffects.js';
 import { itemKeyFor } from '../assets/items.js';
 import { fillTemplate } from '../ui/format.js';
+import { rarityColorOf } from '../ui/itemRarity.js';
 import { describeEffects } from '../ui/itemText.js';
 
 const SLOTS = Object.values(HELD_SLOTS);
@@ -20,6 +21,7 @@ export function createEquipModel({ access, pokedex, text }) {
     const boost = effects.find(({ id }) => id === 'typePower');
     if (boost && !pokemon.types.includes(boost.type))
       return fillTemplate(labels.uselessType, { type: pokedex.typeChart[boost.type].name });
+    if (hasEffect(effects, 'float') && pokemon.types.includes('flying')) return labels.uselessFloat;
     const needsEvolution = hasEffect(effects, 'evolvingResist');
     return needsEvolution && pokemon.evolutions.length === 0 ? labels.uselessEvolution : null;
   }
@@ -40,6 +42,7 @@ export function createEquipModel({ access, pokedex, text }) {
   function equipItem(item) {
     return {
       id: item.id,
+      color: rarityColorOf(item),
       textureKey: itemKeyFor(item.id),
       caption: fillTemplate(labels.amount, { count: countOf(access.bag(), item.id) }),
       description: fillTemplate(labels.item, {

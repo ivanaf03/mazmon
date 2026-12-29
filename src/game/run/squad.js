@@ -1,5 +1,10 @@
-import { relevelCombatant } from '../../core/combat/combatant.js';
-import { cooldownMultiplier } from '../../core/combat/held/heldEffects.js';
+import { addStatus, relevelCombatant } from '../../core/combat/combatant.js';
+import { heldAttack } from '../../core/combat/held/heldAttack.js';
+import {
+  cooldownMultiplier,
+  entryStatuses,
+  hasEffect,
+} from '../../core/combat/held/heldEffects.js';
 import { createHeldMemory, createHeldState } from '../../core/combat/held/heldState.js';
 import { maxHealthAt } from '../../core/combat/stats.js';
 import { shareExperience, trainLeader } from '../../core/run/experience.js';
@@ -8,12 +13,13 @@ import {
   createMember,
   healLiving,
   isDefeated,
+  isMemberDefeated,
   leaderOf,
   replace,
   sendNextIn,
   switchTo,
 } from '../../core/run/team.js';
-import { movementModeOf } from '../../core/movement/movementMode.js';
+import { MOVEMENT_MODES, movementModeOf } from '../../core/movement/movementMode.js';
 import { textureKeyFor } from '../assets/pokemonSprites.js';
 import { combatantFor, slotsFor } from '../combat/spawn.js';
 
@@ -65,7 +71,7 @@ export function createSquad(initialTeam, context) {
   }
 
   function healthOf(member, held) {
-    const endures = immortal || isDueling || held.has('endure');
+    const endures = immortal || isDueling || held.has('endure') || held.canEject();
     return {
       ...member.health,
       minimum: endures ? STANDING_MINIMUM_HEALTH : NO_MINIMUM_HEALTH,
@@ -77,21 +83,37 @@ export function createSquad(initialTeam, context) {
     return heldMemories.get(index);
   }
 
+  function livingAllies() {
+    return team.members.filter(
+      (member, index) => index !== team.leader && !isMemberDefeated(member),
+    ).length;
+  }
+
   function heldOf(pokemon, member) {
+    const allies = livingAllies();
     return createHeldState({
       effects: effectsOf(member),
       canEvolve: pokemon.evolutions.length > 0,
+      allies,
+      canRetreat: allies > 0 && !isDueling,
       memory: memoryOf(team.leader),
     });
   }
 
   function slotsOf(pokemon, member) {
-    const pace = cooldownMultiplier(effectsOf(member));
+    const effects = effectsOf(member);
+    const pace = cooldownMultiplier(effects);
     return slotsFor(pokemon, context).map((slot, index) => ({
       ...slot,
+      attack: heldAttack(slot.attack, effects),
       cooldownMs: Math.round(slot.cooldownMs * pace),
       readyAt: member.cooldowns[index] ?? READY_NOW,
     }));
+  }
+
+  function movementOf(pokemon, { effects }) {
+    if (hasEffect(effects, 'float')) return MOVEMENT_MODES.phase;
+    return movementModeOf(pokemon.types, hazard);
   }
 
   function mountLeader() {
@@ -103,7 +125,7 @@ export function createSquad(initialTeam, context) {
     const body = bodyOf(fighter);
     fighters.remove(fighter);
     body.actor.become(textureKeyFor(pokemon.id));
-    body.actor.setMovementMode(movementModeOf(pokemon.types, hazard));
+    body.actor.setMovementMode(movementOf(pokemon, held));
     settle(body.actor);
     fighter = fighters.add({
       ...traits,
@@ -116,10 +138,16 @@ export function createSquad(initialTeam, context) {
     version += 1;
   }
 
+  function sendLeaderOut() {
+    mountLeader();
+    for (const status of entryStatuses(fighter.held.effects))
+      fighter.combatant = addStatus(fighter.combatant, status);
+  }
+
   function commit(nextTeam) {
     if (nextTeam === team) return false;
     team = nextTeam;
-    mountLeader();
+    sendLeaderOut();
     return true;
   }
 
@@ -159,7 +187,7 @@ export function createSquad(initialTeam, context) {
     leaderIndex: () => team.leader,
     take(spawned) {
       fighter = spawned;
-      mountLeader();
+      sendLeaderOut();
     },
     team() {
       sync();

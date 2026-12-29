@@ -2,6 +2,7 @@
   "id": "sky-plate",
   "name": "Tabla Cielo",
   "image": "items/sky-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "flying", "multiplier": 1.2 }
   ]

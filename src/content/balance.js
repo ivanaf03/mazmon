@@ -137,6 +137,7 @@ export const balance = {
       elder: ['ally'],
       horde: ['item', 'stone', 'revive'],
     },
+    itemRarities: { common: 50, rare: 35, epic: 15 },
   },
   itemDrop: { scale: 0.6, distance: 30, pickupDistance: 14 },
   typeMultipliers: {
@@ -244,6 +245,7 @@ export const balance = {
   cloud: { uploadDelayMs: 3000, retryDelayMs: 30000 },
   coins: {
     perDuplicateAlly: 1,
+    perAmulet: 1,
     coinsPerBoss: 0,
     capsuleCost: 1,
   },

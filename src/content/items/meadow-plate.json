@@ -2,6 +2,7 @@
   "id": "meadow-plate",
   "name": "Tabla Pradal",
   "image": "items/meadow-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "grass", "multiplier": 1.2 }
   ]

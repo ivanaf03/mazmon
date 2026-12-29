@@ -2,6 +2,7 @@
   "id": "fist-plate",
   "name": "Tabla Fuerte",
   "image": "items/fist-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "fighting", "multiplier": 1.2 }
   ]

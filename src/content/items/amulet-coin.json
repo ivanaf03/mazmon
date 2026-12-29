@@ -1,0 +1,9 @@
+{
+  "id": "amulet-coin",
+  "name": "Moneda Amuleto",
+  "image": "items/amulet-coin.png",
+  "rarity": "rare",
+  "effects": [
+    { "id": "coinOnClear", "chance": 0.05 }
+  ]
+}

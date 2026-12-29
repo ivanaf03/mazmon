@@ -2,6 +2,7 @@
   "id": "flame-plate",
   "name": "Tabla Llama",
   "image": "items/flame-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "fire", "multiplier": 1.2 }
   ]

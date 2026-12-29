@@ -1,0 +1,9 @@
+{
+  "id": "eject-button",
+  "name": "Botón Escape",
+  "image": "items/eject-button.png",
+  "rarity": "epic",
+  "effects": [
+    { "id": "eject", "healthRatio": 0.25 }
+  ]
+}

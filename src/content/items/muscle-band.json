@@ -2,6 +2,7 @@
   "id": "muscle-band",
   "name": "Cinta Fuerte",
   "image": "items/muscle-band.png",
+  "rarity": "common",
   "effects": [
     { "id": "power", "multiplier": 1.12 }
   ]

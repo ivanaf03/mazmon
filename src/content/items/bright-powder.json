@@ -1,0 +1,9 @@
+{
+  "id": "bright-powder",
+  "name": "Polvo Brillo",
+  "image": "items/bright-powder.png",
+  "rarity": "common",
+  "effects": [
+    { "id": "dodge", "chance": 0.1 }
+  ]
+}

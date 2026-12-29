@@ -52,8 +52,8 @@ export function createLobShape(kit) {
       casts.start({ fighter, attack, from, center: clampToRange(from, aim, attack.range) });
     },
     countActive: (fighter, attack) =>
-      casts.active().filter((cast) => cast.fighter === fighter && cast.attack === attack).length +
-      kit.zones.countActive(fighter, attack),
+      casts.active().filter((cast) => cast.fighter === fighter && cast.attack.id === attack.id)
+        .length + kit.zones.countActive(fighter, attack),
     landingsAgainst: (team) =>
       casts
         .active()

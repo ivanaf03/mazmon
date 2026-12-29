@@ -1,19 +1,29 @@
 import { isDefeated } from '../combatant.js';
+import { scaleEffect } from '../effects/scaleEffect.js';
 import { MATCHUPS } from '../effectiveness.js';
 import { COMBAT_EVENTS } from '../events.js';
-
-const MINIMUM_AMOUNT = 1;
-export const HOLDERS = Object.freeze({ attacker: 'attacker', target: 'target' });
-
-function grownAmount({ amount }, { combatant }) {
-  return Math.max(MINIMUM_AMOUNT, Math.round(amount * combatant.growth));
-}
+import { AREA_HANDLERS } from './heldAreas.js';
+import { HOLDERS, grownAmount, isEnemyHit } from './holders.js';
 
 function isStandingWeaknessHit({ target, damage }) {
   return damage.matchup === MATCHUPS.effective && !isDefeated(target.combatant);
 }
 
-export const HELD_HANDLERS = Object.freeze({
+function afflictOnHit(statusId) {
+  return {
+    on: COMBAT_EVENTS.hit,
+    holder: HOLDERS.attacker,
+    apply(effect, { attacker, target, roll }) {
+      const { chance, ...settings } = effect;
+      if (roll() >= chance) return [];
+      const status = scaleEffect({ ...settings, id: statusId }, attacker.combatant.growth);
+      return [{ kind: 'applyStatus', targetId: target.id, effect: status }];
+    },
+  };
+}
+
+const HELD_HANDLERS = Object.freeze({
+  ...AREA_HANDLERS,
   healOnHit: {
     on: COMBAT_EVENTS.hit,
     holder: HOLDERS.attacker,
@@ -32,12 +42,49 @@ export const HELD_HANDLERS = Object.freeze({
       },
     ],
   },
-  stunOnHit: {
-    on: COMBAT_EVENTS.hit,
+  stunOnHit: afflictOnHit('stun'),
+  burnOnHit: afflictOnHit('burn'),
+  slowOnHit: afflictOnHit('slow'),
+  echo: {
+    on: COMBAT_EVENTS.fire,
     holder: HOLDERS.attacker,
-    apply({ chance, durationMs }, { target, roll }) {
+    apply({ chance, delayMs }, { attacker, attack, roll }) {
       if (roll() >= chance) return [];
-      return [{ kind: 'applyStatus', targetId: target.id, effect: { id: 'stun', durationMs } }];
+      return [{ kind: 'repeat', delayMs, attackerId: attacker.id, attack }];
+    },
+  },
+  streakPower: [
+    {
+      on: COMBAT_EVENTS.hit,
+      holder: HOLDERS.attacker,
+      apply: ({ id }, { attacker }) => [{ kind: 'tally', targetId: attacker.id, id }],
+    },
+    {
+      on: COMBAT_EVENTS.hurt,
+      holder: HOLDERS.target,
+      when: isEnemyHit,
+      ignoresRest: true,
+      apply: ({ id }, { target }) => [{ kind: 'clearTally', targetId: target.id, id }],
+    },
+  ],
+  surgeOnKill: {
+    on: COMBAT_EVENTS.kill,
+    holder: HOLDERS.attacker,
+    apply({ multiplier, speedMultiplier, durationMs }, { attacker }) {
+      const effect = { id: 'rage', durationMs, damageMultiplier: multiplier, speedMultiplier };
+      return [{ kind: 'applyStatus', targetId: attacker.id, effect }];
+    },
+  },
+  vanish: {
+    on: COMBAT_EVENTS.hurt,
+    holder: HOLDERS.target,
+    when: isEnemyHit,
+    apply({ speedMultiplier, durationMs }, { target }) {
+      const effect = { id: 'haste', durationMs, speedMultiplier };
+      return [
+        { kind: 'protect', targetId: target.id, durationMs },
+        { kind: 'applyStatus', targetId: target.id, effect },
+      ];
     },
   },
   rage: {
@@ -60,19 +107,21 @@ export const HELD_HANDLERS = Object.freeze({
   thorns: {
     on: COMBAT_EVENTS.hurt,
     holder: HOLDERS.target,
-    apply(effect, { attacker, target }) {
-      if (attacker === null) return [];
-      return [
-        {
-          kind: 'retaliate',
-          attackerId: target.id,
-          targetId: attacker.id,
-          amount: grownAmount(effect, target),
-        },
-      ];
-    },
+    when: isEnemyHit,
+    apply: (effect, { attacker, target }) => [
+      {
+        kind: 'retaliate',
+        attackerId: target.id,
+        targetId: attacker.id,
+        amount: grownAmount(effect, target),
+      },
+    ],
   },
 });
+
+export function handlersOf({ id }) {
+  return [HELD_HANDLERS[id] ?? []].flat();
+}
 
 const PERIODIC_OUTCOMES = {
   regen: () => 'heal',

@@ -2,6 +2,7 @@
   "id": "splash-plate",
   "name": "Tabla Linfa",
   "image": "items/splash-plate.png",
+  "rarity": "common",
   "effects": [
     { "id": "typePower", "type": "water", "multiplier": 1.2 }
   ]
