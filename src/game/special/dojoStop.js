@@ -58,7 +58,7 @@ export function createDojoStop(scene, context) {
         return;
       }
       const block = duelBlock(squad.fighter.combatant, cap);
-      host.setPrompt(fillTemplate(labels.prompts[block ?? 'ready'], terms()));
+      host.setPrompt(() => fillTemplate(labels.prompts[block ?? 'ready'], terms()));
       host.update(actor);
     },
     interact() {

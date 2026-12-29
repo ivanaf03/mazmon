@@ -1,7 +1,7 @@
 {
   "pokemonId": 20251,
   "environment": "sunless",
-  "prompt": "E: seguir la luz rosa",
+  "prompt": "{keyInteract}: seguir la luz rosa",
   "scenes": [
     {
       "staging": "timeslip",

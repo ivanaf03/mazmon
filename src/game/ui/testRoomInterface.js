@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { listenNavigation } from '../../platform/input.js';
+import { listenGameKeys } from '../../platform/input.js';
 import { createDpsReadout } from './dpsReadout.js';
 import { TEXT_STYLES } from './theme.js';
 import { SCREEN } from './viewport.js';
@@ -16,7 +16,7 @@ export function createTestRoomInterface(scene, { text, events, windowMs }) {
     windowMs,
   });
   scene.add.text(HELP_POSITION.x, HELP_POSITION.y, text.roomHelp, TEXT_STYLES.muted);
-  const stopListening = listenNavigation(scene.input.keyboard, {
+  const stopListening = listenGameKeys(scene.input.keyboard, {
     restart: () => scene.scene.restart(),
   });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stopListening);

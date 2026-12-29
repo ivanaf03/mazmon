@@ -1,4 +1,5 @@
 import { MAP_MARKERS, MAP_STATES, currentCell } from '../../core/run/minimap.js';
+import { fitText } from './fitText.js';
 import { fillTemplate } from './format.js';
 import { createKeyCap } from './keyCap.js';
 import { PIXEL_ICON_SIZE, drawPixelIcon } from './pixelIcons.js';
@@ -39,21 +40,28 @@ function createCoinBadge(scene) {
 export function createFloorStrip(scene, { text }) {
   const title = scene.add.text(LEFT, TEXT_Y, '', TEXT_STYLES.body).setOrigin(0, 0.5);
   const mapKey = createKeyCap(scene, { y: MIDDLE_Y, key: text.map.key });
+  const statsKey = createKeyCap(scene, { y: MIDDLE_Y, key: text.stats.key });
   const bagKey = createKeyCap(scene, { y: MIDDLE_Y, key: text.bag.key });
   const addItem = (badge) => createStripItem(scene, { y: TEXT_Y, badge });
   const progress = addItem(null);
   const map = addItem(mapKey);
+  const stats = addItem(statsKey);
   const bag = addItem(bagKey);
   const coins = addItem(createCoinBadge(scene));
-  const fromTheRight = [coins, bag, map, progress];
+  const fromTheRight = [coins, bag, stats, map, progress];
   const container = scene.add.container(0, 0, [
     title,
     ...fromTheRight.flatMap(({ parts }) => parts),
   ]);
   const shownCounts = new Map();
+  let titleText = '';
 
   function layOut() {
-    fromTheRight.reduce((right, item) => item.placeBefore(right) - SPACING.large, RIGHT);
+    const right = fromTheRight.reduce(
+      (edge, item) => item.placeBefore(edge) - SPACING.large,
+      RIGHT,
+    );
+    fitText(title, titleText, right - LEFT);
   }
 
   function showCount(item, { count, label }) {
@@ -70,12 +78,26 @@ export function createFloorStrip(scene, { text }) {
     layOut();
   }
 
+  function setStatsOpen(isOpen) {
+    statsKey.setLit(isOpen);
+    stats.setText(isOpen ? text.stats.closeLabel : text.stats.openLabel);
+    layOut();
+  }
+
   setMapOpen(false);
+  setStatsOpen(false);
   return {
     setMapOpen,
+    setStatsOpen,
+    refreshKeys() {
+      mapKey.setKey(text.map.key);
+      statsKey.setKey(text.stats.key);
+      bagKey.setKey(text.bag.key);
+      layOut();
+    },
     draw(room) {
       const floor = fillTemplate(text.floor, room);
-      title.setText(fillTemplate(text.title, { floor, room: room.name }));
+      titleText = fillTemplate(text.title, { floor, room: room.name });
       container.setVisible(!sharesStripWithHealthBar(room));
       showCount(progress, {
         count: room.progress.cleared,

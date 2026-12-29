@@ -1,6 +1,6 @@
 # Mazmon
 
-Room-based roguelite in the style of Binding of Isaac, in JavaScript, Phaser 4 and Vite. Single player, in the browser, personal project. Current version: 1.3 (phase 15 done). Design reference: `docs/guide.md`. Procedures: `.claude/skills`.
+Room-based roguelite in the style of Binding of Isaac, in JavaScript, Phaser 4 and Vite. Single player, in the browser, personal project. Current version: 1.4 (phase 15 done). Design reference: `docs/guide.md`. Procedures: `.claude/skills`.
 
 ## Layers
 

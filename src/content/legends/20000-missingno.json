@@ -1,7 +1,7 @@
 {
   "pokemonId": 20000,
   "environment": "corrupted",
-  "prompt": "E: ERR0R",
+  "prompt": "{keyInteract}: ERR0R",
   "scenes": [
     {
       "staging": "glitch",

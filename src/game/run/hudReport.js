@@ -9,11 +9,29 @@ export const HUD_KEYS = Object.freeze({
   moves: 'hudMoves',
   waves: 'hudWaves',
   mapOpen: 'hudMapOpen',
+  statsOpen: 'hudStatsOpen',
+  pointerTaken: 'hudPointerTaken',
   covered: 'hudCovered',
   coins: 'hudCoins',
   bag: 'hudBag',
   notice: 'hudNotice',
 });
+
+export const HUD_EVENTS = Object.freeze({
+  swapMembers: 'hudSwapMembers',
+  toggleStats: 'hudToggleStats',
+});
+
+const PANELS = [HUD_KEYS.mapOpen, HUD_KEYS.statsOpen];
+
+export function showHudPanel(registry, panel, isOpen) {
+  if (isOpen) PANELS.forEach((key) => registry.set(key, key === panel));
+  else registry.set(panel, false);
+}
+
+export function toggleHudPanel(registry, panel) {
+  showHudPanel(registry, panel, !registry.get(panel));
+}
 
 const NOTHING_REPORTED = Object.freeze({ version: null, health: null, readyAt: null });
 

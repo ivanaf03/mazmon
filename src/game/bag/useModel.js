@@ -49,6 +49,13 @@ export function createUseModel({ access, pokedex, balance, text }) {
     };
   }
 
+  function owned(items) {
+    const bag = access.bag();
+    return items
+      .map((item) => ({ ...item, count: countOf(bag, item.id) }))
+      .filter(({ count }) => count > 0);
+  }
+
   function reviveItem() {
     const percent = formatPercent(balance.revives.healthRatio * FULL_PERCENT, text);
     return {
@@ -62,15 +69,16 @@ export function createUseModel({ access, pokedex, balance, text }) {
   }
 
   return {
-    items() {
-      const bag = access.bag();
-      return [...pokedex.allStones().map(stoneItem), reviveItem()]
-        .filter(({ id }) => countOf(bag, id) > 0)
-        .map((item) => ({
-          ...item,
-          caption: fillTemplate(labels.amount, { count: countOf(bag, item.id) }),
-        }));
-    },
+    slot: null,
+    idleStatus: () => '',
+    sections: () => [
+      {
+        title: labels.sections.stones,
+        color: null,
+        items: owned(pokedex.allStones().map(stoneItem)),
+      },
+      { title: labels.sections.revive, color: null, items: owned([reviveItem()]) },
+    ],
     useOf: (member, pokemon, itemId) =>
       itemId === REVIVE_ID ? reviveUse(member) : evolutionUse(member, pokemon, itemId),
     iconsOf: (member, pokemon) => stoneTypesFor(pokemon).map(stoneKeyFor),

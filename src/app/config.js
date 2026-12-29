@@ -17,6 +17,7 @@ import { BossCinematic } from '../game/scenes/BossCinematic.js';
 import { Boot } from '../game/scenes/Boot.js';
 import { CapsuleMachine } from '../game/scenes/CapsuleMachine.js';
 import { ChoiceMenu } from '../game/scenes/ChoiceMenu.js';
+import { Controls } from '../game/scenes/Controls.js';
 import { Credits } from '../game/scenes/Credits.js';
 import { Dungeon } from '../game/scenes/Dungeon.js';
 import { Evolution } from '../game/scenes/Evolution.js';
@@ -45,6 +46,7 @@ import { WikiMoves } from '../game/scenes/WikiMoves.js';
 import { WikiStones } from '../game/scenes/WikiStones.js';
 import { WikiTypes } from '../game/scenes/WikiTypes.js';
 import { installCursor } from '../game/ui/cursor.js';
+import { createLiveText } from '../game/ui/keyText.js';
 import { installSceneTransitions } from '../game/ui/sceneTransition.js';
 import { COLORS } from '../game/ui/theme.js';
 import { installViewport } from '../game/ui/viewport.js';
@@ -166,6 +168,7 @@ export function createGameConfig() {
       Trade,
       Evolution,
       Settings,
+      Controls,
       Account,
       Ranking,
       Nickname,
@@ -178,7 +181,7 @@ export function createGameConfig() {
         game.registry.set('balance', balance);
         game.registry.set('pokedex', pokedex);
         game.registry.set('roomLayout', roomLayout);
-        game.registry.set('text', text);
+        game.registry.set('text', createLiveText(text));
         registerServices(game);
         game.registry.set(
           'floorPlanner',

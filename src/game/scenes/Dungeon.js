@@ -6,7 +6,7 @@ import { seedFromTime } from '../../core/random/seed.js';
 import { isEmpty } from '../../core/run/bag.js';
 import { HELD_SLOTS, createHeldLookup, holdItem } from '../../core/run/heldItems.js';
 import { createTeam } from '../../core/run/team.js';
-import { createInput, listenNavigation, listenSlotKeys } from '../../platform/input.js';
+import { createInput, listenGameKeys, slotHandlers } from '../../platform/input.js';
 import { createActorLooks } from '../actors/actorLooks.js';
 import { MUSIC_TRACKS, SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createBossEncounter } from '../boss/bossEncounter.js';
@@ -34,7 +34,7 @@ import { grantCoins } from '../run/coinDrop.js';
 import { createExperienceFlow } from '../run/experienceFlow.js';
 import { createFirstRunHints } from '../run/firstRunHints.js';
 import { openPause, pauseOnBlur } from '../run/pauseControl.js';
-import { HUD_KEYS } from '../run/hudReport.js';
+import { HUD_EVENTS, HUD_KEYS, HUD_SCENE, showHudPanel, toggleHudPanel } from '../run/hudReport.js';
 import { createMinimapWatch } from '../run/minimapWatch.js';
 import { createRecruiting } from '../run/recruiting.js';
 import { DROP_KINDS, createRewardDrop } from '../run/rewardDrop.js';
@@ -68,7 +68,7 @@ const GAME_OVER_SCENE = 'GameOver';
 const NORMAL_SPEED = 1;
 const ENEMY_TEAM = 'enemy';
 const STARTING_LEVEL = 1;
-const BAG_KEY = 'TAB';
+const TAB_KEY = 'TAB';
 
 export class Dungeon extends Phaser.Scene {
   constructor() {
@@ -144,7 +144,10 @@ export class Dungeon extends Phaser.Scene {
     if (this.session) this.flow = this.createFlow();
     this.terrain = createTerrain(this.room, this.flow?.onBreak);
     this.navigator = createNavigator(this.room, this.terrain, this.balance.navigation);
-    this.controls = createInput(this.input, this.registry.get('heldKeys'));
+    this.controls = createInput(this.input, {
+      ...this.registry.get('heldKeys'),
+      isPointerTaken: () => this.registry.get(HUD_KEYS.pointerTaken) === true,
+    });
     this.createLooks();
     this.createCombat();
     this.spawnFighters();
@@ -447,6 +450,7 @@ export class Dungeon extends Phaser.Scene {
     if (!playing) return;
     this.player.actor.setVelocity(0, 0);
     this.showMap(false);
+    showHudPanel(this.registry, HUD_KEYS.statsOpen, false);
   }
 
   createDoors() {
@@ -544,13 +548,25 @@ export class Dungeon extends Phaser.Scene {
   }
 
   showMap(isOpen) {
-    this.registry.set(HUD_KEYS.mapOpen, isOpen);
+    showHudPanel(this.registry, HUD_KEYS.mapOpen, isOpen);
   }
 
   toggleMap() {
     if (!this.flow) return;
     this.hints?.done(HINT_IDS.map);
-    this.showMap(!this.registry.get(HUD_KEYS.mapOpen));
+    toggleHudPanel(this.registry, HUD_KEYS.mapOpen);
+  }
+
+  toggleStats() {
+    if (!this.flow) return;
+    this.hints?.done(HINT_IDS.stats);
+    toggleHudPanel(this.registry, HUD_KEYS.statsOpen);
+  }
+
+  swapMembers({ from, to }) {
+    if (!this.squad.swap(from, to)) return;
+    this.flow.recordOrder();
+    this.audio.play(SOUND_EVENTS.switch);
   }
 
   createRecruiting() {
@@ -608,19 +624,23 @@ export class Dungeon extends Phaser.Scene {
       (...args) => {
         if (!this.locked && !this.intro && this.player.alive) action(...args);
       };
-    const stopSlots = listenSlotKeys(
-      this.input.keyboard,
-      whenFree((index) => this.switchLeader(index)),
-    );
-    this.input.keyboard.addCapture(BAG_KEY);
-    const stopInteract = listenNavigation(this.input.keyboard, {
+    this.input.keyboard.addCapture(TAB_KEY);
+    const stopKeys = listenGameKeys(this.input.keyboard, {
       interact: whenFree(() => this.interact()),
       bag: whenFree(() => this.openBag()),
       map: whenFree(() => this.toggleMap()),
+      stats: whenFree(() => this.toggleStats()),
+      ...slotHandlers(whenFree((index) => this.switchLeader(index))),
     });
+    const hudEvents = this.scene.get(HUD_SCENE).events;
+    const onSwap = whenFree((move) => this.swapMembers(move));
+    const onToggleStats = whenFree(() => this.toggleStats());
+    hudEvents.on(HUD_EVENTS.swapMembers, onSwap);
+    hudEvents.on(HUD_EVENTS.toggleStats, onToggleStats);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      stopSlots();
-      stopInteract();
+      stopKeys();
+      hudEvents.off(HUD_EVENTS.swapMembers, onSwap);
+      hudEvents.off(HUD_EVENTS.toggleStats, onToggleStats);
     });
   }
 

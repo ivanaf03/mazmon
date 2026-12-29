@@ -25,8 +25,8 @@ export function createChampionStop(scene, context) {
   }
 
   function awaitChallenge() {
-    const promptText = fillTemplate(lines.prompt, { count: visit.hosts.length });
-    const host = createHost(scene, context, { color, promptText });
+    const describe = () => fillTemplate(lines.prompt, { count: visit.hosts.length });
+    const host = createHost(scene, context, { color, describe });
     audio.prepareMusic(MUSIC_TRACKS.champion);
     return {
       update: (actor) => host.update(actor),

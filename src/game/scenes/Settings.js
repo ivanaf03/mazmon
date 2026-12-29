@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { SAVE_KINDS } from '../../core/run/saveFormat.js';
 import { listenNavigation } from '../../platform/input.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { addBackControl } from '../ui/backControl.js';
@@ -9,12 +8,14 @@ import { formatPercent } from '../ui/format.js';
 import { createForm } from '../ui/kit/form.js';
 import { CONTROLS } from '../ui/kit/formControls.js';
 import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
+import { changeSettings } from '../ui/settingsStore.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
+import { CONTROLS_SCENE } from './Controls.js';
 
-const PANEL = { width: 372, height: 232 };
+const PANEL = { width: 372, height: 250 };
 const FORM = { insetX: 12, offsetY: 42, rowHeight: 21, labelWidth: 162 };
 const TITLE_OFFSET = 18;
 const EFFECTS_KEY = 'effectsVolume';
@@ -57,6 +58,7 @@ export class Settings extends Phaser.Scene {
         ...VOLUME_KEYS.map((key) => this.volumeRow(key)),
         ...SWITCH_KEYS.map((key) => this.switchRow(key)),
         this.cursorRow(),
+        this.controlsRow(),
       ],
     });
     this.form.focus(0);
@@ -133,11 +135,23 @@ export class Settings extends Phaser.Scene {
     };
   }
 
+  controlsRow() {
+    return {
+      control: CONTROLS.button,
+      label: this.text.controls,
+      open: () => this.openControls(),
+      isActive: () => false,
+      describe: () => this.text.openControls,
+    };
+  }
+
+  openControls() {
+    this.scene.launch(CONTROLS_SCENE, { returnTo: this.scene.key, overlay: this.overlay });
+    this.scene.sleep();
+  }
+
   applySetting(key, value) {
-    const settings = { ...this.settings, [key]: value };
-    this.registry.set('settings', settings);
-    this.registry.get('saves').save(SAVE_KINDS.settings, settings);
-    this.audio.setVolumes(settings);
+    this.audio.setVolumes(changeSettings(this.registry, { [key]: value }));
     this.form.refresh();
   }
 

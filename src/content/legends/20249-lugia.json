@@ -1,7 +1,7 @@
 {
   "pokemonId": 20249,
   "environment": "laboratory",
-  "prompt": "E: llamarle por su nombre",
+  "prompt": "{keyInteract}: llamarle por su nombre",
   "scenes": [
     {
       "staging": "locked",

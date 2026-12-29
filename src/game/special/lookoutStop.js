@@ -8,8 +8,7 @@ export function createLookoutStop(scene, context) {
   const { flow, squad, visit, pokedex, effects, audio, text, openMap } = context;
   const labels = text.run.lookout;
   const color = FILLS.minimap.markers.lookout;
-  const host = createHost(scene, context, { color });
-  showWords();
+  const host = createHost(scene, context, { color, describe });
 
   function describeBosses() {
     const bosses = flow.special
@@ -19,11 +18,9 @@ export function createLookoutStop(scene, context) {
     return fillTemplate(template, { types: bosses.join(labels.bossSeparator) });
   }
 
-  function showWords() {
-    const words = flow.special.isFloorSeen()
-      ? describeBosses()
-      : fillTemplate(labels.prompt, { name: visit.host.name });
-    host.setPrompt(words);
+  function describe() {
+    if (flow.special.isFloorSeen()) return describeBosses();
+    return fillTemplate(labels.prompt, { name: visit.host.name });
   }
 
   return {
@@ -31,7 +28,6 @@ export function createLookoutStop(scene, context) {
     interact() {
       if (flow.special.isFloorSeen() || !host.isNear(squad.fighter.actor)) return;
       flow.special.seeFloor();
-      showWords();
       effects.reward(host.position, color);
       audio.play(SOUND_EVENTS.revived);
       showNotice(scene, describeBosses());

@@ -1,7 +1,7 @@
 {
   "pokemonId": 10061,
   "environment": "vigil",
-  "prompt": "E: acercarse a la flor",
+  "prompt": "{keyInteract}: acercarse a la flor",
   "scenes": [
     {
       "staging": "drift",

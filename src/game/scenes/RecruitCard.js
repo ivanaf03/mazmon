@@ -5,7 +5,7 @@ import { has } from '../../core/run/collection.js';
 import { usableStoneFor } from '../../core/run/evolve.js';
 import { leaderUnlockedBy } from '../../core/run/starters.js';
 import { isFull } from '../../core/run/team.js';
-import { listenNavigation, listenSlotKeys } from '../../platform/input.js';
+import { listenNavigation, slotHandlers } from '../../platform/input.js';
 import { createCardView } from '../recruit/cardView.js';
 import { createReplaceView } from '../recruit/replaceView.js';
 import { RECRUIT_CARD_SCENE } from '../run/recruitDesk.js';
@@ -42,12 +42,9 @@ export class RecruitCard extends Phaser.Scene {
       right: () => this.view.move(1),
       confirm: () => this.view.confirm(),
       back: () => this.goBack(),
+      ...slotHandlers((index) => this.view.pick?.(index)),
     });
-    const stopSlots = listenSlotKeys(this.input.keyboard, (index) => this.view.pick?.(index));
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      stopNavigation();
-      stopSlots();
-    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
   }
 
   replaceView(view) {

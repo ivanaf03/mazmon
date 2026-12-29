@@ -1,7 +1,7 @@
 {
   "pokemonId": 10094,
   "environment": "hearth",
-  "prompt": "E: escuchar al anciano",
+  "prompt": "{keyInteract}: escuchar al anciano",
   "scenes": [
     {
       "staging": "greet",

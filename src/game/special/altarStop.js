@@ -47,7 +47,7 @@ export function createAltarStop(scene, context) {
     update(actor) {
       if (!isOpen) return;
       const template = canPayAltar(squad.fighter.combatant, rules) ? labels.price : labels.tooWeak;
-      host.setPrompt(fillTemplate(template, terms()));
+      host.setPrompt(() => fillTemplate(template, terms()));
       host.update(actor);
     },
     interact() {

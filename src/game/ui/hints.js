@@ -8,6 +8,7 @@ export const HINT_IDS = Object.freeze({
   map: 'map',
   switch: 'switch',
   bag: 'bag',
+  stats: 'stats',
 });
 
 const ORDER = [
@@ -17,6 +18,7 @@ const ORDER = [
   HINT_IDS.switch,
   HINT_IDS.bag,
   HINT_IDS.map,
+  HINT_IDS.stats,
 ];
 const DOOR_ROW_HEIGHT = 16;
 const BOTTOM_MARGIN = HUD_STRIP.height + DOOR_ROW_HEIGHT + 12;
@@ -25,6 +27,7 @@ const TEAM_OF_ONE = 1;
 
 const IS_USEFUL = {
   [HINT_IDS.switch]: ({ teamSize }) => teamSize > TEAM_OF_ONE,
+  [HINT_IDS.stats]: ({ teamSize }) => teamSize > TEAM_OF_ONE,
   [HINT_IDS.bag]: ({ hasItems }) => hasItems,
   [HINT_IDS.map]: ({ isRoomCleared }) => isRoomCleared,
 };

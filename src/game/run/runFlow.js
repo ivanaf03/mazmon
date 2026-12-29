@@ -320,6 +320,9 @@ export function createRunFlow(scene, context) {
       run = recordEquip(run, change);
       saveProgress();
     },
+    recordOrder: () => {
+      if (isCalm(run, visit.planned)) saveProgress();
+    },
     recordRevive: () => {
       run = recordRevive(run);
       saveProgress();

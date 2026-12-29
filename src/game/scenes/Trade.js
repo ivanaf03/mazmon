@@ -28,7 +28,7 @@ const LAYOUT = {
   help: { x: LEFT, y: 236, width: 444 },
 };
 const GIVE_GRID = { columns: 4, visibleRows: 3, cell: { width: 35, height: 34, gap: 2 } };
-const TAB_INTENT = 'interact';
+const TAB_INTENT = 'nextList';
 const ZONES = { give: 'give', take: 'take', confirm: 'confirm' };
 const NOT_CHOSEN = null;
 

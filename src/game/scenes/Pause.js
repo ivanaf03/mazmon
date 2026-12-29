@@ -13,6 +13,7 @@ const PANEL = { width: 200, height: 152 };
 const OPTION = { width: 160, spacing: 22 };
 const TITLE_OFFSET = 18;
 const OPTIONS_OFFSET = 54;
+const BAG_OPTION = 1;
 
 export class Pause extends Phaser.Scene {
   constructor() {
@@ -51,7 +52,12 @@ export class Pause extends Phaser.Scene {
         if (!this.dialogOpen) this.resumeRun();
       },
     });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopBack);
+    const refreshBagKey = () => this.list.setLabel(BAG_OPTION, this.text.bag);
+    this.events.on(Phaser.Scenes.Events.WAKE, refreshBagKey);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      stopBack();
+      this.events.off(Phaser.Scenes.Events.WAKE, refreshBagKey);
+    });
   }
 
   resumeRun() {

@@ -74,7 +74,7 @@ function baseOf(room) {
 }
 
 export function createRestLantern(scene, context) {
-  const { room, visitor, light, look, effects, promptText, interactDistance } = context;
+  const { room, visitor, light, look, effects, describe, interactDistance } = context;
   const base = baseOf(room);
   const bulb = { x: base.x, y: base.y - LANTERN_FRAME.height + BULB_CENTER.y };
   let glow = null;
@@ -85,7 +85,7 @@ export function createRestLantern(scene, context) {
     .setDepth(base.y)
     .play(lanternAnimation(OFF));
   const prompt = scene.add
-    .text(base.x, base.y + PROMPT_GAP, promptText, { ...TEXT_STYLES.plate, align: 'center' })
+    .text(base.x, base.y + PROMPT_GAP, '', { ...TEXT_STYLES.plate, align: 'center' })
     .setOrigin(0.5, 0)
     .setDepth(DEPTHS.interface)
     .setVisible(false);
@@ -96,7 +96,11 @@ export function createRestLantern(scene, context) {
 
   return {
     isNear,
-    update: (actor) => prompt.setVisible(isNear(actor)),
+    update(actor) {
+      const isVisible = isNear(actor);
+      if (isVisible) prompt.setText(describe());
+      prompt.setVisible(isVisible);
+    },
     turnOn() {
       sprite.play(lanternAnimation(light.id));
       const lights = addLights(scene, { base, bulb, look });

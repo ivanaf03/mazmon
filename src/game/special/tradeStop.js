@@ -10,7 +10,7 @@ export function createTradeStop(scene, context) {
   if (!flow.special.isTradeOpen()) return null;
   const host = createHost(scene, context, {
     color: FILLS.minimap.markers.trade,
-    promptText: fillTemplate(text.run.trade.prompt, { name: visit.host.name }),
+    describe: () => fillTemplate(text.run.trade.prompt, { name: visit.host.name }),
   });
   const access = {
     bag: () => flow.bag(),
