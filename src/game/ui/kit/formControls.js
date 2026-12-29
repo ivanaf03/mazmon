@@ -9,6 +9,7 @@ export const CONTROLS = Object.freeze({
   range: 'range',
   toggle: 'toggle',
   flags: 'flags',
+  button: 'button',
 });
 
 const RANGE = { width: 130, handleTrim: 3 };
@@ -85,11 +86,32 @@ function createFlagsControl(scene, { definition, area, onHover }) {
   };
 }
 
+function createButtonControl(scene, { definition, area, onHover }) {
+  const { describe, open, isActive } = definition;
+  const button = createButton(scene, {
+    x: area.x,
+    y: area.y + area.height / 2,
+    width: area.width,
+    origin: MIDDLE_LEFT,
+    label: describe(),
+    onPress: open,
+    onHover,
+  });
+  return {
+    press: button.press,
+    refresh() {
+      button.setLabel(describe());
+      button.setSelected(isActive());
+    },
+  };
+}
+
 const BUILDERS = {
   [CONTROLS.select]: createSelectControl,
   [CONTROLS.range]: createRangeControl,
   [CONTROLS.toggle]: createToggleControl,
   [CONTROLS.flags]: createFlagsControl,
+  [CONTROLS.button]: createButtonControl,
 };
 
 export function createControl(scene, config) {

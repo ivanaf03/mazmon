@@ -1,6 +1,7 @@
 import { balance } from '../content/balance.js';
 import { pokedex } from '../content/registry.js';
 import { sounds } from '../content/sounds.js';
+import { DEFAULT_KEYS } from '../core/controls/keyBindings.js';
 import { createRandom } from '../core/random/rng.js';
 import { seedFromTime } from '../core/random/seed.js';
 import { createCapsuleState } from '../core/meta/capsule.js';
@@ -15,6 +16,7 @@ import { createAccountLink } from '../platform/accountLink.js';
 import { createAudio } from '../platform/audio.js';
 import { createCloud } from '../platform/cloud.js';
 import { createHeldKeys } from '../platform/input.js';
+import { applyKeys } from '../platform/keyBindings.js';
 import { createProgressKeeper, isProgress } from '../platform/progressKeeper.js';
 import { createRanking } from '../platform/ranking.js';
 import { createSaves, watchSaves } from '../platform/saves.js';
@@ -113,7 +115,12 @@ function createProgressServices(game) {
 
 export function registerServices(game) {
   const { account, ranking, saves } = createProgressServices(game);
-  const settings = { ...balance.settings.defaults, ...saves.load(SAVE_KINDS.settings) };
+  const settings = {
+    ...balance.settings.defaults,
+    keys: DEFAULT_KEYS,
+    ...saves.load(SAVE_KINDS.settings),
+  };
+  applyKeys(settings.keys);
   const audio = createAudio(game.sound, {
     manifest: sounds,
     rules: balance.audio,

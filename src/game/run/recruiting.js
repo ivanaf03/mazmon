@@ -7,7 +7,7 @@ import { createRecruitDesk } from './recruitDesk.js';
 export function createRecruiting(scene, context) {
   const { flow, squad, pokedex, balance, text, room, audio, greeting } = context;
   const pokemon = pokedex.getPokemon(flow.pendingAlly());
-  const joinPrompt = fillTemplate(text.run.allyPrompt, { name: pokemon.name });
+  const joinPrompt = () => fillTemplate(text.run.allyPrompt, { name: pokemon.name });
   const desk = createRecruitDesk(scene, context);
   const encounter = createAllyEncounter(scene, {
     room,
@@ -15,7 +15,7 @@ export function createRecruiting(scene, context) {
     entrance: { ...balance.recruit.entrance[pokemon.rarity], color: RARITY_COLORS[pokemon.rarity] },
     feet: balance.actor.feet,
     interactDistance: balance.recruit.interactDistance,
-    promptText: greeting?.prompt ?? joinPrompt,
+    describe: greeting?.describe ?? joinPrompt,
     effects: context.effects,
   });
   let isGreetingPending = greeting !== null;

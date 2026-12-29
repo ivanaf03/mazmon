@@ -17,6 +17,7 @@ import {
   leaderOf,
   replace,
   sendNextIn,
+  swapMembers,
   switchTo,
 } from '../../core/run/team.js';
 import { MOVEMENT_MODES, movementModeOf } from '../../core/movement/movementMode.js';
@@ -197,6 +198,16 @@ export function createSquad(initialTeam, context) {
       sync();
       team = change(team);
       mountLeader();
+    },
+    swap(first, second) {
+      sync();
+      const swapped = swapMembers(team, first, second);
+      if (swapped === team) return false;
+      const memories = [memoryOf(first), memoryOf(second)];
+      heldMemories.set(second, memories[0]).set(first, memories[1]);
+      team = swapped;
+      version += 1;
+      return true;
     },
     heal(ratio) {
       this.apply((current) => healLiving(current, ratio, healingOf));

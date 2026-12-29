@@ -1,7 +1,7 @@
 {
   "pokemonId": 20150,
   "environment": "crystal",
-  "prompt": "E: acercarse al cristal",
+  "prompt": "{keyInteract}: acercarse al cristal",
   "scenes": [
     {
       "staging": "aura",

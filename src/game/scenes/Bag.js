@@ -1,16 +1,17 @@
 import Phaser from 'phaser';
 import { REVIVE_ID } from '../../core/run/revives.js';
-import { listenNavigation } from '../../platform/input.js';
+import { listenNavigation, slotHandlers } from '../../platform/input.js';
 import { createPortraitLoader } from '../assets/portraits.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { BAG_TABS, TAB_ORDER, createBagModel } from '../bag/bagModel.js';
 import { openCompareView } from '../bag/compareView.js';
+import { createItemShelf } from '../bag/itemShelf.js';
 import { createTeamRows } from '../bag/teamRows.js';
 import { BAG_SCENE } from '../run/bagControl.js';
-import { createItemGrid } from '../ui/itemGrid.js';
 import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
 import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
 import { createTabs } from '../ui/kit/tabs.js';
+import { usesLargerText } from '../ui/largerText.js';
 import { TEXT_STYLES } from '../ui/theme.js';
 
 const PANEL = { width: 464, height: 254 };
@@ -18,14 +19,17 @@ const LAYOUT = {
   title: { x: 10, y: 4 },
   tabs: { x: 60, y: 4 },
   close: { x: 454, y: 4, origin: [1, 0] },
-  items: { x: 10, y: 24 },
-  description: { x: 10, y: 136 },
-  team: { x: 172, y: 24, width: 282 },
+  items: { x: 10, y: 25 },
+  team: { x: 192, y: 25, width: 262 },
   helpY: 236,
-  textWidth: 152,
+  textWidth: 174,
 };
-const TAB_INTENT = 'interact';
-const GRID = { columns: 4, visibleRows: 3, cell: { width: 35, height: 34, gap: 2 } };
+const TAB_INTENT = 'nextList';
+const SHELF_COLUMNS = 5;
+const SHELF_HEIGHT = { normal: 134, larger: 90 };
+const DESCRIPTION_GAP = 5;
+const CLOSE_WIDTH = 100;
+const NO_ITEM = null;
 
 export class Bag extends Phaser.Scene {
   constructor() {
@@ -43,9 +47,9 @@ export class Bag extends Phaser.Scene {
       text: this.text,
     });
     this.tab = data.tab ?? this.model.startingTab();
-    this.items = this.model.items(this.tab);
-    this.itemId = null;
-    this.grid = null;
+    this.sections = this.model.sections(this.tab);
+    this.itemId = NO_ITEM;
+    this.shelf = null;
     this.compare = null;
     this.closed = false;
   }
@@ -66,6 +70,7 @@ export class Bag extends Phaser.Scene {
       labels: this.model.tabLabels(),
       current: TAB_ORDER.indexOf(this.tab),
       intent: TAB_INTENT,
+      reserved: CLOSE_WIDTH,
       onSelect: (index) => this.openTab(TAB_ORDER[index]),
     });
     createButton(this, {
@@ -75,8 +80,10 @@ export class Bag extends Phaser.Scene {
       label: text.bag.close,
       onPress: () => this.close(),
     });
-    label({ x: LAYOUT.title.x, y: LAYOUT.helpY }, text.bag.help, TEXT_STYLES.muted);
-    this.description = label(LAYOUT.description, '', {
+    label({ x: LAYOUT.title.x, y: LAYOUT.helpY }, this.helpText(), TEXT_STYLES.muted);
+    this.shelfHeight = usesLargerText(this) ? SHELF_HEIGHT.larger : SHELF_HEIGHT.normal;
+    const descriptionY = LAYOUT.items.y + this.shelfHeight + DESCRIPTION_GAP;
+    this.description = label({ x: LAYOUT.items.x, y: descriptionY }, '', {
       ...TEXT_STYLES.body,
       wordWrap: { width: LAYOUT.textWidth },
     });
@@ -84,14 +91,24 @@ export class Bag extends Phaser.Scene {
     this.rows = createTeamRows(this, {
       ...at(LAYOUT.team),
       width: LAYOUT.team.width,
-      count: this.request.access.team().members.length,
+      keyTexts: this.request.access.team().members.map((member, index) => text.run.slotKeys[index]),
+      slot: this.model.slotOf(this.tab),
       portraits: this.portraits,
       levelText: text.run.level,
       onPick: (index) => this.useItem(index),
+      onHeldHover: (held) => this.describeHeld(held),
+      onRemove: (held) => this.remove(held),
+      onMove: (move) => this.moveHeld(move),
     });
-    if (this.items.length === 0) this.showEmpty(label);
+    this.rows.show(this.model.rows(this.tab, NO_ITEM));
+    if (this.sections.length === 0) this.showEmpty(label);
     else this.showItems(at(LAYOUT.items));
     this.listenKeys();
+  }
+
+  helpText() {
+    const { help } = this.text.bag;
+    return this.tab === BAG_TABS.use ? help.use : help.equip;
   }
 
   openTab(tab) {
@@ -104,24 +121,32 @@ export class Bag extends Phaser.Scene {
       ...TEXT_STYLES.muted,
       wordWrap: { width: LAYOUT.textWidth },
     });
-    this.rows.show(this.model.idleRows());
   }
 
   showItems(position) {
-    this.grid = createItemGrid(this, {
+    this.shelf = createItemShelf(this, {
       ...position,
-      ...GRID,
-      items: this.items,
-      onFocus: (index) => this.selectItem(index),
-      onPreview: (index) => this.description.setText(this.items[index].description),
+      columns: SHELF_COLUMNS,
+      height: this.shelfHeight,
+      sections: this.sections,
+      dropTargets: this.rows.dropTargets,
+      onFocus: ({ id }) => this.selectItem(id),
+      onPreview: ({ description }) => this.description.setText(description),
+      onGive: (index) => this.rows.pick(index),
     });
-    const lastUsed = this.items.findIndex(({ id }) => id === this.request.itemId);
-    this.grid.focus(Math.max(lastUsed, 0));
+    const ids = this.sections.flatMap(({ items }) => items.map(({ id }) => id));
+    this.shelf.focus(Math.max(ids.indexOf(this.request.itemId), 0));
   }
 
-  selectItem(index) {
-    this.itemId = this.items[index].id;
-    this.rows.show(this.model.rows(this.tab, this.itemId));
+  selectItem(id) {
+    this.itemId = id;
+    this.rows.show(this.model.rows(this.tab, id));
+  }
+
+  describeHeld(held) {
+    if (held) this.description.setText(held.description);
+    else if (this.shelf) this.shelf.preview();
+    else this.description.setText('');
   }
 
   listenKeys() {
@@ -131,8 +156,10 @@ export class Bag extends Phaser.Scene {
       up: () => this.moveVertically(-1),
       down: () => this.moveVertically(1),
       confirm: () => this.confirm(),
+      remove: () => this.removeFocused(),
       back: () => this.goBack(),
       bag: () => this.close(),
+      ...slotHandlers((index) => this.rows.pick(index)),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       stopNavigation();
@@ -143,8 +170,8 @@ export class Bag extends Phaser.Scene {
   moveSideways(step) {
     if (this.compare) this.compare.move(step);
     else if (this.rows.hasFocus()) this.leaveRows(step);
-    else if (step > 0 && this.grid?.isAtRightEdge()) this.rows.focusFirst();
-    else this.grid?.move(step, 0);
+    else if (step > 0 && (this.shelf?.isAtRightEdge() ?? true)) this.rows.focusFirst();
+    else this.shelf?.move(step, 0);
   }
 
   leaveRows(step) {
@@ -154,7 +181,7 @@ export class Bag extends Phaser.Scene {
   moveVertically(step) {
     if (this.compare) return;
     if (this.rows.hasFocus()) this.rows.move(step);
-    else this.grid?.move(0, step);
+    else this.shelf?.move(0, step);
   }
 
   confirm() {
@@ -171,14 +198,41 @@ export class Bag extends Phaser.Scene {
 
   useItem(index) {
     if (this.compare || this.closed) return;
-    if (this.tab === BAG_TABS.equip) this.equip(index);
+    if (this.tab !== BAG_TABS.use) this.equip(index);
     else if (this.itemId === REVIVE_ID) this.revive(index);
     else this.openCompare(index, this.itemId);
   }
 
   equip(index) {
+    const { itemId } = this;
+    this.changeHeld(() => this.hold(index, this.model.slotOf(this.tab), itemId));
+  }
+
+  removeFocused() {
+    if (!this.compare) this.rows.removeFocused();
+  }
+
+  remove({ index, slot }) {
+    this.changeHeld(() => this.hold(index, slot, null));
+  }
+
+  moveHeld({ from, to, slot, itemId }) {
+    const replaced = this.request.access.team().members[to][slot];
+    this.changeHeld(() => {
+      this.hold(from, slot, null);
+      this.hold(to, slot, itemId);
+      if (replaced !== null) this.hold(from, slot, replaced);
+    });
+  }
+
+  hold(index, slot, itemId) {
+    this.request.access.equip({ index, slot, itemId });
+  }
+
+  changeHeld(change) {
+    if (this.closed) return;
     this.closed = true;
-    this.request.access.equip({ index, ...this.model.equipChange(this.itemId) });
+    change();
     this.registry.get('audio').play(SOUND_EVENTS.itemFound);
     this.scene.restart({ ...this.request, tab: this.tab, itemId: this.itemId });
   }

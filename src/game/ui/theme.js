@@ -23,7 +23,7 @@ export const FLOOR_STRIP = { blinkAlpha: 0.2, blinkRepeat: 3 };
 
 export const HUD_STRIP = { height: 12, textY: 4 };
 
-export const HUD_DEPTHS = { map: -1, glint: 1, card: 2 };
+export const HUD_DEPTHS = { map: -1, glint: 1, stats: 2, card: 3 };
 
 export const HEALTH_LEVELS = { warning: 0.5, danger: 0.25 };
 

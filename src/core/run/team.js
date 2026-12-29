@@ -44,6 +44,19 @@ export function replace(team, index, member) {
   return { ...team, members };
 }
 
+function swappedIndex(index, first, second) {
+  if (index === first) return second;
+  return index === second ? first : index;
+}
+
+export function swapMembers(team, first, second) {
+  if (first === second || !team.members[first] || !team.members[second]) return team;
+  const members = team.members.map(
+    (member, index) => team.members[swappedIndex(index, first, second)],
+  );
+  return { ...team, members, leader: swappedIndex(team.leader, first, second) };
+}
+
 function updateMember(team, index, change) {
   const member = team.members[index];
   return member ? replace(team, index, change(member)) : team;

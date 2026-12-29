@@ -35,7 +35,7 @@ export function createChampionPrize(scene, context, { animated }) {
       entrance: { ...entrance[rarity], color: RARITY_COLORS[rarity] },
       feet: balance.actor.feet,
       interactDistance,
-      promptText: fillTemplate(text.run.champion.prize, { name }),
+      describe: () => fillTemplate(text.run.champion.prize, { name }),
       effects,
     });
     encounter.appear(animated);

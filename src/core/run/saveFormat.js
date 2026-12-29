@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ACTIONS, BINDABLE_KEYS, hasUniqueKeys } from '../controls/keyBindings.js';
 import { REWARD_KINDS } from '../dungeon/rewards.js';
 import { RUN_RESULTS } from '../stats/playerStats.js';
 import { FLOOR_USES } from './runState.js';
@@ -126,6 +127,10 @@ const playerStatsSchema = z.object({
   history: z.array(historySchema),
 });
 
+const keysSchema = z
+  .object(Object.fromEntries(ACTIONS.map((action) => [action, z.enum(BINDABLE_KEYS)])))
+  .refine(hasUniqueKeys, { message: 'Two actions share a key' });
+
 const FORMATS = {
   [SAVE_KINDS.collection]: {
     version: 7,
@@ -150,7 +155,7 @@ const FORMATS = {
     migrations: MIGRATIONS.run,
   },
   [SAVE_KINDS.settings]: {
-    version: 3,
+    version: 4,
     schema: z.object({
       musicVolume: ratio,
       effectsVolume: ratio,
@@ -160,6 +165,7 @@ const FORMATS = {
       largerText: z.boolean(),
       highContrast: z.boolean(),
       cursor: z.string(),
+      keys: keysSchema,
     }),
     migrations: MIGRATIONS.settings,
   },

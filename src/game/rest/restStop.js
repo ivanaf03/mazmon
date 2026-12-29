@@ -17,10 +17,11 @@ export function createRestStop(scene, { flow, squad, pokedex, balance, text, roo
     look: LIGHT_LOOKS[light.id],
     effects,
     interactDistance: balance.rest.interactDistance,
-    promptText: fillTemplate(text.rest.prompt, {
-      light: text.rest.lights[light.id].name,
-      percent: formatPercent(light.healRatio * FULL_PERCENT, text),
-    }),
+    describe: () =>
+      fillTemplate(text.rest.prompt, {
+        light: text.rest.lights[light.id].name,
+        percent: formatPercent(light.healRatio * FULL_PERCENT, text),
+      }),
   });
   if (!flow.isRestUsed()) lantern.turnOn();
 

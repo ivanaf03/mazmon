@@ -3,8 +3,9 @@ import { playBlast } from '../effects/blast.js';
 import { DURATIONS } from '../ui/theme.js';
 
 const NOTHING = () => {};
+const NO_PROMPT = () => '';
 
-export function createHost(scene, context, { color, promptText = '' }) {
+export function createHost(scene, context, { color, describe = NO_PROMPT }) {
   const { room, visit, balance, effects } = context;
   const host = createAllyEncounter(scene, {
     room,
@@ -12,7 +13,7 @@ export function createHost(scene, context, { color, promptText = '' }) {
     entrance: { color, durationMs: DURATIONS.slow },
     feet: balance.actor.feet,
     interactDistance: balance.specialRooms.interactDistance,
-    promptText,
+    describe,
     effects,
   });
   host.appear(false);

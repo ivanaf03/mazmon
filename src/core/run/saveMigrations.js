@@ -1,3 +1,4 @@
+import { DEFAULT_KEYS } from '../controls/keyBindings.js';
 import { REWARD_KINDS } from '../dungeon/rewards.js';
 import { addProgressStats, createPlayerStats } from '../stats/playerStats.js';
 
@@ -113,6 +114,10 @@ function addCursorSetting(settings) {
   return { ...settings, cursor: 'hand' };
 }
 
+function addKeySettings(settings) {
+  return { ...settings, keys: DEFAULT_KEYS };
+}
+
 export const MIGRATIONS = Object.freeze({
   collection: [
     addPlayerStats,
@@ -135,6 +140,6 @@ export const MIGRATIONS = Object.freeze({
     closeRunWithOldRooms,
     addRunChampions,
   ],
-  settings: [addReadabilitySettings, addCursorSetting],
+  settings: [addReadabilitySettings, addCursorSetting, addKeySettings],
   hints: [],
 });

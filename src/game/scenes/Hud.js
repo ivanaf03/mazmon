@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import { createPortraitLoader } from '../assets/portraits.js';
 import { RUN_CLOCK_KEY } from '../run/runClock.js';
-import { HUD_KEYS, HUD_SCENE } from '../run/hudReport.js';
+import { HUD_EVENTS, HUD_KEYS, HUD_SCENE } from '../run/hudReport.js';
 import { availableCoins } from '../../core/meta/wallet.js';
 import { createAttackBar } from '../ui/attackBar.js';
 import { createFloorStrip } from '../ui/floorStrip.js';
 import { createFullMap } from '../ui/fullMap.js';
 import { createMinimap } from '../ui/minimap.js';
+import { SETTINGS_KEY } from '../ui/settingsStore.js';
 import { drawNotice } from '../ui/notice.js';
 import { createStatusStrip } from '../ui/statusStrip.js';
 import { watchStorageWarning } from '../ui/storageWarning.js';
@@ -37,7 +38,13 @@ export class Hud extends Phaser.Scene {
       portraits: this.portraits,
       pokedex,
       text,
+      onSwap: (move) => this.events.emit(HUD_EVENTS.swapMembers, move),
+      onToggleStats: () => this.events.emit(HUD_EVENTS.toggleStats),
     });
+    this.registry.set({ [HUD_KEYS.statsOpen]: false, [HUD_KEYS.pointerTaken]: false });
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer, currentlyOver) =>
+      this.registry.set(HUD_KEYS.pointerTaken, currentlyOver.length > 0),
+    );
     this.map = createFullMap(this, { text: this.text.map, portraits: this.portraits });
     this.attackBar = createAttackBar(this, pokedex);
     this.strip = createStatusStrip(this, { text: this.text });
@@ -47,6 +54,8 @@ export class Hud extends Phaser.Scene {
     this.follow(HUD_KEYS.bag, (value) => this.floorStrip.showBag(value));
     this.follow(HUD_KEYS.waves, (value) => this.strip.showWaves(value));
     this.follow(HUD_KEYS.mapOpen, (value) => this.showMap(value));
+    this.follow(HUD_KEYS.statsOpen, (value) => this.showStats(value));
+    this.listen(SETTINGS_KEY, () => this.refreshKeys());
     this.listen(HUD_KEYS.covered, (value) => this.minimap.setCovered(value));
     this.registry.set(HUD_KEYS.notice, null);
     this.listen(HUD_KEYS.notice, (message) => drawNotice(this, message));
@@ -89,6 +98,18 @@ export class Hud extends Phaser.Scene {
     this.minimap.setMapOpen(isOpen);
     this.floorStrip.setMapOpen(isOpen);
     this.map.setOpen(isOpen);
+  }
+
+  showStats(value) {
+    const isOpen = value === true;
+    this.teamPanel.setStatsOpen(isOpen);
+    this.floorStrip.setStatsOpen(isOpen);
+  }
+
+  refreshKeys() {
+    this.teamPanel.refreshKeys();
+    this.floorStrip.refreshKeys();
+    this.map.refreshKeys();
   }
 
   drawRoom(room) {

@@ -72,7 +72,7 @@ export function createForm(scene, config) {
     focus,
     focused: () => focused,
     size: rows.length,
-    change: (step) => rows[focused]?.control.change(step),
+    change: (step) => rows[focused]?.control.change?.(step),
     press: () => rows[focused]?.control.press?.(),
     refresh,
   };

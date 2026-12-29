@@ -160,6 +160,7 @@ export function createFullMap(scene, { text, portraits }) {
 
   return {
     setOpen,
+    refreshKeys: redraw,
     draw(nextView) {
       view = nextView;
       redraw();

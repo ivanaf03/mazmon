@@ -29,7 +29,7 @@ function revealSprite(scene, sprite, entrance) {
 }
 
 export function createAllyEncounter(scene, config) {
-  const { room, pokemon, entrance, feet, interactDistance, promptText } = config;
+  const { room, pokemon, entrance, feet, interactDistance } = config;
   const position = config.position ?? centerPosition(room, feet);
   const textureKey = textureKeyFor(pokemon.id);
   const aura = scene.add
@@ -48,7 +48,7 @@ export function createAllyEncounter(scene, config) {
     .setDepth(position.y)
     .setVisible(false);
   const prompt = scene.add
-    .text(position.x, position.y + feet.belowCenter + PROMPT_GAP, promptText, {
+    .text(position.x, position.y + feet.belowCenter + PROMPT_GAP, '', {
       ...TEXT_STYLES.plate,
       align: 'center',
     })
@@ -56,6 +56,7 @@ export function createAllyEncounter(scene, config) {
     .setDepth(DEPTHS.interface)
     .setVisible(false);
   let present = false;
+  let { describe } = config;
 
   function appear(animated) {
     present = true;
@@ -90,7 +91,13 @@ export function createAllyEncounter(scene, config) {
     appear,
     isNear,
     leave,
-    setPrompt: (content) => prompt.setText(content),
-    update: (actor) => prompt.setVisible(isNear(actor)),
+    setPrompt(nextDescribe) {
+      describe = nextDescribe;
+    },
+    update(actor) {
+      const isVisible = isNear(actor);
+      if (isVisible) prompt.setText(describe());
+      prompt.setVisible(isVisible);
+    },
   };
 }

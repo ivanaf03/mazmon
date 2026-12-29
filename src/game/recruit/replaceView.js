@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { fillTemplate } from '../ui/format.js';
 import { drawPanel } from '../ui/kit/panel.js';
 import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
@@ -55,7 +54,7 @@ export function createReplaceView(scene, config) {
   const memberEntries = members.map((member, index) =>
     createEntry(scene, member, {
       x: columnX(index + NEWCOMER_COLUMNS, columnCount),
-      header: fillTemplate(text.run.slotKey, { key: index + 1 }),
+      header: text.run.slotKeys[index],
       onPress: () => onPick(index),
       onHover: () => focus(index),
       config,
@@ -71,14 +70,7 @@ export function createReplaceView(scene, config) {
     scene.add.text(0, LAYOUT.titleY, text.recruit.replaceTitle, TEXT_STYLES.body).setOrigin(0.5, 0),
     ...newcomerEntry.parts,
     ...memberEntries.flatMap((entry) => entry.parts),
-    scene.add
-      .text(
-        0,
-        LAYOUT.helpY,
-        fillTemplate(text.recruit.replaceHelp, { count: members.length }),
-        TEXT_STYLES.muted,
-      )
-      .setOrigin(0.5, 0),
+    scene.add.text(0, LAYOUT.helpY, text.recruit.replaceHelp, TEXT_STYLES.muted).setOrigin(0.5, 0),
   ]);
   let focused = 0;
 

@@ -42,7 +42,14 @@ function addHeading(scene, { title, logo }) {
   return scene.add.text(centerX, LAYOUT.titleY, title, TEXT_STYLES.display).setOrigin(0.5);
 }
 
-function buildView(scene, { title, logo, caption, tips }) {
+function addVersion(scene, version) {
+  const { x, y, width, height } = layoutOf(scene);
+  return scene.add
+    .text(x + width - SPACING.small, y + height - SPACING.tiny, version, TEXT_STYLES.muted)
+    .setOrigin(1, 1);
+}
+
+function buildView(scene, { title, logo, caption, tips, version }) {
   const centerX = centerOfArea(layoutOf(scene)).x;
   const heading = addHeading(scene, { title, logo });
   const texts = [
@@ -64,6 +71,7 @@ function buildView(scene, { title, logo, caption, tips }) {
   });
   const tipView = tips?.length ? createTips(scene, tips) : null;
   if (tipView) texts.push(tipView.label);
+  if (version) texts.push(addVersion(scene, version));
   return {
     bar,
     refresh: () => texts.forEach((text) => text.updateText()),

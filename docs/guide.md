@@ -68,8 +68,8 @@ Run loop (ten floors, recruits and evolutions are kept)
   If every team member falls at any point, the run ends too.
 ```
 
-- **Controls:** WASD to move, mouse to aim, left click for the first type's move and right click for the second. Keys 1 to 6 switch Pokémon. E looks at an ally, Tab opens the bag and Esc pauses.
-- **Team:** up to six Pokémon, switched with keys 1 to 6. You control one and the others wait without taking damage. Each has its own health, level and experience.
+- **Controls:** WASD to move, mouse to aim, left click for the first type's move and right click for the second. Keys 1 to 6 switch Pokémon. E looks at an ally, M opens the map, Q compares the team, Tab opens the bag and Esc pauses. Every key except Esc can be changed in _Ajustes > Controles_: giving an action a key that is taken swaps the two. The rest of this guide names the default keys.
+- **Team:** up to six Pokémon, switched with keys 1 to 6. Dragging one onto another in the team column swaps their places. You control one and the others wait without taking damage. Each has its own health, level and experience.
 - **Levels:** see [Levels and experience](#levels-and-experience).
 - **Stones:** see [Stones and evolution](#stones-and-evolution).
 - **Menu:** _Jugar_, _Continuar_ when there is a saved run, the capsule machine, _Wiki_, _Estadísticas_, _Ajustes_, _Créditos_ and the test room.
@@ -184,7 +184,7 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 
 - 65 items from the Pokémon games, one file each in `src/content/items`: 18 that boost the moves of one type by 20 % and 47 with other effects.
 - Each one has a `rarity`: 34 common, 19 rare and 12 epic. `core/run/itemRarity.js` first draws the rarity with `balance.rewards.itemRarities` (50, 35 and 15) and then an item of that rarity, all equally likely. Every room draws the same way. The color of the rarity frames the item in the bag, the trade and the wiki, and lights it on the floor and on pedestals.
-- Each Pokémon holds one (`heldItem` of the member). The _Equipar_ tab of the bag puts it on, swaps it or takes it off, out of combat. The old one goes back to the bag, also when its holder is replaced by an ally. Evolving keeps it.
+- Each Pokémon holds one (`heldItem` of the member). The _Objetos_ tab of the bag lists them by rarity, best first, and puts them on, swaps them or takes them off, out of combat: drag to a Pokémon, press its key, or click what it holds to take it off. Dragging a held item to another Pokémon moves it, and swaps if that one held something. The old one goes back to the bag, also when its holder is replaced by an ally. Evolving keeps it.
 - Combat effects work only while the holder leads. Huevo Suerte and Repartir Exp also work from the bench, and Raíz Grande boosts every healing.
 - An item is a list of effects with their numbers, validated by `src/content/itemSchema.js`. The text the player reads is built from those numbers with `text.heldEffects`.
 - `core/combat/held/heldEffects.js` has the passive ones (damage, resistance, speed, recharge), `heldAttack.js` the ones that change the move itself (range, homing), `heldHandlers.js` and `heldAreas.js` the ones that react to a combat announcement or tick every few seconds, and `game/combat/heldGuards.js` the ones that stop a hit (Globo Helio, Banda Focus, Refleluz, Polvo Brillo, Botón Escape).
@@ -197,7 +197,7 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 ### Berries
 
 - 15 berries, one file each in `src/content/berries`, with the sprite of the berry and of its tree. Each Pokémon holds one (`heldBerry` of the member) besides its held item, and the effects of both add up.
-- They grow only in the berry garden (see [Special rooms](#special-rooms)). They are never spent: the _Equipar_ tab puts them on, swaps them or takes them off, and they go back to the bag when their holder is replaced.
+- They grow only in the berry garden (see [Special rooms](#special-rooms)). They are never spent: the _Bayas_ tab puts them on, swaps them or takes them off in the same way, and they go back to the bag when their holder is replaced.
 - They share the effects of held items (`src/content/itemSchema.js`, `core/combat/held`). The effects only berries use today are `maxHealth`, `attack`, `defense`, `immunity`, `ailmentDuration` and `healOnWeakness`.
 - `attack` and `defense` add points to the 0 to 100 rating. `maxHealth` is written in HP at level 1 and grows with the level like health does, also on the bench. Putting it on or taking it off keeps the ratio of health, so it never heals.
 - `createHeldLookup` in `core/run/heldItems.js` gives the ratings and the full health of a member with what it holds. Never read `pokemon.stats` directly for a member of the team.
@@ -1395,14 +1395,14 @@ Rules: the coin is charged and the result saved when the lever completes its tur
 #### 14C. HUD
 
 1. The 12 px strip above the room holds the leader's moves (mouse button, type color and recharge), the enemies and wave of the room, and the run time. Nothing walks there, so it never hides the fight.
-2. The 12 px strip below the room holds the floor, the room name, the cleared rooms, the `M` and `Tab` keys with their labels, the items in the bag and the coins. A count blinks green when it goes up. In boss and guardian fights the health bar takes its place.
+2. The 12 px strip below the room holds the floor, the room name, the cleared rooms, the map, team and bag keys with their labels, the items in the bag and the coins. A count blinks green when it goes up. In boss and guardian fights the health bar takes its place.
 3. `M` opens the floor map over the room without pausing: a panel that fits the revealed rooms, with the progress, the legend and how to close it. It stays open between rooms and closes when a boss enters or a new floor starts.
 4. The minimap shows every revealed room of the floor in a plate that grows with them, and hides during combat and while the map is open.
 5. When a room is clear, each door shows the icon of the room behind it, the same one as the map (`rooms/doorSigns.js`).
 6. Stepping on the exit goes down at once, unless an ally or an item is left in the room: then it says so and waits for `E` (`run/exitGate.js`).
 7. Notices are drawn by `Hud`, above the map.
 8. `core/run/minimap.js` gives each revealed room a state (here, in combat, cleared, unexplored) and its markers (boss, guardian, exit, unused rest, stone, ally to decide, treasure, trade, monster house, altar, dojo, lookout); special rooms show theirs as soon as they are next to a visited one. The minimap, the map and its legend draw them with `ui/mapRoom.js`; an unexplored room with no marker shows a question mark.
-9. Resting the mouse on a creature of the team opens a card with attack, health, defense, speed, types and moves. It never opens while a mouse button is down.
+9. Resting the mouse on a creature of the team opens a card with attack, health, defense, speed, types and moves. It never opens while a mouse button is down. The arrow beside the column, or `Q`, opens a drawer that compares the whole team without pausing and highlights the best value of each stat; it and the map are never open together.
 10. The health bar turns amber at 50 % and red at 25 %, and leaves a light trail when health drops. The leader's blinks when it is red.
 
 #### 14D. Mixed rooms and guardians

@@ -19,7 +19,8 @@ export class Boot extends Phaser.Scene {
 
   preload() {
     const audio = this.registry.get('audio');
-    showLoadingScreen(this, { ...this.registry.get('text').loading, logo: true });
+    const text = this.registry.get('text');
+    showLoadingScreen(this, { ...text.loading, version: text.menu.version, logo: true });
     this.load.font(FONT.family, FONT.url);
     audio.queueEffects(this.load);
     queueMiniMachine(this.load);

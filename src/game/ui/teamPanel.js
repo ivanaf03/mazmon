@@ -3,10 +3,13 @@ import { itemKeyFor } from '../assets/items.js';
 import { stoneKeyFor } from '../assets/stones.js';
 import { fitText } from './fitText.js';
 import { fillTemplate } from './format.js';
+import { makeDraggable } from './kit/drag.js';
 import { usesLargerText } from './largerText.js';
 import { createMemberCard } from './memberCard.js';
 import { createSlotGlow } from './slotGlow.js';
 import { createSlotHealth } from './slotHealth.js';
+import { TEAM_STATS_WIDTH, createTeamStats } from './teamStats.js';
+import { createTeamStatsTab } from './teamStatsTab.js';
 import { COLORS, DURATIONS, FILLS, SPACING, TEXT_STYLES } from './theme.js';
 import { typeFillOf } from './typeChip.js';
 
@@ -23,11 +26,15 @@ const LEVEL_BLINK = { alpha: 0.2, repeat: 3 };
 const STRIPE = { width: 18, height: 3 };
 const NAME_WIDTH = 66;
 const MAX_TYPES = 2;
-const FRAME = { alpha: 0.75, lineWidth: 1 };
+const FRAME = { alpha: 0.75 };
 const DEFEATED = FILLS.team.defeated;
 const COOLDOWN = FILLS.team.cooldown;
 const EMPTY_TEXTURE = '__DEFAULT';
 const FULL = 1;
+const LINE = { normal: 1, target: 2 };
+const DRAGGED_ALPHA = 0.35;
+const DROP_MARGIN = 24;
+const KEY_WIDTH = 24;
 
 function createStripe(scene, left, y) {
   return scene.add
@@ -123,7 +130,7 @@ function paintDefeated(slot, defeated) {
 }
 
 export function createTeamPanel(scene, config) {
-  const { x, y, slotCount, portraits, pokedex, text: allText } = config;
+  const { x, y, slotCount, portraits, pokedex, text: allText, onSwap, onToggleStats } = config;
   const text = allText.run;
   const slotY = (index) => y + index * (SLOT.height + SLOT.gap);
   const slots = Array.from({ length: slotCount }, (unused, index) =>
@@ -134,13 +141,75 @@ export function createTeamPanel(scene, config) {
     pokedex,
     text: allText,
   });
+  const statsX = x + SLOT.width + SPACING.tiny;
+  const stats = createTeamStats(scene, {
+    x: statsX,
+    rows: slots.map((slot, index) => ({ y: slotY(index), height: SLOT.height })),
+    pokedex,
+    text: allText,
+  });
+  const statsTab = createTeamStatsTab(scene, {
+    closedX: statsX,
+    openX: statsX + TEAM_STATS_WIDTH,
+    y,
+    onPress: onToggleStats,
+  });
   let view = null;
+  let areStatsOpen = false;
+  let dragged = null;
+  let target = null;
 
   function listenHover({ parts: { frame } }, index) {
     const subject = { y: slotY(index), member: () => view?.members[index] };
-    frame.setInteractive();
-    frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => card.open(subject));
+    frame.setInteractive({ useHandCursor: true });
+    frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
+      if (!areStatsOpen) card.open(subject);
+    });
     frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, card.close);
+  }
+
+  function slotAt(point) {
+    const index = Math.floor((point.y - y) / (SLOT.height + SLOT.gap));
+    const isInColumn = point.x >= x && point.x <= x + SLOT.width + DROP_MARGIN;
+    return isInColumn && view?.members[index] ? index : null;
+  }
+
+  function listenDrag({ parts: { frame, portrait } }, index) {
+    makeDraggable(scene, frame, {
+      ghost: () => ({ textureKey: portrait.texture.key, scale: 1 }),
+      targetAt: slotAt,
+      onStart() {
+        dragged = index;
+        card.close();
+        paintFrames();
+      },
+      onAim(nextTarget) {
+        target = nextTarget;
+        paintFrames();
+      },
+      onEnd() {
+        dragged = null;
+        paintFrames();
+      },
+      onDrop(to) {
+        if (to !== null && to !== index) onSwap({ from: index, to });
+      },
+    });
+  }
+
+  function paintFrames() {
+    slots.forEach(({ parts: { frame, portrait } }, index) => {
+      const isTarget = dragged !== null && index === target && index !== dragged;
+      const isLit = isTarget || index === view?.leader;
+      frame
+        .setStrokeStyle(
+          isTarget ? LINE.target : LINE.normal,
+          isLit ? FILLS.selection : FILLS.divider,
+        )
+        .setFillStyle(isTarget ? FILLS.pressed : FILLS.panel, FRAME.alpha);
+      const rest = view?.members[index]?.defeated ? DEFEATED.alpha : FULL;
+      portrait.setAlpha(index === dragged ? DRAGGED_ALPHA : rest);
+    });
   }
 
   function showPortrait(slot, pokemon) {
@@ -174,17 +243,15 @@ export function createTeamPanel(scene, config) {
   function drawMember(slot, member, index) {
     const pokemon = pokedex.getPokemon(member.pokemonId);
     const isLeader = index === view.leader;
-    const { frame, key, health, name } = slot.parts;
+    const { key, health, name } = slot.parts;
     const isSameCreature = slot.pokemonId === pokemon.id;
     setSlotVisible(slot, true);
     if (!isSameCreature) {
       slot.pokemonId = pokemon.id;
       showPortrait(slot, pokemon);
     }
-    frame.setStrokeStyle(FRAME.lineWidth, isLeader ? FILLS.selection : FILLS.divider);
-    key
-      .setText(fillTemplate(text.slotKey, { key: index + 1 }))
-      .setColor(isLeader ? COLORS.highlight : COLORS.text);
+    fitText(key, text.slotKeys[index], KEY_WIDTH);
+    key.setColor(isLeader ? COLORS.highlight : COLORS.text);
     health.show(member, { isLeader, isSameCreature });
     fitText(name, pokemon.name, NAME_WIDTH);
     drawLevel(slot, member, isSameCreature);
@@ -202,7 +269,17 @@ export function createTeamPanel(scene, config) {
       if (member) drawMember(slot, member, index);
       else hideSlot(slot);
     });
+    paintFrames();
+    stats.draw(view);
+    statsTab.setVisible(view !== null);
     card.refresh();
+  }
+
+  function setStatsOpen(isOpen) {
+    areStatsOpen = isOpen;
+    stats.setOpen(isOpen);
+    statsTab.setOpen(isOpen);
+    if (isOpen) card.close();
   }
 
   function updateCooldowns(now) {
@@ -217,6 +294,7 @@ export function createTeamPanel(scene, config) {
   }
 
   slots.forEach(listenHover);
+  slots.forEach(listenDrag);
   draw(null);
-  return { draw, updateCooldowns };
+  return { draw, updateCooldowns, setStatsOpen, refreshKeys: () => draw(view) };
 }
