@@ -9,6 +9,5 @@
     "count": 2,
     "healthMultiplier": 7,
     "waitMultiplier": 0.83
-  },
-  "news": ["moreHazards"]
+  }
 }

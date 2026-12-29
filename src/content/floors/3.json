@@ -9,6 +9,5 @@
     "count": 1,
     "healthMultiplier": 7,
     "waitMultiplier": 1
-  },
-  "news": ["evolvedEnemies", "mixedWaves", "horde"]
+  }
 }

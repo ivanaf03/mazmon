@@ -1,3 +1,4 @@
+import { fontSizeOf, shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { COLORS, TEXT_STYLES } from '../ui/theme.js';
 import { createTypeChip } from '../ui/typeChip.js';
@@ -18,11 +19,12 @@ function patternLine({ name, description, phases }, text) {
 }
 
 export function createBossPanel(scene, config) {
-  const { x, y, width, text, typeChart, attackForType, bossesOfType } = config;
+  const { x, y, width, bottom, text, typeChart, attackForType, bossesOfType } = config;
   const bossesText = text.wiki.bosses;
   const name = scene.add.text(x, y, '', { ...TEXT_STYLES.body, color: COLORS.highlight });
   const chip = createTypeChip(scene, { x, y: y + LAYOUT.chipY, ...LAYOUT.chip });
   const body = scene.add.text(x, y + LAYOUT.firstY, '', wrapped(TEXT_STYLES.body, width));
+  const fullSize = fontSizeOf(body);
 
   function bossesLine(type) {
     const names = bossesOfType(type).map((pokemon) => pokemon.name);
@@ -39,6 +41,7 @@ export function createBossPanel(scene, config) {
         bossesLine(type),
       ].join(LINE_BREAK),
     );
+    shrinkText(body, { height: bottom - body.y }, fullSize);
   }
 
   return { show };

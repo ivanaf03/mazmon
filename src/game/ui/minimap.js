@@ -1,11 +1,12 @@
 import { MAP_STATES, currentCell, revealedBounds } from '../../core/run/minimap.js';
 import { roomFrameOf } from '../rooms/roomFrame.js';
-import { drawMapIcons, drawMapLink, drawMapRoom, mapIconsOf } from './mapRoom.js';
+import { drawMapIcons, drawMapLinks, drawMapRoom, mapIconsOf } from './mapRoom.js';
 import { DURATIONS, FILLS, HUD_MINIMAP } from './theme.js';
 
-const CELL = { width: 11, height: 9, gap: 2 };
+const CELL = { width: 11, height: 9, gap: 5 };
 const PADDING = 3;
 const LINK_WIDTH = 3;
+const ENTRANCE_DEPTH = 3;
 const OUTLINE = 1;
 const HIDDEN = 0;
 const VISIBLE = 1;
@@ -98,9 +99,11 @@ export function createMinimap(scene, layout) {
       here = currentCell(cells);
       graphics.clear();
       drawPlate(cells);
-      links.forEach(({ from, to }) =>
-        drawMapLink(graphics, { start: middleOf(from), end: middleOf(to), thickness: LINK_WIDTH }),
-      );
+      drawMapLinks(graphics, links, {
+        middleOf,
+        thickness: LINK_WIDTH,
+        depth: ENTRANCE_DEPTH,
+      });
       drawOutline();
       cells.forEach(drawCell);
       refresh();

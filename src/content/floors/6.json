@@ -9,6 +9,5 @@
     "count": 2,
     "healthMultiplier": 6.5,
     "waitMultiplier": 0.86
-  },
-  "news": ["twoGuardians", "strongerBoss"]
+  }
 }

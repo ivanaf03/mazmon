@@ -10,8 +10,9 @@ import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 
 const LAYOUT = {
   list: { x: 4, y: 20, width: 160 },
-  panel: { x: 176, y: 20, width: 300 },
+  panel: { x: 176, y: 20, width: 300, bottom: 268 },
 };
+const PANEL_MARGIN = 4;
 
 function bossesByType(pokedex) {
   const bosses = [...pokedex.allBosses()]
@@ -23,8 +24,6 @@ function bossesByType(pokedex) {
     .map((boss) => pokedex.getPokemon(boss.pokemonId));
   return (type) => bosses.filter((pokemon) => pokemon.types.includes(type));
 }
-const PANEL_MARGIN = 4;
-const PANEL_BOTTOM = 268;
 
 export class WikiBosses extends Phaser.Scene {
   constructor() {
@@ -45,7 +44,7 @@ export class WikiBosses extends Phaser.Scene {
       x: LAYOUT.panel.x - PANEL_MARGIN,
       y: LAYOUT.panel.y - PANEL_MARGIN / 2,
       width: LAYOUT.panel.width + PANEL_MARGIN * 1.5,
-      height: PANEL_BOTTOM - LAYOUT.panel.y + PANEL_MARGIN / 2,
+      height: LAYOUT.panel.bottom - LAYOUT.panel.y + PANEL_MARGIN / 2,
     });
     const panel = createBossPanel(this, {
       ...LAYOUT.panel,

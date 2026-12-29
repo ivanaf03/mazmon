@@ -9,6 +9,5 @@
     "count": 1,
     "healthMultiplier": 6,
     "waitMultiplier": 1.1
-  },
-  "news": ["crossing", "lastPattern", "trade"]
+  }
 }

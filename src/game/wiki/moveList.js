@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { shrinkText } from '../ui/fitText.js';
 import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { createTypeChip } from '../ui/typeChip.js';
 
@@ -21,9 +22,11 @@ function addRow(scene, config) {
     height: rowHeight - chipInset * 2,
   });
   chip.show(typeChart, attack.type);
-  scene.add
-    .text(x + chipWidth + nameGap, y + rowHeight / 2, attack.name, TEXT_STYLES.body)
+  const nameX = x + chipWidth + nameGap;
+  const name = scene.add
+    .text(nameX, y + rowHeight / 2, attack.name, TEXT_STYLES.body)
     .setOrigin(...LEFT_MIDDLE);
+  shrinkText(name, { width: x + width - nameX });
   scene.add
     .rectangle(x, y, width, rowHeight)
     .setOrigin(0)

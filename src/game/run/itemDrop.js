@@ -18,7 +18,7 @@ function spotBeside(center, { terrain, feet, distance, firstAngle }) {
     { length: DIRECTIONS },
     (_, index) => firstAngle + (FULL_TURN * index) / DIRECTIONS,
   );
-  const free = angles.find((angle) => terrain.hasWalkingLine(from, pointAt(from, angle, distance)));
+  const free = angles.find((angle) => terrain.canWalkTo(from, pointAt(from, angle, distance)));
   return free === undefined ? center : pointAt(center, free, distance);
 }
 

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { rarityChance } from '../../core/run/itemRarity.js';
 import { itemKeyFor } from '../assets/items.js';
+import { SMALLEST_SIZE, fontSizeOf } from '../ui/fitText.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
 import { rarityColorOf } from '../ui/itemRarity.js';
 import { describeEffects, growsWithLevel } from '../ui/itemText.js';
@@ -11,8 +12,18 @@ const FULL_PERCENT = 100;
 const EMPTY_TEXTURE = '__DEFAULT';
 
 export function createItemPanel(scene, config) {
-  const { x, y, width, text, typeChart, itemChance, reviveChance, reviveRatio, itemRarities } =
-    config;
+  const {
+    x,
+    y,
+    width,
+    bottom,
+    text,
+    typeChart,
+    itemChance,
+    reviveChance,
+    reviveRatio,
+    itemRarities,
+  } = config;
   const itemsText = text.wiki.items;
   const wrapped = { wordWrap: { width } };
   const percent = (ratio) => formatPercent(ratio * FULL_PERCENT, text);
@@ -22,6 +33,7 @@ export function createItemPanel(scene, config) {
   const paragraphs = [TEXT_STYLES.body, TEXT_STYLES.muted, TEXT_STYLES.muted].map((style) =>
     scene.add.text(x, 0, '', { ...style, ...wrapped }),
   );
+  const fullSize = fontSizeOf(paragraphs[0]);
 
   function heldParagraphs(item) {
     const effect = describeEffects(item, { text, typeChart });
@@ -56,10 +68,23 @@ export function createItemPanel(scene, config) {
       .setColor(rgba);
   }
 
+  function shrinkTogether(contents) {
+    const gaps = SPACING.small * (paragraphs.length - 1);
+    const available = bottom - y - LAYOUT.effectY - gaps;
+    const total = () => paragraphs.reduce((sum, { height }) => sum + height, 0);
+    paragraphs.forEach((paragraph, index) =>
+      paragraph.setText(contents[index]).setFontSize(fullSize),
+    );
+    for (let size = fullSize - 1; total() > available && size >= SMALLEST_SIZE; size -= 1) {
+      paragraphs.forEach((paragraph) => paragraph.setFontSize(size));
+    }
+  }
+
   function stack(contents) {
+    shrinkTogether(contents);
     let top = y + LAYOUT.effectY;
-    paragraphs.forEach((paragraph, index) => {
-      paragraph.setText(contents[index]).setY(top);
+    paragraphs.forEach((paragraph) => {
+      paragraph.setY(top);
       top += paragraph.height + SPACING.small;
     });
   }

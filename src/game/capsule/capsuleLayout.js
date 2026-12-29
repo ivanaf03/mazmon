@@ -8,6 +8,7 @@ const PANEL_HEIGHT = 182;
 
 export const CAPSULE_LAYOUT = Object.freeze({
   titleY: 2,
+  titleWidth: 290,
   machine: { x: (VIEW.width - MACHINE_SIZE.width) / 2, y: PANEL_TOP },
   left: { x: SIDE_MARGIN, y: PANEL_TOP, width: SIDE_WIDTH, height: PANEL_HEIGHT },
   right: {

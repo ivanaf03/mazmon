@@ -9,6 +9,5 @@
     "count": 1,
     "healthMultiplier": 8,
     "waitMultiplier": 0.95
-  },
-  "news": ["hazards", "altar"]
+  }
 }

@@ -127,11 +127,17 @@ export function minimapLinks(plan, run) {
     const { x, y } = roomOf(plan, cell);
     return { x, y };
   };
+  const isVisited = (cell) => run.visited.includes(cell);
+  const linkBetween = (cell, neighbor) => {
+    const isEntrance = isVisited(cell) !== isVisited(neighbor);
+    const [from, to] = isVisited(neighbor) ? [neighbor, cell] : [cell, neighbor];
+    return { from: positionOf(from), to: positionOf(to), isEntrance };
+  };
   const known = knownCells(plan, run);
   return known.flatMap((cell) =>
     neighborsOf(plan, run, cell)
       .filter((neighbor) => cell < neighbor || !known.includes(neighbor))
-      .map((neighbor) => ({ from: positionOf(cell), to: positionOf(neighbor) })),
+      .map((neighbor) => linkBetween(cell, neighbor)),
   );
 }
 

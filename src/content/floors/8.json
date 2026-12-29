@@ -9,6 +9,5 @@
     "count": 2,
     "healthMultiplier": 7.5,
     "waitMultiplier": 0.8
-  },
-  "news": ["copyBoss"]
+  }
 }

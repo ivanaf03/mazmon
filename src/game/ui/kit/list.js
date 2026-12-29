@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../../platform/input.js';
+import { SPACING } from '../theme.js';
 import { createButton } from './button.js';
 import { createTooltip } from './tooltip.js';
 
@@ -23,6 +24,7 @@ export function createList(scene, config) {
       x,
       y: y + index * spacing,
       width,
+      maxHeight: spacing - SPACING.tiny,
       variant,
       depth,
       origin: config.origin,

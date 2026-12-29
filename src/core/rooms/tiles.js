@@ -20,7 +20,7 @@ export function isSolid(room, layer, x, y) {
   return propertiesAt(room, layer, x, y).collides === true;
 }
 
-function isPerimeter({ rules: { interior } }, x, y) {
+export function isPerimeter({ rules: { interior } }, x, y) {
   return x < interior.left || x > interior.right || y < interior.top || y > interior.bottom;
 }
 

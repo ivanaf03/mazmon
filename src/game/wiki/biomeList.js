@@ -1,4 +1,5 @@
 import { biomeTextureKey } from '../assets/biomeTiles.js';
+import { shrinkText } from '../ui/fitText.js';
 import { createTypeChip } from '../ui/typeChip.js';
 import { TEXT_STYLES } from '../ui/theme.js';
 
@@ -33,13 +34,15 @@ function drawEntry(scene, position, context) {
   drawPreview(scene, position, { environment, pieces: layout.previewPieces });
   const { x, y } = position;
   const textX = x + TEXT_OFFSET_X;
-  scene.add
-    .text(textX, y - LINE_OFFSET, environment.name, TEXT_STYLES.body)
-    .setOrigin(...LEFT_MIDDLE);
+  const right = x + layout.columnWidth;
+  const addLine = (lineY, content, style) =>
+    scene.add.text(textX, lineY, content, style).setOrigin(...LEFT_MIDDLE);
+  const name = addLine(y - LINE_OFFSET, environment.name, TEXT_STYLES.body);
+  shrinkText(name, { width: right - CHIP.width - textX });
   const kin = kinTypes.map((type) => typeChart[type].name).join(text.listSeparator);
-  scene.add.text(textX, y + LINE_OFFSET, kin, TEXT_STYLES.muted).setOrigin(...LEFT_MIDDLE);
+  shrinkText(addLine(y + LINE_OFFSET, kin, TEXT_STYLES.muted), { width: right - textX });
   const chip = createTypeChip(scene, {
-    x: x + layout.columnWidth - CHIP.width,
+    x: right - CHIP.width,
     y: y - LINE_OFFSET - CHIP.height / 2,
     ...CHIP,
   });

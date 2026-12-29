@@ -24,8 +24,7 @@ export function createSummons(scene, context) {
       attempts: rules.attempts,
       propose: () => pointAt(from, randomAngle(roll), rules.distance),
       isValid: (point) =>
-        distanceBetween(point, player) >= rules.playerDistance &&
-        terrain.hasWalkingLine(from, point),
+        distanceBetween(point, player) >= rules.playerDistance && terrain.canWalkTo(from, point),
       fallback: null,
     });
   }

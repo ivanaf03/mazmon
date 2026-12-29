@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import { statsAt } from '../../core/combat/stats.js';
 import { pokemonNumber } from '../assets/pokemonSprites.js';
+import { fontSizeOf, shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { createSlider } from '../ui/kit/slider.js';
-import { FILLS, TEXT_STYLES } from '../ui/theme.js';
+import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { createDetailSprite } from './detailSprite.js';
 
 const BEST_RATINGS = { stats: { attack: 100, health: 100, defense: 100, speed: 100 } };
@@ -35,7 +36,7 @@ function createChip(scene, y) {
   const { width, height } = LAYOUT.chip;
   const box = scene.add.rectangle(0, y, width, height, FILLS.unknownType).setOrigin(0);
   const label = scene.add.text(0, y + height / 2, '', TEXT_STYLES.chip).setOrigin(0.5);
-  return { box, label };
+  return { box, label, fullSize: fontSizeOf(label) };
 }
 
 function placeChips(chips, labels, centerX) {
@@ -49,6 +50,7 @@ function placeChips(chips, labels, centerX) {
     const chipX = startX + index * (width + gap);
     chip.box.setX(chipX).setFillStyle(label.fill);
     chip.label.setX(chipX + width / 2).setText(label.name);
+    shrinkText(chip.label, { width }, chip.fullSize);
   });
 }
 
@@ -56,8 +58,9 @@ function createStatRow(scene, x, y, name) {
   const { bar, statLabelWidth } = LAYOUT;
   const barX = x + statLabelWidth;
   const barY = y + bar.offsetY;
+  const label = scene.add.text(x, y, name, TEXT_STYLES.body);
   return {
-    name: scene.add.text(x, y, name, TEXT_STYLES.body),
+    name: shrinkText(label, { width: statLabelWidth - SPACING.tiny }),
     track: scene.add.rectangle(barX, barY, bar.width, bar.height, FILLS.barTrack).setOrigin(0),
     fill: scene.add.rectangle(barX, barY, bar.width, bar.height, FILLS.barFill).setOrigin(0),
     value: scene.add.text(barX + bar.width + bar.valueGap, y, '', TEXT_STYLES.body),
@@ -124,7 +127,7 @@ export function createDetailPanel(scene, config) {
   const parts = [
     ...Object.values(lines),
     ...(slider?.parts ?? []),
-    ...chips.flatMap(Object.values),
+    ...chips.flatMap(({ box, label }) => [box, label]),
     ...stats.flatMap(Object.values),
   ];
 

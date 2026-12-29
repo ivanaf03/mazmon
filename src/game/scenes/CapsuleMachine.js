@@ -24,6 +24,7 @@ import { createRevealStage } from '../capsule/revealStage.js';
 import { createWorkshop } from '../capsule/workshop.js';
 import { createEffectKit } from '../effects/effectKit.js';
 import { addBackControl } from '../ui/backControl.js';
+import { shrinkText } from '../ui/fitText.js';
 import { createButton } from '../ui/kit/button.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
@@ -80,9 +81,10 @@ export class CapsuleMachine extends Phaser.Scene {
     this.effects = createEffectKit(this, { config: effects, roll });
     this.reduced = this.effects.isReduced();
     createWorkshop(this, { effects: this.effects, rules: capsule.idle });
-    this.add
+    const title = this.add
       .text(VIEW.width / 2, CAPSULE_LAYOUT.titleY, this.text.capsule.title, TEXT_STYLES.title)
       .setOrigin(0.5, 0);
+    shrinkText(title, { width: CAPSULE_LAYOUT.titleWidth });
     this.view = createMachineView(this);
     this.idle = startIdleLife(this, {
       view: this.view,

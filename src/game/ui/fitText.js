@@ -1,4 +1,22 @@
 const ELLIPSIS = '.';
+export const SMALLEST_SIZE = 8;
+
+export function fontSizeOf(label) {
+  return Number.parseFloat(label.style.fontSize);
+}
+
+export function shrinkText(
+  label,
+  { width = Infinity, height = Infinity },
+  fullSize = fontSizeOf(label),
+) {
+  const overflows = () => label.width > width || label.height > height;
+  label.setFontSize(fullSize);
+  for (let size = fullSize - 1; overflows() && size >= SMALLEST_SIZE; size -= 1) {
+    label.setFontSize(size);
+  }
+  return label;
+}
 
 export function fitText(label, value, maxWidth) {
   label.setText(value);

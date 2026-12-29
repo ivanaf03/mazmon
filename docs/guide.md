@@ -1331,7 +1331,7 @@ Rules: core never imports Phaser or content, a new structure, piece or environme
 4. Quiet, normal and intense rooms; never two intense neighbors.
 5. A legendary at the end of every floor (guardians on odd floors were removed later); 6. a copy boss on floor 8 and Arceus as the final boss; 7. scatter and cone patterns scaled to the bigger room.
 8. Attack cap per floor and 35 % hit cap; 9. recovery; 10. ally luck protection.
-11. `FloorIntro` scene between floors: floor, environment, team and what the floor brings.
+11. `FloorIntro` scene between floors: floor number and the whole team with its full stats. It says nothing about the environment or what the floor holds, so it stays a surprise.
 12. Save version 3: collection and stats kept; an unfinished five-floor run is recorded as abandoned and explained in the menu.
 13. Stats, records, tips and texts for ten floors. **Key check:** same seed, same floors; counts, waves, rhythm and role mixing hold on every floor.
 
@@ -1404,7 +1404,7 @@ Rules: the coin is charged and the result saved when the lever completes its tur
 1. The 12 px strip above the room holds the leader's moves (mouse button, type color and recharge), the enemies and wave of the room, and the run time. Nothing walks there, so it never hides the fight.
 2. The 12 px strip below the room holds the floor, the room name, the cleared rooms, the map, team and bag keys with their labels, the items in the bag and the coins. A count blinks green when it goes up. In boss and guardian fights the health bar takes its place.
 3. `M` opens the floor map over the room without pausing: a panel that fits the revealed rooms, with the progress, the legend and how to close it. It stays open between rooms and closes when a boss enters or a new floor starts.
-4. The minimap shows every revealed room of the floor in a plate that grows with them, and hides during combat and while the map is open.
+4. The minimap shows every revealed room of the floor in a plate that grows with them, and hides during combat and while the map is open. In both maps a corridor joins two visited rooms, and a gold arrow points from a visited room to each neighbor you have not entered, drawn darker.
 5. When a room is clear, each door shows the icon of the room behind it, the same one as the map (`rooms/doorSigns.js`).
 6. Stepping on the exit goes down at once, unless an ally or an item is left in the room: then it says so and waits for `E` (`run/exitGate.js`).
 7. Notices are drawn by `Hud`, above the map.

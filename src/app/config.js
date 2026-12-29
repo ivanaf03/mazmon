@@ -110,12 +110,6 @@ function assertHeldEffectsDescribed() {
   if (missing.length > 0) throw new Error(`text.js heldEffects: missing ${missing.join(', ')}`);
 }
 
-function assertFloorNewsDescribed() {
-  const keys = pokedex.allFloors().flatMap((floor) => floor.news);
-  const missing = [...new Set(keys)].filter((key) => !text.floorIntro.news[key]);
-  if (missing.length > 0) throw new Error(`text.js floorIntro.news: missing ${missing.join(', ')}`);
-}
-
 function assertLegendsStaged() {
   const ids = pokedex.allLegends().flatMap(({ scenes }) => scenes.map(({ staging }) => staging));
   const missing = [...new Set(ids)].filter((id) => !STAGINGS[id]);
@@ -143,7 +137,6 @@ export function createGameConfig() {
   assertTraitsDescribed();
   assertBossPatternsFair();
   assertHeldEffectsDescribed();
-  assertFloorNewsDescribed();
   assertLegendsStaged();
   assertSoundsListed();
   assertCapsuleEffectsListed();

@@ -15,7 +15,7 @@ const NO_CAPTION = '';
 const LAYOUT = {
   grid: { x: 4, y: 22, columns: 5, visibleRows: 7, cell: { width: 33, height: 33, gap: 2 } },
   frame: { x: 186, y: 22, width: 290, height: 244 },
-  panel: { x: 193, y: 28, width: 276 },
+  panel: { x: 193, y: 28, width: 276, bottom: 266 },
 };
 
 export class WikiItems extends Phaser.Scene {

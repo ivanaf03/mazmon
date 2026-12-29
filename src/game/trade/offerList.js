@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { shrinkText } from '../ui/fitText.js';
 import { onClick } from '../ui/kit/click.js';
 import { createMark } from '../ui/kit/mark.js';
 import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
@@ -20,6 +21,7 @@ function createOffer(scene, { x, y, width, offer, onPick, onHover }) {
   const wordWrap = { width: width - ROW.textX - SPACING.small };
   const name = scene.add.text(x + ROW.textX, y, offer.name, TEXT_STYLES.accent);
   const effect = scene.add.text(x + ROW.textX, y, offer.effect, { ...TEXT_STYLES.body, wordWrap });
+  shrinkText(effect, { height: ROW.height - name.height });
   const top = Math.max(y, middle - (name.height + effect.height) / 2);
   name.setY(top);
   effect.setY(top + name.height);
