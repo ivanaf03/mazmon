@@ -10,6 +10,7 @@ export const CURSOR_TIPS = Object.freeze({
   dot: { x: 3, y: 3 },
   sword: { x: 1, y: 1 },
   ball: { x: 6, y: 6 },
+  ring: { x: 7, y: 7 },
 });
 
 export const CURSOR_IDS = Object.freeze([...Object.keys(CURSOR_TIPS), SYSTEM_CURSOR]);

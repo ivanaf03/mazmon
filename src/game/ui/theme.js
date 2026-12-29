@@ -119,6 +119,10 @@ export const CURSOR_ART = {
     idle: { light: 0xffb3a6, mid: 0xe5484d, dark: 0xa82c3a, accent: 0xf3e6cc },
     use: CURSOR_GOLD,
   },
+  ring: {
+    idle: { light: 0xff8a75, mid: 0xff3b3b, dark: 0xb3202c, accent: 0xffffff },
+    use: { ...CURSOR_GOLD, accent: 0xffffff },
+  },
 };
 
 export const FILLS = {

@@ -161,6 +161,7 @@ export const text = {
       dot: 'Punto',
       sword: 'Espada',
       ball: 'Poké Ball',
+      ring: 'Aro',
       system: 'Del sistema',
     },
     on: 'Sí',
