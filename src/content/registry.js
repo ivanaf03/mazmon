@@ -2,6 +2,7 @@ import { attackSchema } from './attackSchema.js';
 import { readBossPatterns, readBosses } from './bosses.js';
 import { attachEvolutions } from './evolutions.js';
 import { REQUIRED_ITEM_IDS, berrySchema, itemSchema } from './itemSchema.js';
+import { readLegends } from './legends.js';
 import { readPieces } from './pieces.js';
 import { readEnvironments, readFloors, readRooms } from './places.js';
 import { SEPARATOR, addUnique, deepFreeze, readFolder, validate } from './readFiles.js';
@@ -155,6 +156,16 @@ function bossLookups({ bossesById, patternsByType }) {
   };
 }
 
+function legendLookups({ legendsById, pokemonById }) {
+  const legends = deepFreeze([...legendsById.values()]);
+  const legendPokemon = Object.freeze(legends.map(({ pokemonId }) => pokemonById.get(pokemonId)));
+  return {
+    allLegends: () => legends,
+    legendPokemon: () => legendPokemon,
+    getLegend: (pokemonId) => lookupOrThrow(legendsById, pokemonId, 'legend for Pokémon'),
+  };
+}
+
 function createLookups(content) {
   const { pokemonById, typeChart, attacksByType, stonesByType, itemsById } = content;
   const berries = deepFreeze(content.berries);
@@ -187,6 +198,7 @@ function createLookups(content) {
     getItem: (id) => lookupOrThrow(holdablesById, id, 'item'),
     ...placeLookups(content),
     ...bossLookups(content),
+    ...legendLookups(content),
   });
 }
 
@@ -208,6 +220,7 @@ export function buildRegistry(files) {
   const itemsById = readItems(files, errors);
   const berries = readBerries(files, itemsById, errors);
   const environmentsById = readEnvironments(files, typesById, errors);
+  const legendsById = readLegends(files, { pokemonById, environmentsById }, errors);
   const rooms = readRooms(files, errors);
   const pieces = readPieces(files, errors);
   const floors = readFloors(files, environmentsById, errors);
@@ -230,6 +243,7 @@ export function buildRegistry(files) {
     pieces,
     patternsByType,
     bossesById,
+    legendsById,
   });
 }
 
@@ -248,6 +262,7 @@ const contentFiles = import.meta.glob(
     './floors/*.json',
     './bosses/*.json',
     './bossPatterns/*.json',
+    './legends/*.json',
   ],
   { eager: true, import: 'default' },
 );

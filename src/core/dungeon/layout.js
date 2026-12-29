@@ -15,7 +15,7 @@ export const ROOM_CLASSES = Object.freeze({
   secret: 'secret',
   dojo: 'dojo',
   lookout: 'lookout',
-  elder: 'elder',
+  legend: 'legend',
   champion: 'champion',
   garden: 'garden',
 });

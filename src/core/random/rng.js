@@ -9,7 +9,7 @@ const FLOOR_CHANNELS = [
   'boss',
   'specials',
   'secret',
-  'elder',
+  'legend',
   'champion',
 ];
 

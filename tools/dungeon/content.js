@@ -63,6 +63,7 @@ export function loadDungeonContent() {
   return {
     pokemon,
     pool: pokemon.filter(({ isExclusive }) => !isExclusive),
+    legends: pokemon.filter(({ isExclusive }) => isExclusive),
     floors,
     bosses,
     rules: balance.dungeon,

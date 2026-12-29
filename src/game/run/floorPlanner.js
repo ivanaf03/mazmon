@@ -23,6 +23,7 @@ export function createFloorPlanner({ pokedex, balance, layout }) {
   const templates = combatTemplates(pokedex.allRooms(), layout);
   const environments = pokedex.poolEnvironments();
   const pool = pokedex.poolPokemon();
+  const legends = pokedex.legendPokemon();
   const knownIds = new Set(pokedex.allPokemon().map((pokemon) => pokemon.id));
   const roleOf = createRoleLookup(pokedex, balance);
   const isPlayable = (run) =>
@@ -36,6 +37,7 @@ export function createFloorPlanner({ pokedex, balance, layout }) {
       rules: balance.dungeon,
       experience: balance.experience,
       pool,
+      legends,
       templates,
       environments,
       allies: balance.recruit,

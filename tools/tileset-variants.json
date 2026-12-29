@@ -12,6 +12,12 @@
     { "name": "dusk", "base": "ruins", "hueSet": 25, "saturationSet": 0.12, "lightnessScale": 0.5 },
     { "name": "powerplant", "base": "ruins", "hueSet": 50, "saturationSet": 0.45 },
     { "name": "champion", "base": "ruins", "hueSet": 226, "saturationSet": 0.32, "lightnessScale": 0.55, "accent": { "hueRange": [150, 190], "hueSet": 44, "saturationSet": 0.8 } },
-    { "name": "foundry", "base": "ruins", "hueSet": 205, "saturationSet": 0.18, "lightnessScale": 1.08 }
+    { "name": "foundry", "base": "ruins", "hueSet": 205, "saturationSet": 0.18, "lightnessScale": 1.08 },
+    { "name": "hearth", "base": "meadow", "hueRange": [55, 170], "hueShift": -58, "saturationScale": 0.75, "lightnessScale": 0.95 },
+    { "name": "vigil", "base": "meadow", "hueRange": [55, 170], "hueSet": 285, "saturationSet": 0.14, "lightnessScale": 1.12 },
+    { "name": "sunless", "base": "forest", "hueSet": 215, "saturationSet": 0.12, "lightnessScale": 0.62 },
+    { "name": "laboratory", "base": "ruins", "hueSet": 262, "saturationSet": 0.28, "lightnessScale": 0.6, "accent": { "hueRange": [150, 190], "hueSet": 305, "saturationSet": 0.7 } },
+    { "name": "crystal", "base": "cave", "hueSet": 205, "saturationSet": 0.38, "lightnessScale": 0.8 },
+    { "name": "corrupted", "base": "ruins", "hueSet": 285, "saturationSet": 0.4, "lightnessScale": 0.6, "accent": { "hueRange": [150, 190], "hueSet": 172, "saturationSet": 0.9 }, "tear": { "everyRows": 5, "shift": 5 } }
   ]
 }

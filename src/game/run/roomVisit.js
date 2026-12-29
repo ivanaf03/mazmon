@@ -17,7 +17,7 @@ const PEACEFUL_CLASSES = [
   ROOM_CLASSES.altar,
   ROOM_CLASSES.secret,
   ROOM_CLASSES.lookout,
-  ROOM_CLASSES.elder,
+  ROOM_CLASSES.legend,
   ROOM_CLASSES.garden,
 ];
 const CLASS_ENVIRONMENTS = {
@@ -33,8 +33,13 @@ function templateOf(pokedex, { encounter, roomClass }) {
   return pokedex.roomsOfClass(templateClass)[0];
 }
 
-function environmentOf(pokedex, plan, { encounter, roomClass }) {
-  const own = encounter?.environment ?? CLASS_ENVIRONMENTS[roomClass];
+function environmentIdOf(pokedex, { encounter, roomClass, ally }) {
+  if (roomClass === ROOM_CLASSES.legend) return pokedex.getLegend(ally).environment;
+  return encounter?.environment ?? CLASS_ENVIRONMENTS[roomClass];
+}
+
+function environmentOf(pokedex, plan, planned) {
+  const own = environmentIdOf(pokedex, planned);
   return pokedex.getEnvironment(own ?? plan.environment);
 }
 

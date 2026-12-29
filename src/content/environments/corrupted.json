@@ -1,0 +1,10 @@
+{
+  "id": "corrupted",
+  "name": "SALA N0 ENC0NTRADA",
+  "types": ["normal", "flying", "ghost"],
+  "tileset": "tilesets/corrupted.png",
+  "music": "shadow",
+  "event": "shadow",
+  "hazard": "pit",
+  "isExclusive": true
+}

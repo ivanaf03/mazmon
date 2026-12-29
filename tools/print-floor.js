@@ -21,7 +21,7 @@ const CELL_MARKS = {
   secret: '?',
   dojo: 'D',
   lookout: 'X',
-  elder: 'O',
+  legend: 'O',
   garden: 'J',
   champion: 'W',
 };

@@ -15,7 +15,7 @@ const FIXED_CLASSES = [
   ROOM_CLASSES.start,
   ROOM_CLASSES.rest,
   ROOM_CLASSES.boss,
-  ROOM_CLASSES.elder,
+  ROOM_CLASSES.legend,
   ROOM_CLASSES.champion,
 ];
 
@@ -28,13 +28,13 @@ function neighborLookup(rooms) {
   return (cell) => doorsByCell.get(cell) ?? [];
 }
 
-function addHiddenRooms({ grid, floor, rooms }, { elder, champion }, random) {
-  const withElder = addRareRoom(
+function addHiddenRooms({ grid, floor, rooms }, { legend, champion }, random) {
+  const withLegend = addRareRoom(
     { grid, floor, rooms },
-    { roomClass: ROOM_CLASSES.elder, ...elder },
-    random.elder,
+    { roomClass: ROOM_CLASSES.legend, ...legend },
+    random.legend,
   );
-  const withSecret = addSecretRoom({ grid, rooms: withElder }, random.secret);
+  const withSecret = addSecretRoom({ grid, rooms: withLegend }, random.secret);
   return addRareRoom(
     { grid, floor, rooms: withSecret },
     { roomClass: ROOM_CLASSES.champion, ...champion },
@@ -57,7 +57,7 @@ function shareExperience(encounters, { bossCount, startLevel, bossLevel, guardia
 
 export function generateFloorPlan(context) {
   const { seed, floor, floors, rules, pool, templates, environments } = context;
-  const { allies, rewards, roleOf } = context;
+  const { legends, allies, rewards, roleOf } = context;
   const settings = floors[floor - 1];
   const random = floorRandom(seed, floor);
   const layout = generateLayout({ ...rules.layout, roomCount: settings.rooms }, random.map);
@@ -94,7 +94,7 @@ export function generateFloorPlan(context) {
   const byCell = new Map(encounters.map((encounter) => [encounter.cell, encounter]));
   const rewardsByCell = planRewards(
     rooms,
-    { rules: rewards, rollers: createAllyRollers({ pool, floor, floors }, allies) },
+    { rules: rewards, rollers: createAllyRollers({ pool, legends, floor, floors }, allies) },
     random.allies,
   );
   const bosses = draftBosses(context)[floor - 1];

@@ -1,0 +1,22 @@
+{
+  "pokemonId": 20251,
+  "environment": "sunless",
+  "prompt": "E: seguir la luz rosa",
+  "scenes": [
+    {
+      "staging": "timeslip",
+      "title": "Viajera del tiempo",
+      "line": "¿Rosa? Claro que soy rosa. Y vengo de un mañana donde el sol no salía y el viento no soplaba."
+    },
+    {
+      "staging": "sorrow",
+      "title": "El futuro sin sol",
+      "line": "Un Grovyle testarudo quiso cambiarlo, aunque al hacerlo pudiéramos desaparecer. Le abrí la puerta."
+    },
+    {
+      "staging": "dawn",
+      "title": "Salió el sol",
+      "line": "Salió el sol. Y seguimos aquí. Así que no me digas que tu destino está escrito. ¡Vamos!"
+    }
+  ]
+}

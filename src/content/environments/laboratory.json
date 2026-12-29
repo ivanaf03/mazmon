@@ -1,0 +1,10 @@
+{
+  "id": "laboratory",
+  "name": "Laboratorio Clave",
+  "types": ["dark", "flying", "steel"],
+  "tileset": "tilesets/laboratory.png",
+  "music": "heat",
+  "event": "shadow",
+  "hazard": "pit",
+  "isExclusive": true
+}

@@ -1,0 +1,10 @@
+{
+  "id": "vigil",
+  "name": "Jardín de la espera",
+  "types": ["fairy", "grass", "ghost"],
+  "tileset": "tilesets/vigil.png",
+  "music": "cold",
+  "event": "geyser",
+  "hazard": "water",
+  "isExclusive": true
+}

@@ -83,6 +83,20 @@ function createVariant(base, recipe, keptPieces) {
   return image;
 }
 
+function tearRows(image, { everyRows, shift }, keptPieces) {
+  const torn = PNG.sync.read(PNG.sync.write(image));
+  for (let pixel = 0; pixel < image.width * image.height; pixel += 1) {
+    const x = pixel % image.width;
+    const y = Math.floor(pixel / image.width);
+    const piece = pieceAt(image, pixel);
+    if (keptPieces.includes(piece) || (y + piece) % everyRows !== 0) continue;
+    const tileX = x - (x % TILE_SIZE);
+    const source = (y * image.width + tileX + ((x + shift) % TILE_SIZE)) * CHANNELS;
+    image.data.copy(torn.data, pixel * CHANNELS, source, source + CHANNELS);
+  }
+  return torn;
+}
+
 function readTileset(name) {
   return PNG.sync.read(fs.readFileSync(path.join(TILESETS_FOLDER, `${name}.png`)));
 }
@@ -90,7 +104,8 @@ function readTileset(name) {
 function main() {
   const { keptPieces, variants } = JSON.parse(fs.readFileSync(RECIPES_FILE, 'utf8'));
   for (const recipe of variants) {
-    const image = createVariant(readTileset(recipe.base), recipe, keptPieces);
+    const colored = createVariant(readTileset(recipe.base), recipe, keptPieces);
+    const image = recipe.tear ? tearRows(colored, recipe.tear, keptPieces) : colored;
     fs.writeFileSync(path.join(TILESETS_FOLDER, `${recipe.name}.png`), PNG.sync.write(image));
     console.log(`${recipe.name}.png from ${recipe.base}.png`);
   }

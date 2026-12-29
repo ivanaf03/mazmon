@@ -149,6 +149,11 @@ export function createButton(scene, config) {
       layoutParts(parts, settings);
       render();
     },
+    shrinkLabel(ratio) {
+      const size = Number.parseFloat(text.style.fontSize);
+      text.setFontSize(`${Math.floor(size * ratio)}px`);
+      layoutParts(parts, settings);
+    },
     isDisabled: () => flags.disabled,
     bounds: () => box.getBounds(),
     width: () => box.width,

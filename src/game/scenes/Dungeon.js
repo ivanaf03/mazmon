@@ -45,7 +45,7 @@ import { RUN_OUTCOMES, closeRun, createRunFlow } from '../run/runFlow.js';
 import { createSquad, newMember } from '../run/squad.js';
 import { createWaveWatch } from '../run/waveWatch.js';
 import { watchCrack } from '../special/crackWatch.js';
-import { createElderGreeting } from '../special/elderGreeting.js';
+import { createLegendGreeting } from '../special/legendGreeting.js';
 import { createSpecialRoom } from '../special/specialRoom.js';
 import { addBackControl } from '../ui/backControl.js';
 import { HINT_IDS } from '../ui/hints.js';
@@ -564,7 +564,11 @@ export class Dungeon extends Phaser.Scene {
       saves: this.saves,
       audio: this.audio,
       effects: this.effects,
-      greeting: createElderGreeting(this, { visit: this.visit, text: this.text }),
+      greeting: createLegendGreeting(this, {
+        planned: this.visit.planned,
+        pokedex: this.pokedex,
+        seed: this.session.run.seed,
+      }),
     });
   }
 

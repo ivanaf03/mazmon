@@ -1,6 +1,5 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { balance } from '../src/content/balance.js';
 import { pokemonSchema } from '../src/content/schemas.js';
 import { ACTION_SOURCES } from './sprites/animData.js';
 import { drawCaps } from './sprites/ashCap/drawCap.js';
@@ -17,6 +16,7 @@ import {
 const POKEMON_FILE = 'src/content/pokemon.json';
 const CREDITS_FILE = 'credits.txt';
 const PIKACHU_ID = 25;
+const ASH_PIKACHU_ID = 10094;
 
 function findPokemon(id) {
   return pokemonSchema.parse(readJson(POKEMON_FILE).find((record) => record.id === id));
@@ -30,7 +30,7 @@ async function readOffsets(sourceFolder, action) {
 }
 
 const pikachu = pathsFor(findPokemon(PIKACHU_ID));
-const ashPikachu = findPokemon(balance.recruit.elderId);
+const ashPikachu = findPokemon(ASH_PIKACHU_ID);
 const paths = pathsFor(ashPikachu);
 const { directions, animations } = readJson(pikachu.manifest);
 const sheet = readPng(readFileSync(pikachu.sheet));

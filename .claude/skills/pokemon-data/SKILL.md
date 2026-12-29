@@ -24,8 +24,9 @@ The design lives in `docs/guide.md`. Read "Stats and rarity" for the formulas, l
 
 ## Exclusive Pokémon
 
-- Ash's Pikachu (`id` 10094) is the only record added by hand to `pokemon.json`. `x: true` keeps it out of `pokedex.poolPokemon()`, which feeds capsules, enemies and usual allies. `allPokemon()` includes it.
+- The six legends (10061, 10094, 20000, 20150, 20249 and 20251) are the only records added by hand to `pokemon.json`; `npm run make-ratings` still writes their ratings. `x: true` keeps them out of `pokedex.poolPokemon()`, which feeds capsules, enemies and usual allies. `allPokemon()` includes them and `legendPokemon()` lists only them. Each one needs its file in `src/content/legends`.
 - `npm run make-ash-pikachu` builds its sheet: the cap of `tools/sprites/ashCap/capShapes.js` over the sheet of Pikachu. Run it again after changing the cap or refreshing Pikachu.
+- `npm run make-missingno` draws the sheet and the portrait of MissingNo. from `tools/sprites/missingno`.
 - The checks on `pokemon_id` and `starter_id` in Supabase list every number allowed. A new number outside 1 to 1025 needs an `alter table` there first (guide, "Updating an older database").
 
 ## Data sources

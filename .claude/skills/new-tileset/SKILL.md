@@ -12,7 +12,7 @@ Design reference: `docs/guide.md`, "The 40-piece sheet" (position table), "Envir
 
 - One image per environment, 8 x 5 tiles of 16 px, which is 128 x 80, saved to `public/assets/tilesets/{id}.png`.
 - One data file per environment, `src/content/environments/{id}.json`, with `id`, `name` (Spanish, shown in the wiki and the test room), `tileset`, `hazard` (water, lava or pit: what pieces 29 and 30 show, which decides who can cross them) and `music` (a track id from `src/content/sounds.js`; several environments share a track). The registry picks it up: no code changes.
-- `isExclusive: true` marks an environment for one special room (`champion`). It has no type of its own and `poolEnvironments()` leaves it out of combat rooms, the menu and the wiki.
+- `isExclusive: true` marks an environment for one special room (`champion` and one per legend, named in `src/content/legends`). It has no type of its own and `poolEnvironments()` leaves it out of combat rooms, the menu and the wiki.
 - Each type points to exactly one environment with the `environment` field of `src/content/types/{type}.json`. Every type has its own.
 - Every environment keeps each piece at the same position (floor variants, path, walls, door states, obstacles, hazard, warning, free slots). Rooms are drawn once and work with any environment. Never move a piece for one environment only.
 - Seven environments are drawn by hand: meadow, forest, cave, coast, volcano, snow and ruins. The rest are color variants generated from them.
@@ -23,7 +23,7 @@ Design reference: `docs/guide.md`, "The 40-piece sheet" (position table), "Envir
 ## Steps
 
 1. Say whether it is a new drawing or a color variant of an existing one, and which type it is for. Wait for approval.
-2. Color variant: add a recipe to `tools/tileset-variants.json` (base sheet, hue range, hue shift or fixed hue, saturation and lightness, and an optional `accent` with its own hue range and color) and run `npm run recolor-tilesets`. Pieces listed in `keptPieces` (closed doors and the attack warning) keep their colors. New drawing: start from an existing sheet and redraw the pieces, or reorder a third-party tileset into the 40 slots with [Aseprite](https://www.aseprite.org) or [LibreSprite](https://libresprite.github.io).
+2. Color variant: add a recipe to `tools/tileset-variants.json` (base sheet, hue range, hue shift or fixed hue, saturation and lightness, an optional `accent` with its own hue range and color, and an optional `tear` that shifts some rows) and run `npm run recolor-tilesets`. Pieces listed in `keptPieces` (closed doors and the attack warning) keep their colors. New drawing: start from an existing sheet and redraw the pieces, or reorder a third-party tileset into the 40 slots with [Aseprite](https://www.aseprite.org) or [LibreSprite](https://libresprite.github.io).
 3. Add the environment file and point the type to it.
 4. Check in the test room with a few structures that doors, obstacles, trees and hazards read clearly, and look at the wiki Biomas tab.
 5. Update the environment table in `docs/guide.md`.

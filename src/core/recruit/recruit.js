@@ -4,9 +4,17 @@ import { createChanceTable } from './rarity.js';
 
 const LEGENDARY = 'legendary';
 
-function canJoinOn(pokemon, { floor, strength }, { legendaryFromFloor }) {
-  if (pokemon.rarity === LEGENDARY) return floor >= legendaryFromFloor;
+function canLegendaryJoinOn(floor, { legendaryFromFloor }) {
+  return floor >= legendaryFromFloor;
+}
+
+function canJoinOn(pokemon, { floor, strength }, rules) {
+  if (pokemon.rarity === LEGENDARY) return canLegendaryJoinOn(floor, rules);
   return isWithinStrength(pokemon, strength);
+}
+
+function legendsOn(floor, legends, rules) {
+  return legends.filter(({ rarity }) => rarity !== LEGENDARY || canLegendaryJoinOn(floor, rules));
 }
 
 export function allyFloors(pokemon, floors, rules) {
@@ -27,8 +35,8 @@ export function createRarityPicker(pool, rarityWeights) {
   };
 }
 
-export function createAllyRollers({ pool, floor, floors }, rules) {
-  const { surprise, rarityWeights, rareRarities, elderId } = rules;
+export function createAllyRollers({ pool, legends, floor, floors }, rules) {
+  const { surprise, rarityWeights, rareRarities } = rules;
   const strengthOf = (id) => floors[Math.min(id, floors.length) - 1].strength;
   const candidatesFor = (strength) =>
     pool.filter((pokemon) => canJoinOn(pokemon, { floor, strength }, rules));
@@ -36,6 +44,7 @@ export function createAllyRollers({ pool, floor, floors }, rules) {
   const rareCandidates = candidatesFor(strengthOf(floor)).filter(({ rarity }) =>
     rareRarities.includes(rarity),
   );
+  const legendCandidates = legendsOn(floor, legends, rules);
   const pickUsual = pickerFor(strengthOf(floor));
   const pickSurprise = pickerFor(strengthOf(floor + surprise.floorsAhead));
 
@@ -43,6 +52,6 @@ export function createAllyRollers({ pool, floor, floors }, rules) {
     usual: (roll) => (roll() < surprise.chance ? pickSurprise(roll) : pickUsual(roll)),
     ahead: pickSurprise,
     rare: createRarityPicker(rareCandidates, rarityWeights),
-    elder: () => elderId,
+    legend: (roll) => pickOne(legendCandidates, roll).id,
   };
 }

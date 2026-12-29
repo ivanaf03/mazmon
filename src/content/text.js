@@ -474,7 +474,6 @@ export const text = {
       secret: 'Sala oculta',
       dojo: 'Dojo',
       lookout: 'Mirador de Xatu',
-      elder: 'Un rincón tranquilo',
       champion: 'Sala de Cynthia',
       garden: 'Jardín de bayas',
     },
@@ -520,17 +519,6 @@ export const text = {
       pair: 'Visión: jefes de tipo {types}',
       typeSeparator: '/',
       bossSeparator: ' y ',
-    },
-    elder: {
-      prompt: 'E: escuchar al anciano',
-      lines: {
-        elderGreeting:
-          'Soy un humilde Pikachu anciano. Perdona que no me levante: estas patas han recorrido muchas regiones.',
-        elderMemory:
-          'Las recorrí con un chico de gorra roja, de Pueblo Paleta. Nunca me obligó a entrar en la Poké Ball. Ni yo quise evolucionar.',
-        elderSpark:
-          'Tardó años en ganar una Liga y jamás se rindió. Tú tampoco lo hagas. Aún me queda chispa... ¡Pika, pika... CHUUU!',
-      },
     },
     champion: {
       prompt:
@@ -656,9 +644,6 @@ export const text = {
         rage: '¡Se enfurece!',
         defeat: 'Ha caído',
         triumph: 'Ha ganado',
-        elderGreeting: 'Anciano humilde',
-        elderMemory: 'Viejos recuerdos',
-        elderSpark: '¡Aún con chispa!',
       },
     },
     survivor: '¡{name} se queda solo y se enfurece!',
@@ -759,12 +744,19 @@ export const text = {
   wiki: {
     tabs: {
       pokemon: 'Pokémon',
+      legends: 'Leyendas',
       types: 'Tipos',
       moves: 'Movimientos',
       biomes: 'Biomas',
       bosses: 'Jefes',
       items: 'Objetos',
       stones: 'Piedras',
+    },
+    legends: {
+      count: 'Encontradas: {known} de {total}',
+      hidden: '?',
+      spaciousScene: '{title}\n{line}',
+      compactScene: '{title} - {line}',
     },
     items: {
       rarity: '{rarity} ({chance} de los objetos)',
@@ -893,7 +885,7 @@ export const text = {
       range: 'Aliado: pisos {first} a {last}',
       single: 'Aliado: piso {first}',
       none: 'No aparece como aliado',
-      exclusive: 'Aliado: Un rincón tranquilo',
+      exclusive: 'Aliado: encuentro único',
     },
     token: 'Juega como ficha de retrato',
     results: '{count} Pokémon',
