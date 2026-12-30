@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { ACCOUNT_STATUS, SIGN_OUT_RESULTS } from '../../platform/account.js';
 import { ACCOUNT_STATE_KEY, watchAccountState } from '../account/accountState.js';
+import { PROFILE_HEIGHT, createProfileCard } from '../account/profileCard.js';
+import { createSavedList } from '../account/savedList.js';
 import { addBackControl } from '../ui/backControl.js';
 import { openDialog } from '../ui/kit/dialog.js';
 import { createList } from '../ui/kit/list.js';
@@ -10,8 +12,8 @@ import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 
-const PANEL = { width: 340, height: 224 };
-const LAYOUT = { titleY: 18, bodyY: 38, optionSpacing: 22, optionWidth: 170 };
+const PANEL = { width: 340, height: 234 };
+const LAYOUT = { titleY: 18, profileY: 36, savedGap: 12, optionSpacing: 22, optionWidth: 170 };
 const VIEWS = Object.freeze({ guest: 'guest', expired: 'expired', linked: 'linked' });
 
 function viewOf({ status }) {
@@ -42,13 +44,7 @@ export class Account extends Phaser.Scene {
     this.add
       .text(centerX, this.area.y + LAYOUT.titleY, this.text.title, TEXT_STYLES.title)
       .setOrigin(0.5);
-    this.body = this.add
-      .text(centerX, this.area.y + LAYOUT.bodyY, this.describe(), {
-        ...TEXT_STYLES.body,
-        align: 'center',
-        wordWrap: { width: PANEL.width - SPACING.wide * 2 },
-      })
-      .setOrigin(0.5, 0);
+    this.addProfile();
     this.addOptions();
     addBackControl(this, {
       ...WIKI_LAYOUT.back,
@@ -58,17 +54,35 @@ export class Account extends Phaser.Scene {
     watchAccountState(this, () => this.refresh());
   }
 
+  addProfile() {
+    const x = this.area.x + SPACING.wide;
+    const y = this.area.y + LAYOUT.profileY;
+    const width = PANEL.width - SPACING.wide * 2;
+    this.profile = createProfileCard(this, { x, y, width });
+    this.profile.show(this.describe());
+    createSavedList(this, {
+      x,
+      y: y + PROFILE_HEIGHT + LAYOUT.savedGap,
+      width,
+      title: this.text.savedTitle[this.view],
+      labels: this.text.saved,
+    });
+  }
+
   describe() {
-    if (this.view === VIEWS.guest) return this.text.guestBody;
-    if (this.view === VIEWS.expired) return this.text.expiredBody;
     const { status, user } = this.state;
-    const lines = user ? [user.name, user.email] : [];
-    return [...lines, this.text.notices[status]].join('\n');
+    const known = user ? { name: user.name, detail: user.email } : {};
+    return {
+      status,
+      message: this.text.notices[status],
+      ...this.text.profiles[this.view],
+      ...(this.view === VIEWS.linked ? known : {}),
+    };
   }
 
   refresh() {
     if (this.isBusy) return;
-    if (viewOf(this.state) === this.view) this.body.setText(this.describe());
+    if (viewOf(this.state) === this.view) this.profile.show(this.describe());
     else this.scene.restart();
   }
 
@@ -104,7 +118,7 @@ export class Account extends Phaser.Scene {
   async whileBusy(message, action, failure) {
     this.isBusy = true;
     this.list.setEnabled(false);
-    this.body.setText(message);
+    this.profile.showStatus({ status: ACCOUNT_STATUS.syncing, message });
     const problem = await action().catch((error) => {
       console.warn('Account action failed', error);
       return failure;

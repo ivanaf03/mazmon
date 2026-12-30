@@ -11,6 +11,9 @@ import { ACCOUNT_STATE_KEY, watchAccountState } from '../account/accountState.js
 import { MUSIC_TRACKS } from '../audio/soundEvents.js';
 import { createDungeonBackdrop } from '../menu/dungeonBackdrop.js';
 import { createMachineButton } from '../menu/machineButton.js';
+import { createMascot, queueMascot } from '../menu/mascot.js';
+import { OPTION_ICONS } from '../menu/optionIcons.js';
+import { createSplash } from '../menu/splash.js';
 import { recordRunEnd } from '../run/runRecord.js';
 import { fillTemplate } from '../ui/format.js';
 import { openDialog } from '../ui/kit/dialog.js';
@@ -21,10 +24,20 @@ import { watchStorageWarning } from '../ui/storageWarning.js';
 import { AMBIENT_LOOPS, LOGO, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
-const LAYOUT = { titleY: 44, panelTop: 78, optionWidth: 150, optionSpacing: 19, machineGap: 18 };
+const LAYOUT = {
+  titleY: 44,
+  panelTop: 78,
+  optionWidth: 150,
+  optionSpacing: 19,
+  machineGap: 18,
+  mascotGap: 36,
+  mascotY: 200,
+  splash: { x: 78, y: 48, width: 132 },
+};
 const PANEL_PADDING = SPACING.medium;
 const TITLE_FLOAT = { distance: 2, ease: 'Sine.easeInOut' };
 const BACKDROP_CHANNEL = 'backdrop';
+const SPLASH_CHANNEL = 'splash';
 const FOREVER = -1;
 
 export class Menu extends Phaser.Scene {
@@ -35,6 +48,7 @@ export class Menu extends Phaser.Scene {
   init() {
     this.text = this.registry.get('text');
     this.audio = this.registry.get('audio');
+    this.balance = this.registry.get('balance');
     this.pokedex = this.registry.get('pokedex');
     this.account = this.registry.get('account');
     this.isDialogOpen = false;
@@ -48,6 +62,10 @@ export class Menu extends Phaser.Scene {
     );
   }
 
+  preload() {
+    queueMascot(this, { pokedex: this.pokedex, balance: this.balance });
+  }
+
   create() {
     createDungeonBackdrop(this, {
       environment: this.environment,
@@ -55,7 +73,9 @@ export class Menu extends Phaser.Scene {
       roll: this.random.channel(BACKDROP_CHANNEL),
     });
     this.addTitle();
+    this.addSplash();
     this.addOptions();
+    this.addMascot();
     this.add
       .text(
         VIEW.width - SPACING.small,
@@ -169,6 +189,13 @@ export class Menu extends Phaser.Scene {
     });
   }
 
+  addSplash() {
+    createSplash(this, {
+      ...LAYOUT.splash,
+      message: pickOne(this.text.menu.splashes, this.random.channel(SPLASH_CHANNEL)),
+    });
+  }
+
   addOptions() {
     this.shownCoins = this.coins;
     const options = this.options();
@@ -195,8 +222,16 @@ export class Menu extends Phaser.Scene {
     createMachineButton(this, {
       x: VIEW.width / 2 - LAYOUT.optionWidth / 2 - PANEL_PADDING * 2 - LAYOUT.machineGap,
       y: firstY + index * LAYOUT.optionSpacing,
-      lit: this.shownCoins >= this.registry.get('balance').coins.capsuleCost,
+      lit: this.shownCoins >= this.balance.coins.capsuleCost,
       onPress: () => goTo(this, 'CapsuleMachine'),
+    });
+  }
+
+  addMascot() {
+    createMascot(this, {
+      x: VIEW.width / 2 - LAYOUT.optionWidth / 2 - PANEL_PADDING * 2 - LAYOUT.mascotGap,
+      y: LAYOUT.mascotY,
+      mascotId: this.balance.menu.mascotId,
     });
   }
 
@@ -206,9 +241,10 @@ export class Menu extends Phaser.Scene {
       id: key,
       label: menu[key],
       hint: menu.hints[key],
+      icon: OPTION_ICONS[key],
       onPress,
     });
-    return [
+    const [first, ...others] = [
       ...(this.savedSession
         ? [
             {
@@ -229,6 +265,7 @@ export class Menu extends Phaser.Scene {
       option('credits', () => goTo(this, 'Credits')),
       option('testRoom', () => goTo(this, 'TestSetup')),
     ];
+    return [{ ...first, primary: true }, ...others];
   }
 
   summaryOf(run, template = this.text.menu.savedRun) {

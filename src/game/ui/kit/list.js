@@ -29,6 +29,8 @@ export function createList(scene, config) {
       depth,
       origin: config.origin,
       label: option.label,
+      icon: option.icon,
+      primary: option.primary,
       onPress: whenEnabled(() => choose(index)),
       onHover: whenEnabled(() => focus(index)),
     }),
