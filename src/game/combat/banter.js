@@ -1,42 +1,40 @@
 import { MOMENTS, NOTHING_SAID, pickLine, readingTime } from '../../core/combat/banter.js';
 import { isDefeated } from '../../core/combat/combatant.js';
 import { COMBAT_EVENTS } from '../../core/combat/events.js';
-import { createSubtitles } from '../ui/subtitles.js';
+import { createSpeechBubble } from '../ui/speechBubble.js';
 
 const PLAYER_TEAM = 'player';
 
-export function createBanter(scene, { speaker, events, rules, roll, now }) {
-  const subtitles = createSubtitles(scene);
-  const { fighter, name, lines } = speaker;
+export function createBanter(scene, { speakers, lines, events, rules, roll, now }) {
+  const bubbles = new Map(
+    speakers.map((fighter) => [fighter, createSpeechBubble(scene, fighter.actor)]),
+  );
   let memory = NOTHING_SAID;
 
-  function speak(moment) {
+  function speak(fighter, moment) {
     const picked = pickLine(memory, { lines, moment, now: now() }, rules, roll);
     memory = picked.memory;
     if (picked.line === null) return false;
-    subtitles.show({ name, line: picked.line, holdMs: readingTime(picked.line, rules.hold) });
+    bubbles.forEach((bubble) => bubble.hide());
+    bubbles.get(fighter).say(picked.line, readingTime(picked.line, rules.hold));
     return true;
   }
 
-  function isWeak() {
-    const { health } = fighter.combatant;
+  function isWeak({ combatant: { health } }) {
     return health.current / health.max <= rules.weakRatio;
   }
 
-  function complain() {
+  function complain(fighter) {
     if (isDefeated(fighter.combatant)) return;
-    if (isWeak() && speak(MOMENTS.weak)) return;
-    speak(MOMENTS.hurt);
+    if (isWeak(fighter) && speak(fighter, MOMENTS.weak)) return;
+    speak(fighter, MOMENTS.hurt);
   }
 
   events.on(COMBAT_EVENTS.hurt, ({ attacker, target }) => {
-    if (target === fighter) {
-      complain();
-      return;
-    }
-    if (attacker === fighter && target.team === PLAYER_TEAM) speak(MOMENTS.hit);
+    if (bubbles.has(target)) complain(target);
+    else if (bubbles.has(attacker) && target.team === PLAYER_TEAM) speak(attacker, MOMENTS.hit);
   });
   events.on(COMBAT_EVENTS.kill, ({ target }) => {
-    if (target === fighter) speak(MOMENTS.defeat);
+    if (bubbles.has(target) && !speak(target, MOMENTS.defeat)) bubbles.get(target).hide();
   });
 }

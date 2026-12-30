@@ -3,7 +3,5 @@
   "name": "Baya Zidra",
   "image": "berries/sitrus.png",
   "tree": "trees/sitrus.gif",
-  "effects": [
-    { "id": "maxHealth", "amount": 20 }
-  ]
+  "effects": [{ "id": "maxHealth", "bonus": 0.25 }]
 }

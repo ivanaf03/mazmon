@@ -4,7 +4,7 @@ import { itemKeyFor } from '../assets/items.js';
 import { SMALLEST_SIZE, fontSizeOf } from '../ui/fitText.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
 import { rarityColorOf } from '../ui/itemRarity.js';
-import { describeEffects, growsWithLevel } from '../ui/itemText.js';
+import { describeEffects } from '../ui/itemText.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 
 const LAYOUT = { iconSize: 60, textX: 72, nameY: 14, rarityY: 30, effectY: 64 };
@@ -38,11 +38,10 @@ export function createItemPanel(scene, config) {
 
   function heldParagraphs(item) {
     const effect = describeEffects(item, { text, typeChart });
-    const note = growsWithLevel(item) ? `\n${text.heldEffects.growthNote}` : '';
     const where = fillTemplate(itemsText.where, { chance: percent(itemChance) });
     const isLegendary = item.rarity === LEGENDARY;
     const places = isLegendary ? `${where} ${itemsText.legendaryWhere}` : where;
-    return [`${effect}${note}`, itemsText.rules, places];
+    return [effect, itemsText.rules, places];
   }
 
   function reviveParagraphs(item) {

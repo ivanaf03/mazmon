@@ -1,6 +1,6 @@
 import { relationsOf } from '../../core/wiki/typeRelations.js';
 import { fontSizeOf, shrinkText } from '../ui/fitText.js';
-import { fillTemplate, formatNumber } from '../ui/format.js';
+import { fillTemplate, formatPercent } from '../ui/format.js';
 import { TEXT_STYLES } from '../ui/theme.js';
 import { createTypeChip } from '../ui/typeChip.js';
 
@@ -15,6 +15,7 @@ const RELATION_KEYS = ['effectiveAgainst', 'resistedBy', 'weakTo', 'resists'];
 const LIST_SEPARATOR = ', ';
 const BOTTOM_LEFT = [0, 1];
 const HELP_HEIGHT = 42;
+const FULL_PERCENT = 100;
 const TEXT_SLACK = 3;
 
 function wrapped(style, width) {
@@ -45,11 +46,11 @@ export function createTypePanel(scene, config) {
     typeIds.length > 0 ? typeIds.map(nameOf).join(LIST_SEPARATOR) : typesText.none;
 
   function describePair(attacker, defender, matchup) {
-    const multiplier = formatNumber(multipliers[matchup], text);
+    const percent = formatPercent(multipliers[matchup] * FULL_PERCENT, text);
     return fillTemplate(typesText.pair, {
       attacker: nameOf(attacker),
       defender: nameOf(defender),
-      matchup: fillTemplate(typesText.matchups[matchup], { multiplier }),
+      matchup: fillTemplate(typesText.matchups[matchup], { percent }),
     });
   }
 

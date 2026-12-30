@@ -3,7 +3,5 @@
   "name": "Restos",
   "image": "items/leftovers.png",
   "rarity": "common",
-  "effects": [
-    { "id": "regen", "amount": 3, "everyMs": 5000 }
-  ]
+  "effects": [{ "id": "regen", "healthRatio": 0.04, "everyMs": 5000 }]
 }

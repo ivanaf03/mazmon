@@ -11,7 +11,6 @@ const TREE_PATH = /^trees\/[a-z-]+\.gif$/;
 
 const multiplier = z.number().positive();
 const share = z.number().positive().max(1);
-const amount = z.number().int().positive();
 const milliseconds = z.number().int().positive();
 const distance = z.number().positive();
 const count = z.number().int().positive();
@@ -42,14 +41,14 @@ const heldEffectSchema = z.discriminatedUnion('id', [
   effect('speed', { multiplier }),
   effect('resist', { multiplier }),
   effect('evolvingResist', { multiplier }),
-  effect('regen', { amount, everyMs: milliseconds }),
-  effect('typeRegen', { type, amount, everyMs: milliseconds }),
-  effect('typeWear', { type, amount, everyMs: milliseconds }),
-  effect('healOnHit', { amount, restMs: milliseconds }),
+  effect('regen', { healthRatio: share, everyMs: milliseconds }),
+  effect('typeRegen', { type, healthRatio: share, everyMs: milliseconds }),
+  effect('typeWear', { type, healthRatio: share, everyMs: milliseconds }),
+  effect('healOnHit', { healthRatio: share, restMs: milliseconds }),
   effect('recoil', { healthRatio: share, restMs: milliseconds }),
   effect('lifesteal', { share }),
   effect('stunOnHit', { chance: share, durationMs: milliseconds, restMs: milliseconds }),
-  effect('thorns', { amount }),
+  effect('thorns', { healthRatio: share }),
   effect('rage', { multiplier, durationMs: milliseconds }),
   effect('endure', { protectionMs: milliseconds }),
   effect('shield'),
@@ -57,12 +56,12 @@ const heldEffectSchema = z.discriminatedUnion('id', [
   effect('healing', { multiplier }),
   effect('experience', { multiplier }),
   effect('benchExperience', { share }),
-  effect('maxHealth', { amount }),
-  effect('attack', { amount }),
-  effect('defense', { amount }),
+  effect('maxHealth', { bonus: share }),
+  effect('attack', { bonus: share }),
+  effect('defense', { bonus: share }),
   effect('immunity', { statuses: z.array(ailment).min(1) }),
   effect('ailmentDuration', { multiplier }),
-  effect('healOnWeakness', { amount, restMs: milliseconds }),
+  effect('healOnWeakness', { healthRatio: share, restMs: milliseconds }),
   effect('executePower', { healthRatio: share, multiplier }),
   effect('openingPower', { multiplier }),
   effect('distancePower', { bonus: share, distance }),
@@ -93,7 +92,7 @@ const heldEffectSchema = z.discriminatedUnion('id', [
   effect('link', { damageRatio: share, radius: distance }),
   effect('discharge', {
     hits: count,
-    amount,
+    healthRatio: share,
     radius: distance,
     delayMs: milliseconds,
     restMs: milliseconds,
@@ -111,7 +110,7 @@ const heldEffectSchema = z.discriminatedUnion('id', [
     radius: distance,
     delayMs: milliseconds,
   }),
-  effect('healOnKill', { amount }),
+  effect('healOnKill', { healthRatio: share }),
   effect('rechargeOnKill'),
   effect('capture', { healthRatio: share, delayMs: milliseconds }),
   effect('surgeOnKill', { multiplier, speedMultiplier: multiplier, durationMs: milliseconds }),

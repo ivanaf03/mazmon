@@ -1,11 +1,13 @@
 import { REWARD_KINDS } from '../../core/dungeon/rewards.js';
 import { altarCost, canPayAltar, payAltar } from '../../core/run/altar.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
-import { fillTemplate } from '../ui/format.js';
+import { fillTemplate, formatPercent } from '../ui/format.js';
 import { describeEffects } from '../ui/itemText.js';
 import { showNotice } from '../ui/notice.js';
 import { FILLS } from '../ui/theme.js';
 import { createHost } from './host.js';
+
+const FULL_PERCENT = 100;
 
 function describeOffer({ flow, visit, pokedex, text }) {
   const { ally, rewards } = visit.planned;
@@ -23,13 +25,14 @@ export function createAltarStop(scene, context) {
   const labels = text.run.altar;
   const color = FILLS.minimap.markers.altar;
   const offer = fillTemplate(labels.offer, { offer: describeOffer(context) });
+  const percent = formatPercent(rules.healthCost * FULL_PERCENT, text);
   const host = createHost(scene, context, { color });
   let isOpen = true;
 
   function terms() {
     const { combatant } = squad.fighter;
     const leader = pokedex.getPokemon(combatant.pokemonId).name;
-    return { offer, leader, cost: altarCost(combatant, rules) };
+    return { offer, leader, percent, cost: altarCost(combatant, rules) };
   }
 
   function seal() {

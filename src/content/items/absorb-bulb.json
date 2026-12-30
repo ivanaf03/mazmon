@@ -3,5 +3,5 @@
   "name": "Tubérculo",
   "image": "items/absorb-bulb.png",
   "rarity": "common",
-  "effects": [{ "id": "healOnKill", "amount": 3 }]
+  "effects": [{ "id": "healOnKill", "healthRatio": 0.04 }]
 }

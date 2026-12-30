@@ -16,7 +16,7 @@ export function createGuardianEncounter(scene, context) {
   const { pokemon } = guardian;
   const { name, types } = pokemon;
   const { escorts, multipliers } = balance.dungeon.guardians;
-  const lines = text.run.guardianLines;
+  const lines = text.banter.guardian;
   const alpha = createAlpha(scene, context, {
     pokemon,
     level,
@@ -44,7 +44,8 @@ export function createGuardianEncounter(scene, context) {
     roll: banterRoll,
   });
   createBanter(scene, {
-    speaker: { fighter, name, lines },
+    speakers: [fighter],
+    lines,
     events: context.combat.events,
     rules: balance.banter,
     roll: banterRoll,

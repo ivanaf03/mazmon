@@ -3,7 +3,5 @@
   "name": "Casco Dentado",
   "image": "items/rocky-helmet.png",
   "rarity": "common",
-  "effects": [
-    { "id": "thorns", "amount": 5 }
-  ]
+  "effects": [{ "id": "thorns", "healthRatio": 0.07 }]
 }
