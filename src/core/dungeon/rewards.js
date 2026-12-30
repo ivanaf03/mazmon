@@ -25,20 +25,23 @@ function rewardsFor({ roomClass }, rules, roll) {
   return [pickWeighted(Object.keys(weights), (kind) => weights[kind], roll)];
 }
 
-function allyRollerFor({ roomClass }, { usual, ahead, rare, legend }) {
+function allyFor({ roomClass }, { rules, rollers }, roll) {
+  const { usual, ahead, rare, legend } = rollers;
   const special = {
     [ROOM_CLASSES.secret]: ahead,
     [ROOM_CLASSES.altar]: rare,
     [ROOM_CLASSES.legend]: legend,
   };
-  return special[roomClass] ?? usual;
+  return rules.fixedAllies[roomClass] ?? (special[roomClass] ?? usual)(roll);
 }
 
 export function planRewards(rooms, { rules, rollers }, roll) {
   return new Map(
     rooms.map((room) => {
       const rewards = rewardsFor(room, rules, roll);
-      const ally = rewards.includes(REWARD_KINDS.ally) ? allyRollerFor(room, rollers)(roll) : null;
+      const ally = rewards.includes(REWARD_KINDS.ally)
+        ? allyFor(room, { rules, rollers }, roll)
+        : null;
       return [room.cell, { rewards, ally }];
     }),
   );

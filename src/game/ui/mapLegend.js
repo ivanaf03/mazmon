@@ -31,24 +31,16 @@ function drawMarker(graphics, marker, box) {
   drawMapIcons(graphics, [marker], box);
 }
 
-const SPECIAL_MARKERS = [
-  MAP_MARKERS.treasure,
-  MAP_MARKERS.trade,
-  MAP_MARKERS.horde,
-  MAP_MARKERS.altar,
-  MAP_MARKERS.dojo,
-  MAP_MARKERS.lookout,
-  MAP_MARKERS.garden,
-];
 const SURPRISE_MARKERS = [MAP_MARKERS.champion];
-const COMMON_MARKERS = Object.values(MAP_MARKERS).filter(
-  (marker) => ![...SPECIAL_MARKERS, ...SURPRISE_MARKERS].includes(marker),
+const LISTED_MARKERS = Object.values(MAP_MARKERS).filter(
+  (marker) => !SURPRISE_MARKERS.includes(marker),
 );
+const MARKERS_PER_ROW = Math.ceil(LISTED_MARKERS.length / 2);
 
 const ROWS = [
   { ids: [...Object.values(MAP_STATES), ENTRANCE_ID], draw: drawPlace },
-  { ids: COMMON_MARKERS, draw: drawMarker },
-  { ids: SPECIAL_MARKERS, draw: drawMarker },
+  { ids: LISTED_MARKERS.slice(0, MARKERS_PER_ROW), draw: drawMarker },
+  { ids: LISTED_MARKERS.slice(MARKERS_PER_ROW), draw: drawMarker },
 ];
 
 function createRow(scene, graphics, { row, middleY, names }) {

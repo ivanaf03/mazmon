@@ -4,8 +4,14 @@ const FULL_PERCENT = 100;
 const MS_PER_SECOND = 1000;
 
 export function describeEffects({ effects }, { text, typeChart }) {
-  const { separator, statusSeparator, lastStatusSeparator, statusNames, ...templates } =
-    text.heldEffects;
+  const {
+    separator,
+    statusSeparator,
+    lastStatusSeparator,
+    typeSeparator,
+    statusNames,
+    ...templates
+  } = text.heldEffects;
   const percent = (ratio) => formatPercent(ratio * FULL_PERCENT, text);
   const seconds = (milliseconds) => formatNumber(milliseconds / MS_PER_SECOND, text);
   const signed = (change) => `${change > 0 ? '+' : '-'}${percent(Math.abs(change))}`;
@@ -19,6 +25,7 @@ export function describeEffects({ effects }, { text, typeChart }) {
   function valuesOf(effect) {
     const {
       type,
+      types = [],
       multiplier = 1,
       speedMultiplier = 1,
       bonus = 0,
@@ -34,6 +41,7 @@ export function describeEffects({ effects }, { text, typeChart }) {
     } = effect;
     return {
       type: typeChart[type]?.name,
+      types: types.map((id) => typeChart[id].name).join(typeSeparator),
       targets,
       hits,
       gain: percent(Math.abs(multiplier - 1)),

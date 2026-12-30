@@ -18,6 +18,7 @@
     { "name": "sunless", "base": "forest", "hueSet": 215, "saturationSet": 0.12, "lightnessScale": 0.62 },
     { "name": "laboratory", "base": "ruins", "hueSet": 262, "saturationSet": 0.28, "lightnessScale": 0.6, "accent": { "hueRange": [150, 190], "hueSet": 305, "saturationSet": 0.7 } },
     { "name": "crystal", "base": "cave", "hueSet": 205, "saturationSet": 0.38, "lightnessScale": 0.8 },
-    { "name": "corrupted", "base": "ruins", "hueSet": 285, "saturationSet": 0.4, "lightnessScale": 0.6, "accent": { "hueRange": [150, 190], "hueSet": 172, "saturationSet": 0.9 }, "tear": { "everyRows": 5, "shift": 5 } }
+    { "name": "corrupted", "base": "ruins", "hueSet": 285, "saturationSet": 0.4, "lightnessScale": 0.6, "accent": { "hueRange": [150, 190], "hueSet": 172, "saturationSet": 0.9 }, "tear": { "everyRows": 5, "shift": 5 } },
+    { "name": "nest", "base": "cave", "hueSet": 40, "saturationSet": 0.48, "accent": { "hueRange": [0, 20], "hueSet": 8, "saturationSet": 0.6 } }
   ]
 }

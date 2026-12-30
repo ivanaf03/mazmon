@@ -1,3 +1,5 @@
+const SHUCKLE_ID = 213;
+
 export const balance = {
   navigation: {
     refreshMs: 250,
@@ -137,7 +139,10 @@ export const balance = {
       ally: ['ally'],
       legend: ['ally'],
       horde: ['item', 'stone', 'revive'],
+      nest: ['ally', 'item'],
     },
+    fixedAllies: { nest: SHUCKLE_ID },
+    fixedItems: { nest: 'shuckle-shell' },
     itemRarities: { common: 51, rare: 33, epic: 14, legendary: 2 },
   },
   itemDrop: { scale: 0.6, distance: 30, pickupDistance: 14 },
@@ -243,7 +248,7 @@ export const balance = {
   collection: {
     starterIds: [1, 4, 7],
   },
-  menu: { mascotId: 213 },
+  menu: { mascotId: SHUCKLE_ID },
   cloud: { uploadDelayMs: 3000, retryDelayMs: 30000 },
   coins: {
     perDuplicateAlly: 1,
@@ -416,6 +421,7 @@ export const balance = {
         dojo: { chance: 0.3, fromFloor: 3 },
         lookout: { chance: 0.35, fromFloor: 2 },
         garden: { chance: 0.5, fromFloor: 1 },
+        nest: { chance: 0.3, fromFloor: 4 },
       },
       rareRooms: {
         legend: { chance: 0.02, fromFloor: 1 },
@@ -458,12 +464,14 @@ export const balance = {
       dojo: [62, 68, 106, 107, 237, 257, 286, 297, 448, 475, 534, 620],
       lookout: [178],
       champion: [445, 442, 407, 468, 448, 350],
+      nest: [SHUCKLE_ID],
     },
     treasure: { offers: 3, spacing: 72 },
     garden: { trees: 3, spacing: 72, treeScale: 2 },
     trade: { offers: 3, stonesGiven: 2, itemsGiven: 1, excludedRarities: ['legendary'] },
     altar: { healthCost: 0.5 },
     horde: { lootSpacing: 24 },
+    nest: { rounds: [1, 2, 4, 8], keepsakes: 6, keepsakeRadius: 72 },
     crack: { tolerance: 18 },
     dojo: {
       rounds: [1, 2],

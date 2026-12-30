@@ -33,6 +33,7 @@ function effect(id, fields = {}) {
 
 const heldEffectSchema = z.discriminatedUnion('id', [
   effect('typePower', { type, multiplier }),
+  effect('typesPower', { types: z.array(type).min(2), multiplier }),
   effect('effectivePower', { multiplier }),
   effect('power', { multiplier }),
   effect('critChance', { bonus: share }),
@@ -59,6 +60,7 @@ const heldEffectSchema = z.discriminatedUnion('id', [
   effect('maxHealth', { bonus: share }),
   effect('attack', { bonus: share }),
   effect('defense', { bonus: share }),
+  effect('swapStats'),
   effect('immunity', { statuses: z.array(ailment).min(1) }),
   effect('ailmentDuration', { multiplier }),
   effect('healOnWeakness', { healthRatio: share, restMs: milliseconds }),
@@ -141,6 +143,7 @@ export const itemSchema = z
     image: z.string().regex(ITEM_PATH),
     rarity: z.enum(ITEM_RARITIES).optional(),
     effects: z.array(heldEffectSchema).min(1).optional(),
+    isExclusive: z.boolean().default(false),
   })
   .refine(({ rarity, effects }) => (rarity === undefined) === (effects === undefined), {
     message: 'Held items need a rarity, and only they have one',

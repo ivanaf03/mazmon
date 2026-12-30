@@ -186,6 +186,7 @@ function createLookups(content) {
   const stones = deepFreeze(TYPE_IDS.map((type) => stonesByType.get(type)));
   const items = deepFreeze([...itemsById.values()]);
   const heldItems = deepFreeze(orderedHeldItems(items));
+  const poolHeldItems = Object.freeze(heldItems.filter(({ isExclusive }) => !isExclusive));
   const byType = groupBy(all, (pokemon) => pokemon.types);
   const byRarity = groupBy(all, (pokemon) => [pokemon.rarity]);
 
@@ -202,6 +203,7 @@ function createLookups(content) {
     stoneForType: (type) => lookupOrThrow(stonesByType, type, 'stone for type'),
     allItems: () => items,
     allHeldItems: () => heldItems,
+    poolHeldItems: () => poolHeldItems,
     allBerries: () => berries,
     isBerry: (id) => berriesById.has(id),
     getItem: (id) => lookupOrThrow(holdablesById, id, 'item'),

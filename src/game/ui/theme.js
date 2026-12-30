@@ -208,6 +208,7 @@ export const FILLS = {
       lookout: 0x6fb3ff,
       garden: 0x7fe0a0,
       champion: 0xffe08a,
+      nest: 0xff7a2e,
     },
   },
   matchups: {
@@ -276,6 +277,20 @@ export const REST_ART = {
     strong: { outer: 0x7af07a, core: 0xe0ffc8 },
     radiant: { outer: 0xd0ffa8, core: 0xffffff },
   },
+};
+
+export const NEST_ART = {
+  outline: 0x1b0c08,
+  shell: { dark: 0x8e2410, mid: 0xd2431c, light: 0xf5805a },
+  rim: { dark: 0xc79a5a, mid: 0xf4d9a0, light: 0xfff4d2 },
+  bleached: { dark: 0x84765f, mid: 0xb0a389, light: 0xd6cab0 },
+  hole: 0x35100a,
+  shine: 0xffffff,
+  straw: { dark: 0x7a5420, mid: 0xb5842f, light: 0xe6bd5a },
+  hollow: 0x5a3a18,
+  egg: { dark: 0xc9a86a, mid: 0xf6e3b0, light: 0xfffbe4 },
+  clay: { dark: 0x7c3d22, mid: 0xb4643a, light: 0xdd9560 },
+  juice: { dark: 0x8a1f56, mid: 0xd03a7c, light: 0xff86b4 },
 };
 
 export const CAPSULE_MACHINE = {

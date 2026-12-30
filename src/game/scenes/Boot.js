@@ -3,6 +3,7 @@ import { queueAttackArt, registerAttackArt } from '../assets/attackArt.js';
 import { queueBiomeTiles } from '../assets/biomeTiles.js';
 import { queueBerryTrees } from '../assets/berryTrees.js';
 import { queueItems } from '../assets/items.js';
+import { queueNestArt } from '../assets/nestArt.js';
 import { queueRestArt, registerRestAnimations } from '../assets/restArt.js';
 import { queueStones } from '../assets/stones.js';
 import { queueMiniMachine } from '../capsule/capsuleAssets.js';
@@ -25,6 +26,7 @@ export class Boot extends Phaser.Scene {
     audio.queueEffects(this.load);
     queueMiniMachine(this.load);
     queueRestArt(this.load);
+    queueNestArt(this.load);
     queueAttackArt(this.load);
     const pokedex = this.registry.get('pokedex');
     queueStones(this.load, pokedex.allStones());

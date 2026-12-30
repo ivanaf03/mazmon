@@ -34,6 +34,7 @@ const SKIPPED_CLASSES = [
   ROOM_CLASSES.horde,
   ROOM_CLASSES.altar,
   ROOM_CLASSES.secret,
+  ROOM_CLASSES.nest,
 ];
 
 function visitOrder(plan) {

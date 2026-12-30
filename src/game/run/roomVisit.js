@@ -23,9 +23,10 @@ const PEACEFUL_CLASSES = [
 const CLASS_ENVIRONMENTS = {
   [ROOM_CLASSES.garden]: 'garden',
   [ROOM_CLASSES.champion]: 'champion',
+  [ROOM_CLASSES.nest]: 'nest',
 };
 const CHALLENGE_CLASSES = [ROOM_CLASSES.dojo, ROOM_CLASSES.champion];
-const REST_LIKE_CLASSES = [...PEACEFUL_CLASSES, ...CHALLENGE_CLASSES];
+const REST_LIKE_CLASSES = [...PEACEFUL_CLASSES, ...CHALLENGE_CLASSES, ROOM_CLASSES.nest];
 
 function templateOf(pokedex, { encounter, roomClass }) {
   if (encounter) return pokedex.getRoom(encounter.template);
@@ -89,13 +90,24 @@ function hostsOf({ pokedex, balance }, { run, planned }) {
   return hostIdsOf({ seed, floor, ...planned }, balance.specialRooms).map(pokedex.getPokemon);
 }
 
+function nestWaves({ rounds }, { run, planned }, [dweller]) {
+  if (isCleared(run, planned.cell)) return [];
+  return rounds.map((count) => Array.from({ length: count }, () => dweller));
+}
+
+function ambushOf({ balance }, situation, { plannedWaves, hosts }) {
+  const { roomClass } = situation.planned;
+  if (roomClass === ROOM_CLASSES.horde) return plannedWaves;
+  if (roomClass !== ROOM_CLASSES.nest) return [];
+  return nestWaves(balance.specialRooms.nest, situation, hosts);
+}
+
 export function runVisit(context, { plan, run }) {
   const { pokedex, layout } = context;
   const planned = roomOf(plan, run.currentRoom);
   const situation = { plan, run, planned };
   const plannedWaves = wavesOf(pokedex, situation);
-  const isAmbush = planned.roomClass === ROOM_CLASSES.horde;
-  const waves = isAmbush ? [] : plannedWaves;
+  const waves = planned.roomClass === ROOM_CLASSES.horde ? [] : plannedWaves;
   const hosts = hostsOf(context, situation);
   return {
     bosses: bossesOf(context, situation),
@@ -109,7 +121,7 @@ export function runVisit(context, { plan, run }) {
     playerLevel: leaderOf(run.team).level,
     level: planned.level,
     waves,
-    ambush: isAmbush ? plannedWaves : [],
+    ambush: ambushOf(context, situation, { plannedWaves, hosts }),
     awaitsChallenge: CHALLENGE_CLASSES.includes(planned.roomClass) && !isCleared(run, planned.cell),
     hosts,
     host: hosts[0] ?? null,

@@ -4,6 +4,7 @@ import { EFFECT_LIGHT, FILLS } from '../ui/theme.js';
 import { arrivalPositions, spawnWave } from './roomSpawns.js';
 
 const FIRST_LATER_WAVE = 1;
+const NOTHING = () => {};
 
 export function createWaveDirector(
   scene,
@@ -11,7 +12,11 @@ export function createWaveDirector(
 ) {
   const { reinforcements, enemies: limits } = context.balance.dungeon.encounters;
   const { markMs, markRadius } = reinforcements;
-  const callAt = reinforceAt(context.visit.level, reinforcements);
+  let pace = {
+    maxAlive: limits.maxAlive,
+    callAt: reinforceAt(context.visit.level, reinforcements),
+    onWave: NOTHING,
+  };
   let waves = firstWaves;
   let next = FIRST_LATER_WAVE;
   let reserve = [];
@@ -44,6 +49,7 @@ export function createWaveDirector(
   function callNext(free) {
     if (reserve.length === 0) {
       reserve = waves[next];
+      pace.onWave({ index: next, count: reserve.length });
       next += 1;
     }
     callIn(free);
@@ -55,14 +61,15 @@ export function createWaveDirector(
     isDone: () => !pending && reserve.length === 0 && next >= waves.length,
     onDefeat(alive) {
       if (pending) return;
-      const isWaveDue = next < waves.length && alive <= callAt;
-      const free = limits.maxAlive - alive;
+      const isWaveDue = next < waves.length && alive <= pace.callAt;
+      const free = pace.maxAlive - alive;
       if (free > 0 && (reserve.length > 0 || isWaveDue)) callNext(free);
     },
-    ambush(ambushWaves) {
+    ambush(ambushWaves, ownPace) {
       waves = ambushWaves;
+      pace = { ...pace, ...ownPace };
       next = 0;
-      callNext(limits.maxAlive);
+      callNext(pace.maxAlive);
     },
   };
 }

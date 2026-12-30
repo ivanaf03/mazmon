@@ -18,6 +18,7 @@ export const ROOM_CLASSES = Object.freeze({
   legend: 'legend',
   champion: 'champion',
   garden: 'garden',
+  nest: 'nest',
 });
 
 const STEPS = Object.freeze({
