@@ -4,7 +4,7 @@
   "image": "items/black-sludge.png",
   "rarity": "common",
   "effects": [
-    { "id": "typeRegen", "type": "poison", "amount": 3, "everyMs": 5000 },
-    { "id": "typeWear", "type": "poison", "amount": 2, "everyMs": 5000 }
+    { "id": "typeRegen", "type": "poison", "healthRatio": 0.05, "everyMs": 5000 },
+    { "id": "typeWear", "type": "poison", "healthRatio": 0.03, "everyMs": 5000 }
   ]
 }

@@ -486,8 +486,8 @@ export const balance = {
   },
   cinematic: { perCharacterMs: 28 },
   banter: {
-    gapMs: 7000,
-    chances: { hurt: 0.2, hit: 0.6 },
+    gapMs: 5000,
+    chances: { hurt: 0.25, hit: 0.6, weak: 1 },
     weakRatio: 0.2,
     hold: { baseMs: 1400, perCharacterMs: 45 },
   },

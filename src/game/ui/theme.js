@@ -85,6 +85,7 @@ export const DEPTHS = {
   warnings: 1150,
   healthBars: 1160,
   numbers: 1170,
+  speech: 1175,
   touch: 1180,
   interface: 1200,
   notices: 1250,
@@ -306,6 +307,8 @@ export const RARITY_COLORS = {
   epic: 0xf08a30,
   legendary: 0xffd84a,
 };
+
+export const SPEECH_BUBBLE = { fill: 0xf3e6cc, outline: 0x1b1209 };
 
 export const FEEDBACK_COLORS = {
   matchups: { effective: 0xffffff, neutral: 0xffffff, resisted: 0x707080 },

@@ -6,6 +6,7 @@ import { createCinematics } from '../boss/cinematic/cinematics.js';
 import { ELITE_MOMENTS } from '../boss/cinematic/stagings.js';
 import { centerPosition } from '../rooms/placement.js';
 import { createAlpha } from './alpha.js';
+import { createBanter } from './banter.js';
 import { arrivalPositions } from './roomSpawns.js';
 
 const LAST_HEALTH = 1;
@@ -17,7 +18,7 @@ function rivalPositions({ balance, spawnContext, squad }, newcomers) {
 
 export function createDuel(scene, context) {
   const { rivals, squad, balance, pokedex, audio, effects, combat, attacks, fighters } = context;
-  const { now, vanish, color, onRound, onEnd } = context;
+  const { now, vanish, color, text, banterRoll, onRound, onEnd } = context;
   const { aim, mercyMs, multipliers, restMs, rounds } = balance.specialRooms.dojo;
   const { level } = squad.fighter.combatant;
   const cinematics = createCinematics(scene);
@@ -61,6 +62,14 @@ export function createDuel(scene, context) {
       }),
     );
     alphas.forEach(({ fighter }) => effects.reward(fighter.actor, color));
+    createBanter(scene, {
+      speakers: alphas.map(({ fighter }) => fighter),
+      lines: text.banter.master,
+      events: combat.events,
+      rules: balance.banter,
+      roll: banterRoll,
+      now,
+    });
     audio.play(SOUND_EVENTS.bossWarning);
     introduce(newcomers);
   }

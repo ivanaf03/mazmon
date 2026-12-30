@@ -4,8 +4,8 @@
   "image": "items/gold-bottle-cap.png",
   "rarity": "epic",
   "effects": [
-    { "id": "attack", "amount": 12 },
-    { "id": "defense", "amount": 12 },
-    { "id": "maxHealth", "amount": 12 }
+    { "id": "attack", "bonus": 0.12 },
+    { "id": "defense", "bonus": 0.25 },
+    { "id": "maxHealth", "bonus": 0.15 }
   ]
 }

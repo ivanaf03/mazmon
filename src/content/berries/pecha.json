@@ -3,7 +3,5 @@
   "name": "Baya Meloc",
   "image": "berries/pecha.png",
   "tree": "trees/pecha.gif",
-  "effects": [
-    { "id": "attack", "amount": 10 }
-  ]
+  "effects": [{ "id": "attack", "bonus": 0.1 }]
 }

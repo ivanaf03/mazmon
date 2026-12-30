@@ -3,7 +3,5 @@
   "name": "Baya Gonlan",
   "image": "berries/ganlon.png",
   "tree": "trees/ganlon.gif",
-  "effects": [
-    { "id": "defense", "amount": 20 }
-  ]
+  "effects": [{ "id": "defense", "bonus": 0.4 }]
 }

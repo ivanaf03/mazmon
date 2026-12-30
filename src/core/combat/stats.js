@@ -2,6 +2,10 @@ function linear({ base, perPoint }, rating) {
   return base + perPoint * rating;
 }
 
+export function boostedRating(rating, bonus, { base, perPoint }) {
+  return rating + bonus * (base / perPoint + rating);
+}
+
 export function levelGrowth(level, { growthPerLevel }) {
   return 1 + growthPerLevel * (level - 1);
 }
@@ -30,7 +34,7 @@ export function statsAt(pokemon, level, formulas) {
   return {
     attack: Math.round(rawDamage(formulas.referencePower, { attack, level }, formulas)),
     health: maxHealthAt(health, level, formulas),
-    defense,
+    defense: Math.round(defense),
     speed: speedAt(speed, level, formulas),
   };
 }

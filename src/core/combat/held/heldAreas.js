@@ -1,6 +1,6 @@
 import { chain } from '../effects/chain.js';
 import { COMBAT_EVENTS } from '../events.js';
-import { HOLDERS, grownAmount, isEnemyHit } from './holders.js';
+import { HOLDERS, healthPortion, isEnemyHit } from './holders.js';
 
 const NEAREST = 1;
 
@@ -26,7 +26,7 @@ export const AREA_HANDLERS = Object.freeze({
       const { id, hits, radius, delayMs } = effect;
       if (attacker.held.countOf(id) + 1 < hits)
         return [{ kind: 'tally', targetId: attacker.id, id }];
-      const amount = grownAmount(effect, attacker);
+      const amount = healthPortion(effect, attacker);
       const blast = { attackerId: attacker.id, centerId: target.id, radius, amount };
       return [
         { kind: 'clearTally', targetId: attacker.id, id },

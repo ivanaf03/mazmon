@@ -545,6 +545,7 @@ export class Dungeon extends Phaser.Scene {
       attacks: this.attacks,
       fighters: this.fighters,
       now: () => this.clock.now(),
+      banterRoll: this.random.channel(BANTER_CHANNEL),
       trap: () => this.trapPlayer(),
       vanish: (fighter) => this.vanish(fighter),
       train: (levels) => this.experience.train(levels),

@@ -2,6 +2,7 @@ import { MOMENTS } from '../../core/combat/banter.js';
 import { createDirector } from '../../core/combat/boss/director.js';
 import { pickOne } from '../../core/random/pick.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
+import { createBanter } from '../combat/banter.js';
 import { createSummons } from '../combat/summons.js';
 import { flashCamera, shakeCamera } from '../effects/cameraEffects.js';
 import { fillTemplate } from '../ui/format.js';
@@ -44,6 +45,14 @@ export function createBossEncounter(scene, { opponents, onIntro, ...context }) {
     ...context,
     rules: rules.summons,
     summoners: duelists.map(({ summoner }) => summoner),
+  });
+  createBanter(scene, {
+    speakers: duelists.map(({ boss }) => boss),
+    lines: text.banter.boss,
+    events: context.combat.events,
+    rules: balance.banter,
+    roll: context.speechRoll,
+    now: context.now,
   });
   const [{ accent }] = duelists;
   const wording = {

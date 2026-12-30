@@ -3,7 +3,7 @@ import { scaleEffect } from '../effects/scaleEffect.js';
 import { MATCHUPS } from '../effectiveness.js';
 import { COMBAT_EVENTS } from '../events.js';
 import { AREA_HANDLERS } from './heldAreas.js';
-import { HOLDERS, grownAmount, isElite, isEnemyHit } from './holders.js';
+import { HOLDERS, healthPortion, isElite, isEnemyHit } from './holders.js';
 
 function isStandingWeaknessHit({ target, damage }) {
   return damage.matchup === MATCHUPS.effective && !isDefeated(target.combatant);
@@ -32,7 +32,7 @@ const HELD_HANDLERS = Object.freeze({
     on: COMBAT_EVENTS.hit,
     holder: HOLDERS.attacker,
     apply: (effect, { attacker }) => [
-      { kind: 'heal', targetId: attacker.id, amount: grownAmount(effect, attacker) },
+      { kind: 'heal', targetId: attacker.id, amount: healthPortion(effect, attacker) },
     ],
   },
   lifesteal: {
@@ -47,7 +47,7 @@ const HELD_HANDLERS = Object.freeze({
     on: COMBAT_EVENTS.kill,
     holder: HOLDERS.attacker,
     apply: (effect, { attacker }) => [
-      { kind: 'heal', targetId: attacker.id, amount: grownAmount(effect, attacker) },
+      { kind: 'heal', targetId: attacker.id, amount: healthPortion(effect, attacker) },
     ],
   },
   rechargeOnKill: {
@@ -135,7 +135,7 @@ const HELD_HANDLERS = Object.freeze({
     holder: HOLDERS.target,
     when: isStandingWeaknessHit,
     apply: (effect, { target }) => [
-      { kind: 'heal', targetId: target.id, amount: grownAmount(effect, target) },
+      { kind: 'heal', targetId: target.id, amount: healthPortion(effect, target) },
     ],
   },
   thorns: {
@@ -147,7 +147,7 @@ const HELD_HANDLERS = Object.freeze({
         kind: 'retaliate',
         attackerId: target.id,
         targetId: attacker.id,
-        amount: grownAmount(effect, target),
+        amount: healthPortion(effect, target),
       },
     ],
   },
@@ -167,5 +167,5 @@ export function periodicOutcomes(effect, fighter) {
   const kind = PERIODIC_OUTCOMES[effect.id]?.(effect, fighter.combatant) ?? null;
   return kind === null
     ? []
-    : [{ kind, targetId: fighter.id, amount: grownAmount(effect, fighter) }];
+    : [{ kind, targetId: fighter.id, amount: healthPortion(effect, fighter) }];
 }

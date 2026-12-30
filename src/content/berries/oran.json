@@ -3,7 +3,5 @@
   "name": "Baya Aranja",
   "image": "berries/oran.png",
   "tree": "trees/oran.gif",
-  "effects": [
-    { "id": "maxHealth", "amount": 10 }
-  ]
+  "effects": [{ "id": "maxHealth", "bonus": 0.12 }]
 }

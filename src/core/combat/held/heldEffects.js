@@ -1,5 +1,6 @@
 import { AILMENTS } from '../effects/statuses.js';
 import { MATCHUPS } from '../effectiveness.js';
+import { boostedRating } from '../stats.js';
 
 export const NO_EFFECTS = Object.freeze([]);
 
@@ -41,8 +42,8 @@ export function multiplierOf(effects, id) {
   return effectsWith(effects, id).reduce((total, { multiplier }) => total * multiplier, 1);
 }
 
-function amountOf(effects, id) {
-  return effectsWith(effects, id).reduce((total, { amount }) => total + amount, 0);
+function bonusOf(effects, id) {
+  return effectsWith(effects, id).reduce((total, { bonus }) => total + bonus, 0);
 }
 
 export function hasEffect(effects, id) {
@@ -74,12 +75,13 @@ export function resistanceModifiers(fighter) {
   return [{ multiply: multiplierOf(effects, 'resist') * evolving }];
 }
 
-export function boostedRatings(ratings, effects, formulas) {
+export function boostedRatings(ratings, effects, { damage, health }) {
+  const attack = { base: damage.base, perPoint: damage.perAttack / damage.ratingScale };
   return {
     ...ratings,
-    attack: ratings.attack + amountOf(effects, 'attack'),
-    defense: ratings.defense + amountOf(effects, 'defense'),
-    health: ratings.health + amountOf(effects, 'maxHealth') / formulas.health.perPoint,
+    attack: boostedRating(ratings.attack, bonusOf(effects, 'attack'), attack),
+    defense: ratings.defense * (1 + bonusOf(effects, 'defense')),
+    health: boostedRating(ratings.health, bonusOf(effects, 'maxHealth'), health),
   };
 }
 
@@ -90,9 +92,7 @@ export function resistedStatus(effects, status) {
   return { ...status, durationMs: status.durationMs * multiplierOf(effects, 'ailmentDuration') };
 }
 
-export function criticalBonus(effects) {
-  return effectsWith(effects, 'critChance').reduce((total, { bonus }) => total + bonus, 0);
-}
+export const criticalBonus = (effects) => bonusOf(effects, 'critChance');
 
 export function criticalMultiplier(effects, usual) {
   return Math.max(usual, ...effectsWith(effects, 'critDamage').map(({ multiplier }) => multiplier));

@@ -4,8 +4,8 @@
   "image": "items/bottle-cap.png",
   "rarity": "common",
   "effects": [
-    { "id": "attack", "amount": 5 },
-    { "id": "defense", "amount": 5 },
-    { "id": "maxHealth", "amount": 5 }
+    { "id": "attack", "bonus": 0.05 },
+    { "id": "defense", "bonus": 0.1 },
+    { "id": "maxHealth", "bonus": 0.06 }
   ]
 }
