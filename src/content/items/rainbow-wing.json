@@ -1,0 +1,7 @@
+{
+  "id": "rainbow-wing",
+  "name": "Ala Arcoíris",
+  "image": "items/rainbow-wing.png",
+  "rarity": "legendary",
+  "effects": [{ "id": "reviveOnClear", "healthRatio": 0.5, "teamRatio": 0.1 }]
+}

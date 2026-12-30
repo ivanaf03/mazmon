@@ -1,0 +1,7 @@
+{
+  "id": "punching-glove",
+  "name": "Guante de Boxeo",
+  "image": "items/punching-glove.png",
+  "rarity": "common",
+  "effects": [{ "id": "closePower", "multiplier": 1.2, "distance": 80 }]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "iron-ball",
+  "name": "Bola Férrea",
+  "image": "items/iron-ball.png",
+  "rarity": "rare",
+  "effects": [
+    { "id": "power", "multiplier": 1.25 },
+    { "id": "speed", "multiplier": 0.9 }
+  ]
+}

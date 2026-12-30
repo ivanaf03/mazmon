@@ -1,0 +1,7 @@
+{
+  "id": "absorb-bulb",
+  "name": "Tubérculo",
+  "image": "items/absorb-bulb.png",
+  "rarity": "common",
+  "effects": [{ "id": "healOnKill", "amount": 3 }]
+}

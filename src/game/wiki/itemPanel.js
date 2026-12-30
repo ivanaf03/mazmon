@@ -8,6 +8,7 @@ import { describeEffects, growsWithLevel } from '../ui/itemText.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 
 const LAYOUT = { iconSize: 60, textX: 72, nameY: 14, rarityY: 30, effectY: 64 };
+const LEGENDARY = 'legendary';
 const FULL_PERCENT = 100;
 const EMPTY_TEXTURE = '__DEFAULT';
 
@@ -39,7 +40,9 @@ export function createItemPanel(scene, config) {
     const effect = describeEffects(item, { text, typeChart });
     const note = growsWithLevel(item) ? `\n${text.heldEffects.growthNote}` : '';
     const where = fillTemplate(itemsText.where, { chance: percent(itemChance) });
-    return [`${effect}${note}`, itemsText.rules, where];
+    const isLegendary = item.rarity === LEGENDARY;
+    const places = isLegendary ? `${where} ${itemsText.legendaryWhere}` : where;
+    return [`${effect}${note}`, itemsText.rules, places];
   }
 
   function reviveParagraphs(item) {

@@ -7,6 +7,7 @@ const GROWING_EFFECTS = [
   'typeRegen',
   'typeWear',
   'healOnHit',
+  'healOnKill',
   'thorns',
   'maxHealth',
   'healOnWeakness',
@@ -14,10 +15,17 @@ const GROWING_EFFECTS = [
 ];
 
 export function describeEffects({ effects }, { text, typeChart }) {
-  const { separator, statusSeparator, statusNames, ...templates } = text.heldEffects;
+  const { separator, statusSeparator, lastStatusSeparator, statusNames, ...templates } =
+    text.heldEffects;
   const percent = (ratio) => formatPercent(ratio * FULL_PERCENT, text);
   const seconds = (milliseconds) => formatNumber(milliseconds / MS_PER_SECOND, text);
   const signed = (change) => `${change > 0 ? '+' : '-'}${percent(Math.abs(change))}`;
+
+  function listStatuses(statuses) {
+    const names = statuses.map((id) => statusNames[id]);
+    if (names.length < 2) return names.join('');
+    return `${names.slice(0, -1).join(statusSeparator)}${lastStatusSeparator}${names.at(-1)}`;
+  }
 
   function valuesOf(effect) {
     const {
@@ -31,6 +39,7 @@ export function describeEffects({ effects }, { text, typeChart }) {
       healthRatio = 0,
       damageRatio = 0,
       share = 0,
+      teamRatio = 0,
       targets,
       hits,
       statuses = [],
@@ -41,6 +50,7 @@ export function describeEffects({ effects }, { text, typeChart }) {
       targets,
       hits,
       gain: percent(Math.abs(multiplier - 1)),
+      factor: formatNumber(multiplier, text),
       change: signed(multiplier - 1),
       quickness: percent(speedMultiplier - 1),
       bonus: percent(bonus),
@@ -49,7 +59,8 @@ export function describeEffects({ effects }, { text, typeChart }) {
       ratio: percent(healthRatio),
       damage: percent(damageRatio),
       share: percent(share),
-      statuses: statuses.map((id) => statusNames[id]).join(statusSeparator),
+      teamShare: percent(teamRatio),
+      statuses: listStatuses(statuses),
       every: seconds(effect.everyMs ?? 0),
       rest: seconds(effect.restMs ?? 0),
       duration: seconds(effect.durationMs ?? 0),

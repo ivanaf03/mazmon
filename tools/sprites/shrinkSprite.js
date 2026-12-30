@@ -4,6 +4,7 @@ const CHANNELS = 4;
 const ALPHA = 3;
 const OPAQUE = 255;
 const VISIBLE_FROM = 128;
+const WHITE_FROM = 240;
 const ICON = { size: 30, content: 26 };
 
 function visibleBounds({ width, height, data }) {
@@ -20,6 +21,33 @@ function visibleBounds({ width, height, data }) {
   const [left, right] = span(columns);
   const [top, bottom] = span(rows);
   return { left, top, width: right - left + 1, height: bottom - top + 1 };
+}
+
+function neighborsOf(index, { width, height }) {
+  const x = index % width;
+  const sides = [x > 0 ? index - 1 : -1, x < width - 1 ? index + 1 : -1];
+  return [...sides, index - width, index + width].filter(
+    (next) => next >= 0 && next < width * height,
+  );
+}
+
+function withoutOutline({ width, height, data }) {
+  const cleaned = Buffer.from(data);
+  const alphaAt = (index) => index * CHANNELS + ALPHA;
+  const isOutline = (index) =>
+    cleaned[alphaAt(index)] > 0 &&
+    data.subarray(index * CHANNELS, alphaAt(index)).every((level) => level >= WHITE_FROM);
+  const pending = Array.from({ length: width * height }, (unused, index) => index).filter(
+    (index) => data[alphaAt(index)] === 0,
+  );
+  while (pending.length > 0) {
+    const outline = neighborsOf(pending.pop(), { width, height }).filter(isOutline);
+    outline.forEach((index) => {
+      cleaned[alphaAt(index)] = 0;
+    });
+    pending.push(...outline);
+  }
+  return { width, height, data: cleaned };
 }
 
 function averageColor({ width, data }, { left, top, right, bottom }) {
@@ -40,8 +68,9 @@ function averageColor({ width, data }, { left, top, right, bottom }) {
 }
 
 export function shrinkSprite(file) {
-  const source = PNG.sync.read(file);
-  if (source.width <= ICON.size && source.height <= ICON.size) return file;
+  const original = PNG.sync.read(file);
+  if (original.width <= ICON.size && original.height <= ICON.size) return file;
+  const source = withoutOutline(original);
   const bounds = visibleBounds(source);
   const scale = Math.max(bounds.width, bounds.height) / ICON.content;
   const columns = Math.round(bounds.width / scale);

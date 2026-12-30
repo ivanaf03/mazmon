@@ -2,7 +2,7 @@
   "id": "quick-claw",
   "name": "Garra Rápida",
   "image": "items/quick-claw.png",
-  "rarity": "common",
+  "rarity": "rare",
   "effects": [
     { "id": "cooldown", "multiplier": 0.85 }
   ]

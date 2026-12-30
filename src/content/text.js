@@ -52,7 +52,7 @@ export const text = {
       'La mazmorra tiene 10 pisos. Desde el quinto, los jefes atacan en pareja.',
       'Limpiar una sala sin recibir daño cura un poco al equipo.',
       'Kecleon te cambia dos piedras por una que elijas entre tres.',
-      'En el dojo tu líder pelea solo contra tres maestros: si gana sube dos niveles, si pierde acaba con 1 PS.',
+      'En el dojo tu líder pelea solo contra tres maestros: si gana sube dos niveles y recibe un objeto legendario, si pierde acaba con 1 PS.',
       'Xatu te enseña el mapa del piso y el tipo del jefe que te espera.',
       'En una casa de monstruos nada pasa hasta que tocas el botín.',
       'Cada sala limpia da algo: un aliado, un objeto, una piedra o un Revivir.',
@@ -312,6 +312,7 @@ export const text = {
     effectivePower: '+{gain} de daño con golpes eficaces',
     power: '+{gain} de daño',
     critChance: '+{bonus} de probabilidad de crítico',
+    critDamage: 'Los críticos hacen x{factor} de daño',
     cooldown: 'Recarga: {change}',
     speed: 'Velocidad: {change}',
     resist: 'Los golpes le hacen un {gain} menos de daño',
@@ -321,6 +322,7 @@ export const text = {
     typeWear: 'Otros tipos: pierden {amount} PS',
     healOnHit: 'Cura {amount} PS al golpear (cada {rest} s)',
     recoil: 'Pierde {ratio} de PS al golpear (cada {rest} s)',
+    lifesteal: 'Se cura el {share} del daño que hace al golpear',
     stunOnHit: '{chance} de aturdir al golpear',
     thorns: 'Quien le golpea recibe {amount} de daño',
     rage: '+{gain} de daño {duration} s tras recibir un golpe eficaz',
@@ -339,12 +341,14 @@ export const text = {
     executePower: '+{gain} de daño a enemigos con menos del {ratio} de PS',
     openingPower: '+{gain} de daño a enemigos con todos sus PS',
     distancePower: 'Hasta +{bonus} de daño cuanto más lejos esté el enemigo',
+    closePower: '+{gain} de daño a enemigos cercanos',
+    ailingPower: '+{gain} de daño a enemigos con un estado negativo',
     desperatePower: 'Hasta +{bonus} de daño cuantos menos PS le queden',
     streakPower: '+{step} de daño por golpe seguido, hasta +{bonus}. Se pierde si le golpean',
     teamPower: '+{bonus} de daño por cada compañero en pie',
     entryPower: '+{gain} de daño {duration} s al salir a combatir',
     neverResisted: 'Sus golpes nunca son poco eficaces',
-    homing: 'Un proyectil de cada ataque persigue a los enemigos',
+    homing: 'Sus proyectiles persiguen a los enemigos',
     reach: '+{gain} de alcance',
     echo: '{chance} de repetir el ataque gratis',
     burnOnHit: '{chance} de quemar al golpear',
@@ -354,6 +358,11 @@ export const text = {
     discharge: 'Cada {hits} golpes, descarga de {amount} de daño alrededor del golpeado',
     explodeOnKill: 'Los enemigos explotan al caer, con el {ratio} de sus PS como daño',
     poolOnKill: 'Los enemigos dejan al caer un charco tóxico durante {duration} s',
+    chainOnKill:
+      'Al derrotar a un enemigo, un rayo salta a {targets} cercanos, con el {ratio} de sus PS como daño',
+    healOnKill: 'Cura {amount} PS al derrotar a un enemigo',
+    rechargeOnKill: 'Al derrotar a un enemigo, recarga sus ataques al instante',
+    capture: 'Al golpear, captura a enemigos normales con menos del {ratio} de PS',
     surgeOnKill:
       'Al derrotar a un enemigo, +{gain} de daño y +{quickness} de velocidad {duration} s',
     shockwave: 'Al recibir un golpe, empuja y aturde a los cercanos (cada {rest} s)',
@@ -362,6 +371,9 @@ export const text = {
     dodge: '{chance} de esquivar un golpe',
     eject: 'Una vez por sala, en vez de caer se retira con el {ratio} de PS y sale otro',
     coinOnClear: '{chance} de ganar una moneda al limpiar una sala de combate',
+    healOnClear: 'Cura el {ratio} de sus PS al limpiar una sala',
+    reviveOnClear:
+      'Al limpiar una sala, cura un {teamShare} al equipo y revive a un debilitado con el {ratio} de PS',
     float: 'Flota sobre los obstáculos, como un tipo Volador',
     statusNames: {
       burn: 'quemaduras',
@@ -373,7 +385,8 @@ export const text = {
       weaken: 'debilitamiento',
       rend: 'desgarro',
     },
-    statusSeparator: ' y ',
+    statusSeparator: ', ',
+    lastStatusSeparator: ' y ',
     separator: '. ',
     growthNote: 'Esta cantidad crece con el nivel del portador.',
   },
@@ -457,6 +470,7 @@ export const text = {
     stoneFound: '{stone} (tipo {type}) a la bolsa - {keyBag}: ver',
     itemFound: '{name} a la bolsa - {keyBag}: ver',
     duplicateCoin: 'Ya tenías a {name}: +1 moneda',
+    itemRevival: '{name} vuelve en sí: Ala Arcoíris',
     amuletCoin: 'Moneda Amuleto: +1 moneda',
     loading: 'Piso {floor}',
     guardianAwaits: '¡{name} guarda esta sala!',
@@ -582,7 +596,7 @@ export const text = {
     dojo: {
       prompts: {
         ready:
-          '{count} maestros retan a {leader} a solas\nPrimero {name}, después los demás a la vez\nSi gana: nivel +{levels}. Si pierde: 1 PS\n{keyInteract}: aceptar el duelo',
+          '{count} maestros retan a {leader} a solas\nPrimero {name}, después los demás a la vez\nSi gana: nivel +{levels} y un objeto legendario\nSi pierde: 1 PS\n{keyInteract}: aceptar el duelo',
         learned: '{leader} no puede aprender más en este piso',
         weak: '{leader} no está para duelos: cúralo antes',
       },
@@ -811,6 +825,8 @@ export const text = {
       rarity: '{rarity} ({chance} de los objetos)',
       where:
         'Dan un objeto al azar las salas del tesoro, los guardianes, los jefes y el {chance} de las salas de combate.',
+      legendaryWhere:
+        'Vencer en un dojo da siempre un objeto legendario. Kecleon nunca los ofrece en sus trueques.',
       revive: 'Devuelve al combate a un Pokémon debilitado con el {percent} de sus PS.',
       reviveWhere: 'Sale el {chance} de las veces al limpiar una sala de combate.',
       rules:

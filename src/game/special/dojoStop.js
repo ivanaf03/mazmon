@@ -32,8 +32,10 @@ export function createDojoStop(scene, context) {
   }
 
   function onEnd(hasWon) {
-    if (hasWon) arena.train(dojo.levels);
-    else arena.endFight();
+    if (hasWon) {
+      arena.train(dojo.levels);
+      flow.dropDuelPrize();
+    } else arena.endFight();
     showNotice(scene, fillTemplate(hasWon ? labels.won : labels.lost, terms()));
   }
 

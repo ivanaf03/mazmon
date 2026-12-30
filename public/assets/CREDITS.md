@@ -76,7 +76,7 @@ The 18 images in `stones/` are item sprites from the Pokémon games, © Nintendo
 
 ## Items
 
-Same source, rights and command as the stones. The command shrinks the ones bigger than 30 × 30 (Dado Trucado, Energía Potenciadora and Cordón Unión). Personal use only:
+Same source, rights and command as the stones. The command shrinks the ones bigger than 30 × 30 (Dado Trucado, Energía Potenciadora, Cordón Unión, Espada Oxidada, Escudo Oxidado, Botas Gruesas, Capa Furtiva and Guante de Boxeo). Personal use only:
 
 - `items/revive.png`: Revivir.
 - `items/air-balloon.png`: Globo Helio.
@@ -144,6 +144,26 @@ Same source, rights and command as the stones. The command shrinks the ones bigg
 - `items/twisted-spoon.png`: Cuchara Torcida.
 - `items/wide-lens.png`: Lupa.
 - `items/zoom-lens.png`: Telescopio.
+- `items/rusted-sword.png`: Espada Oxidada.
+- `items/rusted-shield.png`: Escudo Oxidado.
+- `items/azure-flute.png`: Flauta Azur.
+- `items/rainbow-wing.png`: Ala Arcoíris.
+- `items/master-ball.png`: Master Ball.
+- `items/razor-claw.png`: Garra Afilada.
+- `items/razor-fang.png`: Colmillo Agudo.
+- `items/electirizer.png`: Electrizador.
+- `items/soul-dew.png`: Rocío Bondad.
+- `items/gold-bottle-cap.png`: Chapa Dorada.
+- `items/iron-ball.png`: Bola Férrea.
+- `items/binding-band.png`: Banda Atadura.
+- `items/heavy-duty-boots.png`: Botas Gruesas.
+- `items/soothe-bell.png`: Cascabel Alivio.
+- `items/covert-cloak.png`: Capa Furtiva.
+- `items/punching-glove.png`: Guante de Boxeo.
+- `items/wise-glasses.png`: Gafas Especiales.
+- `items/absorb-bulb.png`: Tubérculo.
+- `items/protector.png`: Protector.
+- `items/bottle-cap.png`: Chapa Plateada.
 
 ## Berries
 

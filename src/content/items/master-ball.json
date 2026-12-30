@@ -1,0 +1,10 @@
+{
+  "id": "master-ball",
+  "name": "Master Ball",
+  "image": "items/master-ball.png",
+  "rarity": "legendary",
+  "effects": [
+    { "id": "capture", "healthRatio": 0.3, "delayMs": 80 },
+    { "id": "power", "multiplier": 1.15 }
+  ]
+}

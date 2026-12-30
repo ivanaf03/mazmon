@@ -2,7 +2,7 @@
   "id": "choice-band",
   "name": "Cinta Elegida",
   "image": "items/choice-band.png",
-  "rarity": "epic",
+  "rarity": "rare",
   "effects": [
     { "id": "power", "multiplier": 1.4 },
     { "id": "cooldown", "multiplier": 1.2 }

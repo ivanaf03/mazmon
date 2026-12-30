@@ -49,6 +49,22 @@ export const AREA_HANDLERS = Object.freeze({
       },
     ],
   },
+  chainOnKill: {
+    on: COMBAT_EVENTS.kill,
+    holder: HOLDERS.attacker,
+    apply: ({ healthRatio, targets, radius, delayMs }, { attacker, target }) => [
+      {
+        kind: 'chain',
+        delayMs,
+        attackerId: attacker.id,
+        fromId: target.id,
+        targets,
+        radius,
+        amount: Math.ceil(target.combatant.health.max * healthRatio),
+        attack: { type: 'electric' },
+      },
+    ],
+  },
   poolOnKill: {
     on: COMBAT_EVENTS.kill,
     holder: HOLDERS.attacker,

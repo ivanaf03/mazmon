@@ -1,0 +1,10 @@
+{
+  "id": "soul-dew",
+  "name": "Rocío Bondad",
+  "image": "items/soul-dew.png",
+  "rarity": "epic",
+  "effects": [
+    { "id": "power", "multiplier": 1.2 },
+    { "id": "resist", "multiplier": 0.8 }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "protector",
+  "name": "Protector",
+  "image": "items/protector.png",
+  "rarity": "common",
+  "effects": [{ "id": "resist", "multiplier": 0.9 }]
+}

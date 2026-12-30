@@ -17,11 +17,11 @@ function nearestFoe(kit, shot) {
 }
 
 function home(kit, shot, delta) {
-  const { canHome, settings } = shot.flight;
-  if (!canHome || !settings.homingTurnRate) return;
+  const { homingTurnRate } = shot.flight.settings;
+  if (!homingTurnRate) return;
   const target = nearestFoe(kit, shot);
   if (!target) return;
-  const maxTurn = (settings.homingTurnRate * delta) / MS_PER_SECOND;
+  const maxTurn = (homingTurnRate * delta) / MS_PER_SECOND;
   shot.flight.angle = rotateToward(shot.flight.angle, angleBetween(shot, target.actor), maxTurn);
   setVelocity(shot);
 }

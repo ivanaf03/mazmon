@@ -1,0 +1,7 @@
+{
+  "id": "heavy-duty-boots",
+  "name": "Botas Gruesas",
+  "image": "items/heavy-duty-boots.png",
+  "rarity": "rare",
+  "effects": [{ "id": "speed", "multiplier": 1.1 }, { "id": "terrainGuard" }]
+}

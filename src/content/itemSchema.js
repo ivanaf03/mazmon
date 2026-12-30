@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { TYPE_IDS } from './schemas.js';
 
 export const REQUIRED_ITEM_IDS = Object.freeze(['revive']);
-const ITEM_RARITIES = ['common', 'rare', 'epic'];
+const ITEM_RARITIES = ['common', 'rare', 'epic', 'legendary'];
 
 const ITEM_ID = /^[a-z-]+$/;
 const ITEM_PATH = /^items\/[a-z-]+\.png$/;
@@ -27,6 +27,7 @@ const heldEffectSchema = z.discriminatedUnion('id', [
   effect('effectivePower', { multiplier }),
   effect('power', { multiplier }),
   effect('critChance', { bonus: share }),
+  effect('critDamage', { multiplier }),
   effect('cooldown', { multiplier }),
   effect('speed', { multiplier }),
   effect('resist', { multiplier }),
@@ -36,6 +37,7 @@ const heldEffectSchema = z.discriminatedUnion('id', [
   effect('typeWear', { type, amount, everyMs: milliseconds }),
   effect('healOnHit', { amount, restMs: milliseconds }),
   effect('recoil', { healthRatio: share, restMs: milliseconds }),
+  effect('lifesteal', { share }),
   effect('stunOnHit', { chance: share, durationMs: milliseconds, restMs: milliseconds }),
   effect('thorns', { amount }),
   effect('rage', { multiplier, durationMs: milliseconds }),
@@ -54,6 +56,8 @@ const heldEffectSchema = z.discriminatedUnion('id', [
   effect('executePower', { healthRatio: share, multiplier }),
   effect('openingPower', { multiplier }),
   effect('distancePower', { bonus: share, distance }),
+  effect('closePower', { multiplier, distance }),
+  effect('ailingPower', { multiplier }),
   effect('desperatePower', { bonus: share }),
   effect('streakPower', { step: share, bonus: share, restMs: milliseconds }),
   effect('teamPower', { bonus: share }),
@@ -91,6 +95,15 @@ const heldEffectSchema = z.discriminatedUnion('id', [
     tickMs: milliseconds,
     durationMs: milliseconds,
   }),
+  effect('chainOnKill', {
+    healthRatio: share,
+    targets: count,
+    radius: distance,
+    delayMs: milliseconds,
+  }),
+  effect('healOnKill', { amount }),
+  effect('rechargeOnKill'),
+  effect('capture', { healthRatio: share, delayMs: milliseconds }),
   effect('surgeOnKill', { multiplier, speedMultiplier: multiplier, durationMs: milliseconds }),
   effect('shockwave', {
     radius: distance,
@@ -107,6 +120,8 @@ const heldEffectSchema = z.discriminatedUnion('id', [
   effect('dodge', { chance: share }),
   effect('eject', { healthRatio: share }),
   effect('coinOnClear', { chance: share }),
+  effect('healOnClear', { healthRatio: share }),
+  effect('reviveOnClear', { healthRatio: share, teamRatio: share }),
   effect('float'),
 ]);
 

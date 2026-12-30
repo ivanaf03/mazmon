@@ -26,7 +26,6 @@ function createShot(scene, pool) {
     spentHits: 0,
     last: { x: 0, y: 0 },
     angle: 0,
-    canHome: true,
     traveled: 0,
     elapsedMs: 0,
     launchTile: null,
@@ -96,7 +95,7 @@ export function createProjectiles(kit, size) {
     shot.setActive(true).setVisible(true);
   }
 
-  function launch(fighter, attack, { angle, origin = fighter.actor, canHome = true }) {
+  function launch(fighter, attack, { angle, origin = fighter.actor }) {
     const shot = pool.getFirstDead(false);
     if (!shot) return null;
     const { settings } = attack;
@@ -104,7 +103,6 @@ export function createProjectiles(kit, size) {
       fighter,
       attack,
       angle,
-      canHome,
       settings,
       radius: settings.radius,
       speed: settings.speed,

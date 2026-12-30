@@ -1,0 +1,11 @@
+{
+  "id": "gold-bottle-cap",
+  "name": "Chapa Dorada",
+  "image": "items/gold-bottle-cap.png",
+  "rarity": "epic",
+  "effects": [
+    { "id": "attack", "amount": 12 },
+    { "id": "defense", "amount": 12 },
+    { "id": "maxHealth", "amount": 12 }
+  ]
+}

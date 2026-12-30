@@ -2,7 +2,7 @@
   "id": "big-root",
   "name": "Raíz Grande",
   "image": "items/big-root.png",
-  "rarity": "rare",
+  "rarity": "common",
   "effects": [
     { "id": "healing", "multiplier": 1.75 }
   ]

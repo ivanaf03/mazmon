@@ -6,6 +6,10 @@ export function grownAmount({ amount }, { combatant }) {
   return Math.max(MINIMUM_AMOUNT, Math.round(amount * combatant.growth));
 }
 
+export function isElite({ isBoss, isGuardian, isRival }) {
+  return Boolean(isBoss || isGuardian || isRival);
+}
+
 export function isEnemyHit({ attacker }) {
   return attacker !== null;
 }

@@ -1,0 +1,7 @@
+{
+  "id": "azure-flute",
+  "name": "Flauta Azur",
+  "image": "items/azure-flute.png",
+  "rarity": "legendary",
+  "effects": [{ "id": "cooldown", "multiplier": 0.75 }, { "id": "rechargeOnKill" }]
+}

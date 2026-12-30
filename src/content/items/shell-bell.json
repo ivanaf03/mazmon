@@ -2,7 +2,7 @@
   "id": "shell-bell",
   "name": "Campana Concha",
   "image": "items/shell-bell.png",
-  "rarity": "common",
+  "rarity": "rare",
   "effects": [
     { "id": "healOnHit", "amount": 1, "restMs": 1000 }
   ]

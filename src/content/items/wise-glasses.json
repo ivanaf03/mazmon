@@ -1,0 +1,10 @@
+{
+  "id": "wise-glasses",
+  "name": "Gafas Especiales",
+  "image": "items/wise-glasses.png",
+  "rarity": "common",
+  "effects": [
+    { "id": "critChance", "bonus": 0.15 },
+    { "id": "reach", "multiplier": 1.1 }
+  ]
+}

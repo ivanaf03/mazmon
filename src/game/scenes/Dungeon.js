@@ -33,6 +33,7 @@ import { rewardCleanClear } from '../run/cleanClear.js';
 import { grantCoins } from '../run/coinDrop.js';
 import { createExperienceFlow } from '../run/experienceFlow.js';
 import { createFirstRunHints } from '../run/firstRunHints.js';
+import { rewardHeldClear } from '../run/heldClear.js';
 import { openPause, pauseOnBlur } from '../run/pauseControl.js';
 import { HUD_EVENTS, HUD_KEYS, HUD_SCENE, showHudPanel, toggleHudPanel } from '../run/hudReport.js';
 import { createMinimapWatch } from '../run/minimapWatch.js';
@@ -227,6 +228,15 @@ export class Dungeon extends Phaser.Scene {
         events: this.combat.events,
         squad: this.squad,
         ratio: this.balance.dungeon.cleanClearHealRatio,
+        effects: this.effects,
+        text: this.text,
+      });
+    }
+    if (this.visit.planned.roomClass !== ROOM_CLASSES.dojo) {
+      rewardHeldClear(this, {
+        events: this.combat.events,
+        flow: this.flow,
+        squad: this.squad,
         effects: this.effects,
         text: this.text,
       });
@@ -565,7 +575,7 @@ export class Dungeon extends Phaser.Scene {
 
   swapMembers({ from, to }) {
     if (!this.squad.swap(from, to)) return;
-    this.flow.recordOrder();
+    this.flow.recordTeam();
     this.audio.play(SOUND_EVENTS.switch);
   }
 
