@@ -1,0 +1,9 @@
+{
+  "id": "electirizer",
+  "name": "Electrizador",
+  "image": "items/electirizer.png",
+  "rarity": "epic",
+  "effects": [
+    { "id": "chainOnKill", "targets": 3, "radius": 110, "healthRatio": 0.15, "delayMs": 80 }
+  ]
+}

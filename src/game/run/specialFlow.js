@@ -24,15 +24,18 @@ export function createSpecialFlow({ session, planned, pokedex, balance, readRun,
     return rollOffers({ seed, floor, cell, kind, ids }, count);
   }
 
-  function itemOffersOf(kind, count) {
+  function itemOffersOf(kind, items, count) {
     const { seed, floor } = readRun();
-    const items = pokedex.allHeldItems();
     const weights = balance.rewards.itemRarities;
     return rollItemOffers({ seed, floor, cell, kind, items, weights }, count);
   }
 
+  function tradeableItems() {
+    return pokedex.allHeldItems().filter(({ rarity }) => !trade.excludedRarities.includes(rarity));
+  }
+
   function tradeOffers(use) {
-    if (use === FLOOR_USES.itemTrade) return itemOffersOf(use, trade.offers);
+    if (use === FLOOR_USES.itemTrade) return itemOffersOf(use, tradeableItems(), trade.offers);
     return offersOf(use, stoneTypes, trade.offers);
   }
 
@@ -57,7 +60,7 @@ export function createSpecialFlow({ session, planned, pokedex, balance, readRun,
     treasureOffers() {
       const isTaken = isUsed(readRun(), FLOOR_USES.treasure);
       if (roomClass !== ROOM_CLASSES.treasure || isTaken) return [];
-      return itemOffersOf(FLOOR_USES.treasure, treasure.offers);
+      return itemOffersOf(FLOOR_USES.treasure, pokedex.allHeldItems(), treasure.offers);
     },
     takeTreasure: (itemId) => settle(takeTreasure(readRun(), itemId)),
     isAltarUsed: () => isUsed(readRun(), FLOOR_USES.altar),

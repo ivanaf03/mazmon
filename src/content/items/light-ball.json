@@ -2,7 +2,7 @@
   "id": "light-ball",
   "name": "Bola Luminosa",
   "image": "items/light-ball.png",
-  "rarity": "epic",
+  "rarity": "rare",
   "effects": [
     { "id": "chainOnHit", "chance": 0.25, "targets": 2, "radius": 110, "damageRatio": 0.5 }
   ]

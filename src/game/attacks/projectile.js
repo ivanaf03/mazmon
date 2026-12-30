@@ -7,11 +7,8 @@ export function createProjectileShape(kit) {
     animation: 'shoot',
     perform(fighter, attack, aim) {
       const baseAngle = angleBetween(fighter.actor, aim);
-      const angles = fanAngles(baseAngle, attack.settings);
-      const aimedIndex = Math.floor(angles.length / 2);
-      angles.forEach((angle, index) =>
-        projectiles.launch(fighter, attack, { angle, canHome: index === aimedIndex }),
-      );
+      for (const angle of fanAngles(baseAngle, attack.settings))
+        projectiles.launch(fighter, attack, { angle });
     },
     shoot(fighter, attack, launches) {
       launches.forEach((launch) => projectiles.launch(fighter, attack, launch));

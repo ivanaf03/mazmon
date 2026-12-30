@@ -1,0 +1,7 @@
+{
+  "id": "rusted-sword",
+  "name": "Espada Oxidada",
+  "image": "items/rusted-sword.png",
+  "rarity": "legendary",
+  "effects": [{ "id": "power", "multiplier": 1.5 }]
+}

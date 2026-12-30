@@ -4,6 +4,6 @@
   "image": "items/scope-lens.png",
   "rarity": "rare",
   "effects": [
-    { "id": "critChance", "bonus": 0.25 }
+    { "id": "critChance", "bonus": 0.35 }
   ]
 }

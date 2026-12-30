@@ -83,6 +83,10 @@ export function revive(team, index, ratio) {
   });
 }
 
+export function firstDefeated(team) {
+  return team.members.findIndex(isMemberDefeated);
+}
+
 export function healLiving(team, ratio, boostOf = NO_BOOST) {
   return team.members.reduce(
     (healed, member, index) =>

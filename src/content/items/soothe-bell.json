@@ -1,0 +1,7 @@
+{
+  "id": "soothe-bell",
+  "name": "Cascabel Alivio",
+  "image": "items/soothe-bell.png",
+  "rarity": "rare",
+  "effects": [{ "id": "healOnClear", "healthRatio": 0.1 }]
+}

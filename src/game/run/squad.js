@@ -11,11 +11,14 @@ import { shareExperience, trainLeader } from '../../core/run/experience.js';
 import { createHeldLookup } from '../../core/run/heldItems.js';
 import {
   createMember,
+  firstDefeated,
+  heal,
   healLiving,
   isDefeated,
   isMemberDefeated,
   leaderOf,
   replace,
+  revive,
   sendNextIn,
   swapMembers,
   switchTo,
@@ -211,6 +214,19 @@ export function createSquad(initialTeam, context) {
     },
     heal(ratio) {
       this.apply((current) => healLiving(current, ratio, healingOf));
+    },
+    healLeader(ratio) {
+      this.apply((current) => {
+        const member = leaderOf(current);
+        const amount = Math.round(member.health.max * ratio * healingOf(member));
+        return heal(current, current.leader, amount);
+      });
+    },
+    reviveOne(ratio) {
+      const index = firstDefeated(team);
+      if (index < 0) return null;
+      this.apply((current) => revive(current, index, ratio));
+      return pokedex.getPokemon(team.members[index].pokemonId);
     },
     gainExperience: (amount, { floorLevel, cap }) =>
       grow((current) =>

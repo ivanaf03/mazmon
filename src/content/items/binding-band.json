@@ -1,0 +1,16 @@
+{
+  "id": "binding-band",
+  "name": "Banda Atadura",
+  "image": "items/binding-band.png",
+  "rarity": "rare",
+  "effects": [
+    {
+      "id": "slowOnHit",
+      "chance": 0.25,
+      "speedMultiplier": 0.6,
+      "durationMs": 1500,
+      "restMs": 500
+    },
+    { "id": "ailingPower", "multiplier": 1.25 }
+  ]
+}

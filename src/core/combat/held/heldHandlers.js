@@ -3,10 +3,14 @@ import { scaleEffect } from '../effects/scaleEffect.js';
 import { MATCHUPS } from '../effectiveness.js';
 import { COMBAT_EVENTS } from '../events.js';
 import { AREA_HANDLERS } from './heldAreas.js';
-import { HOLDERS, grownAmount, isEnemyHit } from './holders.js';
+import { HOLDERS, grownAmount, isElite, isEnemyHit } from './holders.js';
 
 function isStandingWeaknessHit({ target, damage }) {
   return damage.matchup === MATCHUPS.effective && !isDefeated(target.combatant);
+}
+
+function isCapturableHit({ target }) {
+  return !isElite(target) && !isDefeated(target.combatant);
 }
 
 function afflictOnHit(statusId) {
@@ -30,6 +34,36 @@ const HELD_HANDLERS = Object.freeze({
     apply: (effect, { attacker }) => [
       { kind: 'heal', targetId: attacker.id, amount: grownAmount(effect, attacker) },
     ],
+  },
+  lifesteal: {
+    on: COMBAT_EVENTS.hit,
+    holder: HOLDERS.attacker,
+    apply({ share }, { attacker, damage, roll }) {
+      const amount = Math.floor(damage.amount * share + roll());
+      return amount === 0 ? [] : [{ kind: 'heal', targetId: attacker.id, amount }];
+    },
+  },
+  healOnKill: {
+    on: COMBAT_EVENTS.kill,
+    holder: HOLDERS.attacker,
+    apply: (effect, { attacker }) => [
+      { kind: 'heal', targetId: attacker.id, amount: grownAmount(effect, attacker) },
+    ],
+  },
+  rechargeOnKill: {
+    on: COMBAT_EVENTS.kill,
+    holder: HOLDERS.attacker,
+    apply: (effect, { attacker }) => [{ kind: 'recharge', targetId: attacker.id }],
+  },
+  capture: {
+    on: COMBAT_EVENTS.hit,
+    holder: HOLDERS.attacker,
+    when: isCapturableHit,
+    apply({ healthRatio, delayMs }, { attacker, target }) {
+      const { current, max } = target.combatant.health;
+      if (current >= max * healthRatio) return [];
+      return [{ kind: 'capture', delayMs, attackerId: attacker.id, targetId: target.id }];
+    },
   },
   recoil: {
     on: COMBAT_EVENTS.hit,

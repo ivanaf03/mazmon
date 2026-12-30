@@ -18,6 +18,12 @@ const ATTACK_BOOSTS = {
     boostWhen(target.health.current === target.health.max, effect),
   distancePower: ({ bonus, distance: farthest }, { distance }) =>
     1 + bonus * Math.min(1, distance / farthest),
+  closePower: (effect, { distance }) => boostWhen(distance <= effect.distance, effect),
+  ailingPower: (effect, { target }) =>
+    boostWhen(
+      AILMENTS.some((id) => target.statuses[id]),
+      effect,
+    ),
   desperatePower: ({ bonus }, { holder }) => 1 + bonus * (1 - healthShareOf(holder)),
   streakPower: ({ id, step, bonus }, { held }) => 1 + Math.min(bonus, step * held.countOf(id)),
   teamPower: ({ bonus }, { held }) => 1 + bonus * held.allies,
@@ -86,6 +92,10 @@ export function resistedStatus(effects, status) {
 
 export function criticalBonus(effects) {
   return effectsWith(effects, 'critChance').reduce((total, { bonus }) => total + bonus, 0);
+}
+
+export function criticalMultiplier(effects, usual) {
+  return Math.max(usual, ...effectsWith(effects, 'critDamage').map(({ multiplier }) => multiplier));
 }
 
 export const cooldownMultiplier = (effects) => multiplierOf(effects, 'cooldown');

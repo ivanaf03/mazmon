@@ -4,6 +4,6 @@
   "image": "items/loaded-dice.png",
   "rarity": "epic",
   "effects": [
-    { "id": "echo", "chance": 0.2, "delayMs": 250 }
+    { "id": "echo", "chance": 0.3, "delayMs": 250 }
   ]
 }

@@ -18,6 +18,12 @@ const LAYOUT = {
   panel: { x: 193, y: 28, width: 276, bottom: 266 },
 };
 
+function bestFirst(items, itemRarities) {
+  const rarities = Object.keys(itemRarities);
+  const rankOf = ({ rarity }) => rarities.indexOf(rarity);
+  return items.toSorted((first, second) => rankOf(second) - rankOf(first));
+}
+
 export class WikiItems extends Phaser.Scene {
   constructor() {
     super('WikiItems');
@@ -28,7 +34,8 @@ export class WikiItems extends Phaser.Scene {
     const pokedex = this.registry.get('pokedex');
     const { rewards, revives } = this.registry.get('balance');
     const usable = pokedex.allItems().filter(({ effects }) => effects === undefined);
-    const items = [...pokedex.allHeldItems(), ...usable, ...pokedex.allBerries()];
+    const held = bestFirst(pokedex.allHeldItems(), rewards.itemRarities);
+    const items = [...held, ...usable, ...pokedex.allBerries()];
     addWikiTabs(this, { ...WIKI_LAYOUT.tabs, text, current: 'items' });
     addBackControl(this, {
       ...WIKI_LAYOUT.back,

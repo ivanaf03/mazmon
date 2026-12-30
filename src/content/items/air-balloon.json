@@ -2,7 +2,7 @@
   "id": "air-balloon",
   "name": "Globo Helio",
   "image": "items/air-balloon.png",
-  "rarity": "epic",
+  "rarity": "rare",
   "effects": [
     { "id": "shield" }
   ]

@@ -113,6 +113,14 @@ export function createOutcomeHandlers(context) {
       const target = livingFighter(fighters, targetId);
       if (target) combat.hurt(fighters.get(attackerId), target, amount);
     },
+    capture({ attackerId, targetId }) {
+      const target = livingFighter(fighters, targetId);
+      if (!target) return;
+      const { combatant, actor } = target;
+      effects.status(actor, FEEDBACK_COLORS.held);
+      const amount = unmitigatedDamage(combatant.health.current, combatant, rules);
+      combat.hurt(fighters.get(attackerId), target, amount);
+    },
     push({ targetId, origin, speed, durationMs }) {
       const target = livingFighter(fighters, targetId);
       if (target?.knockback) target.actor.knockBack(origin, { speed, durationMs }, now());

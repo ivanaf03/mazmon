@@ -1,0 +1,11 @@
+{
+  "id": "bottle-cap",
+  "name": "Chapa Plateada",
+  "image": "items/bottle-cap.png",
+  "rarity": "common",
+  "effects": [
+    { "id": "attack", "amount": 5 },
+    { "id": "defense", "amount": 5 },
+    { "id": "maxHealth", "amount": 5 }
+  ]
+}

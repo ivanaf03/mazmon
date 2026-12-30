@@ -182,14 +182,16 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 
 ### Held items
 
-- 65 items from the Pokémon games, one file each in `src/content/items`: 18 that boost the moves of one type by 20 % and 47 with other effects.
-- Each one has a `rarity`: 34 common, 19 rare and 12 epic. `core/run/itemRarity.js` first draws the rarity with `balance.rewards.itemRarities` (50, 35 and 15) and then an item of that rarity, all equally likely. Every room draws the same way. The color of the rarity frames the item in the bag, the trade and the wiki, and lights it on the floor and on pedestals.
+- 85 items from the Pokémon games, one file each in `src/content/items`: 18 that boost the moves of one type by 20 % and 67 with other effects. None looks like one of the 18 stones.
+- Each one has a `rarity`: 38 common, 29 rare, 12 epic and 6 legendary, by how strong it is. `core/run/itemRarity.js` first draws the rarity with `balance.rewards.itemRarities` (50, 33, 14 and 3) and then an item of that rarity, all equally likely. Every room draws the same way, with two exceptions: winning a dojo always gives a legendary item (`balance.specialRooms.dojo.prizeRarities`), and Kecleon never offers one (`balance.specialRooms.trade.excludedRarities`). The color of the rarity frames the item in the bag, the trade and the wiki, and lights it on the floor and on pedestals.
 - Each Pokémon holds one (`heldItem` of the member). The _Objetos_ tab of the bag lists them by rarity, best first, and puts them on, swaps them or takes them off, out of combat: drag to a Pokémon, press its key, or click what it holds to take it off. Dragging a held item to another Pokémon moves it, and swaps if that one held something. The old one goes back to the bag, also when its holder is replaced by an ally. Evolving keeps it.
 - Combat effects work only while the holder leads. Huevo Suerte and Repartir Exp also work from the bench, and Raíz Grande boosts every healing.
 - An item is a list of effects with their numbers, validated by `src/content/itemSchema.js`. The text the player reads is built from those numbers with `text.heldEffects`.
-- `core/combat/held/heldEffects.js` has the passive ones (damage, resistance, speed, recharge), `heldAttack.js` the ones that change the move itself (range, homing; a move with several shots only homes with the aimed one, or the first droplet of a stream), `heldHandlers.js` and `heldAreas.js` the ones that react to a combat announcement or tick every few seconds, and `game/combat/heldGuards.js` the ones that stop a hit (Globo Helio, Banda Focus, Refleluz, Polvo Brillo, Botón Escape).
+- `core/combat/held/heldEffects.js` has the passive ones (damage, resistance, speed, recharge), `heldAttack.js` the ones that change the move itself (range, homing), `heldHandlers.js` and `heldAreas.js` the ones that react to a combat announcement or tick every few seconds, and `game/combat/heldGuards.js` the ones that stop a hit (Globo Helio, Banda Focus, Refleluz, Polvo Brillo, Botón Escape).
 - A reaction returns outcomes, which `game/combat/outcomes.js` and `areaOutcomes.js` carry out. One with `delayMs` waits in `delayedOutcomes.js`: explosions and repeated moves use it, so a chain of defeats never nests inside the first one.
 - A defeat by burn or terrain counts as the leader's, so Magmatizador, Toxisfera and Energía Potenciadora also work with it.
+- Master Ball captures through a delayed outcome, so the hit that triggers it ends first. It ignores bosses, guardians, dojo masters and Cynthia's team (`isElite` in `held/holders.js`).
+- Cascabel Alivio and Ala Arcoíris act when a fight is won, except in the dojo (`game/run/heldClear.js`).
 - Moneda Amuleto (`game/run/amuletCoin.js`) draws from the seed and the room, so repeating a room does not change its luck.
 - Fixed amounts of health and damage grow with the level like health does. `restMs` is the minimum time between two uses, so fast moves do not multiply the effect.
 - What is spent once per room comes back in the next one. Regeneration only counts with enemies alive.
@@ -415,11 +417,11 @@ Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one gu
 | Room | Class | Appears | What happens |
 | ---- | ----- | ------- | ------------ |
 | Sala del tesoro | `treasure` | Every floor | Three held items on pedestals. Taking one makes the others vanish |
-| Trueque de Kecleon | `trade` | 50 % from floor 2 | Two stones for one of three, and one item for one of three. Each trade once per floor. It never uses coins. Once the window closes after at least one trade, Kecleon explodes and is gone for the floor |
+| Trueque de Kecleon | `trade` | 50 % from floor 2 | Two stones for one of three, and one item for one of three, never legendary. Each trade once per floor. It never uses coins. Once the window closes after at least one trade, Kecleon explodes and is gone for the floor |
 | Casa de monstruos | `horde` | 40 % from floor 3 | Quiet until the loot is touched. Then the doors close and 160 % of the usual enemies come in waves. Winning gives an item, a stone and a Revivir |
 | Altar de Spiritomb | `altar` | 30 % from floor 4 | The leader pays 50 % of its full health for the reward shown. It is refused when the leader would not survive. An altar ally is always rare, very rare or epic |
 | Mirador de Xatu | `lookout` | 35 % from floor 2 | Once per floor, shows the whole map and the types of the boss. It never shows the hidden room |
-| Dojo | `dojo` | 30 % from floor 3 | The leader alone against three alpha masters of its level: first one, then two at once. Winning gives the leader two levels; losing leaves it with 1 HP |
+| Dojo | `dojo` | 30 % from floor 3 | The leader alone against three alpha masters of its level: first one, then two at once. Winning gives the leader two levels and drops a legendary item; losing leaves it with 1 HP |
 | Sala oculta | `secret` | Every floor | Behind a cracked wall, on top of the room count of the floor |
 | Jardín de bayas | `garden` | 50 % of the floors | Three trees, each with a different berry. All three can be taken |
 | Sala de una leyenda | `legend` | 2 % of the floors | One of the six legends tells its story in a short cinematic and then can be recruited like any ally. They appear nowhere else |

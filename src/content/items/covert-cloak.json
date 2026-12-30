@@ -1,0 +1,7 @@
+{
+  "id": "covert-cloak",
+  "name": "Capa Furtiva",
+  "image": "items/covert-cloak.png",
+  "rarity": "rare",
+  "effects": [{ "id": "immunity", "statuses": ["slow", "freeze", "stun", "paralyze"] }]
+}

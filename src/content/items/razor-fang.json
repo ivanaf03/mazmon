@@ -1,0 +1,7 @@
+{
+  "id": "razor-fang",
+  "name": "Colmillo Agudo",
+  "image": "items/razor-fang.png",
+  "rarity": "epic",
+  "effects": [{ "id": "lifesteal", "share": 0.06 }]
+}

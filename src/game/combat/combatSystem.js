@@ -19,6 +19,7 @@ import { createDelayedOutcomes } from '../../core/combat/held/delayedOutcomes.js
 import {
   attackModifiers,
   criticalBonus,
+  criticalMultiplier,
   fighterEffects,
   hasEffect,
   heldMatchup,
@@ -50,6 +51,7 @@ function damageFor(attacker, target, attack, context) {
     matchup,
     defender: target.combatant,
     critChance: (attack.critChance ?? critical.chance) + criticalBonus(held),
+    critMultiplier: criticalMultiplier(held, critical.multiplier),
     modifiers: [
       ...outgoingDamageModifiers(attacker.combatant.statuses),
       ...incomingDamageModifiers(target.combatant.statuses),

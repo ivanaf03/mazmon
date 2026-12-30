@@ -4,6 +4,6 @@
   "image": "items/leftovers.png",
   "rarity": "common",
   "effects": [
-    { "id": "regen", "amount": 2, "everyMs": 5000 }
+    { "id": "regen", "amount": 3, "everyMs": 5000 }
   ]
 }

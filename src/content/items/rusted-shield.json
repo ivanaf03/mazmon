@@ -1,0 +1,10 @@
+{
+  "id": "rusted-shield",
+  "name": "Escudo Oxidado",
+  "image": "items/rusted-shield.png",
+  "rarity": "legendary",
+  "effects": [
+    { "id": "barrier", "restMs": 8000 },
+    { "id": "resist", "multiplier": 0.85 }
+  ]
+}

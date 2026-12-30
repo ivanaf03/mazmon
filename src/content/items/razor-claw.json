@@ -1,0 +1,10 @@
+{
+  "id": "razor-claw",
+  "name": "Garra Afilada",
+  "image": "items/razor-claw.png",
+  "rarity": "epic",
+  "effects": [
+    { "id": "critChance", "bonus": 0.25 },
+    { "id": "critDamage", "multiplier": 2 }
+  ]
+}
