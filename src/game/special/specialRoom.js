@@ -5,6 +5,7 @@ import { createDojoStop } from './dojoStop.js';
 import { createGardenTrees } from './gardenTrees.js';
 import { createHordeLoot } from './hordeLoot.js';
 import { createLookoutStop } from './lookoutStop.js';
+import { createNestStop } from './nestStop.js';
 import { createTradeStop } from './tradeStop.js';
 import { createTreasureStands } from './treasureStands.js';
 
@@ -17,6 +18,7 @@ const BUILDERS = {
   [ROOM_CLASSES.lookout]: createLookoutStop,
   [ROOM_CLASSES.garden]: createGardenTrees,
   [ROOM_CLASSES.champion]: createChampionStop,
+  [ROOM_CLASSES.nest]: createNestStop,
 };
 
 export function createSpecialRoom(scene, context) {

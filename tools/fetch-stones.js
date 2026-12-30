@@ -20,6 +20,6 @@ function readItems(folder) {
 }
 
 ITEM_FOLDERS.forEach((folder) => mkdirSync(join(ASSETS_FOLDER, folder), { recursive: true }));
-const items = ITEM_FOLDERS.flatMap(readItems);
+const items = ITEM_FOLDERS.flatMap(readItems).filter(({ isExclusive }) => !isExclusive);
 await Promise.all(items.map(fetchSprite));
 console.log(`Item sprites written: ${items.length}`);

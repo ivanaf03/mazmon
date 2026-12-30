@@ -24,6 +24,7 @@ const CELL_MARKS = {
   legend: 'O',
   garden: 'J',
   champion: 'W',
+  nest: 'N',
 };
 
 function drawGrid(plan) {

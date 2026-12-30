@@ -8,6 +8,7 @@ export const ELITE_MOMENTS = Object.freeze({
   guardian: 'guardianIntro',
   master: 'masterIntro',
   champion: 'championIntro',
+  plea: 'plea',
 });
 
 const RAGE = { scale: 1.2, tremble: 3, threads: { count: 60, radius: 120 } };
@@ -73,6 +74,7 @@ export const STAGINGS = {
   [ELITE_MOMENTS.guardian]: ENTRANCE,
   [ELITE_MOMENTS.master]: ENTRANCE,
   [ELITE_MOMENTS.champion]: ENTRANCE,
+  [ELITE_MOMENTS.plea]: LEGEND_STAGINGS.bloom,
   [MOMENTS.rage]: {
     pace: PACES.furious,
     color: FILLS.danger,

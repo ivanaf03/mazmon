@@ -87,7 +87,7 @@ export function createRunFlow(scene, context) {
   let signs = null;
   const rewardRolls = {
     [REWARD_KINDS.stone]: rollRoomStone,
-    [REWARD_KINDS.item]: () => rollItem(balance.rewards.itemRarities),
+    [REWARD_KINDS.item]: rollRoomItem,
     [REWARD_KINDS.revive]: () => REVIVE_ID,
   };
   const report = createHudReport(scene.registry, { ...context, plan });
@@ -190,8 +190,13 @@ export function createRunFlow(scene, context) {
 
   function rollItem(rarities) {
     const { seed, floor } = run;
-    const place = { seed, floor, cell, items: pokedex.allHeldItems() };
+    const place = { seed, floor, cell, items: pokedex.poolHeldItems() };
     return rollHeldItem(place, rarities);
+  }
+
+  function rollRoomItem() {
+    const { fixedItems, itemRarities } = balance.rewards;
+    return fixedItems[roomClass] ?? rollItem(itemRarities);
   }
 
   function roomDrops() {

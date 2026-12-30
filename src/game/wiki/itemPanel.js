@@ -38,6 +38,7 @@ export function createItemPanel(scene, config) {
 
   function heldParagraphs(item) {
     const effect = describeEffects(item, { text, typeChart });
+    if (item.isExclusive) return [effect, itemsText.rules, itemsText.exclusiveWhere[item.id]];
     const where = fillTemplate(itemsText.where, { chance: percent(itemChance) });
     const isLegendary = item.rarity === LEGENDARY;
     const places = isLegendary ? `${where} ${itemsText.legendaryWhere}` : where;
@@ -60,14 +61,18 @@ export function createItemPanel(scene, config) {
     return item.effects ? heldParagraphs(item) : reviveParagraphs(item);
   }
 
-  function showRarity({ rarity }) {
+  function describeRarity({ rarity, isExclusive }) {
+    if (isExclusive) return text.rarities[rarity];
+    const chance = percent(rarityChance(rarity, itemRarities));
+    return fillTemplate(itemsText.rarity, { rarity: text.rarities[rarity], chance });
+  }
+
+  function showRarity(item) {
+    const { rarity } = item;
     rarityLine.setVisible(rarity !== undefined);
     if (rarity === undefined) return;
-    const chance = percent(rarityChance(rarity, itemRarities));
     const { rgba } = Phaser.Display.Color.IntegerToColor(rarityColorOf({ rarity }));
-    rarityLine
-      .setText(fillTemplate(itemsText.rarity, { rarity: text.rarities[rarity], chance }))
-      .setColor(rgba);
+    rarityLine.setText(describeRarity(item)).setColor(rgba);
   }
 
   function shrinkTogether(contents) {

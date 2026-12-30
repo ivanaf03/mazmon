@@ -14,12 +14,14 @@ export const FLOOR_USES = Object.freeze({
   lookout: 'lookout',
   garden: 'garden',
   champion: 'champion',
+  nest: 'nest',
 });
 
 const OPTIONAL_FIGHTS = Object.freeze({
   [ROOM_CLASSES.horde]: FLOOR_USES.horde,
   [ROOM_CLASSES.dojo]: FLOOR_USES.dojo,
   [ROOM_CLASSES.champion]: FLOOR_USES.champion,
+  [ROOM_CLASSES.nest]: FLOOR_USES.nest,
 });
 
 function withUnique(list, value) {

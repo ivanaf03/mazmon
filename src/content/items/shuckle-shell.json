@@ -1,0 +1,12 @@
+{
+  "id": "shuckle-shell",
+  "name": "Concha Shuckle",
+  "image": "items/shuckle-shell.png",
+  "rarity": "legendary",
+  "effects": [
+    { "id": "swapStats" },
+    { "id": "speed", "multiplier": 1.1 },
+    { "id": "typesPower", "types": ["rock", "bug"], "multiplier": 1.1 }
+  ],
+  "isExclusive": true
+}

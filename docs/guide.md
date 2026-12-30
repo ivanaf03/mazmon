@@ -160,7 +160,7 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 
 - Every fight won gives something. `core/dungeon/rewards.js` decides it with the floor plan, from the seed.
 - A combat room gives exactly one reward: stone 60 %, ally 28 %, item 8 %, Revivir 4 % (`balance.rewards.weights`). Items and Revivir are rare here because the special rooms give them.
-- The other rooms give what `balance.rewards.fixed` says: a guardian a stone and an item, a boss an ally and an item, a stone room a stone, an ally room an ally, a monster house an item, a stone and a Revivir. Start and rest rooms have no fight and give nothing.
+- The other rooms give what `balance.rewards.fixed` says: a guardian a stone and an item, a boss an ally and an item, a stone room a stone, an ally room an ally, a monster house an item, a stone and a Revivir, the Shuckle nest an ally and an item. `fixedAllies` and `fixedItems` name the ones that are always the same. Start and rest rooms have no fight and give nothing.
 - A hidden room and an altar give one reward each, drawn from `balance.rewards.specialWeights`. Treasure and trade are explained in [Special rooms](#special-rooms).
 - Over 60 seeds, a full run that takes everything offers about 47 items (37 from rewards and 10 from treasure rooms), 57 stones, 29 allies and 9 Revivir. Before the special rooms it was 44, 32, 24 and 6.
 - What was not picked up stays in the room (`drops` in the run) and the map marks it.
@@ -183,9 +183,10 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 
 ### Held items
 
-- 85 items from the Pokémon games, one file each in `src/content/items`: 18 that boost the moves of one type by 20 % and 67 with other effects. None looks like one of the 18 stones.
-- Each one has a `rarity`: 38 common, 29 rare, 12 epic and 6 legendary, by how strong it is. `core/run/itemRarity.js` first draws the rarity with `balance.rewards.itemRarities` (51, 33, 14 and 2) and then an item of that rarity, all equally likely. Every room draws the same way, with two exceptions: winning a dojo always gives a legendary item (`balance.specialRooms.dojo.prizeRarities`), and Kecleon never offers one (`balance.specialRooms.trade.excludedRarities`). The color of the rarity frames the item in the bag, the trade and the wiki, and lights it on the floor and on pedestals.
+- 86 items, one file each in `src/content/items`: 18 that boost the moves of one type by 20 % and 68 with other effects. All come from the Pokémon games except Concha Shuckle, made for this one. None looks like one of the 18 stones.
+- Each one has a `rarity`: 38 common, 29 rare, 12 epic and 7 legendary, by how strong it is. `core/run/itemRarity.js` first draws the rarity with `balance.rewards.itemRarities` (51, 33, 14 and 2) and then an item of that rarity, all equally likely. Every room draws the same way, with two exceptions: winning a dojo always gives a legendary item (`balance.specialRooms.dojo.prizeRarities`), and Kecleon never offers one (`balance.specialRooms.trade.excludedRarities`). The color of the rarity frames the item in the bag, the trade and the wiki, and lights it on the floor and on pedestals.
 - Each Pokémon holds one (`heldItem` of the member). The _Objetos_ tab of the bag lists them by rarity, best first, and puts them on, swaps them or takes them off, out of combat: drag to a Pokémon, press its key, or click what it holds to take it off. Dragging a held item to another Pokémon moves it, and swaps if that one held something. The old one goes back to the bag, also when its holder is replaced by an ally. Evolving keeps it.
+- `isExclusive` marks an item found in one place only: `poolHeldItems()` leaves it out of every draw, and the wiki shows a hint (`text.wiki.items.exclusiveWhere`) instead of its odds. Concha Shuckle is the only one: it swaps Attack and Defense (`swapStats`, before any other bonus to them), and gives 10 % speed and 10 % damage with Rock and Bug moves.
 - Combat effects work only while the holder leads. Huevo Suerte and Repartir Exp also work from the bench, and Raíz Grande boosts every healing.
 - An item is a list of effects with their numbers, validated by `src/content/itemSchema.js`. The text the player reads is built from those numbers with `text.heldEffects`.
 - `core/combat/held/heldEffects.js` has the passive ones (damage, resistance, speed, recharge), `heldAttack.js` the ones that change the move itself (range, homing), `heldHandlers.js` and `heldAreas.js` the ones that react to a combat announcement or tick every few seconds, and `game/combat/heldGuards.js` the ones that stop a hit (Globo Helio, Banda Focus, Refleluz, Polvo Brillo, Botón Escape).
@@ -400,7 +401,7 @@ Each type has its own environment. Seven are drawn by hand; the other eleven are
 | powerplant | Electric, Steel, Poison, Psychic | lightning |
 | foundry | Steel, Fire, Electric, Rock | lightning |
 
-There is one more, `champion` (Salón de la campeona, drawn from ruins with gold accents), only for Cynthia's room, and one per legend: `hearth` (Ash's Pikachu, from meadow), `vigil` (Floette, from meadow), `sunless` (Celebi, from forest), `laboratory` (Lugia, from ruins), `crystal` (Mewtwo, from cave) and `corrupted` (MissingNo., from ruins, with torn rows: the `tear` of its recipe). `isExclusive` in their files keeps them out of combat rooms, the menu and the wiki; the test room does list them.
+There are two more for special rooms, `champion` (Salón de la campeona, drawn from ruins with gold accents) for Cynthia's room and `nest` (Nido de Shuckle, from cave) for the Shuckle nest, and one per legend: `hearth` (Ash's Pikachu, from meadow), `vigil` (Floette, from meadow), `sunless` (Celebi, from forest), `laboratory` (Lugia, from ruins), `crystal` (Mewtwo, from cave) and `corrupted` (MissingNo., from ruins, with torn rows: the `tear` of its recipe). `isExclusive` in their files keeps them out of combat rooms, the menu and the wiki; the test room does list them.
 
 ### How a floor is generated
 
@@ -427,11 +428,13 @@ Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one gu
 | Dojo | `dojo` | 30 % from floor 3 | The leader alone against three alpha masters of its level: first one, then two at once. Winning gives the leader two levels and drops a legendary item; losing leaves it with 1 HP |
 | Sala oculta | `secret` | Every floor | Behind a cracked wall, on top of the room count of the floor |
 | Jardín de bayas | `garden` | 50 % of the floors | Three trees, each with a different berry. All three can be taken |
+| Nido de Shuckle | `nest` | 30 % from floor 4 | A lone Shuckle waits. Defying it closes the doors: 1, then 2, 4 and 8 Shuckle. Winning leaves an ally Shuckle and the Concha Shuckle, found nowhere else |
 | Sala de una leyenda | `legend` | 2 % of the floors | One of the six legends tells its story in a short cinematic and then can be recruited like any ally. They appear nowhere else |
 | Sala de Cynthia | `champion` | 2.5 % from floor 6 | Garchomp waits in the middle. The whole team against the six Pokémon of the champion of Sinnoh at once. Winning gives five coins and one of the six |
 
 - **Hidden room:** it takes the empty cell that touches the most rooms, at least two and never the boss. Each of those rooms shows a small crack in the wall. Any attack of the leader that reaches the crack opens it, once the room is calm. No text mentions it, and the count of cleared rooms ignores it.
 - **Monster house:** the player may leave without fighting. Its experience is added to that of the floor, so skipping it never leaves the team behind. A run closed in the middle of the fight finds the room quiet again.
+- **Shuckle nest:** the fight starts when the player interacts with the Shuckle, so the room can be left alone. The rounds are `balance.specialRooms.nest.rounds`, each one starts when the last Shuckle of the previous one falls, and all of them are ordinary Shuckle of the level of the room. Boss music plays. After the last one, `BossCinematic` tells that a Shuckle wants to join, and the ally and the item stay in the room until they are taken. A run closed in the middle of the fight finds the room quiet again. The code is `game/special/nestStop.js`, and `nestDecor.js` spreads the straw, eggs, jars and shells.
 - **Dojo:** nobody can switch or use the bag during the duel, and the leader never falls (`squad.setDueling`). The masters come in the rounds of `balance.specialRooms.dojo.rounds` (one, then two at once), with no healing in between. They glow red like guardians, each with its own health bar, and have the level of the leader and the multipliers of `balance.specialRooms.dojo`. Each round opens with the cinematic of its masters. The two levels stop at the level of the floor boss: a leader already there is turned away. The fight is `game/combat/duel.js`.
 - **Dojo techniques:** each of the twelve masters is a file in `content/masters`: its entrance line, its warning and the `strikes` it chains, each with its attack and the `gapMs` before it. The three of a dojo are drawn from `balance.specialRooms.hosts.dojo`, and startup fails if that list and the files do not match. A master aims with `dojo.aim`, rests `dojo.restMs` after its technique, and the two of the second round attack at the same time. The techniques exist only in the dojo: a recruited Hitmonlee has the move of its type.
 - **Explosions:** the guardian, the last dojo master of each round, Kecleon after a trade and Spiritomb after the pact go out with the slow motion and bursts of a boss (`game/effects/blast.js`, numbers in `balance.boss.victory`). The doors and the rewards wait until it ends.
@@ -641,6 +644,8 @@ public/assets/
     shots.png  motifs.png  slash.png   attack sprites, from npm run make-attack-art
   berries/  trees/
     oran.png  oran.gif ...     one per berry, from npm run fetch-berries
+  nest/
+    straw.png  eggs.png ...    Shuckle nest, from npm run make-nest-art
   audio/
     sfx/  music/
   fonts/
@@ -797,7 +802,7 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 | A boss                            | A file in `content/bosses`                               | Combat                                           |
 | A legend | A record with `x` in `pokemon.json`, its sprites, an exclusive environment, a file in `content/legends` and its number in the Supabase checks. A new gesture goes in `legendStagings.js` | `core`, the wiki and the rooms |
 | A stone                           | A file in `content/stones`, then `npm run fetch-stones`  | The bag, the wiki and evolution                  |
-| A held item                       | A file in `content/items`, then `npm run fetch-stones`. If its effect is new, `itemSchema.js`, `core/combat/held` and `text.heldEffects` | Attacks, enemies and rooms |
+| A held item                       | A file in `content/items`, then `npm run fetch-stones`, which skips the exclusive ones: those are drawn for the game. If its effect is new, `itemSchema.js`, `core/combat/held` and `text.heldEffects` | Attacks, enemies and rooms |
 | A berry | A file in `content/berries`, then `npm run fetch-berries`. If its effect is new, the same as a held item | The garden, the bag and the wiki |
 | Another server instead of Supabase | `platform/cloud.js`                                     | Everything else                                  |
 

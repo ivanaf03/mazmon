@@ -1,0 +1,10 @@
+{
+  "id": "nest",
+  "name": "Nido de Shuckle",
+  "types": ["rock", "bug", "ground"],
+  "tileset": "tilesets/nest.png",
+  "music": "cave",
+  "event": "rockfall",
+  "hazard": "pit",
+  "isExclusive": true
+}

@@ -530,9 +530,9 @@ export class Dungeon extends Phaser.Scene {
       arena: this.createArena(),
       releaseRewards: () => this.releaseRewards(),
       openMap: () => this.showMap(true),
-      springAmbush: () => {
+      springAmbush: (pace) => {
         this.trapPlayer();
-        this.waves.ambush(this.visit.ambush);
+        this.waves.ambush(this.visit.ambush, pace);
       },
     });
     watchCrack(this, { ...context, events: this.combat.events });
@@ -720,10 +720,11 @@ export class Dungeon extends Phaser.Scene {
       if (this.hasFoes()) return;
     }
     if (fighter.isGuardian || fighter.isRival) this.explodeElite(fighter);
-    else this.onEnemyDefeat();
+    else this.onEnemyDefeat(fighter);
   }
 
-  explodeElite({ actor, combatant }) {
+  explodeElite(fighter) {
+    const { actor, combatant } = fighter;
     playBlast(this, {
       target: actor,
       color: this.colorOf(combatant.types[0]),
@@ -732,7 +733,7 @@ export class Dungeon extends Phaser.Scene {
       onDone: () => {
         if (!this.player.alive) return;
         const hasMoreRivals = this.special?.callNextRound() ?? false;
-        if (!hasMoreRivals) this.onEnemyDefeat();
+        if (!hasMoreRivals) this.onEnemyDefeat(fighter);
       },
     });
   }
@@ -743,9 +744,11 @@ export class Dungeon extends Phaser.Scene {
     fighter.overhead.hide();
   }
 
-  onEnemyDefeat() {
+  onEnemyDefeat(fighter) {
     this.waves.onDefeat(this.fighters.team(ENEMY_TEAM).length);
-    if (!this.hasFoes() && this.waves.isDone()) this.emitCleared();
+    if (this.hasFoes() || !this.waves.isDone()) return;
+    if (this.special?.onLastDefeat) this.special.onLastDefeat(fighter, () => this.emitCleared());
+    else this.emitCleared();
   }
 
   emitCleared() {

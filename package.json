@@ -1,6 +1,6 @@
 {
   "name": "mazmon",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Room-based Pokémon roguelite built with Phaser 4 and Vite",
   "private": true,
   "type": "module",
@@ -24,6 +24,7 @@
     "make-cursors": "node tools/make-cursors.js",
     "make-capsule-art": "node tools/make-capsule-art.js",
     "make-rest-art": "node tools/make-rest-art.js",
+    "make-nest-art": "node tools/make-nest-art.js",
     "make-attack-art": "node tools/make-attack-art.js",
     "simulate": "node tools/simulate.js",
     "balance-table": "node tools/balance-table.js",

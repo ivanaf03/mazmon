@@ -76,6 +76,7 @@ export const text = {
       'En el dojo, tu líder pelea a solas contra tres maestros. Si gana, sube dos niveles y se lleva un objeto legendario. Si pierde, sale con 1 PS y mucha humildad.',
       'Xatu te enseña el mapa del piso y el tipo del jefe. El final no te lo cuenta.',
       'En una casa de monstruos no pasa nada... hasta que tocas el botín.',
+      'Si ves un Shuckle dormido en su nido, cuenta: uno, dos, cuatro... y corre.',
       'Cada sala limpia deja algo: un aliado, un objeto, una piedra o un Revivir.',
       'Cada Pokémon puede llevar un objeto y una baya. Equípalos desde la bolsa.',
       'Casi todos los objetos equipados solo funcionan cuando su portador va de líder.',
@@ -174,7 +175,7 @@ export const text = {
     credits: 'Créditos',
     testRoom: 'Sala de pruebas',
     capsule: 'Gachapón ({coins})',
-    version: 'Mazmon 1.5',
+    version: 'Mazmon 1.6',
     splashes,
     offline: {
       downloading: 'Descargando para jugar sin conexión: {percent} %',
@@ -382,6 +383,7 @@ export const text = {
   },
   heldEffects: {
     typePower: '+{gain} de daño con ataques de tipo {type}',
+    typesPower: '+{gain} de daño con ataques de tipo {types}',
     effectivePower: '+{gain} de daño con golpes eficaces',
     power: '+{gain} de daño',
     critChance: '+{bonus} de probabilidad de crítico',
@@ -408,6 +410,7 @@ export const text = {
     maxHealth: '+{bonus} de PS máximos',
     attack: '+{bonus} de Ataque',
     defense: '+{bonus} de Defensa',
+    swapStats: 'Intercambia su Ataque y su Defensa',
     immunity: 'No puede sufrir {statuses}',
     ailmentDuration: 'Los estados negativos le duran un {gain} menos',
     healOnWeakness:
@@ -468,6 +471,7 @@ export const text = {
     },
     statusSeparator: ', ',
     lastStatusSeparator: ' ni ',
+    typeSeparator: ' y ',
     separator: '. ',
   },
   cinematic: { hint: { desktop: 'Enter o clic para seguir', touch: 'Toca para seguir' } },
@@ -597,6 +601,7 @@ export const text = {
         dojo: 'Dojo',
         lookout: 'Mirador',
         garden: 'Jardín',
+        nest: 'Nido',
       },
     },
     roomClasses: {
@@ -615,6 +620,7 @@ export const text = {
       lookout: 'Mirador de Xatu',
       champion: 'Sala de Cynthia',
       garden: 'Jardín de bayas',
+      nest: 'Nido de Shuckle',
     },
     garden: { prompt: '{name}\n{effect}\n{keyInteract}: sacudir el árbol' },
     treasure: { prompt: '{name}\nRareza: {rarity}\n{effect}\n{keyInteract}: llevarte solo este' },
@@ -665,6 +671,17 @@ export const text = {
         'Hacía años que Cynthia no sonreía así al perder. Elige: uno de nosotros se va contigo.',
       won: '¡Has vencido a Cynthia! +{coins} monedas. Elige a uno de sus Pokémon',
       prize: '{keyInteract}: elegir solo a {name}',
+    },
+    nest: {
+      prompt: 'Un Shuckle duerme en su nido. Parece que está solo\n{keyInteract}: despertarlo',
+      rounds: [
+        '¡Has despertado al Shuckle del nido!',
+        '¿Otro Shuckle? ¡Ahora son {count}!',
+        'Hay demasiados Shuckle: ¡ahora son {count}!',
+        '¡¡{count} SHUCKLE!! 9 de cada 10 recomiendan más Shuckle',
+      ],
+      defeat: 'Uno, dos, cuatro, ocho... y nada. Se nos han acabado los Shuckle.',
+      plea: '¡Un Shuckle quiere unirse a tu equipo! Y te trae un regalo: la Concha Shuckle.',
     },
     secretFound: '¡Has encontrado una sala oculta! Buen ojo',
   },
@@ -754,6 +771,7 @@ export const text = {
         guardianIntro: 'Guardián',
         masterIntro: 'Maestro del dojo',
         championIntro: 'Equipo de Cynthia',
+        plea: 'Quiere ir contigo',
         rage: '¡Se enfurece!',
         defeat: 'Ha caído',
         triumph: 'Ha ganado',
@@ -880,6 +898,9 @@ export const text = {
         'Puedes encontrarlo en las salas del tesoro, en el {chance} de las salas de combate y al vencer a guardianes y jefes.',
       legendaryWhere:
         'Ganar el duelo de un dojo da siempre un objeto legendario. Kecleon nunca los ofrece en sus trueques.',
+      exclusiveWhere: {
+        'shuckle-shell': 'Dicen que en algún lugar hay demasiados Shuckle...',
+      },
       revive: 'Devuelve al combate a un Pokémon debilitado con el {percent} de sus PS.',
       reviveWhere: 'Sale el {chance} de las veces al limpiar una sala de combate.',
       rules:

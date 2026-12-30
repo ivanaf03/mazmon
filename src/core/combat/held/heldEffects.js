@@ -11,6 +11,7 @@ const boostWhen = (isActive, { multiplier }) => (isActive ? multiplier : NO_BOOS
 
 const ATTACK_BOOSTS = {
   typePower: (effect, { attackType }) => boostWhen(effect.type === attackType, effect),
+  typesPower: (effect, { attackType }) => boostWhen(effect.types.includes(attackType), effect),
   effectivePower: (effect, { matchup }) => boostWhen(matchup === MATCHUPS.effective, effect),
   power: ({ multiplier }) => multiplier,
   executePower: (effect, { target }) =>
@@ -75,7 +76,13 @@ export function resistanceModifiers(fighter) {
   return [{ multiply: multiplierOf(effects, 'resist') * evolving }];
 }
 
-export function boostedRatings(ratings, effects, { damage, health }) {
+function swappedRatings(ratings, effects) {
+  if (!hasEffect(effects, 'swapStats')) return ratings;
+  return { ...ratings, attack: ratings.defense, defense: ratings.attack };
+}
+
+export function boostedRatings(ownRatings, effects, { damage, health }) {
+  const ratings = swappedRatings(ownRatings, effects);
   const attack = { base: damage.base, perPoint: damage.perAttack / damage.ratingScale };
   return {
     ...ratings,

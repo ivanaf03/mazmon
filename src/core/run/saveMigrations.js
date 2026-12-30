@@ -139,6 +139,7 @@ export const MIGRATIONS = Object.freeze({
     closeRunWithOldRooms,
     closeRunWithOldRooms,
     addRunChampions,
+    closeRunWithOldRooms,
   ],
   settings: [addReadabilitySettings, addCursorSetting, addKeySettings],
   hints: [],
