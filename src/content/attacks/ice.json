@@ -14,6 +14,13 @@
       "id": "slow",
       "durationMs": 2000,
       "speedMultiplier": 0.5
+    },
+    {
+      "id": "freeze",
+      "durationMs": 900,
+      "hits": 4,
+      "windowMs": 2000,
+      "restMs": 2500
     }
   ],
   "settings": {
@@ -28,14 +35,16 @@
       "range": 420,
       "effects": [
         {
-          "id": "freeze",
-          "durationMs": 900,
-          "restMs": 2500
-        },
-        {
           "id": "slow",
           "durationMs": 2000,
           "speedMultiplier": 0.5
+        },
+        {
+          "id": "freeze",
+          "durationMs": 900,
+          "hits": 4,
+          "windowMs": 2000,
+          "restMs": 2500
         }
       ]
     }

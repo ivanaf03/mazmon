@@ -23,7 +23,11 @@ export const effectSchema = z.discriminatedUnion('id', [
     burstMultiplier: positive,
   }),
   statusEffect('slow', { speedMultiplier: fraction }),
-  statusEffect('freeze', { restMs: milliseconds }),
+  statusEffect('freeze', {
+    hits: z.number().int().min(2),
+    windowMs: milliseconds,
+    restMs: milliseconds,
+  }),
   statusEffect('stun', {}),
   statusEffect('paralyze', { chance: fraction }),
   statusEffect('weaken', { damageMultiplier: fraction }),

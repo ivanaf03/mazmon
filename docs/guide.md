@@ -261,7 +261,7 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 | Grass    | Hoja Afilada            | Projectile  | Five weak leaves in a fan                                     | Forest      |
 | Electric | Impactrueno             | Projectile  | Bounces to every foe nearby for little, may paralyze          | Powerplant  |
 | Psychic  | Confusión               | Projectile  | Chases the target, the only homing move. Grows and gains strength in flight | Ruins       |
-| Ice      | Chuzos                  | Projectile  | Twelve icicles go out in a circle and slow, then fly back to the attacker and freeze whoever was slowed | Snow        |
+| Ice      | Chuzos                  | Projectile  | Twelve icicles go out in a circle and slow, then fly back to the attacker. The fourth hit in a row freezes | Snow        |
 | Dragon   | Dragoaliento            | Stream      | A widening breath, rends: target takes +20 %                  | Lair        |
 | Dark     | Tajo Umbrío             | Shadow step | Steps next to the target and slashes, stronger on weak foes. A kill recharges it | Dusk        |
 | Fairy    | Voz Cautivadora         | Wave        | A growing ring that weakens foes and erases their shots       | Garden      |
@@ -284,7 +284,7 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 - **Statuses:** burn, toxin, slow, freeze, stun, paralyze, stagger, weaken, rend and webbed live in the combatant state, advance with `delta`, refresh on reapply and are cleared on defeat. A refresh keeps the progress of the current tick, so quick hits never silence a burn. Only toxin stacks.
 - **Webbed:** stepping on a foe's web gives it for 1 s, renewed while standing on it. `vulnerabilityMultiplier` raises damage from every source: attacks of any type, contact, zones, status ticks and terrain. Rend only raises the damage of attacks.
 - **Toxin:** every application adds a charge, up to `maxStacks`. `power` is the damage of a tick with all the charges, and fewer charges do their share of it. On the last charge it bursts for `power × burstMultiplier` and starts again from zero.
-- **Freeze:** only takes hold on a slowed target, stops it like a stun and cannot repeat until `restMs` after it ends (the hidden `thaw` status). Bosses ignore it.
+- **Freeze:** takes hold on the hit number `hits` (4) on a slowed target, going out or coming back, and stops it like a stun. The hidden `chill` status keeps the count, which is lost after `windowMs` without a hit. It cannot repeat until `restMs` after it ends (the hidden `thaw` status), and hits in that time do not count. Bosses ignore it.
 - **Burns on the player:** one burn never takes more than `difficulty.maxBurnRatio` of the maximum health, a bit less than the `maxHitRatio` of a hit.
 - **Melee protection:** Fighting and Dark carry `evade` (nothing hits the attacker for a moment after it attacks) and `brace` (200 ms more if the attack lands). Enemies have it too, bosses do not. `rampage` recharges the attack on a kill.
 - **Finishers:** `finisher` on a dash replaces one use in every `every` with its own power, effects and settings. Uses count, not hits. The count is lost after `windowMs` without attacking, and a switch always resets it. The rule is in `core/combat/finisher.js`. Bosses never use finishers.
