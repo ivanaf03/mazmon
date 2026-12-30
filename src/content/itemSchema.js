@@ -16,7 +16,17 @@ const milliseconds = z.number().int().positive();
 const distance = z.number().positive();
 const count = z.number().int().positive();
 const type = z.enum(TYPE_IDS);
-const ailment = z.enum(['burn', 'toxin', 'slow', 'freeze', 'stun', 'paralyze', 'weaken', 'rend']);
+const ailment = z.enum([
+  'burn',
+  'toxin',
+  'slow',
+  'freeze',
+  'stun',
+  'paralyze',
+  'weaken',
+  'rend',
+  'webbed',
+]);
 
 function effect(id, fields = {}) {
   return z.strictObject({ id: z.literal(id), ...fields });

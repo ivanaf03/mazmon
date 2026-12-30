@@ -202,7 +202,6 @@ export const balance = {
     tolerance: 0.25,
     slowSpeed: 150,
     shortRange: 96,
-    preyShare: 0.5,
     flightShare: 0.5,
   },
   testRoom: {

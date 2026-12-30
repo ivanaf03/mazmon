@@ -29,18 +29,14 @@ function canHit({ flight }, foe, now) {
   return flight.settings.rehitMs !== undefined && now - lastHit >= flight.settings.rehitMs;
 }
 
-function preyBoost(kit, { settings, fighter }, foe) {
-  return settings.web && kit.zones.hasTrapped(fighter, foe) ? settings.web.preyMultiplier : 1;
-}
-
 function flightBoost(flight) {
   const { flightMultiplier = 1 } = flight.settings;
   return 1 + (flightMultiplier - 1) * flightProgress(flight);
 }
 
-function attackAgainst(kit, flight, foe) {
+function attackInFlight(flight) {
   const { attack } = flight;
-  return { ...attack, power: attack.power * preyBoost(kit, flight, foe) * flightBoost(flight) };
+  return { ...attack, power: attack.power * flightBoost(flight) };
 }
 
 export function checkHits(kit, shot) {
@@ -51,7 +47,7 @@ export function checkHits(kit, shot) {
     if (distanceBetween(shot, foe.actor) > kit.hurtRadius + flight.radius) continue;
     flight.hits.set(foe.id, now);
     const origin = { x: shot.x, y: shot.y };
-    kit.strike(flight.fighter, foe, attackAgainst(kit, flight, foe), origin);
+    kit.strike(flight.fighter, foe, attackInFlight(flight), origin);
     if (flight.spentHits + flight.hits.size <= flight.settings.pierce) continue;
     endFlight(kit, shot, kit.effectRules.burst.count);
     return;

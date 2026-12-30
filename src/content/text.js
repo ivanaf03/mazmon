@@ -452,6 +452,7 @@ export const text = {
       paralyze: 'parálisis',
       weaken: 'debilitamiento',
       rend: 'desgarro',
+      webbed: 'telaraña',
     },
     statusSeparator: ', ',
     lastStatusSeparator: ' y ',
@@ -1002,7 +1003,8 @@ export const text = {
         bounces:
           'Rebota hasta {count} veces en muros y obstáculos. Cada rebote sube su daño al {powerMultiplier}',
         web: 'Deja una telaraña de {durationMs} s, {maxActive} como mucho. Quien la pisa va al {speedMultiplier} de velocidad',
-        prey: 'Hace el {preyMultiplier} del daño a quien pisa una telaraña',
+        webbed:
+          'Pisarla deja en estado telaraña {durationMs} s: se recibe el {vulnerabilityMultiplier} del daño de cualquier fuente',
         pull: 'Atrae a los enemigos cercanos',
         shards: 'Al romperse suelta {count} esquirlas',
         lob: 'Tarda {flightMs} s en caer donde apuntas',

@@ -34,7 +34,7 @@ The move table (type, move, shape, effect, environment) and the rules are in `do
 - `execute` multiplies damage on targets under a share of their health. It belongs to Dark.
 - `evade` and `brace` make the attacker immune while attacking and after landing a hit. Only for melee moves (Fighting and Dark). Enemies get them, bosses do not.
 - `zone.maxActive` (lob) and `web.maxActive` limit the puddles or webs of one creature: a new one replaces the oldest.
-- `settings.bounces` and `settings.web` (projectile) belong to Steel and Bug, `settings.recall` to Ice and the `toxin` status to Poison: do not reuse them for another type.
+- `settings.bounces` and `settings.web` (projectile) belong to Steel and Bug, `settings.recall` to Ice, the `toxin` status to Poison and the `webbed` status to Bug: do not reuse them for another type.
 - Enemies dodge shots and lobs and walk out of zones. Judge a move in a real fight, not only with `dps-table`: lobs and slow shots land less often than the table assumes.
 - A new shot radius for a type goes in `SHOT_LOOKS` (`game/attacks/art/shotGeometry.js`), then `npm run make-attack-art`, so the sprite matches the hitbox. It applies to boss shots too.
 - Any attack used inside a solid obstacle fizzles and spends its cooldown, except for bosses.

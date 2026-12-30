@@ -11,6 +11,7 @@ import { EFFECT_HANDLERS } from '../../core/combat/effects/handlers.js';
 import {
   incomingDamageModifiers,
   outgoingDamageModifiers,
+  vulnerabilityModifiers,
 } from '../../core/combat/effects/statuses.js';
 import { scaleEffect } from '../../core/combat/effects/scaleEffect.js';
 import { distanceBetween } from '../../core/combat/geometry.js';
@@ -68,8 +69,12 @@ function attackAgainst(target, attack, { typeChart }) {
   return { ...attack, type: weaknessOf(typeChart, target.combatant.types, attack.type) };
 }
 
-function resisted(target, amount, { minimumDamage }) {
-  return Math.max(minimumDamage, Math.round(applyModifiers(amount, resistanceModifiers(target))));
+function receivedAmount(target, amount, { minimumDamage }) {
+  const modifiers = [
+    ...vulnerabilityModifiers(target.combatant.statuses),
+    ...resistanceModifiers(target),
+  ];
+  return Math.max(minimumDamage, Math.round(applyModifiers(amount, modifiers)));
 }
 
 function fairAmount(target, amount, rules) {
@@ -134,7 +139,7 @@ export function createCombatSystem(context) {
     if (!attacker.alive || !canBeHurt(target)) return;
     if (isInvulnerable(target.combatant.health, now()) || guards.blocks(target)) return;
     const pair = { attacker: attacker.combatant, defender: target.combatant };
-    const raw = resisted(target, contactDamage(power, pair, context.rules), context.rules);
+    const raw = receivedAmount(target, contactDamage(power, pair, context.rules), context.rules);
     const amount = fairAmount(target, raw, context.rules);
     target.combatant = hitCombatant(target.combatant, { amount }, now()).combatant;
     feedback.showContact(target, attacker.actor);
@@ -144,7 +149,8 @@ export function createCombatSystem(context) {
   function hurt(attacker, target, rawAmount) {
     if (!canBeHurt(target)) return;
     const mitigated = mitigatedDamage(rawAmount, target.combatant, context.rules);
-    const amount = fairAmount(target, resisted(target, mitigated, context.rules), context.rules);
+    const received = receivedAmount(target, mitigated, context.rules);
+    const amount = fairAmount(target, received, context.rules);
     const landed = absorbed(target, { amount });
     target.combatant = hurtCombatant(target.combatant, landed);
     feedback.showTick(target);
@@ -159,7 +165,10 @@ export function createCombatSystem(context) {
   function scorch(target, { healthShare, effects }) {
     if (!canBeHurt(target) || isInvulnerable(target.combatant.health, now())) return;
     if (hasEffect(fighterEffects(target), 'terrainGuard') || guards.blocks(target)) return;
-    const amount = Math.ceil(target.combatant.health.max * healthShare);
+    const { health, statuses } = target.combatant;
+    const amount = Math.ceil(
+      applyModifiers(health.max * healthShare, vulnerabilityModifiers(statuses)),
+    );
     target.combatant = hurtCombatant(target.combatant, amount);
     wound(target, amount);
     effects.forEach((effect) => outcomes.applyStatus({ targetId: target.id, effect }));
