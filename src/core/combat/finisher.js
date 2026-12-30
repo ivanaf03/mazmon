@@ -1,6 +1,6 @@
 const NO_STREAK = Object.freeze({ count: 0, lastAt: 0 });
 
-function countUse(streak, { windowMs = Infinity }, now) {
+function countUse(streak, { windowMs }, now) {
   return now - streak.lastAt <= windowMs ? streak.count + 1 : 1;
 }
 
@@ -8,7 +8,6 @@ export function finisherAttack({ finisher, ...attack }) {
   return {
     ...attack,
     power: finisher.power,
-    matchesWeakness: finisher.matchesWeakness,
     effects: [...attack.effects, ...finisher.effects],
     settings: { ...attack.settings, ...finisher.settings },
   };

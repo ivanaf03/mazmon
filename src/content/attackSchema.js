@@ -93,9 +93,16 @@ const recallSettings = z.strictObject({
   effects: requiredEffects,
 });
 
+const leadShotSettings = z.strictObject({
+  radius: positive,
+  powerMultiplier: z.number().gt(1),
+  matchesWeakness: z.boolean(),
+});
+
 const projectileSettings = z.strictObject({
   ...flightSettings,
   count: count.default(1),
+  leadShot: leadShotSettings.optional(),
   homingTurnRate: z.number().min(0).default(0),
   rehitMs: milliseconds.optional(),
   pull: pullSettings.optional(),
@@ -128,18 +135,19 @@ const lobSettings = z.strictObject({
 
 const uniqueEffects = z.array(effectSchema).default([]).refine(hasUniqueIds, 'Repeated effect');
 
-function finisherWith(settings) {
-  return z
-    .strictObject({
-      every: z.number().int().min(2),
-      windowMs: milliseconds.optional(),
-      power: positive,
-      matchesWeakness: z.boolean().default(false),
-      effects: uniqueEffects,
-      settings: z.strictObject(settings),
-    })
-    .optional();
-}
+const comboFinisher = z.strictObject({
+  every: z.number().int().min(2),
+  windowMs: milliseconds,
+  power: positive,
+  effects: uniqueEffects,
+  settings: z.strictObject({ slamRadius: positive }),
+});
+
+const enemyChain = z.strictObject({
+  gapMs: milliseconds,
+  powerRatio: fraction,
+  withoutEffects: z.array(z.string().min(1)),
+});
 
 const executeRule = z.strictObject({
   healthRatio: fraction,
@@ -193,14 +201,12 @@ function attackWith(shape, settings, obstacles, ownFields = {}) {
 }
 
 export const attackSchema = z.discriminatedUnion('shape', [
-  attackWith('projectile', projectileSettings, travelingObstacles, {
-    finisher: finisherWith({ radius: positive }),
-  }),
+  attackWith('projectile', projectileSettings, travelingObstacles),
   attackWith('stream', streamSettings, travelingObstacles),
   attackWith('lob', lobSettings, reachingObstacles),
   attackWith('dash', dashSettings, reachingObstacles, {
-    finisher: finisherWith({ slamRadius: positive }),
-    chain: z.strictObject({ gapMs: milliseconds, powerRatio: fraction }).optional(),
+    finisher: comboFinisher.optional(),
+    chain: enemyChain.optional(),
   }),
   attackWith('fissure', fissureSettings, reachingObstacles),
   attackWith('shadowStep', shadowStepSettings, reachingObstacles),

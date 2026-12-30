@@ -4,6 +4,6 @@
   "image": "items/cell-battery.png",
   "rarity": "rare",
   "effects": [
-    { "id": "discharge", "hits": 8, "amount": 14, "radius": 70, "delayMs": 80, "restMs": 150 }
+    { "id": "discharge", "hits": 8, "amount": 11, "radius": 70, "delayMs": 80, "restMs": 150 }
   ]
 }

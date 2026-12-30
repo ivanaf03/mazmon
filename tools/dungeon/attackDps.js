@@ -1,5 +1,6 @@
 import { balance } from '../../src/content/balance.js';
 import { finisherAttack } from '../../src/core/combat/finisher.js';
+import { volleyOf } from '../../src/core/combat/volley.js';
 import { levelGrowth, rawDamage } from '../../src/core/combat/stats.js';
 
 const MS_PER_SECOND = 1000;
@@ -63,8 +64,18 @@ function damageFactor(attack) {
   return factors.reduce((total, factorOf) => total * factorOf(attack), 1);
 }
 
+function hitDamage(attack, attacker) {
+  return rawDamage(attack.power, attacker, balance.formulas) * damageFactor(attack);
+}
+
+function volleyHit(attack, attacker) {
+  if (!attack.settings.leadShot) return hitDamage(attack, attacker);
+  const shots = volleyOf(attack);
+  return shots.reduce((sum, shot) => sum + hitDamage(shot, attacker), 0) / shots.length;
+}
+
 function averageHit(attack, attacker) {
-  const hit = rawDamage(attack.power, attacker, balance.formulas) * damageFactor(attack);
+  const hit = volleyHit(attack, attacker);
   if (!attack.finisher) return hit;
   const { every } = attack.finisher;
   return (hit * (every - 1) + averageHit(finisherAttack(attack), attacker)) / every;

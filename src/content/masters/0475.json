@@ -4,7 +4,7 @@
   "warningMs": 450,
   "strikes": [
     {
-      "gapMs": 440,
+      "gapMs": 620,
       "times": 3,
       "attack": {
         "type": "psychic",

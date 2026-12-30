@@ -137,7 +137,7 @@ export const balance = {
       legend: ['ally'],
       horde: ['item', 'stone', 'revive'],
     },
-    itemRarities: { common: 50, rare: 33, epic: 14, legendary: 3 },
+    itemRarities: { common: 51, rare: 33, epic: 14, legendary: 2 },
   },
   itemDrop: { scale: 0.6, distance: 30, pickupDistance: 14 },
   typeMultipliers: {
@@ -316,6 +316,7 @@ export const balance = {
   },
   difficulty: {
     maxHitRatio: 0.35,
+    maxBurnRatio: 0.28,
   },
   rooms: {
     coverage: { min: 0.12, max: 0.22, early: 0.14, late: 0.2, jitter: 0.02 },

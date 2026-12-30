@@ -51,7 +51,7 @@ export function createOutcomeHandlers(context) {
   function fairPower({ team, combatant }, { tickMs, durationMs, maxStacks }, power) {
     if (team !== PLAYER_TEAM || maxStacks !== undefined) return power;
     const ticks = Math.max(1, Math.floor(durationMs / tickMs));
-    const highest = Math.floor((combatant.health.max * rules.maxHitRatio) / ticks);
+    const highest = Math.floor((combatant.health.max * rules.maxBurnRatio) / ticks);
     return Math.min(power, Math.max(rules.minimumDamage, highest));
   }
 

@@ -36,7 +36,7 @@
       }
     },
     {
-      "gapMs": 450,
+      "gapMs": 600,
       "attack": {
         "type": "fighting",
         "shape": "dash",
@@ -50,7 +50,7 @@
       }
     },
     {
-      "gapMs": 260,
+      "gapMs": 520,
       "attack": {
         "type": "fighting",
         "shape": "dash",

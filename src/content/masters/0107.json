@@ -1,10 +1,10 @@
 {
   "pokemonId": 107,
-  "line": "Cinco puñetazos por segundo. Parpadea y te pierdes tres.",
+  "line": "Cinco puñetazos sin respirar. Parpadea y te pierdes tres.",
   "warningMs": 350,
   "strikes": [
     {
-      "gapMs": 160,
+      "gapMs": 480,
       "times": 5,
       "attack": {
         "type": "fighting",

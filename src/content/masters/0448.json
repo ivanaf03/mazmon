@@ -4,7 +4,7 @@
   "warningMs": 450,
   "strikes": [
     {
-      "gapMs": 380,
+      "gapMs": 480,
       "times": 2,
       "attack": {
         "type": "fighting",
@@ -19,7 +19,7 @@
       }
     },
     {
-      "gapMs": 450,
+      "gapMs": 580,
       "attack": {
         "type": "fighting",
         "shape": "dash",

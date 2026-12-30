@@ -4,6 +4,7 @@ function chainedAttack({ chain, finisher, ...attack }) {
   return {
     ...attack,
     power: attack.power * chain.powerRatio,
+    effects: attack.effects.filter(({ id }) => !chain.withoutEffects.includes(id)),
     finisher: { ...finisher, power: finisher.power * chain.powerRatio },
   };
 }
