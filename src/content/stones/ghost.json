@@ -1,6 +1,6 @@
 {
-  "id": "reaper-cloth",
-  "name": "Tela Terrible",
+  "id": "spell-tag",
+  "name": "Hechizo",
   "type": "ghost",
-  "image": "stones/reaper-cloth.png"
+  "image": "stones/spell-tag.png"
 }

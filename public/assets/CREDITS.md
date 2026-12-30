@@ -63,7 +63,7 @@ The 18 images in `stones/` are item sprites from the Pokémon games, © Nintendo
 - `stones/dawn-stone.png`: Piedra Alba, for the fighting type.
 - `stones/fire-stone.png`: Piedra Fuego, for the fire type.
 - `stones/shiny-stone.png`: Piedra Día, for the flying type.
-- `stones/reaper-cloth.png`: Tela Terrible, for the ghost type.
+- `stones/spell-tag.png`: Hechizo, for the ghost type.
 - `stones/leaf-stone.png`: Piedra Hoja, for the grass type.
 - `stones/soft-sand.png`: Arena Fina, for the ground type.
 - `stones/ice-stone.png`: Piedra Hielo, for the ice type.
