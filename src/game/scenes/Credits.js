@@ -3,6 +3,7 @@ import { listenNavigation } from '../../platform/input.js';
 import { CREDIT_KINDS, creditEntries } from '../credits/creditEntries.js';
 import { addBackControl } from '../ui/backControl.js';
 import { fillTemplate } from '../ui/format.js';
+import { listenScroll } from '../ui/kit/scroll.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW, coverOf } from '../ui/viewport.js';
@@ -100,16 +101,14 @@ export class Credits extends Phaser.Scene {
   }
 
   listenScroll() {
-    const onWheel = (pointer, currentlyOver, deltaX, deltaY) =>
-      this.scrollBy(Math.sign(deltaY) * SCROLL_STEP);
-    this.input.on(Phaser.Input.Events.POINTER_WHEEL, onWheel);
+    listenScroll(this, {
+      stepHeight: SCROLL_STEP,
+      onScroll: (steps) => this.scrollBy(steps * SCROLL_STEP),
+    });
     const stopNavigation = listenNavigation(this.input.keyboard, {
       up: () => this.scrollBy(-SCROLL_STEP),
       down: () => this.scrollBy(SCROLL_STEP),
     });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      stopNavigation();
-      this.input.off(Phaser.Input.Events.POINTER_WHEEL, onWheel);
-    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
   }
 }

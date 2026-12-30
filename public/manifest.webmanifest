@@ -1,0 +1,11 @@
+{
+  "name": "Mazmon",
+  "short_name": "Mazmon",
+  "lang": "es",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0908",
+  "theme_color": "#0b0908",
+  "icons": [{ "src": "/favicon-32.png", "sizes": "32x32", "type": "image/png" }]
+}

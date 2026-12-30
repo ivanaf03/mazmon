@@ -1,3 +1,4 @@
+import { isTouching } from '../../platform/touchMode.js';
 import { MAP_MARKERS, MAP_STATES, currentCell } from '../../core/run/minimap.js';
 import { fitText } from './fitText.js';
 import { fillTemplate } from './format.js';
@@ -49,6 +50,7 @@ export function createFloorStrip(scene, { text }) {
   const bag = addItem(bagKey);
   const coins = addItem(createCoinBadge(scene));
   const fromTheRight = [coins, bag, stats, map, progress];
+  const keyboardOnly = [stats, map];
   const container = scene.add.container(0, 0, [
     title,
     ...fromTheRight.flatMap(({ parts }) => parts),
@@ -57,10 +59,11 @@ export function createFloorStrip(scene, { text }) {
   let titleText = '';
 
   function layOut() {
-    const right = fromTheRight.reduce(
-      (edge, item) => item.placeBefore(edge) - SPACING.large,
-      RIGHT,
-    );
+    const isHidden = (item) => isTouching() && keyboardOnly.includes(item);
+    fromTheRight.forEach((item) => item.parts.forEach((part) => part.setVisible(!isHidden(item))));
+    const right = fromTheRight
+      .filter((item) => !isHidden(item))
+      .reduce((edge, item) => item.placeBefore(edge) - SPACING.large, RIGHT);
     fitText(title, titleText, right - LEFT);
   }
 

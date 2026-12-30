@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { openSoftKeyboard } from '../../../platform/softKeyboard.js';
+import { isTouching } from '../../../platform/touchMode.js';
 import { fillTemplate } from '../format.js';
 import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
 
@@ -23,7 +25,8 @@ export function createTextField(scene, config) {
     .text(x + SPACING.small, y + height / 2 - SPACING.hairline, '', TEXT_STYLES.body)
     .setOrigin(...MIDDLE_LEFT);
   let value = config.value ?? '';
-  let typing = config.startTyping;
+  let typing = config.startTyping && !isTouching();
+  let softKeyboard = null;
   let focused = false;
 
   function render() {
@@ -36,7 +39,27 @@ export function createTextField(scene, config) {
 
   function setTyping(active) {
     typing = active;
+    if (!active) softKeyboard?.close();
     render();
+  }
+
+  function clean(raw) {
+    return [...raw].filter(accepts).join('').trimStart().slice(0, maxLength);
+  }
+
+  function showSoftKeyboard() {
+    if (!isTouching()) return;
+    softKeyboard?.close();
+    softKeyboard = openSoftKeyboard({
+      value,
+      clean,
+      onInput: write,
+      onClose() {
+        softKeyboard = null;
+        setTyping(false);
+      },
+    });
+    setTyping(true);
   }
 
   function write(next) {
@@ -61,6 +84,7 @@ export function createTextField(scene, config) {
 
   scene.input.keyboard.on(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, onKey);
   scene.input.on(Phaser.Input.Events.POINTER_DOWN, onPointerDown);
+  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, showSoftKeyboard);
   render();
 
   return {
@@ -76,6 +100,7 @@ export function createTextField(scene, config) {
       setTyping(false);
     },
     stop() {
+      softKeyboard?.close();
       scene.input.keyboard.off(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, onKey);
       scene.input.off(Phaser.Input.Events.POINTER_DOWN, onPointerDown);
     },

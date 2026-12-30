@@ -11,6 +11,7 @@ import { ACCOUNT_STATE_KEY, watchAccountState } from '../account/accountState.js
 import { MUSIC_TRACKS } from '../audio/soundEvents.js';
 import { createDungeonBackdrop } from '../menu/dungeonBackdrop.js';
 import { createMachineButton } from '../menu/machineButton.js';
+import { createOfflineBadge } from '../menu/offlineBadge.js';
 import { recordRunEnd } from '../run/runRecord.js';
 import { fillTemplate } from '../ui/format.js';
 import { openDialog } from '../ui/kit/dialog.js';
@@ -64,6 +65,7 @@ export class Menu extends Phaser.Scene {
         TEXT_STYLES.muted,
       )
       .setOrigin(1, 1);
+    createOfflineBadge(this, this.text.menu.offline);
     this.audio.playMusic(MUSIC_TRACKS.menu);
     watchStorageWarning(this, this.text.storageUnavailable);
     this.addAccount();

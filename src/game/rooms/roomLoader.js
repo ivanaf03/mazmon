@@ -5,6 +5,7 @@ import { isWalkable, withPieces } from '../../core/rooms/tiles.js';
 import { biomeTextureKey } from '../assets/biomeTiles.js';
 import { dressRoom } from './roomArt.js';
 import { roomFrameOf } from './roomFrame.js';
+import { fillSurroundings } from './roomSurroundings.js';
 import { applyPieces } from './tileChanges.js';
 
 const COLLIDING = { collides: true };
@@ -49,6 +50,7 @@ export function createRoom(scene, { room, environment, layout, build, art }) {
   const tileset = map.addTilesetImage(layout.tilesetName, textureKey);
   const frame = roomFrameOf(layout);
   const origin = { x: frame.x, y: frame.y };
+  fillSurroundings(scene, { frame, layout, textureKey });
   const layers = createLayers(map, tileset, { layout, origin });
   const colliders = [];
   const listeners = new Set();

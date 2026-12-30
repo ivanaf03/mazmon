@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
+import { isTouchDevice } from '../../../platform/touchMode.js';
 import { FILLS } from '../theme.js';
 
-const HIT_OVERHANG = 3;
+export const SCROLLBAR_NAME = 'scrollbar';
+
+const HIT_OVERHANG = isTouchDevice ? 8 : 3;
 const MINIMUM_THUMB = 10;
 
 export function createScrollbar(scene, { x, y, width, height, visibleRows, onScroll }) {
@@ -10,6 +13,7 @@ export function createScrollbar(scene, { x, y, width, height, visibleRows, onScr
   const hitArea = scene.add
     .rectangle(x - HIT_OVERHANG, y, width + HIT_OVERHANG * 2, height)
     .setOrigin(0)
+    .setName(SCROLLBAR_NAME)
     .setInteractive({ useHandCursor: true, draggable: true });
   let lastFirstRow = 0;
 

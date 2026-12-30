@@ -6,13 +6,17 @@ import { usableStoneFor } from '../../core/run/evolve.js';
 import { leaderUnlockedBy } from '../../core/run/starters.js';
 import { isFull } from '../../core/run/team.js';
 import { listenNavigation, slotHandlers } from '../../platform/input.js';
+import { isTouching } from '../../platform/touchMode.js';
 import { createCardView } from '../recruit/cardView.js';
 import { createReplaceView } from '../recruit/replaceView.js';
 import { RECRUIT_CARD_SCENE } from '../run/recruitDesk.js';
+import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
 import { addDim } from '../ui/kit/overlay.js';
-import { DURATIONS, RARITY_COLORS } from '../ui/theme.js';
+import { DURATIONS, RARITY_COLORS, SPACING } from '../ui/theme.js';
+import { VIEW } from '../ui/viewport.js';
 
 const OPEN_EASE = 'Back.easeOut';
+const TOP_RIGHT = [1, 0];
 
 export class RecruitCard extends Phaser.Scene {
   constructor() {
@@ -32,8 +36,20 @@ export class RecruitCard extends Phaser.Scene {
 
   create() {
     addDim(this);
+    if (isTouching()) this.addCloseButton();
     this.showCard();
     this.listenKeys();
+  }
+
+  addCloseButton() {
+    createButton(this, {
+      x: VIEW.width - SPACING.small,
+      y: 0,
+      origin: TOP_RIGHT,
+      variant: BUTTON_VARIANTS.plain,
+      label: this.text.close,
+      onPress: () => this.goBack(),
+    });
   }
 
   listenKeys() {
