@@ -14,7 +14,7 @@
       "id": "toxin",
       "durationMs": 4000,
       "tickMs": 600,
-      "power": 5,
+      "power": 4.25,
       "maxStacks": 5,
       "burstMultiplier": 1.75
     }
@@ -37,7 +37,7 @@
           "id": "toxin",
           "durationMs": 4000,
           "tickMs": 600,
-          "power": 5,
+          "power": 4.25,
           "maxStacks": 5,
           "burstMultiplier": 1.75
         }

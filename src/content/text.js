@@ -1016,7 +1016,7 @@ export const text = {
           'Envenena {durationMs} s. Cada impacto suma una carga y sube el daño, que llega cada {tickMs} s. Con {maxStacks} cargas, la toxina estalla con el {burstMultiplier} de su potencia ({power})',
         slow: 'Ralentiza: velocidad al {speedMultiplier} durante {durationMs} s',
         freeze:
-          'Al volver, congela {durationMs} s a quien ya estaba ralentizado. No puede repetirse hasta {restMs} s después',
+          'Al sumar {hits} impactos seguidos, congela {durationMs} s. No puede repetirse hasta {restMs} s después',
         stun: 'Aturde durante {durationMs} s',
         paralyze: '{chance} de probabilidad de paralizar durante {durationMs} s',
         stagger: 'Corta la carga del rival y retrasa sus ataques {delayMs} s',
