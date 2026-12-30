@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { fitText } from './fitText.js';
 import { onClick } from './kit/click.js';
 import { createMark } from './kit/mark.js';
+import { listenScroll } from './kit/scroll.js';
 import { createScrollbar } from './kit/scrollbar.js';
 import { FILLS, SPACING, TEXT_STYLES } from './theme.js';
 
@@ -114,13 +115,13 @@ export function createItemGrid(scene, config) {
     preview();
   }
 
-  function onWheel(pointer, currentlyOver, deltaX, deltaY) {
-    scrollTo(firstRow + Math.sign(deltaY));
-  }
-
   scrollTo(0);
   draw();
-  if (rowCount > visibleRows) scene.input.on(Phaser.Input.Events.POINTER_WHEEL, onWheel);
+  if (rowCount > visibleRows)
+    listenScroll(scene, {
+      stepHeight: rowHeight,
+      onScroll: (steps) => scrollTo(firstRow + steps),
+    });
   return {
     focus,
     blur() {

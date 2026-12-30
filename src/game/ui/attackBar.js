@@ -1,5 +1,6 @@
+import { isTouching } from '../../platform/touchMode.js';
 import { fitText } from './fitText.js';
-import { FILLS, HUD_STRIP, SPACING, TEXT_STYLES } from './theme.js';
+import { COLORS, FILLS, HUD_STRIP, SPACING, TEXT_STYLES } from './theme.js';
 import { typeFillOf } from './typeChip.js';
 
 const LEFT = 90;
@@ -33,18 +34,21 @@ function createChip(scene, index) {
     scene.add.rectangle(nameX, rechargeY, width, RECHARGE_HEIGHT, color).setOrigin(0);
   const track = bar(FILLS.barTrack);
   const recharge = bar(FILLS.unknownType);
-  return { parts: [mouse, name, track, recharge], name, recharge, width };
+  return { parts: [name, track, recharge], mouse, name, recharge, width };
 }
 
 export function createAttackBar(scene, { typeChart }) {
   const chips = Array.from({ length: BUTTONS }, (unused, index) => createChip(scene, index));
   let view = null;
+  let chosen = 0;
 
   function draw(nextView) {
     view = nextView;
     chips.forEach((chip, index) => {
       const move = view?.moves[index];
       chip.parts.forEach((part) => part.setVisible(Boolean(move)));
+      chip.mouse.setVisible(Boolean(move) && !isTouching());
+      chip.name.setColor(isTouching() && index === chosen ? COLORS.highlight : COLORS.text);
       if (!move) return;
       fitText(chip.name, move.name, chip.width);
       chip.recharge.setFillStyle(typeFillOf(typeChart, move.type));
@@ -60,5 +64,13 @@ export function createAttackBar(scene, { typeChart }) {
   }
 
   draw(null);
-  return { draw, update };
+  return {
+    draw,
+    update,
+    refresh: () => draw(view),
+    choose(slot) {
+      chosen = slot ?? 0;
+      draw(view);
+    },
+  };
 }

@@ -9,6 +9,7 @@ import { createWallet } from '../core/meta/wallet.js';
 import { createCollection, recruitedIds } from '../core/run/collection.js';
 import { SAVE_KINDS } from '../core/run/saveFormat.js';
 import { MUSIC_TRACKS, requiredSounds } from '../game/audio/soundEvents.js';
+import { OFFLINE_KEY } from '../game/menu/offlineBadge.js';
 import { STORAGE_WARNING_KEY } from '../game/ui/storageWarning.js';
 import { ACCOUNT_STATE_KEY } from '../game/account/accountState.js';
 import { createAccount, createDisabledAccount } from '../platform/account.js';
@@ -17,6 +18,7 @@ import { createAudio } from '../platform/audio.js';
 import { createCloud } from '../platform/cloud.js';
 import { createHeldKeys } from '../platform/input.js';
 import { applyKeys } from '../platform/keyBindings.js';
+import { OFFLINE_STATUS, startOffline } from '../platform/offline.js';
 import { createProgressKeeper, isProgress } from '../platform/progressKeeper.js';
 import { createRanking } from '../platform/ranking.js';
 import { createSaves, watchSaves } from '../platform/saves.js';
@@ -27,8 +29,11 @@ import {
   tabBackend,
 } from '../platform/storage.js';
 import { createSync } from '../platform/sync.js';
+import { startTouchMode } from '../platform/touchMode.js';
+import { createTouchSticks } from '../platform/touchSticks.js';
 
 const AUDIO_CHANNEL = 'audio';
+const IS_OFFLINE_EDITION = import.meta.env.VITE_OFFLINE === 'true';
 const NO_HINTS = Object.freeze({ seen: [] });
 
 export function assertSoundsListed() {
@@ -95,10 +100,12 @@ function createCloudServices(game, { cloud, saves, storages, link }) {
 }
 
 function createProgressServices(game) {
-  const cloud = createCloud({
-    url: import.meta.env.VITE_SUPABASE_URL,
-    publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-  });
+  const cloud = IS_OFFLINE_EDITION
+    ? null
+    : createCloud({
+        url: import.meta.env.VITE_SUPABASE_URL,
+        publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      });
   const storages = createStorages(game);
   const link = createAccountLink(storages.device);
   const guestStorage = createGuestStorage(storages);
@@ -111,6 +118,11 @@ function createProgressServices(game) {
     ? createCloudServices(game, { cloud, saves, storages, link })
     : { account: createDisabledAccount(), ranking: null };
   return { account, ranking, saves: watchSaves(saves, account.noteSaved) };
+}
+
+function keepOfflineCopy(game) {
+  game.registry.set(OFFLINE_KEY, { status: OFFLINE_STATUS.downloading });
+  startOffline((state) => game.registry.set(OFFLINE_KEY, state));
 }
 
 export function registerServices(game) {
@@ -129,7 +141,9 @@ export function registerServices(game) {
   audio.setVolumes(settings);
   game.registry.set('saves', saves);
   game.registry.set('audio', audio);
+  startTouchMode(window);
   game.registry.set('heldKeys', createHeldKeys(window));
+  game.registry.set('touchSticks', createTouchSticks(balance.touch));
   game.registry.set('settings', settings);
   game.registry.set('collection', loadCollection(saves));
   game.registry.set('hints', saves.load(SAVE_KINDS.hints) ?? NO_HINTS);
@@ -137,4 +151,5 @@ export function registerServices(game) {
   game.registry.set('ranking', ranking);
   game.registry.set(ACCOUNT_STATE_KEY, account.state());
   account.start();
+  if (IS_OFFLINE_EDITION) keepOfflineCopy(game);
 }

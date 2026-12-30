@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
+import { SWIPE_DISTANCE } from './swipe.js';
 
-const START_DISTANCE = 6;
 const GHOST = { depth: 2000, alpha: 0.85 };
 const NOWHERE = null;
 
@@ -20,7 +20,7 @@ export function makeDraggable(scene, gameObject, config) {
 
   function start(pointer) {
     hasMoved = true;
-    if (!canDrag()) return;
+    if (!canDrag(pointer)) return;
     const { x, y } = positionOf(pointer);
     const { textureKey, scale = 1 } = ghost();
     image = scene.add
@@ -52,7 +52,7 @@ export function makeDraggable(scene, gameObject, config) {
     onDrop(dropped);
   }
 
-  scene.input.dragDistanceThreshold = START_DISTANCE;
+  scene.input.dragDistanceThreshold = SWIPE_DISTANCE;
   scene.input.setDraggable(gameObject);
   gameObject
     .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {

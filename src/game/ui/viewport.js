@@ -1,7 +1,18 @@
 import Phaser from 'phaser';
+import { landscapeAspect } from '../../platform/screenShape.js';
 import { COLORS, READABILITY, SIDE_PANEL_WIDTH } from './theme.js';
 
-export const SCREEN = Object.freeze({ width: 640, height: 360 });
+const STANDARD_SCREEN = { width: 640, height: 360 };
+const WIDEST_SCREEN = 756;
+
+function screenWidth() {
+  const aspect = landscapeAspect();
+  if (aspect === null) return STANDARD_SCREEN.width;
+  const fitting = Phaser.Math.Snap.Floor(STANDARD_SCREEN.height * aspect, 2);
+  return Phaser.Math.Clamp(fitting, STANDARD_SCREEN.width, WIDEST_SCREEN);
+}
+
+export const SCREEN = Object.freeze({ width: screenWidth(), height: STANDARD_SCREEN.height });
 export const VIEW = Object.freeze({ width: 480, height: 270 });
 
 const TOP_LEFT = 0;

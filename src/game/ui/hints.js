@@ -63,7 +63,7 @@ export function createHints(scene, { text, seen, onSeen }) {
   function observe(intents, situation) {
     aimStart ??= { x: intents.aim.x, y: intents.aim.y };
     if (intents.move.x !== 0 || intents.move.y !== 0) done(HINT_IDS.move);
-    if (aimMoved(aimStart, intents.aim)) done(HINT_IDS.aim);
+    if (intents.isAiming && aimMoved(aimStart, intents.aim)) done(HINT_IDS.aim);
     if (intents.primary || intents.secondary) done(HINT_IDS.attack);
     show(situation);
   }

@@ -81,9 +81,11 @@ export const DEPTHS = {
   lowEffects: -15,
   effects: 900,
   projectiles: 1000,
+  surroundings: 1100,
   warnings: 1150,
   healthBars: 1160,
   numbers: 1170,
+  touch: 1180,
   interface: 1200,
   notices: 1250,
 };
@@ -128,6 +130,7 @@ export const CURSOR_ART = {
 
 export const FILLS = {
   background: 0x0b0908,
+  surroundings: 0x8a8a8a,
   panel: 0x17120f,
   raised: 0x261d17,
   pressed: 0x3a2c20,

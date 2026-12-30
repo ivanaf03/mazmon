@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { listenNavigation } from '../../../platform/input.js';
 import { FILLS, SPACING, TEXT_STYLES } from '../theme.js';
 import { createPanel } from './panel.js';
+import { listenScroll } from './scroll.js';
 
 const HEADER_HEIGHT = 18;
 const ROW_HEIGHT = 14;
@@ -47,15 +48,11 @@ export function createTable(scene, config) {
     render();
   }
 
-  const onWheel = (pointer, currentlyOver, deltaX, deltaY) => scrollBy(Math.sign(deltaY));
-  scene.input.on(Phaser.Input.Events.POINTER_WHEEL, onWheel);
+  listenScroll(scene, { stepHeight: ROW_HEIGHT, onScroll: scrollBy });
   const stopNavigation = listenNavigation(scene.input.keyboard, {
     up: () => scrollBy(-STEP),
     down: () => scrollBy(STEP),
   });
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-    stopNavigation();
-    scene.input.off(Phaser.Input.Events.POINTER_WHEEL, onWheel);
-  });
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
   render();
 }

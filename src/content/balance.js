@@ -7,6 +7,7 @@ export const balance = {
     invulnerabilityMs: 500,
     knockback: { speed: 180, durationMs: 120 },
   },
+  touch: { deadZone: 0.2, aimReach: 200 },
   enemy: {
     pokemonId: 19,
     count: 1,

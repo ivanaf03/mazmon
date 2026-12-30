@@ -6,6 +6,16 @@ export const text = {
   back: 'Menú (Esc)',
   close: 'Cerrar (Esc)',
   listSeparator: ', ',
+  keyMentions: ['Esc', 'Enter', 'Tab', 'H', 'C'],
+  touchNames: {
+    interact: 'Usar',
+    map: 'Mapa',
+    bag: 'Bolsa',
+    stats: 'Equipo',
+    pause: 'Pausa',
+    back: 'Salir',
+    restart: 'Otra vez',
+  },
   keyNames: {
     ZERO: '0',
     ONE: '1',
@@ -46,10 +56,16 @@ export const text = {
     caption: 'Encendiendo los faroles...',
     tips: [
       'Cada tipo tiene su propio ataque: un Pokémon de dos tipos tiene dos.',
-      'Pulsa {keySlots} para cambiar de líder en mitad del combate.',
+      {
+        desktop: 'Pulsa {keySlots} para cambiar de líder en mitad del combate.',
+        touch: 'Toca a un Pokémon de tu equipo para cambiar de líder en mitad del combate.',
+      },
       'Pulsa {keyStats} para comparar las estadísticas de todo tu equipo.',
       'Arrastra a los Pokémon de tu equipo para cambiarlos de hueco.',
-      'Puedes cambiar todas las teclas en Ajustes > Controles.',
+      {
+        desktop: 'Puedes cambiar todas las teclas en Ajustes > Controles.',
+        touch: 'El botón 1 o 2 junto al joystick derecho cambia de ataque.',
+      },
       'El farol verde del descanso cura una vez por piso. Más brillo, más cura.',
       'La mazmorra tiene 10 pisos. Desde el quinto, los jefes atacan en pareja.',
       'Limpiar una sala sin recibir daño cura un poco al equipo.',
@@ -68,7 +84,10 @@ export const text = {
       'Tras limpiar una sala, a veces aparece un Pokémon dispuesto a unirse.',
       'La sala de pruebas sirve para probar Pokémon y jefes sin perder nada.',
       'Pulsa {keyMap} para ver el mapa del piso sin dejar de jugar.',
-      'Pasa el ratón por tu equipo para ver sus estadísticas y ataques.',
+      {
+        desktop: 'Pasa el ratón por tu equipo para ver sus estadísticas y ataques.',
+        touch: 'Toca la flecha junto a tu equipo para ver sus estadísticas y ataques.',
+      },
       'La Defensa reduce el daño que recibes. La Salud son tus PS.',
       'Un guardián brilla en rojo: es duro, pero siempre suelta una piedra y un objeto.',
       'Cada bioma mezcla tipos distintos: cambia de líder según el rival.',
@@ -152,6 +171,11 @@ export const text = {
     capsule: 'Gachapón ({coins})',
     version: 'Mazmon 1.5',
     splashes,
+    offline: {
+      downloading: 'Descargando para jugar sin conexión: {percent} %',
+      ready: 'Listo para jugar sin conexión',
+      failed: 'Descarga incompleta: abre otra vez con wifi',
+    },
     hints: {
       capsule: 'Gasta monedas en el Gachapón de Sableye',
       continue: 'Retoma la partida guardada',
@@ -237,7 +261,10 @@ export const text = {
     on: 'Sí',
     off: 'No',
     back: 'Volver (Esc)',
-    help: 'Arrastra las barras o usa las flechas',
+    help: {
+      desktop: 'Arrastra las barras o usa las flechas',
+      touch: 'Arrastra las barras',
+    },
   },
   controls: {
     title: 'Controles',
@@ -282,10 +309,13 @@ export const text = {
     restored: 'Teclas por defecto recuperadas',
   },
   hints: {
-    move: '{keyMove}: moverte',
-    aim: 'Ratón: apuntar',
+    move: { desktop: '{keyMove}: moverte', touch: 'Arrastra a la izquierda: moverte' },
+    aim: { desktop: 'Ratón: apuntar', touch: 'Arrastra a la derecha: apuntar y atacar' },
     attack: 'Clic izquierdo y derecho: atacar',
-    switch: '{keySlots}: cambiar de líder',
+    switch: {
+      desktop: '{keySlots}: cambiar de líder',
+      touch: 'Toca a un Pokémon: cambiar de líder',
+    },
     bag: '{keyBag}: abrir la bolsa',
     map: '{keyMap}: ver el mapa del piso',
     stats: '{keyStats}: comparar equipo - Arrástralos para ordenarlos',
@@ -294,8 +324,14 @@ export const text = {
     title: 'Bolsa',
     close: 'Cerrar ({keyBag})',
     help: {
-      use: 'Arrastra o pulsa su tecla - {keyList}: otra lista',
-      equip: 'Arrastra: poner - Clic: quitar - {keyList}: otra lista',
+      use: {
+        desktop: 'Arrastra o pulsa su tecla - {keyList}: otra lista',
+        touch: 'Toca el objeto y luego al Pokémon',
+      },
+      equip: {
+        desktop: 'Arrastra: poner - Clic: quitar - {keyList}: otra lista',
+        touch: 'Toca objeto y Pokémon: poner - Toca lo puesto: quitar',
+      },
     },
     tabs: { use: 'Usar ({count})', items: 'Objetos ({count})', berries: 'Bayas ({count})' },
     empty: {
@@ -306,7 +342,10 @@ export const text = {
         'No quedan bayas por equipar. Salen en los jardines.\n\nLa bolsa se vacía al acabar la partida.',
     },
     sections: { stones: 'Piedras', revive: 'Revivir' },
-    held: '{name}\n{effect}\nClic o Supr: quitar',
+    held: {
+      desktop: '{name}\n{effect}\nClic o Supr: quitar',
+      touch: '{name}\n{effect}\nToca: quitar',
+    },
     holding: 'Lleva {name}',
     holdingNothing: { heldItem: 'Sin objeto', heldBerry: 'Sin baya' },
     item: '{name}\n{effect}',
@@ -333,8 +372,8 @@ export const text = {
     question: '¿Evolucionar a {name}?',
     confirm: 'Evolucionar',
     cancel: 'Cancelar',
-    confirmHelp: 'Enter: evolucionar - Esc: volver',
-    chooseHelp: 'Flechas: otra - Enter: evolucionar',
+    confirmHelp: { desktop: 'Enter: evolucionar - Esc: volver', touch: '' },
+    chooseHelp: { desktop: 'Flechas: otra - Enter: evolucionar', touch: '< y >: otra' },
   },
   heldEffects: {
     typePower: '+{gain} de daño con ataques de tipo {type}',
@@ -419,7 +458,7 @@ export const text = {
     separator: '. ',
     growthNote: 'Esta cantidad crece con el nivel del portador.',
   },
-  cinematic: { hint: 'Enter o clic para seguir' },
+  cinematic: { hint: { desktop: 'Enter o clic para seguir', touch: 'Toca para seguir' } },
   rest: {
     prompt: '{light}\n{keyInteract}: curar un {percent}',
     lantern: 'Farol Brote',
@@ -454,16 +493,19 @@ export const text = {
       items: 'No llevas objetos en la bolsa. Los equipados no cuentan.',
     },
     done: 'Trato hecho. Este cambio no se repite hasta otro piso.',
-    help: 'Clic o Enter: marcar o quitar - {keyList}: otra lista',
+    help: {
+      desktop: 'Clic o Enter: marcar o quitar - {keyList}: otra lista',
+      touch: 'Toca: marcar o quitar',
+    },
   },
   evolution: {
-    skip: 'Enter o clic: saltar',
-    continue: 'Enter o clic: continuar',
+    skip: { desktop: 'Enter o clic: saltar', touch: 'Toca: saltar' },
+    continue: { desktop: 'Enter o clic: continuar', touch: 'Toca: continuar' },
     done: '¡{name}!',
   },
   credits: {
     title: 'Créditos',
-    help: 'Rueda o flechas: desplazar - Esc: volver',
+    help: { desktop: 'Rueda o flechas: desplazar - Esc: volver', touch: 'Arrastra: desplazar' },
     failed: 'No se pudieron cargar los créditos',
     spriteArtists: 'Artistas de sprites y retratos ({count})',
   },
@@ -495,7 +537,7 @@ export const text = {
     },
     holds: 'Lleva: {name}',
     cleanClear: 'Sala limpia sin daño: el equipo recupera el {percent} de sus PS',
-    bag: { key: '{keyBag}', label: 'Bolsa: {count}' },
+    bag: { key: '{keyBag}', label: { desktop: 'Bolsa: {count}', touch: '{count}' } },
     stoneFound: '{stone} (tipo {type}) a la bolsa - {keyBag}: ver',
     itemFound: '{name} a la bolsa - {keyBag}: ver',
     duplicateCoin: 'Ya tenías a {name}: +1 moneda',
@@ -683,8 +725,14 @@ export const text = {
       wrongWay: 'Al revés no: gírala hacia la derecha',
     },
     tips: {
-      insert: 'También vale un clic - Esc: volver',
-      turn: 'También vale un clic - Esc: recuperar la moneda',
+      insert: {
+        desktop: 'También vale un clic - Esc: volver',
+        touch: 'También vale tocar la ranura',
+      },
+      turn: {
+        desktop: 'También vale un clic - Esc: recuperar la moneda',
+        touch: 'También vale tocar la palanca',
+      },
       noCoins: 'Ganas {price} cuando aparece un aliado que ya tenías.',
     },
     guide: {
@@ -709,8 +757,14 @@ export const text = {
       title: '¿Cómo funciona?',
       close: 'Entendido (Enter)',
       points: {
-        coin: 'Mete {cost}: arrastra hasta la ranura, haz clic o pulsa Enter.',
-        crank: 'Gira la palanca en círculo, haz clic en ella o pulsa Enter.',
+        coin: {
+          desktop: 'Mete {cost}: arrastra hasta la ranura, haz clic o pulsa Enter.',
+          touch: 'Mete {cost}: arrastra hasta la ranura o tócala.',
+        },
+        crank: {
+          desktop: 'Gira la palanca en círculo, haz clic en ella o pulsa Enter.',
+          touch: 'Gira la palanca en círculo o tócala.',
+        },
         lantern: 'Cae un farol y late {pulses} veces. El último latido muestra la rareza.',
         collection: 'Si es nueva, se une a tu colección. Si se repite, no devuelve nada.',
         earn: 'Ganas {price} cuando aparece un aliado que ya tenías.',
@@ -726,7 +780,7 @@ export const text = {
     introTitle: '¡{name}!',
     pairSeparator: ' y ',
     typeSeparator: ' / ',
-    introHint: 'Pulsa cualquier tecla para empezar',
+    introHint: { desktop: 'Pulsa cualquier tecla para empezar', touch: 'Toca para empezar' },
     cinematic: {
       moments: {
         intro: 'Pokémon legendario',
@@ -761,9 +815,9 @@ export const text = {
     shortStats: { attack: 'Atq.', health: 'Sal.', defense: 'Def.', speed: 'Vel.' },
     recruit: 'Reclutar',
     leave: 'Dejar',
-    help: 'Enter: elegir - Esc: cerrar',
+    help: { desktop: 'Enter: elegir - Esc: cerrar', touch: '' },
     replaceTitle: 'Equipo lleno: ¿a quién sustituye?',
-    replaceHelp: 'Tecla o clic: sustituir - Esc: volver',
+    replaceHelp: { desktop: 'Tecla o clic: sustituir - Esc: volver', touch: 'Toca al que se va' },
     newcomer: 'Nuevo',
     defeated: 'Debilitado',
   },
@@ -814,7 +868,10 @@ export const text = {
     no: 'No',
     pokemon: 'Nº {number} {name} - {moves}',
     start: 'Empezar',
-    help: 'Clic o Enter: abrir - Flechas: cambiar - Mayús: de 10 en 10',
+    help: {
+      desktop: 'Clic o Enter: abrir - Flechas: cambiar - Mayús: de 10 en 10',
+      touch: 'Toca: abrir',
+    },
     pickTitle: 'Elige: {role}',
     pick: 'Elegir (Enter)',
     pickNone: 'Ninguno',
@@ -870,7 +927,10 @@ export const text = {
       back: 'Volver (Esc)',
       separator: ' o ',
       none: 'No evoluciona',
-      help: 'Flechas y Enter o clic: abrir una forma que ya conoces',
+      help: {
+        desktop: 'Flechas y Enter o clic: abrir una forma que ya conoces',
+        touch: 'Toca: abrir una forma que ya conoces',
+      },
     },
     stones: {
       where:

@@ -15,10 +15,12 @@ export const HUD_KEYS = Object.freeze({
   coins: 'hudCoins',
   bag: 'hudBag',
   notice: 'hudNotice',
+  attackSlot: 'hudAttackSlot',
 });
 
 export const HUD_EVENTS = Object.freeze({
   swapMembers: 'hudSwapMembers',
+  switchLeader: 'hudSwitchLeader',
   toggleStats: 'hudToggleStats',
 });
 

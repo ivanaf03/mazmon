@@ -4,7 +4,7 @@ export function playerControl(controls, camera) {
   const attacks = [false, false];
   return {
     decide(actor) {
-      const intents = controls.read(camera);
+      const intents = controls.read(camera, actor);
       attacks[0] = intents.primary;
       attacks[1] = intents.secondary;
       return {

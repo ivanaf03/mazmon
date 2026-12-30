@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { makeDraggable } from '../ui/kit/drag.js';
 import { onClick } from '../ui/kit/click.js';
+import { listenScroll } from '../ui/kit/scroll.js';
 import { createScrollbar } from '../ui/kit/scrollbar.js';
+import { isVerticalSwipe } from '../ui/kit/swipe.js';
 import { usesLargerText } from '../ui/largerText.js';
 import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 
@@ -185,6 +187,7 @@ export function createItemShelf(scene, config) {
 
   cells.forEach(({ frame }, index) =>
     makeDraggable(scene, frame, {
+      canDrag: (pointer) => !isVerticalSwipe(pointer),
       ghost: () => ({ textureKey: items[index].textureKey }),
       targetAt: dropTargets.at,
       onStart: () => focus(index),
@@ -194,9 +197,10 @@ export function createItemShelf(scene, config) {
       },
     }),
   );
-  scene.input.on(Phaser.Input.Events.POINTER_WHEEL, (pointer, currentlyOver, deltaX, deltaY) =>
-    scrollTo(firstLine + Math.sign(deltaY)),
-  );
+  listenScroll(scene, {
+    stepHeight: CELL.height + CELL.gap,
+    onScroll: (steps) => scrollTo(firstLine + steps),
+  });
   scrollTo(0);
   draw();
 

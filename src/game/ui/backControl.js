@@ -7,9 +7,17 @@ const TOP_RIGHT = [1, 0];
 
 export function addBackControl(scene, config) {
   const { x, y, origin, label, onBack } = config;
-  createButton(scene, { x, y, origin, label, onPress: onBack, variant: BUTTON_VARIANTS.plain });
+  const button = createButton(scene, {
+    x,
+    y,
+    origin,
+    label,
+    onPress: onBack,
+    variant: BUTTON_VARIANTS.plain,
+  });
   const stopNavigation = listenNavigation(scene.input.keyboard, { back: onBack });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
+  return button;
 }
 
 export function addPanelBackControl(scene, area, { label, onBack }) {

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { isTouchDevice } from '../../../platform/touchMode.js';
 import { COLORS, DURATIONS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
 import { SOUND_EVENTS } from '../../audio/soundEvents.js';
 import { fontSizeOf, shrinkText } from '../fitText.js';
@@ -19,6 +20,7 @@ const BORDER_WIDTH = 1;
 const LABEL_MARGIN = SPACING.small;
 const INVISIBLE = 0;
 const UNDERLINE_HEIGHT = 1;
+const TOUCH_MARGIN = { framed: 0, plain: SPACING.small };
 
 const LOOKS = {
   primary: { fill: FILLS.pressed, border: FILLS.frame, color: COLORS.highlight, underline: false },
@@ -58,6 +60,14 @@ function createParts(scene, config) {
   return parts;
 }
 
+function createInteraction(variant) {
+  if (!isTouchDevice || TOUCH_MARGIN[variant] === 0) return { useHandCursor: true };
+  return {
+    hitArea: new Phaser.Geom.Rectangle(),
+    hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+  };
+}
+
 function layoutParts(parts, config) {
   const { box, underline, marker, text, icon } = parts;
   const padding = PADDING[config.variant];
@@ -67,6 +77,8 @@ function layoutParts(parts, config) {
   const left = config.x - width * config.origin[0];
   const top = config.y - height * config.origin[1];
   box.setPosition(left, top).setSize(width, height);
+  const margin = TOUCH_MARGIN[config.variant];
+  config.interaction.hitArea?.setTo(-margin, -margin, width + margin * 2, height + margin * 2);
   text.setPosition(left + width / 2, top + height / 2);
   underline.setPosition(text.x - text.width / 2, top + height - UNDERLINE_HEIGHT);
   underline.setSize(text.width, UNDERLINE_HEIGHT);
@@ -90,6 +102,7 @@ export function createButton(scene, config) {
   const parts = createParts(scene, settings);
   const { box, underline, marker, text, icon } = parts;
   settings.labelSize = fontSizeOf(text);
+  settings.interaction = createInteraction(settings.variant);
   layoutParts(parts, settings);
   const flags = {
     hovered: false,
@@ -131,7 +144,7 @@ export function createButton(scene, config) {
     });
   }
 
-  box.setInteractive({ useHandCursor: true });
+  box.setInteractive(settings.interaction);
   box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
     set({ hovered: true });
     settings.onHover?.();
@@ -159,7 +172,7 @@ export function createButton(scene, config) {
     setDisabled(disabled) {
       set({ disabled, pressed: false });
       if (disabled) box.disableInteractive();
-      else box.setInteractive({ useHandCursor: true });
+      else box.setInteractive(settings.interaction);
     },
     setLabel(label) {
       text.setText(label);

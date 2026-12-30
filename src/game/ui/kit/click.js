@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { isSwipe } from './swipe.js';
 
 export function onClick(gameObject, handler) {
   let isPressed = false;
@@ -8,10 +9,10 @@ export function onClick(gameObject, handler) {
   gameObject.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => {
     isPressed = false;
   });
-  gameObject.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+  gameObject.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (pointer) => {
     if (!isPressed) return;
     isPressed = false;
-    handler();
+    if (!isSwipe(pointer)) handler();
   });
   return gameObject;
 }

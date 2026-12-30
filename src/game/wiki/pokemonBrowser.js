@@ -3,6 +3,7 @@ import { allyFloors } from '../../core/recruit/recruit.js';
 import { DEFAULT_FILTERS, queryWiki } from '../../core/wiki/query.js';
 import { listenNavigation } from '../../platform/input.js';
 import { createPortraitLoader } from '../assets/portraits.js';
+import { listenScroll } from '../ui/kit/scroll.js';
 import { createDetailPanel } from './detailPanel.js';
 import { createFilterBar } from './filterBar.js';
 import { createWikiGrid } from './grid.js';
@@ -84,11 +85,9 @@ export function createPokemonBrowser(scene, config) {
       else if (selected && !isTypingSpace) config.onConfirm?.(selected);
     },
   });
-  const onWheel = (pointer, currentlyOver, deltaX, deltaY) => grid.scrollBy(Math.sign(deltaY));
-  scene.input.on(Phaser.Input.Events.POINTER_WHEEL, onWheel);
+  listenScroll(scene, { stepHeight: layout.grid.cellSize, onScroll: grid.scrollBy });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     stopNavigation();
-    scene.input.off(Phaser.Input.Events.POINTER_WHEEL, onWheel);
     filterBar.stop();
     portraits.stop();
     detail.release();
