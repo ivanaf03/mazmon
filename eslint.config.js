@@ -16,6 +16,10 @@ export default [
     languageOptions: { globals: globals.node },
   },
   {
+    files: ['tools/offline/serviceWorker.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     rules: {
       'no-restricted-properties': [
         'error',

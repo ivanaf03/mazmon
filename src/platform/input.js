@@ -1,10 +1,13 @@
 import Phaser from 'phaser';
 import { SLOT_ACTIONS } from '../core/controls/keyBindings.js';
 import { currentKeys, gameKeysOf, menuKeysOf, watchKeys } from './keyBindings.js';
+import { isTouching } from './touchMode.js';
+import { STICKS } from './touchSticks.js';
 
 const { KeyCodes } = Phaser.Input.Keyboard;
 const KEY_NAMES = new Map(Object.entries(KeyCodes).map(([name, code]) => [code, name]));
 
+const FACING_DOWN = Object.freeze({ x: 0, y: 1 });
 const REPEATING_INTENTS = new Set(['up', 'down', 'left', 'right', 'pageUp', 'pageDown']);
 
 export function keyNameOf(event) {
@@ -25,16 +28,18 @@ export function createHeldKeys(target) {
   return { isHeld: (keyName) => heldCodes.has(KeyCodes[keyName]) };
 }
 
-export function createInput(input, { isHeld, isPointerTaken }) {
+export function createInput(input, { isHeld, isPointerTaken, sticks }) {
   const pointer = input.mousePointer;
+  let facing = FACING_DOWN;
   const intents = {
     move: { x: 0, y: 0 },
     aim: { x: 0, y: 0 },
+    isAiming: false,
     primary: false,
     secondary: false,
   };
 
-  function read(camera) {
+  function readDesktop(camera) {
     const { up, down, left, right } = currentKeys();
     const canAttack = !isPointerTaken();
     setNormalized(
@@ -43,8 +48,29 @@ export function createInput(input, { isHeld, isPointerTaken }) {
       Number(isHeld(down)) - Number(isHeld(up)),
     );
     pointer.positionToCamera(camera, intents.aim);
+    intents.isAiming = true;
     intents.primary = canAttack && pointer.leftButtonDown();
     intents.secondary = canAttack && pointer.rightButtonDown();
+  }
+
+  function readTouch(actor) {
+    const move = sticks.read(STICKS.move);
+    const aim = sticks.read(STICKS.aim);
+    intents.move.x = move.x;
+    intents.move.y = move.y;
+    intents.isAiming = aim.strength > 0;
+    if (intents.isAiming) facing = aim;
+    else if (move.strength > 0) facing = move;
+    const reach = sticks.aimReach * (intents.isAiming ? aim.strength : 1);
+    intents.aim.x = actor.x + facing.x * reach;
+    intents.aim.y = actor.y + facing.y * reach;
+    intents.primary = intents.isAiming && sticks.attackSlot() === 0;
+    intents.secondary = intents.isAiming && sticks.attackSlot() === 1;
+  }
+
+  function read(camera, actor) {
+    if (isTouching()) readTouch(actor);
+    else readDesktop(camera);
     return intents;
   }
 

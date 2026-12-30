@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { itemKeyFor } from '../assets/items.js';
 import { stoneKeyFor } from '../assets/stones.js';
+import { isTouching } from '../../platform/touchMode.js';
 import { fitText } from './fitText.js';
 import { fillTemplate } from './format.js';
+import { onClick } from './kit/click.js';
 import { makeDraggable } from './kit/drag.js';
 import { usesLargerText } from './largerText.js';
 import { createMemberCard } from './memberCard.js';
@@ -130,7 +132,8 @@ function paintDefeated(slot, defeated) {
 }
 
 export function createTeamPanel(scene, config) {
-  const { x, y, slotCount, portraits, pokedex, text: allText, onSwap, onToggleStats } = config;
+  const { x, y, slotCount, portraits, pokedex, text: allText } = config;
+  const { onSwap, onSwitch, onToggleStats } = config;
   const text = allText.run;
   const slotY = (index) => y + index * (SLOT.height + SLOT.gap);
   const slots = Array.from({ length: slotCount }, (unused, index) =>
@@ -163,9 +166,15 @@ export function createTeamPanel(scene, config) {
     const subject = { y: slotY(index), member: () => view?.members[index] };
     frame.setInteractive({ useHandCursor: true });
     frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
-      if (!areStatsOpen) card.open(subject);
+      if (!areStatsOpen && !isTouching()) card.open(subject);
     });
     frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, card.close);
+  }
+
+  function listenTap({ parts: { frame } }, index) {
+    onClick(frame, () => {
+      if (isTouching() && view?.members[index]) onSwitch(index);
+    });
   }
 
   function slotAt(point) {
@@ -295,6 +304,7 @@ export function createTeamPanel(scene, config) {
 
   slots.forEach(listenHover);
   slots.forEach(listenDrag);
+  slots.forEach(listenTap);
   draw(null);
   return { draw, updateCooldowns, setStatsOpen, refreshKeys: () => draw(view) };
 }

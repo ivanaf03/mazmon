@@ -7,6 +7,7 @@ import { isEmpty } from '../../core/run/bag.js';
 import { HELD_SLOTS, createHeldLookup, holdItem } from '../../core/run/heldItems.js';
 import { createTeam } from '../../core/run/team.js';
 import { createInput, listenGameKeys, slotHandlers } from '../../platform/input.js';
+import { isTouching, watchTouching } from '../../platform/touchMode.js';
 import { createActorLooks } from '../actors/actorLooks.js';
 import { MUSIC_TRACKS, SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createBossEncounter } from '../boss/bossEncounter.js';
@@ -34,7 +35,7 @@ import { grantCoins } from '../run/coinDrop.js';
 import { createExperienceFlow } from '../run/experienceFlow.js';
 import { createFirstRunHints } from '../run/firstRunHints.js';
 import { rewardHeldClear } from '../run/heldClear.js';
-import { openPause, pauseOnBlur } from '../run/pauseControl.js';
+import { openPause, pauseOnBlur, pauseOnPortrait } from '../run/pauseControl.js';
 import { HUD_EVENTS, HUD_KEYS, HUD_SCENE, showHudPanel, toggleHudPanel } from '../run/hudReport.js';
 import { createMinimapWatch } from '../run/minimapWatch.js';
 import { createRecruiting } from '../run/recruiting.js';
@@ -54,6 +55,7 @@ import { usesLargerText } from '../ui/largerText.js';
 import { minimapArea } from '../ui/minimap.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { createTestRoomInterface } from '../ui/testRoomInterface.js';
+import { createTouchControls } from '../ui/touch/touchControls.js';
 
 const BACK_POSITION = { x: 1, y: 0, origin: [0, 0] };
 const LARGER_BACK_POSITION = { ...BACK_POSITION, y: -3 };
@@ -148,6 +150,7 @@ export class Dungeon extends Phaser.Scene {
     this.controls = createInput(this.input, {
       ...this.registry.get('heldKeys'),
       isPointerTaken: () => this.registry.get(HUD_KEYS.pointerTaken) === true,
+      sticks: this.registry.get('touchSticks'),
     });
     this.createLooks();
     this.createCombat();
@@ -159,6 +162,7 @@ export class Dungeon extends Phaser.Scene {
     this.createInterface();
     this.flow?.enter(this.squad);
     this.listenTeamKeys();
+    this.createTouch();
     this.registry.set(RUN_CLOCK_KEY, this.clock);
     this.audio.playMusic(roomTrack(this.visit, MUSIC_TRACKS.boss));
     if (this.session) this.audio.prepareMusic(MUSIC_TRACKS.boss);
@@ -212,6 +216,7 @@ export class Dungeon extends Phaser.Scene {
 
   startRunExtras() {
     pauseOnBlur(this);
+    pauseOnPortrait(this);
     this.experience = createExperienceFlow(this, {
       plan: this.session.plan,
       squad: this.squad,
@@ -266,6 +271,7 @@ export class Dungeon extends Phaser.Scene {
 
   update(time, rawDelta) {
     this.clock.advance(rawDelta);
+    this.touchControls.update(this.player);
     if (this.locked || this.intro) return;
     this.driver.wake();
     this.fighters.living().forEach(({ actor }) => this.terrain.contain(actor));
@@ -285,7 +291,7 @@ export class Dungeon extends Phaser.Scene {
     this.special?.update(this.player.actor);
     this.minimapWatch?.update();
     this.waveWatch?.update();
-    this.hints?.observe(this.controls.read(this.cameras.main), {
+    this.hints?.observe(this.controls.read(this.cameras.main, this.player.actor), {
       teamSize: this.squad.memberCount(),
       isBossFight: this.bosses?.isFighting() ?? false,
       hasItems: this.flow !== null && !isEmpty(this.flow.bag()),
@@ -629,12 +635,42 @@ export class Dungeon extends Phaser.Scene {
     this.flow?.confirmExit();
   }
 
+  whenFree(action) {
+    return (...args) => {
+      if (!this.locked && !this.intro && this.player.alive) action(...args);
+    };
+  }
+
+  createTouch() {
+    this.touchControls = createTouchControls(this, {
+      sticks: this.registry.get('touchSticks'),
+      typeChart: this.pokedex.typeChart,
+      tools: this.touchTools(),
+      interact: this.flow && {
+        label: this.text.touchNames.interact,
+        onPress: this.whenFree(() => this.interact()),
+      },
+      onChoose: (slot) => this.registry.set(HUD_KEYS.attackSlot, slot),
+    });
+  }
+
+  touchTools() {
+    const { touchNames } = this.text;
+    if (this.testRoom)
+      return [
+        { label: touchNames.back, onPress: () => goTo(this, 'TestSetup') },
+        { label: touchNames.restart, onPress: () => this.scene.restart() },
+      ];
+    return [
+      { label: touchNames.map, onPress: this.whenFree(() => this.toggleMap()) },
+      { label: touchNames.bag, onPress: this.whenFree(() => this.openBag()) },
+      { label: touchNames.stats, onPress: this.whenFree(() => this.toggleStats()) },
+      { label: touchNames.pause, onPress: () => openPause(this) },
+    ];
+  }
+
   listenTeamKeys() {
-    const whenFree =
-      (action) =>
-      (...args) => {
-        if (!this.locked && !this.intro && this.player.alive) action(...args);
-      };
+    const whenFree = (action) => this.whenFree(action);
     this.input.keyboard.addCapture(TAB_KEY);
     const stopKeys = listenGameKeys(this.input.keyboard, {
       interact: whenFree(() => this.interact()),
@@ -646,10 +682,13 @@ export class Dungeon extends Phaser.Scene {
     const hudEvents = this.scene.get(HUD_SCENE).events;
     const onSwap = whenFree((move) => this.swapMembers(move));
     const onToggleStats = whenFree(() => this.toggleStats());
+    const onSwitch = whenFree((index) => this.switchLeader(index));
+    hudEvents.on(HUD_EVENTS.switchLeader, onSwitch);
     hudEvents.on(HUD_EVENTS.swapMembers, onSwap);
     hudEvents.on(HUD_EVENTS.toggleStats, onToggleStats);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       stopKeys();
+      hudEvents.off(HUD_EVENTS.switchLeader, onSwitch);
       hudEvents.off(HUD_EVENTS.swapMembers, onSwap);
       hudEvents.off(HUD_EVENTS.toggleStats, onToggleStats);
     });
@@ -739,15 +778,22 @@ export class Dungeon extends Phaser.Scene {
     );
   }
 
+  addCornerButton(config) {
+    const button = addBackControl(this, config);
+    const refresh = () => button.setVisible(!isTouching());
+    refresh();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, watchTouching(refresh));
+  }
+
   createInterface() {
     const position = usesLargerText(this) ? LARGER_BACK_POSITION : BACK_POSITION;
     if (!this.testRoom) {
       const onPause = () => openPause(this);
-      addBackControl(this, { ...position, label: this.text.pause.button, onBack: onPause });
+      this.addCornerButton({ ...position, label: this.text.pause.button, onBack: onPause });
       return;
     }
     const onBack = () => goTo(this, 'TestSetup');
-    addBackControl(this, { ...position, label: this.text.back, onBack });
+    this.addCornerButton({ ...position, label: this.text.back, onBack });
     this.dpsReadout = createTestRoomInterface(this, {
       text: this.text.testRoom,
       events: this.combat.events,

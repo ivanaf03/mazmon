@@ -69,6 +69,7 @@ Run loop (ten floors, recruits and evolutions are kept)
 ```
 
 - **Controls:** WASD to move, mouse to aim, left click for the first type's move and right click for the second. Keys 1 to 6 switch Pokémon. E looks at an ally, M opens the map, Q compares the team, Tab opens the bag and Esc pauses. Every key except Esc can be changed in _Ajustes > Controles_: giving an action a key that is taken swaps the two. The rest of this guide names the default keys.
+- **Touch controls:** on a phone the left stick moves and the right one aims and fires while it is held away from its center. The button marked 1 or 2 chooses which move it fires; both moves share their recharge, so nothing is lost. Tapping a Pokémon of the column makes it the leader, dragging reorders, and the buttons on the right open the map, the bag, the team and the pause. It is played in landscape and full screen: the space beside the room is filled with the wall of the environment.
 - **Team:** up to six Pokémon, switched with keys 1 to 6. Dragging one onto another in the team column swaps their places. You control one and the others wait without taking damage. Each has its own health, level and experience.
 - **Levels:** see [Levels and experience](#levels-and-experience).
 - **Stones:** see [Stones and evolution](#stones-and-evolution).
@@ -1090,6 +1091,10 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
 }
 ```
 
+### Offline edition
+
+A second Vercel project of the same repository with `VITE_OFFLINE=true` builds a copy that plays without a connection, made for an iPhone on a plane. It has no account and no ranking, and saves in the browser. `tools/offline/plugin.js` writes the list of files and the service worker; `platform/offline.js` downloads them (65 MB, about 4,300 requests), resumes if it is cut short, and the menu shows the progress. The normal site has none of this. Keep Vercel Authentication off for its production address, and install it from Safari with _Añadir a pantalla de inicio_.
+
 ### The limit is requests, not megabytes
 
 The free Vercel plan includes [100 GB and one million requests a month](https://vercel.com/docs/plans/hobby). A full Kanto run loads about 84 distinct species:
@@ -1309,7 +1314,7 @@ Rules: text contrast of at least 4.5 to 1, color is never the only signal, no ch
 
 #### 12A. Bigger rooms and movement
 
-1. The canvas fills the whole window (`Phaser.Scale.RESIZE`). Each scene's camera zooms its layout (640 × 360 for `Dungeon` and `Hud`, 480 × 270 for menus) by the largest factor that fits, whole or not, and centers it; the strip left over shows the scene's background (`game/ui/viewport.js`).
+1. The canvas fills the whole window (`Phaser.Scale.RESIZE`). Each scene's camera zooms its layout (640 × 360 for `Dungeon` and `Hud`, 480 × 270 for menus) by the largest factor that fits, whole or not, and centers it; the strip left over shows the scene's background (`game/ui/viewport.js`). On a touch device the 640 grows up to 756 to match the shape of the phone without its notch.
 2. Team column on the left, 56 px wide. The room takes the rest: 35 × 21 tiles of 16 px, centered. The minimap floats over the top right corner of the room only when the room is clear, and fades when a creature is under it.
 3. Room structures of 35 × 21 with three-tile doors centered on each side, 10 to 14 spawn points and 6 to 9 empty slots of 3 × 3, 5 × 3 or 5 × 5 tiles (see [How a room is designed](#how-a-room-is-designed)).
 4. 12 combat structures plus start, rest and boss.

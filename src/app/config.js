@@ -50,9 +50,11 @@ import { createLiveText } from '../game/ui/keyText.js';
 import { installSceneTransitions } from '../game/ui/sceneTransition.js';
 import { COLORS } from '../game/ui/theme.js';
 import { installViewport } from '../game/ui/viewport.js';
+import { installFullscreen } from '../platform/fullscreen.js';
 import { assertCapsuleEffectsListed, assertSoundsListed, registerServices } from './services.js';
 
 const CONTAINER_ID = 'game';
+const TOUCH_POINTERS = 4;
 const SEED_PARAMETER = 'seed';
 const MS_PER_SECOND = 1000;
 const LIST_SEPARATOR = '; ';
@@ -148,7 +150,9 @@ export function createGameConfig() {
     disableContextMenu: true,
     scale: {
       mode: Phaser.Scale.RESIZE,
+      fullscreenTarget: document.documentElement,
     },
+    input: { activePointers: TOUCH_POINTERS },
     physics: {
       default: 'arcade',
       arcade: { gravity: { x: 0, y: 0 } },
@@ -206,6 +210,7 @@ export function createGameConfig() {
         uploadTexturesOnce(game);
         installViewport(game);
         installCursor(game);
+        installFullscreen(game.scale);
         installSceneTransitions(game);
       },
     },
