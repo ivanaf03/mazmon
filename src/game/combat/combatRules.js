@@ -8,6 +8,7 @@ export function createCombatRules(balance, typeChart) {
     critical: balance.combat.critical,
     minimumDamage: balance.combat.minimumDamage,
     maxHitRatio: balance.difficulty.maxHitRatio,
+    maxBurnRatio: balance.difficulty.maxBurnRatio,
   };
 }
 

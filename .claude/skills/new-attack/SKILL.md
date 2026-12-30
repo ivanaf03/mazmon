@@ -26,9 +26,10 @@ The move table (type, move, shape, effect, environment) and the rules are in `do
 - An effect's duration updates with `delta` and dies with the actor.
 - Damage goes through the damage function in `core/combat`, with the soft type advantage: x1.5 effective, x0.67 resisted, no immunities, no stacking.
 - A single-type Pokémon only has the left-click move, which recharges 20 % faster. Two types: first on left click, second on right click, with a shared cooldown: using one makes both wait.
-- `finisher` (projectile and dash) replaces one use in every `every` with a stronger one: Fighting's combo, which drops after `windowMs`, and Normal's star, which always hits as an effective type (`matchesWeakness`). Bosses never use it.
-- `chain` (dash) makes enemies do the whole finisher combo after one warning. It needs a `finisher`.
-- The technique of a dojo master is a file in `src/content/masters`, validated by `masters.js`, plus its id in `balance.specialRooms.hosts.dojo`. Keep each hit under a third of an average health bar and leave a gap to dodge.
+- `finisher` (dash) replaces one use in every `every` with a stronger one: Fighting's combo, which drops after `windowMs`. Bosses never use it.
+- `settings.leadShot` (projectile) belongs to Normal: the middle star of the volley is bigger, stronger and always hits as an effective type (`matchesWeakness`). Bosses use it too.
+- `chain` (dash) makes enemies do the whole finisher combo after one warning. It needs a `finisher`. `gapMs` is the time to dodge the next hit: never under 500, and `withoutEffects` drops the stun so nobody is held for it.
+- The technique of a dojo master is a file in `src/content/masters`, validated by `masters.js`, plus its id in `balance.specialRooms.hosts.dojo`. Keep each hit under a third of an average health bar and leave a `gapMs` of at least 500 to dodge between melee hits (480 for Hitmonchan's short punches, more for a wide `slamRadius`).
 - `settings.flightMultiplier` belongs to Psychic.
 - `execute` multiplies damage on targets under a share of their health. It belongs to Dark.
 - `evade` and `brace` make the attacker immune while attacking and after landing a hit. Only for melee moves (Fighting and Dark). Enemies get them, bosses do not.

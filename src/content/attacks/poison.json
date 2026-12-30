@@ -14,32 +14,32 @@
       "id": "toxin",
       "durationMs": 4000,
       "tickMs": 600,
-      "power": 8,
-      "maxStacks": 10,
-      "burstMultiplier": 2
+      "power": 5,
+      "maxStacks": 5,
+      "burstMultiplier": 1.75
     }
   ],
   "settings": {
-    "radius": 18,
+    "radius": 15,
     "flightMs": 300,
     "arcHeight": 26,
     "bombs": {
       "count": 3,
-      "spacing": 22,
+      "spacing": 19,
       "staggerMs": 80
     },
     "zone": {
       "durationMs": 1600,
-      "tickMs": 800,
+      "tickMs": 500,
       "maxActive": 6,
       "effects": [
         {
           "id": "toxin",
           "durationMs": 4000,
           "tickMs": 600,
-          "power": 8,
-          "maxStacks": 10,
-          "burstMultiplier": 2
+          "power": 5,
+          "maxStacks": 5,
+          "burstMultiplier": 1.75
         }
       ]
     }

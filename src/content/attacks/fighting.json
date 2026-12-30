@@ -41,7 +41,8 @@
     }
   },
   "chain": {
-    "gapMs": 270,
-    "powerRatio": 0.7
+    "gapMs": 550,
+    "powerRatio": 0.7,
+    "withoutEffects": ["stun"]
   }
 }

@@ -13,7 +13,7 @@
       "id": "burn",
       "durationMs": 3000,
       "tickMs": 500,
-      "power": 8
+      "power": 6.5
     }
   ],
   "settings": {

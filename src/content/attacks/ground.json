@@ -3,7 +3,7 @@
   "name": "Tierra Viva",
   "type": "ground",
   "shape": "fissure",
-  "power": 9,
+  "power": 8,
   "cooldownMs": 950,
   "range": 170,
   "obstacles": "block",

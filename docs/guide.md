@@ -183,7 +183,7 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 ### Held items
 
 - 85 items from the Pokémon games, one file each in `src/content/items`: 18 that boost the moves of one type by 20 % and 67 with other effects. None looks like one of the 18 stones.
-- Each one has a `rarity`: 38 common, 29 rare, 12 epic and 6 legendary, by how strong it is. `core/run/itemRarity.js` first draws the rarity with `balance.rewards.itemRarities` (50, 33, 14 and 3) and then an item of that rarity, all equally likely. Every room draws the same way, with two exceptions: winning a dojo always gives a legendary item (`balance.specialRooms.dojo.prizeRarities`), and Kecleon never offers one (`balance.specialRooms.trade.excludedRarities`). The color of the rarity frames the item in the bag, the trade and the wiki, and lights it on the floor and on pedestals.
+- Each one has a `rarity`: 38 common, 29 rare, 12 epic and 6 legendary, by how strong it is. `core/run/itemRarity.js` first draws the rarity with `balance.rewards.itemRarities` (51, 33, 14 and 2) and then an item of that rarity, all equally likely. Every room draws the same way, with two exceptions: winning a dojo always gives a legendary item (`balance.specialRooms.dojo.prizeRarities`), and Kecleon never offers one (`balance.specialRooms.trade.excludedRarities`). The color of the rarity frames the item in the bag, the trade and the wiki, and lights it on the floor and on pedestals.
 - Each Pokémon holds one (`heldItem` of the member). The _Objetos_ tab of the bag lists them by rarity, best first, and puts them on, swaps them or takes them off, out of combat: drag to a Pokémon, press its key, or click what it holds to take it off. Dragging a held item to another Pokémon moves it, and swaps if that one held something. The old one goes back to the bag, also when its holder is replaced by an ally. Evolving keeps it.
 - Combat effects work only while the holder leads. Huevo Suerte and Repartir Exp also work from the bench, and Raíz Grande boosts every healing.
 - An item is a list of effects with their numbers, validated by `src/content/itemSchema.js`. The text the player reads is built from those numbers with `text.heldEffects`.
@@ -245,10 +245,10 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 
 | Type     | Move (shown in Spanish) | Shape       | What it does                                                  | Environment |
 | -------- | ----------------------- | ----------- | ------------------------------------------------------------- | ----------- |
-| Normal   | Rapidez                 | Projectile  | A straight star. Every fifth is big and always effective      | Meadow      |
-| Fighting | Ultrapuño               | Dash        | Charges through foes and stuns. Third in a row slams an area. Enemies chain all three | Badlands    |
+| Normal   | Rapidez                 | Projectile  | Five stars at once in a narrow fan. The middle one is big and always effective | Meadow      |
+| Fighting | Ultrapuño               | Dash        | Charges through foes and stuns. Third in a row slams an area. Enemies chain all three, without the stun | Badlands    |
 | Flying   | Tornado                 | Projectile  | Slow, grows, stops at obstacles, pulls foes in and hits again | Peaks       |
-| Poison   | Bomba Lodo              | Lob         | Three quick bombs in a cluster. Hits and puddles add toxin charges, which burst when full | Swamp       |
+| Poison   | Bomba Lodo              | Lob         | Three quick bombs in a cluster. Hits and puddles add toxin charges, which burst when all five are in | Swamp       |
 | Ground   | Tierra Viva             | Fissure     | A line of bursts that runs forward and staggers               | Canyon      |
 | Rock     | Lanzarrocas             | Projectile  | Slow and strong, breaks obstacles, pushes, splits into shards | Cave        |
 | Bug      | Disparo Demora          | Projectile  | Weak silk that leaves a slowing web, two at most, and hits harder on whoever stands on one | Thicket     |
@@ -282,10 +282,11 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 - **Statuses:** burn, toxin, slow, freeze, stun, paralyze, stagger, weaken and rend live in the combatant state, advance with `delta`, refresh on reapply and are cleared on defeat. A refresh keeps the progress of the current tick, so quick hits never silence a burn. Only toxin stacks.
 - **Toxin:** every application adds a charge, up to `maxStacks`. `power` is the damage of a tick with all the charges, and fewer charges do their share of it. On the last charge it bursts for `power × burstMultiplier` and starts again from zero.
 - **Freeze:** only takes hold on a slowed target, stops it like a stun and cannot repeat until `restMs` after it ends (the hidden `thaw` status). Bosses ignore it.
-- **Burns on the player:** one burn never takes more than `difficulty.maxHitRatio` of the maximum health, like any hit.
+- **Burns on the player:** one burn never takes more than `difficulty.maxBurnRatio` of the maximum health, a bit less than the `maxHitRatio` of a hit.
 - **Melee protection:** Fighting and Dark carry `evade` (nothing hits the attacker for a moment after it attacks) and `brace` (200 ms more if the attack lands). Enemies have it too, bosses do not. `rampage` recharges the attack on a kill.
-- **Finishers:** `finisher` on a projectile or dash replaces one use in every `every` with its own power, effects and settings. Uses count, not hits. With `windowMs` the count is lost after that long without attacking, and a switch always resets it. `matchesWeakness` gives the hit the type that is effective against the target. The rule is in `core/combat/finisher.js`. Bosses never use finishers.
-- **Enemy combos:** enemies rest after every attack, so a finisher with `windowMs` would never come out. `chain` makes them do the whole combo after one warning: `gapMs` between uses, aiming again before each one, and `powerRatio` lowers its power. Players and bosses ignore it. The rule is in `core/combat/combo.js`.
+- **Finishers:** `finisher` on a dash replaces one use in every `every` with its own power, effects and settings. Uses count, not hits. The count is lost after `windowMs` without attacking, and a switch always resets it. The rule is in `core/combat/finisher.js`. Bosses never use finishers.
+- **Lead shot:** `settings.leadShot` turns the middle projectile of a volley into a bigger one with `powerMultiplier` times the power. `matchesWeakness` gives it the type that is effective against the target. Bosses use it too. The rule is in `core/combat/volley.js`.
+- **Enemy combos:** enemies rest after every attack, so a finisher would never come out. `chain` makes them do the whole combo after one warning: `gapMs` between uses, aiming again before each one, `powerRatio` lowers its power and `withoutEffects` drops the effects that would hold the target for the next hit. `gapMs` is the time to dodge: never under 500. Players and bosses ignore it. The rule is in `core/combat/combo.js`.
 - **Strength in flight:** `settings.flightMultiplier` raises the power of a projectile little by little, up to that multiple at the end of its range. Bosses ignore it.
 - **Execute:** `execute` multiplies the damage on targets under `healthRatio` of their health.
 - **Balance check:** `npm run dps-table` prints the DPS of every attack, counting finishers, execute and rend. None may exceed the average by more than 25 %, except slow or short-range ones.

@@ -3,7 +3,5 @@
   "name": "Toxisfera",
   "image": "items/toxic-orb.png",
   "rarity": "rare",
-  "effects": [
-    { "id": "poolOnKill", "power": 4, "radius": 30, "tickMs": 500, "durationMs": 3000 }
-  ]
+  "effects": [{ "id": "poolOnKill", "power": 3, "radius": 25, "tickMs": 500, "durationMs": 3000 }]
 }

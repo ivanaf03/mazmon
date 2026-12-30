@@ -3,20 +3,21 @@
   "name": "Rapidez",
   "type": "normal",
   "shape": "projectile",
-  "power": 9,
-  "cooldownMs": 400,
+  "power": 4.6,
+  "cooldownMs": 1000,
   "range": 240,
   "obstacles": "block",
+  "impact": 0.35,
+  "expectedHits": 3.8,
   "settings": {
     "speed": 265,
-    "radius": 3
-  },
-  "finisher": {
-    "every": 5,
-    "power": 11.7,
-    "matchesWeakness": true,
-    "settings": {
-      "radius": 6
+    "radius": 3,
+    "count": 5,
+    "spreadDegrees": 30,
+    "leadShot": {
+      "radius": 6,
+      "powerMultiplier": 1.3,
+      "matchesWeakness": true
     }
   }
 }

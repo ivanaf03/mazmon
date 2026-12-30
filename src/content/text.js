@@ -122,7 +122,7 @@ export const text = {
     credits: 'Créditos',
     testRoom: 'Sala de pruebas',
     capsule: 'Gachapón ({coins})',
-    version: 'Mazmon 1.4',
+    version: 'Mazmon 1.5',
     hints: {
       capsule: 'Gasta monedas en el Gachapón de Sableye',
       continue: 'Retoma la partida guardada',
@@ -928,8 +928,8 @@ export const text = {
           'Hace el {damageMultiplier} del daño a quien tiene menos del {healthRatio} de vida',
         combo:
           'Cada {every} golpes seguidos remata con {power} de potencia, golpea a {radius} casillas y empuja',
-        adaptiveShot:
-          'Cada {every} disparos lanza una estrella grande de {power} de potencia, siempre eficaz',
+        leadShot:
+          'La del centro es una estrella grande: hace el {powerMultiplier} del daño y siempre es eficaz',
         evade: 'Nada te golpea durante {durationMs} s al atacar',
         brace: 'Si aciertas, nada te golpea durante {durationMs} s',
         rampage: 'Si derrota al rival, recarga al instante',

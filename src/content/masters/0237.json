@@ -4,7 +4,7 @@
   "warningMs": 500,
   "strikes": [
     {
-      "gapMs": 350,
+      "gapMs": 600,
       "times": 2,
       "attack": {
         "type": "fighting",

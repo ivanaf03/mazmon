@@ -19,6 +19,11 @@ const SETTING_TRAITS = [
     values: ({ count, spreadDegrees }) => ({ count, spreadDegrees }),
   },
   {
+    id: 'leadShot',
+    applies: ({ settings }) => settings.leadShot !== undefined,
+    values: ({ leadShot }) => ({ powerMultiplier: leadShot.powerMultiplier }),
+  },
+  {
     id: 'stream',
     applies: ({ shape, settings }) => shape === 'stream' && !settings.endRadius,
     values: ({ droplets, durationMs }) => ({ droplets, durationMs }),
@@ -104,8 +109,7 @@ function executeTraits({ execute }) {
 
 function finisherTraits({ finisher }) {
   if (!finisher) return [];
-  const { every, power, matchesWeakness, settings } = finisher;
-  if (matchesWeakness) return [{ id: 'adaptiveShot', values: { every, power } }];
+  const { every, power, settings } = finisher;
   return [{ id: 'combo', values: { every, power, radius: settings.slamRadius } }];
 }
 
