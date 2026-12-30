@@ -28,6 +28,7 @@ export const effectSchema = z.discriminatedUnion('id', [
   statusEffect('paralyze', { chance: fraction }),
   statusEffect('weaken', { damageMultiplier: fraction }),
   statusEffect('rend', { damageTakenMultiplier: z.number().gt(1).max(2) }),
+  statusEffect('webbed', { vulnerabilityMultiplier: z.number().gt(1).max(2) }),
   z.strictObject({ id: z.literal('stagger'), delayMs: milliseconds }),
   z.strictObject({ id: z.literal('push'), speed: positive, durationMs: milliseconds }),
   z.strictObject({ id: z.literal('heal'), ratio: fraction }),
@@ -80,11 +81,7 @@ const zoneFields = {
   effects: requiredEffects,
 };
 
-const webSettings = z.strictObject({
-  ...zoneFields,
-  radius: positive,
-  preyMultiplier: z.number().min(1),
-});
+const webSettings = z.strictObject({ ...zoneFields, radius: positive });
 
 const recallSettings = z.strictObject({
   hoverMs: milliseconds,

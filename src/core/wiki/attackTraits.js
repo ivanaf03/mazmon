@@ -1,11 +1,14 @@
 const FULL_CIRCLE = 360;
 const NO_VALUES = () => ({});
+const WEBBED_EFFECT = 'webbed';
 
 const isNova = ({ settings }) => settings.spreadDegrees === FULL_CIRCLE;
 
 function slowestPace(effects) {
   return Math.min(...effects.map(({ speedMultiplier = 1 }) => speedMultiplier));
 }
+
+const webbedEffect = ({ web }) => web?.effects.find(({ id }) => id === WEBBED_EFFECT);
 
 const SETTING_TRAITS = [
   {
@@ -67,9 +70,12 @@ const SETTING_TRAITS = [
     }),
   },
   {
-    id: 'prey',
-    applies: ({ settings }) => settings.web !== undefined,
-    values: ({ web }) => ({ preyMultiplier: web.preyMultiplier }),
+    id: WEBBED_EFFECT,
+    applies: ({ settings }) => webbedEffect(settings) !== undefined,
+    values: (settings) => {
+      const { durationMs, vulnerabilityMultiplier } = webbedEffect(settings);
+      return { durationMs, vulnerabilityMultiplier };
+    },
   },
   { id: 'recall', applies: ({ settings }) => settings.recall !== undefined, values: NO_VALUES },
   { id: 'pull', applies: ({ settings }) => settings.pull !== undefined, values: NO_VALUES },

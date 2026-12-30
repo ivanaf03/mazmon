@@ -15,6 +15,7 @@ export const EFFECT_HANDLERS = Object.freeze({
   paralyze: statusEffect,
   weaken: statusEffect,
   rend: statusEffect,
+  webbed: statusEffect,
   freeze,
   stagger,
   push,

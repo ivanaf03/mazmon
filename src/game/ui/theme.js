@@ -320,6 +320,7 @@ export const FEEDBACK_COLORS = {
     paralyze: 0xfff07a,
     weaken: 0xee99ac,
     rend: 0x9a7cf0,
+    webbed: 0xc3d050,
     rage: 0xff8a75,
     haste: 0xb8e986,
     barrier: 0x8fd3ff,

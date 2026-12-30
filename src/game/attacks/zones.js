@@ -76,14 +76,6 @@ export function createZones(kit, size) {
     update,
     clearFrom: (fighter) =>
       zones.filter((zone) => zone.active && zone.fighter === fighter).forEach(release),
-    hasTrapped: ({ team }, foe) =>
-      zones.some(
-        (zone) =>
-          zone.active &&
-          zone.fighter.team === team &&
-          zone.spec.preyMultiplier !== undefined &&
-          isInside(zone, foe),
-      ),
     against: (team) =>
       zones
         .filter((zone) => zone.active && zone.fighter.team !== team)

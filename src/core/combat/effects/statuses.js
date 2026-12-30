@@ -8,6 +8,7 @@ export const AILMENTS = Object.freeze([
   'paralyze',
   'weaken',
   'rend',
+  'webbed',
 ]);
 
 const MINIMUM_TICK_DAMAGE = 1;
@@ -84,14 +85,20 @@ export function isStunned(statuses) {
   return Boolean(statuses.stun ?? statuses.paralyze ?? statuses.freeze);
 }
 
-export function incomingDamageModifiers(statuses) {
+function modifiersFrom(statuses, field) {
   return Object.values(statuses)
-    .filter((status) => status.damageTakenMultiplier !== undefined)
-    .map((status) => ({ multiply: status.damageTakenMultiplier }));
+    .filter((status) => status[field] !== undefined)
+    .map((status) => ({ multiply: status[field] }));
+}
+
+export function vulnerabilityModifiers(statuses) {
+  return modifiersFrom(statuses, 'vulnerabilityMultiplier');
+}
+
+export function incomingDamageModifiers(statuses) {
+  return [...modifiersFrom(statuses, 'damageTakenMultiplier'), ...vulnerabilityModifiers(statuses)];
 }
 
 export function outgoingDamageModifiers(statuses) {
-  return Object.values(statuses)
-    .filter((status) => status.damageMultiplier !== undefined)
-    .map((status) => ({ multiply: status.damageMultiplier }));
+  return modifiersFrom(statuses, 'damageMultiplier');
 }

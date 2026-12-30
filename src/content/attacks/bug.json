@@ -14,14 +14,18 @@
     "web": {
       "radius": 24,
       "durationMs": 3500,
-      "tickMs": 250,
+      "tickMs": 100,
       "maxActive": 2,
-      "preyMultiplier": 2.2,
       "effects": [
         {
           "id": "slow",
           "durationMs": 450,
           "speedMultiplier": 0.45
+        },
+        {
+          "id": "webbed",
+          "durationMs": 1000,
+          "vulnerabilityMultiplier": 1.5
         }
       ]
     }

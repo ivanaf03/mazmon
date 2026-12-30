@@ -1,5 +1,11 @@
-import { NO_STATUSES, applyStatus, updateStatuses } from './effects/statuses.js';
+import {
+  NO_STATUSES,
+  applyStatus,
+  updateStatuses,
+  vulnerabilityModifiers,
+} from './effects/statuses.js';
 import { createHealth, healHealth, isDead, resizeHealth, takeDamage, takeHit } from './health.js';
+import { applyModifiers } from './modifiers.js';
 import { levelGrowth, maxHealthAt, speedAt } from './stats.js';
 
 const IMMORTAL_MINIMUM_HEALTH = 1;
@@ -88,7 +94,8 @@ export function addStatus(combatant, effect) {
 }
 
 export function tickCombatant(combatant, delta) {
-  const { statuses, damage, ruptured } = updateStatuses(combatant.statuses, delta);
+  const { statuses, damage: dealt, ruptured } = updateStatuses(combatant.statuses, delta);
+  const damage = Math.round(applyModifiers(dealt, vulnerabilityModifiers(combatant.statuses)));
   const ticked = { ...combatant, statuses };
   if (damage === 0) return { combatant: ticked, damage, ruptured };
   return { combatant: hurtCombatant(ticked, damage), damage, ruptured };

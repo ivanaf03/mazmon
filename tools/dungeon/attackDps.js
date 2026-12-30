@@ -5,6 +5,7 @@ import { levelGrowth, rawDamage } from '../../src/core/combat/stats.js';
 
 const MS_PER_SECOND = 1000;
 const REND_EFFECT = 'rend';
+const WEBBED_EFFECT = 'webbed';
 
 function criticalFactor(attack) {
   const { chance, multiplier } = balance.combat.critical;
@@ -43,9 +44,8 @@ function weaknessFactor({ matchesWeakness }) {
   return matchesWeakness ? balance.typeMultipliers.effective : 1;
 }
 
-function preyFactor({ settings }) {
-  if (!settings.web) return 1;
-  return 1 + (settings.web.preyMultiplier - 1) * balance.dpsCheck.preyShare;
+function webbedFactor({ settings: { web } }) {
+  return web?.effects.find(({ id }) => id === WEBBED_EFFECT)?.vulnerabilityMultiplier ?? 1;
 }
 
 function flightFactor({ settings: { flightMultiplier = 1 } }) {
@@ -58,7 +58,7 @@ function damageFactor(attack) {
     executeFactor,
     rendFactor,
     weaknessFactor,
-    preyFactor,
+    webbedFactor,
     flightFactor,
   ];
   return factors.reduce((total, factorOf) => total * factorOf(attack), 1);
