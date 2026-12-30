@@ -13,6 +13,7 @@ const DECORATION_CHANCE = 0.08;
 const OBSTACLE_CHANCE = 0.04;
 const TILESET_NAME = 'backdrop';
 const FOREVER = -1;
+const EMPTY_CELL = -1;
 const VIGNETTE_ALPHA = { center: 0.35, edge: 0.85 };
 const VIGNETTE_REACH = 0.75;
 
@@ -35,14 +36,28 @@ function rowPattern(row, rows, pieces, roll) {
   return columns.map(() => floorPiece(pieces, roll));
 }
 
+function repeatPattern(pattern, columns) {
+  return Array.from({ length: columns }, (unused, column) => pattern[column % PERIOD_COLUMNS]);
+}
+
 function backdropData({ columns, rows, pieces, roll }) {
-  return Array.from({ length: rows }, (unused, row) => {
-    const pattern = rowPattern(row, rows, pieces, roll);
-    return Array.from(
-      { length: columns },
-      (unusedCell, column) => pattern[column % PERIOD_COLUMNS],
-    );
-  });
+  const isProp = (piece) => piece === pieces.obstacle || piece === pieces.decoration;
+  const patterns = Array.from({ length: rows }, (unused, row) =>
+    rowPattern(row, rows, pieces, roll),
+  );
+  const layerOf = (choosePiece) =>
+    patterns.map((pattern) => repeatPattern(pattern.map(choosePiece), columns));
+  return {
+    ground: layerOf((piece) => (isProp(piece) ? pickOne(pieces.floors, roll) : piece)),
+    props: layerOf((piece) => (isProp(piece) ? piece : EMPTY_CELL)),
+  };
+}
+
+function addTileLayer(scene, { data, tileSize, environment, cover }) {
+  const map = scene.make.tilemap({ data, tileWidth: tileSize, tileHeight: tileSize });
+  const texture = biomeTextureKey(environment);
+  const tileset = map.addTilesetImage(TILESET_NAME, texture, tileSize, tileSize);
+  return map.createLayer(0, tileset, cover.x, cover.y);
 }
 
 function addLanterns(scene, { tileSize, columns, cover }) {
@@ -72,19 +87,11 @@ export function createDungeonBackdrop(scene, { environment, layout, roll }) {
   const cover = coverOf(scene);
   const columns = Math.ceil(cover.width / tileSize) + PERIOD_COLUMNS;
   const rows = Math.ceil(cover.height / tileSize);
-  const map = scene.make.tilemap({
-    data: backdropData({ columns, rows, pieces: backdropPieces, roll }),
-    tileWidth: tileSize,
-    tileHeight: tileSize,
-  });
-  const tileset = map.addTilesetImage(
-    TILESET_NAME,
-    biomeTextureKey(environment),
-    tileSize,
-    tileSize,
+  const { ground, props } = backdropData({ columns, rows, pieces: backdropPieces, roll });
+  const layers = [ground, props].map((data) =>
+    addTileLayer(scene, { data, tileSize, environment, cover }),
   );
-  const ground = map.createLayer(0, tileset, cover.x, cover.y);
-  const drifting = [ground, ...addLanterns(scene, { tileSize, columns, cover })];
+  const drifting = [...layers, ...addLanterns(scene, { tileSize, columns, cover })];
   scene.tweens.add({
     targets: drifting,
     x: `-=${PERIOD_COLUMNS * tileSize}`,

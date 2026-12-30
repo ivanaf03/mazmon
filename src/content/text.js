@@ -1,3 +1,5 @@
+import { splashes } from './splashes.js';
+
 export const text = {
   locale: 'es-ES',
   percent: '{value} %',
@@ -104,17 +106,43 @@ export const text = {
     opening: 'Abriendo Google...',
     signingOut: 'Guardando y cerrando sesión...',
     removing: 'Borrando la cuenta...',
-    guestBody:
-      'Sin cuenta puedes jugar, pero lo nuevo se pierde al cerrar la pestaña.\n\nCon Google se guardan tus Pokémon, monedas, estadísticas y partida, también lo que ya tienes.',
-    expiredBody:
-      'Tu sesión ha caducado.\n\nTu progreso sigue en este navegador. Vuelve a entrar para guardarlo en tu cuenta.',
-    savedNotice: 'Lo nuevo no se guarda sin cuenta',
+    profiles: {
+      guest: {
+        name: 'Juegas sin cuenta',
+        detail: 'Entra y guarda también lo que ya tienes',
+        message: 'Lo nuevo se pierde al cerrar la pestaña',
+      },
+      expired: {
+        name: 'Tu sesión ha caducado',
+        detail: 'Tu progreso sigue en este navegador',
+        message: 'Vuelve a entrar para guardarlo',
+      },
+      linked: { name: 'Tu cuenta', detail: '' },
+    },
+    savedTitle: {
+      guest: 'Con Google se guarda:',
+      expired: 'Con Google se guarda:',
+      linked: 'En tu cuenta se guarda:',
+    },
+    saved: {
+      pokemon: 'Tus Pokémon',
+      coins: 'Tus monedas',
+      stats: 'Tus estadísticas',
+      run: 'Tu partida',
+    },
+    savedNotice: 'Lo nuevo se borra',
+    shortNotices: {
+      guest: 'Nada se guarda',
+      syncing: 'Sincronizando...',
+      synced: 'Guardado',
+      offline: 'Sin conexión',
+      expired: 'Vuelve a entrar',
+      outdated: 'Recarga la página',
+    },
     notices: {
-      guest: 'Sin cuenta no se guarda nada',
       syncing: 'Sincronizando...',
       synced: 'Guardado en tu cuenta',
       offline: 'Sin conexión: se guarda en este navegador',
-      expired: 'Sesión caducada: vuelve a entrar',
       outdated: 'Hay una versión nueva: recarga la página',
     },
     signInFailed: 'No se ha podido entrar con Google.\nInténtalo de nuevo.',
@@ -142,6 +170,7 @@ export const text = {
     testRoom: 'Sala de pruebas',
     capsule: 'Gachapón ({coins})',
     version: 'Mazmon 1.5',
+    splashes,
     offline: {
       downloading: 'Descargando para jugar sin conexión: {percent} %',
       ready: 'Listo para jugar sin conexión',

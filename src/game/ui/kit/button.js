@@ -3,6 +3,7 @@ import { isTouchDevice } from '../../../platform/touchMode.js';
 import { COLORS, DURATIONS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
 import { SOUND_EVENTS } from '../../audio/soundEvents.js';
 import { fontSizeOf, shrinkText } from '../fitText.js';
+import { PIXEL_ICON_SIZE, drawPixelIcon } from '../pixelIcons.js';
 
 const AUDIO_KEY = 'audio';
 
@@ -22,6 +23,7 @@ const UNDERLINE_HEIGHT = 1;
 const TOUCH_MARGIN = { framed: 0, plain: SPACING.small };
 
 const LOOKS = {
+  primary: { fill: FILLS.pressed, border: FILLS.frame, color: COLORS.highlight, underline: false },
   normal: { fill: FILLS.panel, border: FILLS.border, color: COLORS.text, underline: false },
   hover: { fill: FILLS.raised, border: FILLS.frame, color: COLORS.text, underline: true },
   focus: { fill: FILLS.raised, border: FILLS.focus, color: COLORS.highlight, underline: true },
@@ -36,7 +38,14 @@ function lookOf(flags) {
   if (flags.focused) return LOOKS.focus;
   if (flags.selected) return LOOKS.selected;
   if (flags.hovered) return LOOKS.hover;
+  if (flags.primary) return LOOKS.primary;
   return LOOKS.normal;
+}
+
+function createIcon(scene, { name, color }) {
+  const icon = scene.add.graphics();
+  drawPixelIcon(icon, name, { x: 0, y: 0, color });
+  return icon;
 }
 
 function createParts(scene, config) {
@@ -46,6 +55,7 @@ function createParts(scene, config) {
   marker.setFillStyle(FILLS.focus);
   const text = scene.add.text(0, 0, config.label, config.style ?? TEXT_STYLES.body).setOrigin(0.5);
   const parts = { box, underline, marker, text };
+  if (config.icon) parts.icon = createIcon(scene, config.icon);
   Object.values(parts).forEach((part) => part.setDepth(config.depth));
   return parts;
 }
@@ -59,7 +69,7 @@ function createInteraction(variant) {
 }
 
 function layoutParts(parts, config) {
-  const { box, underline, marker, text } = parts;
+  const { box, underline, marker, text, icon } = parts;
   const padding = PADDING[config.variant];
   if (config.width) shrinkText(text, { width: config.width - LABEL_MARGIN * 2 }, config.labelSize);
   const width = config.width ?? text.width + padding.x * 2;
@@ -74,6 +84,7 @@ function layoutParts(parts, config) {
   underline.setSize(text.width, UNDERLINE_HEIGHT);
   marker.setPosition(left - MARKER.gap - MARKER.width, top + height / 2 - MARKER.height / 2);
   marker.setOrigin(0);
+  icon?.setPosition(left + SPACING.medium, Math.round(top + (height - PIXEL_ICON_SIZE) / 2));
 }
 
 function definedEntries(config) {
@@ -89,7 +100,7 @@ export function createButton(scene, config) {
     ...definedEntries(config),
   };
   const parts = createParts(scene, settings);
-  const { box, underline, marker, text } = parts;
+  const { box, underline, marker, text, icon } = parts;
   settings.labelSize = fontSizeOf(text);
   settings.interaction = createInteraction(settings.variant);
   layoutParts(parts, settings);
@@ -99,6 +110,7 @@ export function createButton(scene, config) {
     pressed: false,
     selected: false,
     disabled: false,
+    primary: Boolean(settings.primary),
   };
   const framed = settings.variant === BUTTON_VARIANTS.framed;
 
@@ -176,7 +188,7 @@ export function createButton(scene, config) {
     bounds: () => box.getBounds(),
     width: () => box.width,
     setVisible(visible) {
-      [box, text].forEach((part) => part.setVisible(visible));
+      [box, text, icon].forEach((part) => part?.setVisible(visible));
       if (!visible) [underline, marker].forEach((part) => part.setVisible(false));
       else render();
     },
