@@ -117,7 +117,7 @@ function paintDecorations(grid, pixels, { image, decorationPiece, obstacleLayer 
   }
 }
 
-function mix(data, index, color, amount) {
+export function mix(data, index, color, amount) {
   for (let channel = 0; channel < color.length; channel += 1) {
     data[index + channel] = Math.round(
       data[index + channel] * (1 - amount) + color[channel] * amount,
@@ -169,7 +169,7 @@ function shadowAt(grid, cell, local, shadow) {
   return Math.max(below, beside) * shadow.strength;
 }
 
-function paintWallShadows(grid, image, { tones, wallShadow }) {
+export function paintWallShadows(grid, image, { tones, wallShadow }) {
   const { tileSize } = grid;
   for (let py = 0; py < image.height; py += 1) {
     for (let px = 0; px < image.width; px += 1) {

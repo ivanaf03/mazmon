@@ -8,6 +8,14 @@ Room or piece: $ARGUMENTS
 
 Design reference: `docs/guide.md`, "Rooms, floors and bosses". The tile pieces are described in `new-tileset`. Door positions, layer names, slot sizes, the piece legend and the room rules live in `src/content/roomLayout.js`; coverage and tag weights in `balance.rooms`.
 
+## Handmade rooms (2.0)
+
+- One file per room in `src/content/chambers/{id}.json`: `name` (Spanish), `class`, `environment`, `types`, `ambience`, `props` (a character for each prop name of the biome) and `rows`, 21 strings of 35 characters. The room keeps its own environment and gets no slots or pieces.
+- Cells, in `roomLayout.chamber.cells`: `#` wall, `.` floor, `:` path, `~` hazard, `o` breakable, `e` enemy, `D` door. A prop character fills the whole footprint of the prop, declared in `src/content/scenery/{biome}.json`.
+- `npm run check-rooms` checks doors, spawns, reachable floor and the two-tile path.
+- For now they only open from the test room, by picking the room. Runs still use the structures below until the handmade set is complete.
+- Tall props fade when a creature stands behind them (`game/rooms/coverFade.js`), so tall props may stand next to a path.
+
 ## Structure format
 
 - One file per structure in `src/content/rooms/{id}.json`. The file name is the room id. The registry picks it up and validates it at startup: no code changes.

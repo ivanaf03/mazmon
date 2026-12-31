@@ -25,6 +25,8 @@
     "make-capsule-art": "node tools/make-capsule-art.js",
     "make-rest-art": "node tools/make-rest-art.js",
     "make-nest-art": "node tools/make-nest-art.js",
+    "make-menu-art": "node tools/make-menu-art.js",
+    "make-biome-art": "node tools/make-biome-art.js",
     "make-attack-art": "node tools/make-attack-art.js",
     "simulate": "node tools/simulate.js",
     "balance-table": "node tools/balance-table.js",

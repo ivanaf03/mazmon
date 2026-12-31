@@ -8,10 +8,11 @@ const PREVIOUS = -1;
 const NEXT = 1;
 
 export function createList(scene, config) {
-  const { x, y, spacing, options, depth = 0, initialFocus = 0, width, variant } = config;
+  const { x, y, spacing, options, depth = 0, initialFocus = 0, width, variant, skin } = config;
   let focused = -1;
   let enabled = true;
-  const tooltip = options.some((option) => option.hint) ? createTooltip(scene) : null;
+  const hasHints = options.some((option) => option.hint);
+  const tooltip = config.hintBox ?? (hasHints ? createTooltip(scene) : null);
 
   const whenEnabled =
     (action) =>
@@ -26,6 +27,7 @@ export function createList(scene, config) {
       width,
       maxHeight: spacing - SPACING.tiny,
       variant,
+      skin,
       depth,
       origin: config.origin,
       label: option.label,

@@ -16,7 +16,7 @@ import { paintSlash } from './slashPainter.js';
 
 const PIXEL_CENTER = 0.5;
 
-function paintCell({ width, height }, colorAt) {
+export function paintCell({ width, height }, colorAt) {
   const canvas = createCanvas(width, height);
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {

@@ -58,7 +58,8 @@ export const DURATIONS = {
 export const AMBIENT_LOOPS = {
   tipRotation: 3500,
   lanternFlicker: 900,
-  backgroundDrift: 16000,
+  eyesAway: 1600,
+  eyesStare: 1300,
   titleFloat: 2400,
   splashPulse: 700,
   noticeHold: 2000,
@@ -78,6 +79,7 @@ export const AMBIENT_LOOPS = {
 };
 
 export const DEPTHS = {
+  floorMarks: -17,
   lowEffects: -15,
   effects: 900,
   projectiles: 1000,
@@ -306,6 +308,8 @@ export const CAPSULE_MACHINE = {
 
 export const ENVIRONMENT_SHADES = { outline: 0.3, shadow: 0.25, dust: 1.1 };
 
+export const AMBIENCE_COLORS = { fireflies: 0xf4f29a, sparks: 0x9ff4ff };
+
 export const EFFECT_LIGHT = { highlight: 0xfff1d6, offset: { x: 1, y: 1 } };
 
 export const READABILITY = {
@@ -360,6 +364,11 @@ export const FEEDBACK_COLORS = {
 export const ROOM_SHADOW = { color: 0x0b0908, alpha: 0.3 };
 
 export const ATTACK_OUTLINE = { color: 0x0b0908, width: 1, alphaScale: 2 };
+
+export const ELEMENT_ART = {
+  fire: { crust: [0x2b100c, 0x4a1a10, 0x6e2a14] },
+  flying: { air: 0x5a4c94, plume: 0xf7f2ff, quill: 0xa98ff3 },
+};
 
 export const ATTACK_ART = {
   outline: 0x0b0908,

@@ -9,7 +9,9 @@ import { listenNavigation } from '../../platform/input.js';
 import { createAccountCorner } from '../account/accountCorner.js';
 import { ACCOUNT_STATE_KEY, watchAccountState } from '../account/accountState.js';
 import { MUSIC_TRACKS } from '../audio/soundEvents.js';
-import { createDungeonBackdrop } from '../menu/dungeonBackdrop.js';
+import { createEffectKit } from '../effects/effectKit.js';
+import { createHall } from '../menu/hall.js';
+import { createHintNote } from '../menu/hintNote.js';
 import { createMachineButton } from '../menu/machineButton.js';
 import { createMascot, queueMascot } from '../menu/mascot.js';
 import { createOfflineBadge } from '../menu/offlineBadge.js';
@@ -18,24 +20,26 @@ import { createSplash } from '../menu/splash.js';
 import { recordRunEnd } from '../run/runRecord.js';
 import { fillTemplate } from '../ui/format.js';
 import { openDialog } from '../ui/kit/dialog.js';
+import { createHangingBoard } from '../ui/kit/board.js';
+import { BUTTON_SKINS } from '../ui/kit/button.js';
 import { createList } from '../ui/kit/list.js';
-import { createPanel } from '../ui/kit/panel.js';
 import { goTo, isLeaving } from '../ui/sceneTransition.js';
 import { watchStorageWarning } from '../ui/storageWarning.js';
 import { AMBIENT_LOOPS, LOGO, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
 const LAYOUT = {
-  titleY: 44,
-  panelTop: 78,
-  optionWidth: 150,
+  centerX: 116,
+  titleY: 32,
+  boardTop: 58,
+  optionWidth: 152,
   optionSpacing: 19,
-  machineGap: 18,
-  mascotGap: 36,
-  mascotY: 200,
-  splash: { x: 78, y: 48, width: 132 },
+  machine: { x: 252, y: 187 },
+  mascot: { x: 424, y: 186 },
+  splash: { x: 268, y: 26, width: 112 },
+  hint: { x: 222, y: 218, width: 250, height: 34 },
 };
-const PANEL_PADDING = SPACING.medium;
+const BOARD_PADDING = { x: SPACING.wide, y: SPACING.medium + SPACING.tiny };
 const TITLE_FLOAT = { distance: 2, ease: 'Sine.easeInOut' };
 const BACKDROP_CHANNEL = 'backdrop';
 const SPLASH_CHANNEL = 'splash';
@@ -57,10 +61,6 @@ export class Menu extends Phaser.Scene {
     const saved = this.closeLegacyRun(this.registry.get('saves').load(SAVE_KINDS.run));
     this.savedSession = saved ? this.registry.get('floorPlanner').resume(saved) : null;
     this.random = createRandom(seedFromTime(Date.now()));
-    this.environment = pickOne(
-      this.pokedex.poolEnvironments(),
-      this.random.channel(BACKDROP_CHANNEL),
-    );
   }
 
   preload() {
@@ -68,14 +68,12 @@ export class Menu extends Phaser.Scene {
   }
 
   create() {
-    createDungeonBackdrop(this, {
-      environment: this.environment,
-      layout: this.registry.get('roomLayout'),
-      roll: this.random.channel(BACKDROP_CHANNEL),
-    });
+    const roll = this.random.channel(BACKDROP_CHANNEL);
+    const effects = createEffectKit(this, { config: this.balance.effects, roll });
+    createHall(this, { effects, roll });
+    this.addOptions();
     this.addTitle();
     this.addSplash();
-    this.addOptions();
     this.addMascot();
     this.add
       .text(
@@ -179,8 +177,7 @@ export class Menu extends Phaser.Scene {
   }
 
   addTitle() {
-    const centerX = VIEW.width / 2;
-    const title = this.add.image(centerX, LAYOUT.titleY, LOGO.key).setScale(LOGO.scale);
+    const title = this.add.image(LAYOUT.centerX, LAYOUT.titleY, LOGO.key).setScale(LOGO.scale);
     this.tweens.add({
       targets: title,
       y: LAYOUT.titleY - TITLE_FLOAT.distance,
@@ -201,40 +198,32 @@ export class Menu extends Phaser.Scene {
   addOptions() {
     this.shownCoins = this.coins;
     const options = this.options();
-    const centerX = VIEW.width / 2;
-    const firstY = LAYOUT.panelTop + PANEL_PADDING + LAYOUT.optionSpacing / 2;
-    createPanel(this, {
-      x: centerX - LAYOUT.optionWidth / 2 - PANEL_PADDING * 2,
-      y: LAYOUT.panelTop,
-      width: LAYOUT.optionWidth + PANEL_PADDING * 4,
-      height: options.length * LAYOUT.optionSpacing + PANEL_PADDING * 2,
+    const { centerX, boardTop, optionWidth, optionSpacing } = LAYOUT;
+    const width = optionWidth + BOARD_PADDING.x * 2;
+    createHangingBoard(this, {
+      x: centerX - width / 2,
+      y: boardTop,
+      width,
+      height: options.length * optionSpacing + BOARD_PADDING.y * 2,
     });
     this.list = createList(this, {
       x: centerX,
-      y: firstY,
-      spacing: LAYOUT.optionSpacing,
-      width: LAYOUT.optionWidth,
+      y: boardTop + BOARD_PADDING.y + optionSpacing / 2,
+      spacing: optionSpacing,
+      width: optionWidth,
+      skin: BUTTON_SKINS.wood,
+      hintBox: createHintNote(this, LAYOUT.hint),
       options,
     });
-    this.addMachineButton(options, firstY);
-  }
-
-  addMachineButton(options, firstY) {
-    const index = options.findIndex((option) => option.id === 'capsule');
     createMachineButton(this, {
-      x: VIEW.width / 2 - LAYOUT.optionWidth / 2 - PANEL_PADDING * 2 - LAYOUT.machineGap,
-      y: firstY + index * LAYOUT.optionSpacing,
+      ...LAYOUT.machine,
       lit: this.shownCoins >= this.balance.coins.capsuleCost,
       onPress: () => goTo(this, 'CapsuleMachine'),
     });
   }
 
   addMascot() {
-    createMascot(this, {
-      x: VIEW.width / 2 - LAYOUT.optionWidth / 2 - PANEL_PADDING * 2 - LAYOUT.mascotGap,
-      y: LAYOUT.mascotY,
-      mascotId: this.balance.menu.mascotId,
-    });
+    createMascot(this, { ...LAYOUT.mascot, mascotId: this.balance.menu.mascotId });
   }
 
   options() {

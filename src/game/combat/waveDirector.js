@@ -24,7 +24,7 @@ export function createWaveDirector(
 
   function markArrival({ x, y }) {
     const feet = { x, y: y + context.balance.actor.feet.belowCenter };
-    telegraphs.warn(circleArea(feet, markRadius), FILLS.reinforcement, markMs);
+    telegraphs.warn(circleArea(feet, markRadius), { color: FILLS.reinforcement }, markMs);
   }
 
   function arrive(wave, positions) {

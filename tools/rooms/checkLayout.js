@@ -109,7 +109,12 @@ function checkSlots(room, layout) {
   ];
 }
 
-export function checkLayout(room, layout) {
+function checkWidePath(room, layout) {
+  if (joinsAll(room, pathTargets(room, layout.doors), layout.pathWidth)) return [];
+  return [`path: doors and spawns need a ${layout.pathWidth} tile path between them`];
+}
+
+export function checkLayout(room, layout, { hasSlots }) {
   const entrances = Object.values(layout.doors).flatMap((door) => frontTiles(door, 1));
   const reached = reachableTiles(room, entrances);
   return [
@@ -117,6 +122,6 @@ export function checkLayout(room, layout) {
     ...checkEnemyCount(room, layout),
     ...room.spawns.flatMap((spawn) => checkSpawn(room, spawn, { layout, reached })),
     ...checkReachability(room, reached),
-    ...checkSlots(room, layout),
+    ...(hasSlots ? checkSlots(room, layout) : checkWidePath(room, layout)),
   ];
 }

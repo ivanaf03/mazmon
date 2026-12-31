@@ -76,6 +76,7 @@ The skills copied from `node_modules/phaser/skills` are not edited by hand: when
 ## Attack art
 
 - `npm run make-attack-art` draws `public/assets/attacks/` with the painters in `tools/attackArt/`, the colors of `ATTACK_ART` in `theme.js` and the geometry in `game/attacks/art/`, shared with the game. Never edit the PNG files by hand.
+- `npm run make-menu-art` draws `public/assets/ui/hall.png` and the interface sheet `kit.png` with `kit.json`, from `tools/menuArt/`. `Boot` loads them through `game/assets/kitArt.js`. A list takes `skin: BUTTON_SKINS.wood` for plank buttons and `hintBox` for a fixed hint; `createHangingBoard` (`ui/kit/board.js`) draws the wooden board. Only `Menu` uses them so far.
 - `shots.png` has one drawing per type, radius, turn and frame. Attack sprites are never rotated or scaled: seven turns cover a quarter and flips cover the rest. `attacks/art/shotArt.js` picks the closest radius.
 - Hits use `flight.radius`, never the sprite. A drawing may leave a tail behind, but not reach more than 3 px past its radius in front or to the sides.
 - `effects/typeMotifs.js` is the pool of what sprouts in areas: `burst` once, `hold` while a zone lasts and `ride` on a growing ring. `effects/areaSpots.js` keeps every sprite inside the area.

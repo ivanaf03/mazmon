@@ -15,5 +15,5 @@ export function dressRoom(scene, { room, layers, layout, textureKey, art }) {
   layers[layout.breakableLayer].setVisible(false);
   layers[layout.outerLayer].setDepth(ROOM_DEPTHS.walls);
   createObstacleArt(scene, { room, layout, textureKey, art });
-  return tones;
+  return { tones, covers: [] };
 }

@@ -20,6 +20,12 @@ Design reference: `docs/guide.md`, "The 40-piece sheet" (position table), "Envir
 - Piece 24 is a sturdy obstacle and 25 a breakable one. Pieces 26 and 27 are a tree top that creatures walk behind, 32 and 33 its base. Obstacles, the tree and decoration (28) need a transparent background.
 - The floor is baked into one texture in the game, and the outline, shadow and dust tones come from the average color of the floor and path pieces. Keep floor pieces 0 to 2 and path piece 4 representative of the environment.
 
+## Painted biomes (2.0)
+
+- Handmade rooms use a painted biome, not the 40-piece sheet. Each one is a folder in `tools/biomeArt/{id}/` whose draw function returns the floor and path blocks (64 x 64), the wall ring with its door plugs, the animated hazard frames and the props with their footprint and layer (`flat`, `tall` or `wall`).
+- Add the biome to `tools/make-biome-art.js` and run `npm run make-biome-art`. It writes `public/assets/scenery/{id}.png`, `{id}-tiles.png` and the manifest `src/content/scenery/{id}.json`. Never edit those by hand.
+- `edges: "organic"` rounds the shores of the hazard, `"straight"` keeps them square.
+
 ## Steps
 
 1. Say whether it is a new drawing or a color variant of an existing one, and which type it is for. Wait for approval.

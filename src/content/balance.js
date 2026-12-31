@@ -162,7 +162,14 @@ export const balance = {
     defeat: { radius: 10, count: 10, distance: 16 },
     reward: { radius: 12 },
     threads: { size: 3 },
-    motifs: { pool: 360, spacing: 18, margin: 9, perArea: 20, perRing: 16 },
+    motifs: {
+      pool: 360,
+      spacing: 18,
+      margin: 9,
+      perArea: 20,
+      perRing: 24,
+      eruptions: { pool: 60, spacing: 44, margin: 20, perArea: 7 },
+    },
   },
   motion: {
     accelerationMs: 90,
@@ -376,6 +383,12 @@ export const balance = {
     wallShadow: { depth: 5, side: 2, strength: 0.45 },
     obstacleShadow: { width: 14, height: 5, offsetX: 1, offsetY: 6 },
     pathEdgeBlend: 0.5,
+    chamber: { roughness: 0.55, pathRim: 0.35, foamReach: 3, foamGap: 1, bankShade: 0.55 },
+    coverFade: { alpha: 0.45, reach: 8, perSecond: 4 },
+  },
+  ambience: {
+    fireflies: { count: 16, speed: 7, lifeMs: 4200 },
+    sparks: { count: 14, speed: 16, lifeMs: 1500 },
   },
   dungeon: {
     layout: {
@@ -600,6 +613,13 @@ export const balance = {
       flashMs: 120,
       flashAlpha: 0.7,
       zoneAlpha: 0.28,
+      skinned: {
+        warnAlpha: { from: 0.45, to: 0.95 },
+        chargeAlpha: 0.55,
+        rimAlpha: 0.9,
+        zoneFadeMs: 500,
+        frameMs: 140,
+      },
       shotMarkLength: 14,
       shakeMs: 250,
       shakeIntensity: 0.01,

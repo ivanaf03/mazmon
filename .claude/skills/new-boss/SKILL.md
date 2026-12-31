@@ -35,6 +35,7 @@ Design reference: `docs/guide.md`, "Bosses" and "Difficulty: floors and levels".
 
 - Every pattern step warns at least `balance.boss.minimumWarningMs` (500 ms) with a soft fill and no outline. The marked area is exactly the damaged area: marks and hits share `core/combat/boss/areas.js`.
 - `isEscapable` must hold for every phase: startup fails otherwise, naming the pattern and the phase.
+- Marks with their own art: a type listed in `ELEMENT_TYPES` (`game/attacks/art/elementGeometry.js`) fills its areas with a ground texture and eruptions (`boss/skinnedMarks.js`, `effects/eruptions.js`); the rest use flat marks. Both draw the same area. To add a type, paint it in `tools/attackArt/elementPainters.js` and `eruptionPainters.js` and run `npm run make-attack-art`.
 - `isEscapable` receives the settings of each phase that has them. A pattern that only exists in phase 2 has `phases.first: null`.
 - Boss tactics live in `core/combat/boss/tactics.js` with numbers in `balance.boss.tactics`. A new formation goes in one of its lists (`near`, `far` or `cornered`) if it suits that situation.
 - Two phases: below half health, 1 s pause, attacks cleared, boss invulnerable, visible change.

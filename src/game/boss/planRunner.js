@@ -77,10 +77,10 @@ export function createPlanRunner(context) {
   };
 
   function warnOf(step, attack) {
-    const color = colorOf(attack.type);
+    const look = lookOf(attack);
     if (step.kind === STEP_KINDS.shots)
-      telegraphs.shots(standing(step), { color, durationMs: step.warnMs });
-    step.areas?.forEach((area) => telegraphs.warn(area, color, step.warnMs));
+      telegraphs.shots(standing(step), { ...look, durationMs: step.warnMs });
+    step.areas?.forEach((area) => telegraphs.warn(area, look, step.warnMs));
   }
 
   function beginDueSteps() {

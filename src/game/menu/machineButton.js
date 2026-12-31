@@ -4,7 +4,8 @@ import { CAPSULE_TEXTURES } from '../capsule/machineGeometry.js';
 import { AMBIENT_LOOPS, FILLS } from '../ui/theme.js';
 
 const FRAMES = { unlit: 0, lit: 1 };
-const GLOW = { radius: 22, alpha: 0.4, lowAlpha: 0.35 };
+const MACHINE_SCALE = 2;
+const GLOW = { radius: 44, alpha: 0.4, lowAlpha: 0.35 };
 const FOREVER = -1;
 const TRANSPARENT = 0;
 
@@ -29,6 +30,7 @@ export function createMachineButton(scene, { x, y, lit, onPress }) {
   if (lit) addGlow(scene, { x, y });
   const machine = scene.add
     .sprite(x, y, capsuleKey(CAPSULE_TEXTURES.mini), lit ? FRAMES.lit : FRAMES.unlit)
+    .setScale(MACHINE_SCALE)
     .setInteractive({ useHandCursor: true });
   machine.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPress);
   return machine;

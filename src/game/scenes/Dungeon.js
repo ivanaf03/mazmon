@@ -22,6 +22,8 @@ import { playBlast } from '../effects/blast.js';
 import { createEffectKit } from '../effects/effectKit.js';
 import { createTypeMotifs } from '../effects/typeMotifs.js';
 import { createRestStop } from '../rest/restStop.js';
+import { createAmbience } from '../rooms/ambience.js';
+import { createCoverFade } from '../rooms/coverFade.js';
 import { watchDoors } from '../rooms/doorWatch.js';
 import { createLivingTerrain } from '../rooms/livingTerrain.js';
 import { createNavigator, feetOf } from '../rooms/navigator.js';
@@ -145,6 +147,7 @@ export class Dungeon extends Phaser.Scene {
       art: this.balance.roomArt,
     });
     if (this.session) this.flow = this.createFlow();
+    this.coverFade = createCoverFade(this.room.covers, this.balance.roomArt.coverFade);
     this.terrain = createTerrain(this.room, this.flow?.onBreak);
     this.navigator = createNavigator(this.room, this.terrain, this.balance.navigation);
     this.controls = createInput(this.input, {
@@ -212,6 +215,12 @@ export class Dungeon extends Phaser.Scene {
       motion: this.balance.motion,
       effects: this.effects,
     });
+    createAmbience(this.effects, {
+      visit: this.visit,
+      room: this.room,
+      layout: this.roomLayout,
+      rules: this.balance.ambience,
+    });
   }
 
   startRunExtras() {
@@ -271,6 +280,10 @@ export class Dungeon extends Phaser.Scene {
 
   update(time, rawDelta) {
     this.clock.advance(rawDelta);
+    this.coverFade.update(
+      this.fighters.living().map(({ actor }) => actor),
+      rawDelta,
+    );
     this.touchControls.update(this.player);
     if (this.locked || this.intro) return;
     this.driver.wake();

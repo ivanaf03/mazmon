@@ -3,9 +3,11 @@ import { assembleRoom } from '../../core/rooms/assembly.js';
 import { readTemplate } from '../../core/rooms/template.js';
 import { isWalkable, withPieces } from '../../core/rooms/tiles.js';
 import { biomeTextureKey } from '../assets/biomeTiles.js';
+import { dressChamber } from './chamberArt.js';
 import { dressRoom } from './roomArt.js';
 import { roomFrameOf } from './roomFrame.js';
 import { fillSurroundings } from './roomSurroundings.js';
+import { loadScenery, tilesKeyOf } from './sceneryTextures.js';
 import { applyPieces } from './tileChanges.js';
 
 const COLLIDING = { collides: true };
@@ -17,6 +19,7 @@ export function loadRoom(scene, { room }) {
   if (!scene.cache.tilemap.exists(key)) {
     scene.load.tilemapTiledJSON(key, structuredClone(room.map));
   }
+  if (room.scenery) loadScenery(scene, room.scenery, room.map.tilewidth);
 }
 
 function createLayers(map, tileset, { layout, origin }) {
@@ -45,7 +48,7 @@ function blocksActor(model, actor, tile) {
 
 export function createRoom(scene, { room, environment, layout, build, art }) {
   const mapKey = mapKeyOf(room);
-  const textureKey = biomeTextureKey(environment);
+  const textureKey = room.scenery ? tilesKeyOf(room.scenery) : biomeTextureKey(environment);
   const map = scene.make.tilemap({ key: mapKey });
   const tileset = map.addTilesetImage(layout.tilesetName, textureKey);
   const frame = roomFrameOf(layout);
@@ -62,6 +65,7 @@ export function createRoom(scene, { room, environment, layout, build, art }) {
 
   const handle = {
     tones: null,
+    covers: [],
     hazard: environment.hazard,
     get model() {
       return model;
@@ -90,6 +94,10 @@ export function createRoom(scene, { room, environment, layout, build, art }) {
     },
   };
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, handle.destroy);
-  handle.tones = dressRoom(scene, { room: handle, layers, layout, textureKey, art });
+  const stage = { room: handle, layers, layout, textureKey, art };
+  const dressed = room.scenery
+    ? dressChamber(scene, { ...stage, chamber: room })
+    : dressRoom(scene, stage);
+  Object.assign(handle, dressed);
   return handle;
 }

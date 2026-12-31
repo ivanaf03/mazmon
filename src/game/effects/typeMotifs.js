@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { pointAt } from '../../core/combat/geometry.js';
 import { MOTIF_TEXTURE, motifBurst, motifLoop } from '../assets/attackArt.js';
 import { MOTIF_BASE_Y, MOTIF_CELL } from '../attacks/art/motifGeometry.js';
+import { createEruptions } from './eruptions.js';
 import { isInGap, spotsIn } from './areaSpots.js';
 
 const FULL_TURN = Math.PI * 2;
@@ -30,6 +31,7 @@ function place(sprite, { x, y }) {
 }
 
 export function createTypeMotifs(scene, { config, isReduced }) {
+  const eruptions = createEruptions(scene, config.eruptions);
   const sprites = Array.from({ length: config.pool }, () => createMotif(scene));
 
   function plant(point, animation) {
@@ -51,14 +53,21 @@ export function createTypeMotifs(scene, { config, isReduced }) {
     return HALF ** Math.max(0, Math.ceil(Math.log2(wanted)));
   }
 
+  function burst(type, area) {
+    sow(area, motifBurst(type));
+  }
+
+  function hold(type, area) {
+    const held = sow(area, motifLoop(type));
+    return { release: () => held.forEach(release) };
+  }
+
   return {
-    burst(type, area) {
-      sow(area, motifBurst(type));
-    },
-    hold(type, area) {
-      const held = sow(area, motifLoop(type));
-      return { release: () => held.forEach(release) };
-    },
+    burst,
+    hold,
+    strike: (type, area) =>
+      (eruptions.covers(type, area) ? eruptions : { burst }).burst(type, area),
+    linger: (type, area) => (eruptions.covers(type, area) ? eruptions : { hold }).hold(type, area),
     ride(type, ring) {
       const riders = Array.from({ length: config.perRing }, (unused, index) => ({
         index,
