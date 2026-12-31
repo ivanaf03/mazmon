@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { listenGameKeys } from '../../platform/input.js';
 import { createDpsReadout } from './dpsReadout.js';
-import { TEXT_STYLES } from './theme.js';
+import { DEPTHS, TEXT_STYLES } from './theme.js';
 import { SCREEN } from './viewport.js';
 
 const EDGE_MARGIN = 4;
@@ -15,7 +15,9 @@ export function createTestRoomInterface(scene, { text, events, windowMs }) {
     template: text.dps,
     windowMs,
   });
-  scene.add.text(HELP_POSITION.x, HELP_POSITION.y, text.roomHelp, TEXT_STYLES.muted);
+  scene.add
+    .text(HELP_POSITION.x, HELP_POSITION.y, text.roomHelp, TEXT_STYLES.muted)
+    .setDepth(DEPTHS.interface);
   const stopListening = listenGameKeys(scene.input.keyboard, {
     restart: () => scene.scene.restart(),
   });

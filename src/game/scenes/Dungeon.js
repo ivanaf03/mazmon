@@ -57,9 +57,10 @@ import { usesLargerText } from '../ui/largerText.js';
 import { minimapArea } from '../ui/minimap.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { createTestRoomInterface } from '../ui/testRoomInterface.js';
+import { DEPTHS } from '../ui/theme.js';
 import { createTouchControls } from '../ui/touch/touchControls.js';
 
-const BACK_POSITION = { x: 1, y: 0, origin: [0, 0] };
+const BACK_POSITION = { x: 1, y: 0, origin: [0, 0], depth: DEPTHS.interface };
 const LARGER_BACK_POSITION = { ...BACK_POSITION, y: -3 };
 const COMBAT_CHANNEL = 'combat';
 const ROOM_CHANNEL = 'room';

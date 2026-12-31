@@ -16,7 +16,7 @@ export function createZones(kit, size) {
   const zones = Array.from({ length: size }, () => ({
     active: false,
     graphics: kit.scene.add.graphics().setDepth(ZONE_DEPTH).setVisible(false),
-    motifs: null,
+    mark: null,
   }));
   const isInside = ({ center, spec }, { actor }) =>
     isInCircle(center, spec.radius, actor, kit.hurtRadius);
@@ -24,8 +24,8 @@ export function createZones(kit, size) {
   function release(zone) {
     zone.active = false;
     zone.graphics.setVisible(false);
-    zone.motifs?.release();
-    zone.motifs = null;
+    zone.mark?.release();
+    zone.mark = null;
   }
 
   function activeOf(fighter, attack) {
@@ -40,15 +40,24 @@ export function createZones(kit, size) {
     release(active.reduce((oldest, zone) => (zone.elapsedMs > oldest.elapsedMs ? zone : oldest)));
   }
 
-  function spawn({ fighter, attack, center, spec, draw, hasMotifs = false }) {
+  function show(zone, draw) {
+    const { attack, center, spec, graphics } = zone;
+    if (!draw) {
+      const area = circleArea(center, spec.radius);
+      zone.mark = kit.floor.zone(area, kit.lookOf(attack), spec.durationMs);
+      return;
+    }
+    graphics.clear().setVisible(true);
+    draw(graphics, center, spec.radius, styleFor(kit, attack, kit.visuals.zoneAlpha));
+  }
+
+  function spawn({ fighter, attack, center, spec, draw = null }) {
     makeRoom(fighter, attack, spec);
     const zone = zones.find((candidate) => !candidate.active);
     if (!zone) return;
     const start = { active: true, elapsedMs: 0, ticksDealt: 0 };
     Object.assign(zone, { fighter, attack, center, spec, ...start });
-    zone.graphics.clear().setVisible(true);
-    if (hasMotifs) zone.motifs = kit.motifs.hold(attack.type, circleArea(center, spec.radius));
-    draw(zone.graphics, center, spec.radius, styleFor(kit, attack, kit.visuals.zoneAlpha));
+    show(zone, draw);
   }
 
   function tick(zone) {

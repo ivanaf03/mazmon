@@ -42,13 +42,6 @@ export function drawWeb(graphics, center, radius, { color, alpha }) {
   WEB_RINGS.forEach((ratio) => graphics.strokePoints(webCorners(center, radius * ratio), true));
 }
 
-export function drawDisc(graphics, center, radius, { color, alpha }) {
-  graphics.fillStyle(color, alpha);
-  graphics.fillCircle(center.x, center.y, radius);
-  outlineLineStyle(graphics, alpha);
-  graphics.strokeCircle(center.x, center.y, radius);
-}
-
 function boltPoints(start, end) {
   const length = distanceBetween(start, end);
   const angle = angleBetween(start, end);

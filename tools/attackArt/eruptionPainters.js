@@ -1,48 +1,15 @@
 import { ERUPTION } from '../../src/game/attacks/art/elementGeometry.js';
 import { ATTACK_ART as ART, ELEMENT_ART } from '../../src/game/ui/theme.js';
-import { hash } from '../biomeArt/brush.js';
+import { magmaPillar } from './eruptions/fire.js';
+import { MATTER_ERUPTIONS } from './eruptions/matter.js';
+import { NATURE_ERUPTIONS } from './eruptions/nature.js';
+import { SPIRIT_ERUPTIONS } from './eruptions/spirit.js';
 import { rotated } from './shapes.js';
 
 const FULL_TURN = Math.PI * 2;
 const { cell, baseY, burst, loop } = ERUPTION;
-const BLOBS = 44;
-const GRAVITY = 60;
 const DISCS = 13;
 const FEATHERS = 5;
-
-function lavaBlobs({ frame, isLoop }) {
-  const share = isLoop ? 0.18 : (frame + 0.6) / burst;
-  return Array.from({ length: BLOBS }, (unused, index) => {
-    const isCore = index < BLOBS / 2;
-    const birth = isLoop ? 0 : ((index % (BLOBS / 2)) / BLOBS) * 0.9;
-    const phase = isLoop ? (index / BLOBS + frame / loop) % 1 : (share - birth) / (1 - birth);
-    const side = (hash(index, 0, 321) - 0.5) * (isCore ? 20 : 66);
-    const lift = (isCore ? 96 : 66) * (0.65 + hash(index, 1, 321) * 0.5) * (isLoop ? 0.5 : 1);
-    const height = lift * phase - GRAVITY * phase * phase * (isLoop ? 0.6 : 1);
-    const size = (isCore ? 9.5 : 4) * (1 - phase * 0.72) * (0.8 + hash(index, 2, 321) * 0.4);
-    return { x: side * phase, height, size, phase };
-  }).filter(({ phase, size }) => phase > 0 && phase < 1 && size > 0.8);
-}
-
-function lavaColor(depth, phase) {
-  if (depth > 0.6 && phase < 0.55) return ART.fire.light;
-  if (depth > 0.25 && phase < 0.8) return ART.fire.mid;
-  return phase > 0.85 ? ELEMENT_ART.fire.crust[2] : ART.fire.dark;
-}
-
-function lavaColumn(moment) {
-  const blobs = lavaBlobs(moment);
-  return (px, py) => {
-    const x = px - cell.width / 2;
-    const height = baseY - py;
-    let best = null;
-    for (const blob of blobs) {
-      const depth = 1 - Math.hypot(x - blob.x, height - blob.height) / blob.size;
-      if (depth > 0 && (!best || depth > best.depth)) best = { depth, phase: blob.phase };
-    }
-    return best ? lavaColor(best.depth, best.phase) : null;
-  };
-}
 
 function tornadoGrowth({ frame, isLoop }) {
   if (isLoop) return 1;
@@ -92,4 +59,10 @@ function tornado(moment) {
   };
 }
 
-export const ERUPTION_PAINTERS = { fire: lavaColumn, flying: tornado };
+export const ERUPTION_PAINTERS = {
+  fire: magmaPillar,
+  flying: tornado,
+  ...NATURE_ERUPTIONS,
+  ...MATTER_ERUPTIONS,
+  ...SPIRIT_ERUPTIONS,
+};

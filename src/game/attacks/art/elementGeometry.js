@@ -1,9 +1,8 @@
-export const ELEMENT_TYPES = Object.freeze(['fire', 'flying']);
+import { MOTIF_TYPES } from './motifGeometry.js';
 
-export const ERUPTION_SHAPES = Object.freeze({
-  fire: Object.freeze(['circle', 'band']),
-  flying: Object.freeze(['circle']),
-});
+export const ELEMENT_TYPES = MOTIF_TYPES;
+
+export const ERUPTION_SHAPES = Object.freeze(['circle', 'band', 'sector']);
 
 export const ELEMENT_TILE = 64;
 export const ELEMENT_BLOCK = 128;

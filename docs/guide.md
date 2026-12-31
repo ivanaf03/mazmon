@@ -279,7 +279,7 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 - **Bounces and webs:** `settings.bounces` makes a projectile rebound with more power each time; `pierce` counts its hits across all bounces. `settings.web` leaves a zone with effects where the shot ends.
 - **Recall and bombs:** `settings.recall` makes a projectile stop at the end of its range, wait `hoverMs` and fly back to its attacker, hitting again with the effects of `recall.effects`. `settings.bombs` sets how many bombs a lob throws around the aim, how far apart and how long between landings.
 - **Crossing the room:** Flying creatures, the player included, move over every obstacle, but any attack they use inside a solid one fizzles and spends its cooldown. Flying enemies leave the obstacle before attacking, and bosses are exempt. Water ones cross water and Fire ones cross lava. Outer walls stop everyone. The rule is in `core/movement/movementMode.js`. A creature that ends up without its power over an obstacle, for example after a switch, is moved to the nearest free tile.
-- **Attack art:** the sprite of a shot never decides a hit: hits compare distances with `radius`, and the sprite is drawn to that size. `motifs.png` holds what sprouts inside an area (roots, flames, spikes), always within its real edge.
+- **Attack art:** the sprite of a shot never decides a hit: hits compare distances with `radius`, and the sprite is drawn to that size. `motifs.png` holds what sprouts inside a small area (roots, flames, spikes), always within its real edge. `elements.png` holds the ground each type paints inside its areas and `eruptions.png` the big eruptions of bosses, dojo slams and other wide hits. The marks of every attack, from a puddle to a boss pattern, are drawn by `game/boss/telegraphs.js`.
 - **Attack data:** each attack is one file in `content/attacks/{type}.json` with power, cooldown, range, shape settings and effects. Status numbers (burn ticks, slow amount, durations) live in the effect entry of the attack. `impact` (0 to 1) scales how long the target stays invulnerable after the hit, so attacks with many small hits work. `expectedHits` tells the DPS table how many hits of one use normally land. Global numbers (critical, multipliers, enemy warning) live in `balance.js`.
 - **Statuses:** burn, toxin, slow, freeze, stun, paralyze, stagger, weaken, rend and webbed live in the combatant state, advance with `delta`, refresh on reapply and are cleared on defeat. A refresh keeps the progress of the current tick, so quick hits never silence a burn. Only toxin stacks.
 - **Webbed:** stepping on a foe's web gives it for 1 s, renewed while standing on it. `vulnerabilityMultiplier` raises damage from every source: attacks of any type, contact, zones, status ticks and terrain. Rend only raises the damage of attacks.
@@ -473,7 +473,7 @@ With 90 usable legendaries you will not program 90 fights. Each **type** has a s
 - A boss uses the same formulas as everybody at the floor's boss level. Its health is multiplied by the floor's `healthMultiplier` and its waits by `waitMultiplier`.
 - **Two bosses** share a director (`core/combat/boss/director.js`): they never launch large patterns together, there are 700 ms between launches, and a pattern that would leave no safe spot waits. Each hits at 80 % power. They take turns to summon, so the rhythm and the limit are those of a single boss; when one falls the other keeps summoning.
 - When one of the two falls, the other heals 10 %, becomes 20 % faster and changes color, with a notice. Each boss has its own health bar.
-- Every pattern attack marks the floor at least 500 ms before it hits with a soft fill and no outline, and the marked area is exactly the damaged area. Moves, from bosses and enemies alike, show only the charge animation. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
+- Every pattern attack marks the floor at least 500 ms before it hits with the painted ground of its type and a thin edge, and the marked area is exactly the damaged area. Moves, from bosses and enemies alike, show only the charge animation. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
 - Some areas **linger**: lava, ice tracks, acid and puddles stay on the floor for a few seconds and hurt or slow whoever steps on them.
 - At half health: 1 s pause, attacks cleared, the boss can't be hurt, a red tint and an aura. Then phase 2.
 - The boss never uses the same attack twice in a row, except Normal's copy and Arceus's type wave.
@@ -606,7 +606,7 @@ public/assets/
   stones/
     fire-stone.png ...         one per type, from npm run fetch-stones
   attacks/
-    shots.png  motifs.png  slash.png   attack sprites, from npm run make-attack-art
+    shots.png  motifs.png  elements.png  eruptions.png  slash.png   attack sprites, from npm run make-attack-art
   berries/  trees/
     oran.png  oran.gif ...     one per berry, from npm run fetch-berries
   nest/

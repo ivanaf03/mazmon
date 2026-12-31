@@ -95,6 +95,7 @@ export const balance = {
     flashAlpha: 0.55,
     zoneAlpha: 0.3,
     lineWidth: 2,
+    waveThickness: 16,
     shotFrameMs: 70,
     pools: {
       projectiles: 200,
@@ -103,6 +104,7 @@ export const balance = {
       flashes: 64,
       zones: 48,
       casts: 36,
+      floor: 96,
       slashes: 8,
     },
   },
@@ -153,7 +155,8 @@ export const balance = {
   },
   effects: {
     pixelSize: 1,
-    pools: { dots: 160, rings: 24 },
+    pools: { dots: 160, rings: 24, echoes: 32 },
+    echo: { everyMs: 35, alpha: 0.6, durationMs: 250 },
     puff: { size: 2, rise: 4, drift: 4, grow: 1.5, durationMs: 250, alpha: 0.6 },
     trail: { size: 2, durationMs: 120, everyMs: 35, alpha: 0.6 },
     flash: { alpha: 0.8, grow: 1.8, durationMs: 120, radius: 4 },
@@ -168,7 +171,7 @@ export const balance = {
       margin: 9,
       perArea: 20,
       perRing: 24,
-      eruptions: { pool: 60, spacing: 44, margin: 20, perArea: 7 },
+      eruptions: { pool: 60, spacing: 44, margin: 20, perArea: 7, attackRadius: 34 },
     },
   },
   motion: {

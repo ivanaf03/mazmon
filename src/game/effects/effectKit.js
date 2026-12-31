@@ -76,9 +76,8 @@ function ensurePixelTexture(scene, size) {
   graphics.destroy();
 }
 
-function createDust(scene, { config, reduced }) {
+function createDust(scene, { reduced }) {
   return (area, { color, count, speed, lifeMs, wind = STILL_AIR, depth = LOW_DEPTH }) => {
-    ensurePixelTexture(scene, config.pixelSize);
     const total = reduced() ? Math.ceil(count / HALF) : count;
     return scene.add
       .particles(0, 0, PIXEL_TEXTURE, {
@@ -99,7 +98,6 @@ function createDust(scene, { config, reduced }) {
 
 function createThreads(scene, { config, reduced }) {
   return (center, { color, count, radius, lifeMs }) => {
-    ensurePixelTexture(scene, config.pixelSize);
     const total = reduced() ? Math.ceil(count / HALF) : count;
     return scene.add.particles(center.x, center.y, PIXEL_TEXTURE, {
       emitZone: { type: 'edge', source: new Phaser.Geom.Circle(0, 0, radius), quantity: total },
@@ -114,11 +112,32 @@ function createThreads(scene, { config, reduced }) {
   };
 }
 
+function createEchoes(scene, { config, animate, reduced }) {
+  const nextEcho = createPool(scene, config.pools.echoes, () =>
+    scene.add.image(0, 0, PIXEL_TEXTURE).setTintMode(Phaser.TintModes.FILL),
+  );
+
+  return (sprite, color) => {
+    if (reduced()) return;
+    const echo = nextEcho();
+    if (!echo) return;
+    echo
+      .setTexture(sprite.texture.key, sprite.frame.name)
+      .setPosition(sprite.x, sprite.y)
+      .setFlipX(sprite.flipX)
+      .setTint(color)
+      .setAlpha(config.echo.alpha)
+      .setDepth(sprite.depth - 1);
+    animate(echo, { alpha: 0 }, config.echo.durationMs);
+  };
+}
+
 function lightOffset(point) {
   return { x: point.x + EFFECT_LIGHT.offset.x, y: point.y + EFFECT_LIGHT.offset.y };
 }
 
 export function createEffectKit(scene, { config, roll }) {
+  ensurePixelTexture(scene, config.pixelSize);
   const { animate, dot, ring } = createPrimitives(scene, { config, roll });
   const reduced = () => scene.registry.get(SETTINGS_KEY)?.reducedEffects === true;
 
@@ -177,7 +196,8 @@ export function createEffectKit(scene, { config, roll }) {
     trail,
     flash,
     burst,
-    dust: createDust(scene, { config, reduced }),
+    echo: createEchoes(scene, { config, animate, reduced }),
+    dust: createDust(scene, { reduced }),
     threads: createThreads(scene, { config, reduced }),
     isReduced: reduced,
     hit: (position, color) => burst(position, { color, count: config.burst.count }),

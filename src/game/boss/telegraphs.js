@@ -14,6 +14,7 @@ const MARK_KINDS = Object.freeze({
 });
 
 const NOTHING = () => null;
+const UNSHOWN = Object.freeze({ release() {} });
 
 export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius, motifs }) {
   const { telegraphPool: size } = visuals;
@@ -25,6 +26,7 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius, motifs
     charge: charges[index],
     remainingMs: 0,
     decor: null,
+    showing: null,
   }));
   const flat = createFlatMarks({ visuals, lineWidth });
   const skinned = createSkinnedMarks({ skinned: visuals.skinned, lineWidth });
@@ -46,8 +48,9 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius, motifs
 
   function show(kind, { area, color, type, durationMs, motion = null, decorate = NOTHING }) {
     const entry = entries.find((candidate) => candidate.remainingMs <= 0);
-    if (!entry) return;
+    if (!entry) return UNSHOWN;
     const draw = drawerOf(kind, type);
+    const showing = { release: () => entry.showing === showing && hide(entry) };
     const isOnFloor = draw === skinned[kind];
     Object.assign(entry, {
       draw,
@@ -58,13 +61,16 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius, motifs
       remainingMs: durationMs,
       totalMs: durationMs,
       decor: decorate(),
+      showing,
     });
     entry.graphics.setDepth(isOnFloor ? DEPTHS.floorMarks : FLAT_DEPTH).setVisible(true);
     redraw(entry);
+    return showing;
   }
 
   function hide(entry) {
     entry.remainingMs = 0;
+    entry.showing = null;
     entry.graphics.clear().setVisible(false);
     entry.skin.hide();
     entry.charge.hide();
@@ -86,8 +92,8 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius, motifs
       show(MARK_KINDS.warning, { area, color, type, durationMs }),
     flash(area, { color, type }) {
       const durationMs = hasSkin(scene, type) ? DURATIONS.medium : visuals.flashMs;
-      show(MARK_KINDS.flash, { area, color, type, durationMs });
       motifs.strike(type, area);
+      return show(MARK_KINDS.flash, { area, color, type, durationMs });
     },
     zone: (area, { color, type }, durationMs) =>
       show(MARK_KINDS.zone, {

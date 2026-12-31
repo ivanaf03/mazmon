@@ -1,5 +1,5 @@
+import { createTelegraphs } from '../boss/telegraphs.js';
 import { createDashShape } from './dash.js';
-import { drawCircle } from './drawing.js';
 import { createFissureShape } from './fissure.js';
 import { createFlashes } from './flashes.js';
 import { createLobShape } from './lob.js';
@@ -26,9 +26,24 @@ function createShapes(kit) {
   );
 }
 
+function createFloor(scene, { visuals, floorVisuals, hurtRadius, motifs }) {
+  return createTelegraphs(scene, {
+    visuals: { ...floorVisuals, telegraphPool: visuals.pools.floor },
+    lineWidth: visuals.lineWidth,
+    hurtRadius,
+    motifs: motifs.light,
+  });
+}
+
 export function createAttackSystem(scene, options) {
   const { pools } = options.visuals;
-  const kit = { scene, ...options, flashes: createFlashes(scene, pools.flashes) };
+  const kit = {
+    scene,
+    ...options,
+    flashes: createFlashes(scene, pools.flashes),
+    floor: createFloor(scene, options),
+  };
+  kit.lookOf = ({ type }) => ({ color: options.colorOf(type), type });
   const shotPools = [];
   kit.isSmothered = ({ actor, isBoss }) =>
     !isBoss && options.terrain.isInsideWall({ x: actor.x, y: actor.feetY() });
@@ -55,6 +70,7 @@ export function createAttackSystem(scene, options) {
 
   function update(delta) {
     kit.flashes.update(delta);
+    kit.floor.update(delta);
     kit.zones.update(delta);
     updatingShapes.forEach((shape) => shape.update(delta));
   }
@@ -74,11 +90,12 @@ export function createAttackSystem(scene, options) {
 
   return {
     flashes: kit.flashes,
+    floor: kit.floor,
     animationFor: (attack) => shapes[attack.shape].animation,
     perform,
     shoot: (fighter, attack, launches) => shapes.projectile.shoot(fighter, attack, launches),
     spill: (fighter, attack, { center, spec }) =>
-      kit.zones.spawn({ fighter, attack, center, spec, draw: drawCircle, hasMotifs: true }),
+      kit.zones.spawn({ fighter, attack, center, spec }),
     dangersFor,
     update,
     clearFrom,

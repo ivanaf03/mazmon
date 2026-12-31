@@ -38,7 +38,7 @@ export function createEruptions(scene, { pool, spacing, margin, perArea }) {
   }
 
   return {
-    covers: (type, { kind }) => ERUPTION_SHAPES[type]?.includes(kind) ?? false,
+    covers: ({ kind }) => ERUPTION_SHAPES.includes(kind),
     burst: (type, area) => sow(area, eruptionBurst(type)),
     hold(type, area) {
       const held = sow(area, eruptionLoop(type));

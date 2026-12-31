@@ -378,8 +378,24 @@ export const ROOM_SHADOW = { color: 0x0b0908, alpha: 0.3 };
 export const ATTACK_OUTLINE = { color: 0x0b0908, width: 1, alphaScale: 2 };
 
 export const ELEMENT_ART = {
-  fire: { crust: [0x2b100c, 0x4a1a10, 0x6e2a14] },
+  fire: { crust: [0x2b100c, 0x4a1a10, 0x6e2a14], glint: 0xfff6cf },
   flying: { air: 0x5a4c94, plume: 0xf7f2ff, quill: 0xa98ff3 },
+  normal: { deep: 0x3a3424, shade: 0x6b6040, glint: 0xffffff },
+  water: { deep: 0x152460, shade: 0x26428f, glint: 0xffffff },
+  grass: { deep: 0x14300f, shade: 0x255a20, glint: 0xf3ffd0, bloom: 0xf27ca2 },
+  electric: { deep: 0x3a2608, shade: 0x7a520e, glint: 0xffffff },
+  ice: { deep: 0x1f4a63, shade: 0x35738f, glint: 0xffffff },
+  fighting: { deep: 0x2c0a0c, shade: 0x551214, glint: 0xffe6c8 },
+  poison: { deep: 0x270a30, shade: 0x43164c, glint: 0xffe4ff },
+  ground: { deep: 0x3a2410, shade: 0x68481f, glint: 0xfff6d6 },
+  psychic: { deep: 0x3c0c38, shade: 0x741c52, glint: 0xffffff },
+  bug: { deep: 0x2a3008, shade: 0x515c0e, glint: 0xffffff, wing: 0xdff2ff },
+  rock: { deep: 0x2a2212, shade: 0x4a3f1c, glint: 0xfff5c4 },
+  ghost: { deep: 0x140c24, shade: 0x281b40, glint: 0xffe14a },
+  dragon: { deep: 0x160a4a, shade: 0x2c148a, glint: 0xf0eaff },
+  dark: { deep: 0x100c12, shade: 0x261c22, glint: 0xfff2e4, blood: 0xc02a3c },
+  steel: { deep: 0x2a2c3e, shade: 0x4c4e66, glint: 0xffffff, spark: 0xffd257 },
+  fairy: { deep: 0x4a1f48, shade: 0x7c3a6a, glint: 0xffffff, heart: 0xffd66b },
 };
 
 export const ATTACK_ART = {

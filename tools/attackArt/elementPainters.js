@@ -4,6 +4,9 @@ import {
 } from '../../src/game/attacks/art/elementGeometry.js';
 import { ATTACK_ART as ART, ELEMENT_ART } from '../../src/game/ui/theme.js';
 import { hash, softNoise, toneAt } from '../biomeArt/brush.js';
+import { MATTER_GROUNDS } from './grounds/matter.js';
+import { NATURE_GROUNDS } from './grounds/nature.js';
+import { SPIRIT_GROUNDS } from './grounds/spirit.js';
 
 const FULL_TURN = Math.PI * 2;
 const CELLS = 3;
@@ -93,6 +96,9 @@ function gale(x, y, frame) {
 }
 
 export const ELEMENT_PAINTERS = {
+  ...NATURE_GROUNDS,
+  ...MATTER_GROUNDS,
+  ...SPIRIT_GROUNDS,
   fire: { warning: scorchedGround, body: moltenLava },
   flying: { warning: calmAir, body: gale },
 };

@@ -6,7 +6,7 @@ import { FEEDBACK_COLORS } from '../ui/theme.js';
 const POOL_ATTACK = { id: 'heldPool', obstacles: 'pass' };
 
 export function createAreaOutcomes(context, { applyStatus }) {
-  const { fighters, combat, attacks, flashes, motifs, effects, colorOf, visuals, now } = context;
+  const { fighters, combat, attacks, flashes, floor, effects, colorOf, visuals, now } = context;
 
   function centerOf(id) {
     const { x, y } = fighters.get(id).actor;
@@ -27,8 +27,7 @@ export function createAreaOutcomes(context, { applyStatus }) {
     blast({ attackerId, centerId, radius, amount, type }) {
       const attacker = fighters.get(attackerId);
       const center = centerOf(centerId);
-      showRing(center, radius, colorOf(type));
-      motifs.burst(type, circleArea(center, radius));
+      floor.flash(circleArea(center, radius), { color: colorOf(type), type });
       foesNear(attacker, center, radius).forEach((foe) => combat.hurt(attacker, foe, amount));
     },
     pool({ attackerId, centerId, type, spec }) {

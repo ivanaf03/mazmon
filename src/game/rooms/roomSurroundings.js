@@ -23,16 +23,19 @@ function stripAreas({ x, width }, margin) {
   ];
 }
 
+function cover(scene, { x, y, width, height }) {
+  return scene.add.rectangle(x, y, width, height, FILLS.background);
+}
+
 export function fillSurroundings(scene, { frame, layout, textureKey }) {
-  if (!isTouchDevice) return;
   const margin = MARGIN_TILES * layout.tileSize;
-  const walls = wallAreas(frame, margin).map(({ x, y, width, height }) =>
+  const wallTiles = ({ x, y, width, height }) =>
     scene.add
       .tileSprite(x, y, width, height, textureKey, layout.wallTiles.fill)
-      .setTint(FILLS.surroundings),
+      .setTint(FILLS.surroundings);
+  const walls = wallAreas(frame, margin).map((area) =>
+    isTouchDevice ? wallTiles(area) : cover(scene, area),
   );
-  const strips = stripAreas(frame, margin).map(({ x, y, width, height }) =>
-    scene.add.rectangle(x, y, width, height, FILLS.background),
-  );
+  const strips = isTouchDevice ? stripAreas(frame, margin).map((area) => cover(scene, area)) : [];
   [...walls, ...strips].forEach((part) => part.setOrigin(0).setDepth(DEPTHS.surroundings));
 }

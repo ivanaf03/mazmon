@@ -62,30 +62,43 @@ export function createTypeMotifs(scene, { config, isReduced }) {
     return { release: () => held.forEach(release) };
   }
 
+  function strike(type, area) {
+    (eruptions.covers(area) ? eruptions : { burst }).burst(type, area);
+  }
+
+  function linger(type, area) {
+    return (eruptions.covers(area) ? eruptions : { hold }).hold(type, area);
+  }
+
+  function strikeLightly(type, area) {
+    const isWide = area.radius >= config.eruptions.attackRadius;
+    (isWide ? strike : burst)(type, area);
+  }
+
+  function ride(type, ring) {
+    const riders = Array.from({ length: config.perRing }, (unused, index) => ({
+      index,
+      angle: (FULL_TURN * index) / config.perRing,
+    }))
+      .filter(({ angle }) => !isInGap(ring, angle))
+      .map((rider) => ({ ...rider, sprite: plant(ring.center, motifLoop(type)) }))
+      .filter(({ sprite }) => sprite);
+    return {
+      moveTo(radius) {
+        const stride = strideAt(radius);
+        for (const { index, angle, sprite } of riders) {
+          place(sprite, pointAt(ring.center, angle, radius));
+          sprite.setVisible(index % stride === 0);
+        }
+      },
+      release: () => riders.forEach(({ sprite }) => release(sprite)),
+    };
+  }
+
   return {
-    burst,
-    hold,
-    strike: (type, area) =>
-      (eruptions.covers(type, area) ? eruptions : { burst }).burst(type, area),
-    linger: (type, area) => (eruptions.covers(type, area) ? eruptions : { hold }).hold(type, area),
-    ride(type, ring) {
-      const riders = Array.from({ length: config.perRing }, (unused, index) => ({
-        index,
-        angle: (FULL_TURN * index) / config.perRing,
-      }))
-        .filter(({ angle }) => !isInGap(ring, angle))
-        .map((rider) => ({ ...rider, sprite: plant(ring.center, motifLoop(type)) }))
-        .filter(({ sprite }) => sprite);
-      return {
-        moveTo(radius) {
-          const stride = strideAt(radius);
-          for (const { index, angle, sprite } of riders) {
-            place(sprite, pointAt(ring.center, angle, radius));
-            sprite.setVisible(index % stride === 0);
-          }
-        },
-        release: () => riders.forEach(({ sprite }) => release(sprite)),
-      };
-    },
+    strike,
+    linger,
+    ride,
+    light: { strike: strikeLightly, linger: hold, ride },
   };
 }

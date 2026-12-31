@@ -6,11 +6,12 @@ import { SPACING } from './theme.js';
 const TOP_RIGHT = [1, 0];
 
 export function addBackControl(scene, config) {
-  const { x, y, origin, label, onBack } = config;
+  const { x, y, origin, depth, label, onBack } = config;
   const button = createButton(scene, {
     x,
     y,
     origin,
+    depth,
     label,
     onPress: onBack,
     variant: BUTTON_VARIANTS.plain,
