@@ -1,0 +1,209 @@
+{
+  "id": "vigil",
+  "edges": "organic",
+  "tiles": "scenery/vigil-tiles.png",
+  "sheet": "scenery/vigil.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[446, 515]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[147, 515]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[495, 515]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[170, 515]]
+    }
+  },
+  "hazard": {
+    "frameMs": 240,
+    "bank": 6,
+    "frames": [
+      [0, 450],
+      [65, 450],
+      [130, 450],
+      [195, 450],
+      [260, 450],
+      [325, 450]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "eternalFlower": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 420,
+      "frames": [
+        [390, 450],
+        [435, 450],
+        [480, 450],
+        [525, 450]
+      ],
+      "width": 44,
+      "height": 64
+    },
+    "bench": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[407, 515]],
+      "width": 38,
+      "height": 32
+    },
+    "archway": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[580, 337]],
+      "width": 56,
+      "height": 66
+    },
+    "pillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[357, 515]],
+      "width": 24,
+      "height": 44
+    },
+    "brokenPillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[382, 515]],
+      "width": 24,
+      "height": 44
+    },
+    "moonTree": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 480,
+      "frames": [
+        [570, 450],
+        [0, 515],
+        [49, 515],
+        [98, 515]
+      ],
+      "width": 48,
+      "height": 52
+    },
+    "lamp": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 280,
+      "frames": [
+        [193, 515],
+        [234, 515],
+        [275, 515],
+        [316, 515]
+      ],
+      "width": 40,
+      "height": 48
+    },
+    "moonField": {
+      "footprint": {
+        "width": 9,
+        "height": 7
+      },
+      "layer": "flat",
+      "frameMs": 460,
+      "frames": [
+        [0, 337],
+        [145, 337],
+        [290, 337],
+        [435, 337]
+      ],
+      "width": 144,
+      "height": 112
+    },
+    "lilies": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 460,
+      "frames": [
+        [544, 515],
+        [561, 515],
+        [578, 515],
+        [595, 515]
+      ],
+      "width": 16,
+      "height": 22
+    },
+    "firefly": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 380,
+      "frames": [
+        [51, 568],
+        [68, 568],
+        [85, 568],
+        [102, 568]
+      ],
+      "width": 16,
+      "height": 16
+    },
+    "blades": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 380,
+      "frames": [
+        [612, 515],
+        [0, 568],
+        [17, 568],
+        [34, 568]
+      ],
+      "width": 16,
+      "height": 20
+    }
+  }
+}

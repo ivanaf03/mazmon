@@ -2,7 +2,6 @@
   "id": "sunless",
   "name": "Bosque sin sol",
   "types": ["psychic", "grass", "dark"],
-  "tileset": "tilesets/sunless.png",
   "music": "forest",
   "event": "spores",
   "hazard": "water",

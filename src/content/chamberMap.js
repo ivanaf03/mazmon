@@ -1,27 +1,25 @@
 import { roomLayout } from './roomLayout.js';
 
 const { widthInTiles, heightInTiles, tileSize, tilesetName, tileLayers, spawnLayer } = roomLayout;
-const { chamber, doors, pieceLegend, wallTiles, spawnNames } = roomLayout;
-const { cells } = chamber;
+const { chamber, doors, wallTiles, spawnNames } = roomLayout;
+const { cells, breakablePiece, hazardPieces, fixedSpawns } = chamber;
 const FIRST_GID = 1;
 const EMPTY_GID = 0;
 const HALF = 2;
 const PATH_CELLS = [cells.path, cells.door];
 const GROUND_CELLS = [...PATH_CELLS, cells.floor, cells.hazard, cells.wall];
-const HAZARD_PIECES = pieceLegend['~'].pieces;
-const BREAKABLE_PIECES = pieceLegend.b.pieces;
 const WALL_PIECES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 const CLOSED_DOORS = [...new Set(Object.values(doors).map(({ closed }) => closed))];
 const SOLID_PIECES = [
   ...WALL_PIECES,
   ...CLOSED_DOORS,
-  ...BREAKABLE_PIECES,
-  ...HAZARD_PIECES,
+  breakablePiece,
+  ...hazardPieces,
   chamber.propPiece,
 ];
 
 function pieceProperties(id) {
-  const names = BREAKABLE_PIECES.includes(id) ? ['breakable', 'collides'] : ['collides'];
+  const names = id === breakablePiece ? ['breakable', 'collides'] : ['collides'];
   return { id, properties: names.map((name) => ({ name, type: 'bool', value: true })) };
 }
 
@@ -38,7 +36,7 @@ function doorPieceAt(x, y) {
 }
 
 function floorPieceAt(cell, prop, { x, y, rows }) {
-  if (cell === cells.hazard) return HAZARD_PIECES[(x + y) % HAZARD_PIECES.length];
+  if (cell === cells.hazard) return hazardPieces[(x + y) % hazardPieces.length];
   if (prop?.spansHazard) return chamber.underpassPiece;
   const isPath = GROUND_CELLS.includes(cell)
     ? PATH_CELLS.includes(cell)
@@ -67,7 +65,7 @@ function wallPieceAt(cell, prop, { x, y }) {
 }
 
 function obstaclePieceAt(cell, prop) {
-  if (cell === cells.breakable) return BREAKABLE_PIECES[0];
+  if (cell === cells.breakable) return breakablePiece;
   return prop?.layer === 'tall' ? chamber.propPiece : null;
 }
 
@@ -97,22 +95,27 @@ function tileLayer(name, id, { rows, propOf }) {
   };
 }
 
-function spawnObjects(rows) {
-  const center = tileSize / HALF;
-  return gridOf(rows)
+function spawnTiles({ rows, class: roomClass }) {
+  const foes = gridOf(rows)
     .filter(({ cell }) => cell === cells.enemy)
-    .map(({ x, y }, index) => ({
-      id: index + 1,
-      name: spawnNames.enemy,
-      type: '',
-      point: true,
-      x: x * tileSize + center,
-      y: y * tileSize + center,
-      width: 0,
-      height: 0,
-      rotation: 0,
-      visible: true,
-    }));
+    .map(({ x, y }) => ({ name: spawnNames.enemy, x, y }));
+  return [...foes, ...(fixedSpawns[roomClass] ?? [])];
+}
+
+function spawnObjects(sheet) {
+  const center = tileSize / HALF;
+  return spawnTiles(sheet).map(({ name, x, y }, index) => ({
+    id: index + 1,
+    name,
+    type: '',
+    point: true,
+    x: x * tileSize + center,
+    y: y * tileSize + center,
+    width: 0,
+    height: 0,
+    rotation: 0,
+    visible: true,
+  }));
 }
 
 function tilesetOf({ tileCount }) {
@@ -145,7 +148,7 @@ export function chamberMap(sheet, propOf) {
     y: 0,
     opacity: 1,
     visible: true,
-    objects: spawnObjects(rows),
+    objects: spawnObjects(sheet),
   };
   return {
     type: 'map',

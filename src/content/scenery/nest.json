@@ -1,0 +1,207 @@
+{
+  "id": "nest",
+  "edges": "organic",
+  "tiles": "scenery/nest-tiles.png",
+  "sheet": "scenery/nest.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[0, 531]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[0, 482]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[49, 531]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[23, 482]]
+    }
+  },
+  "hazard": {
+    "frameMs": 260,
+    "bank": 7,
+    "frames": [
+      [177, 337],
+      [242, 337],
+      [307, 337],
+      [372, 337],
+      [437, 337],
+      [502, 337]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "greatShell": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "tall",
+      "frames": [[567, 337]],
+      "width": 54,
+      "height": 56
+    },
+    "shell": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[46, 482]],
+      "width": 38,
+      "height": 40
+    },
+    "smallShell": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[593, 482]],
+      "width": 22,
+      "height": 24
+    },
+    "juiceJar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 300,
+      "frames": [
+        [85, 482],
+        [114, 482],
+        [143, 482],
+        [172, 482]
+      ],
+      "width": 28,
+      "height": 40
+    },
+    "berryPile": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[558, 482]],
+      "width": 34,
+      "height": 28
+    },
+    "strawHeap": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[521, 482]],
+      "width": 36,
+      "height": 30
+    },
+    "boulder": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[616, 482]],
+      "width": 22,
+      "height": 24
+    },
+    "toadstool": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 420,
+      "frames": [
+        [201, 482],
+        [232, 482],
+        [263, 482],
+        [294, 482]
+      ],
+      "width": 30,
+      "height": 34
+    },
+    "nestBed": {
+      "footprint": {
+        "width": 11,
+        "height": 9
+      },
+      "layer": "flat",
+      "frames": [[0, 337]],
+      "width": 176,
+      "height": 144
+    },
+    "juicePuddle": {
+      "footprint": {
+        "width": 3,
+        "height": 2
+      },
+      "layer": "flat",
+      "frameMs": 300,
+      "frames": [
+        [325, 482],
+        [374, 482],
+        [423, 482],
+        [472, 482]
+      ],
+      "width": 48,
+      "height": 32
+    },
+    "glowMoss": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 340,
+      "frames": [
+        [166, 531],
+        [183, 531],
+        [200, 531],
+        [217, 531]
+      ],
+      "width": 16,
+      "height": 16
+    },
+    "blades": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 380,
+      "frames": [
+        [98, 531],
+        [115, 531],
+        [132, 531],
+        [149, 531]
+      ],
+      "width": 16,
+      "height": 20
+    }
+  }
+}

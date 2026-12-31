@@ -217,7 +217,6 @@ export const balance = {
     flightShare: 0.5,
   },
   testRoom: {
-    roomProgress: 0.5,
     level: 10,
     bossFloor: 1,
     maxEnemies: 6,
@@ -331,24 +330,6 @@ export const balance = {
     maxHitRatio: 0.35,
     maxBurnRatio: 0.28,
   },
-  rooms: {
-    coverage: { min: 0.12, max: 0.22, early: 0.14, late: 0.2, jitter: 0.02 },
-    tagWeights: {
-      early: { cover: 5, block: 2, hazard: 1, breakable: 3 },
-      late: { cover: 2, block: 3, hazard: 5, breakable: 2 },
-    },
-    themeBoost: 4,
-    fillerTag: 'decoration',
-    fillerChance: 0.5,
-    classTags: {
-      combat: ['cover', 'block', 'hazard', 'breakable', 'decoration'],
-      start: ['cover', 'breakable', 'decoration'],
-      rest: ['cover', 'decoration'],
-      boss: [],
-    },
-    attemptsPerSlot: 8,
-    assemblyAttempts: 6,
-  },
   livingTerrain: {
     firstDelayMs: 3000,
     intervalMs: 4200,
@@ -379,10 +360,8 @@ export const balance = {
     },
   },
   roomArt: {
-    cornerRadius: 5,
     wallShadow: { depth: 5, side: 2, strength: 0.45 },
     obstacleShadow: { width: 14, height: 5, offsetX: 1, offsetY: 6 },
-    pathEdgeBlend: 0.5,
     chamber: { roughness: 0.55, pathRim: 0.35, foamReach: 3, foamGap: 1, bankShade: 0.55 },
     coverFade: { alpha: 0.45, reach: 8, perSecond: 4 },
   },

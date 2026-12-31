@@ -1,0 +1,9 @@
+{
+  "id": "keystone",
+  "name": "Santuario de las almas",
+  "types": ["ghost", "dark", "psychic"],
+  "music": "shadow",
+  "event": "shadow",
+  "hazard": "water",
+  "isExclusive": true
+}

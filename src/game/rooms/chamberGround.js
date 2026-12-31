@@ -1,8 +1,9 @@
 import { EMPTY_PIECE, isInside, pieceAt, propertiesAt } from '../../core/rooms/tiles.js';
-import { mix, paintWallShadows } from './floorArt.js';
+import { GROUND } from './groundKinds.js';
+import { mix } from './pixelMix.js';
+import { paintWallShadows } from './wallShadows.js';
 import { averageColor, pixelIndex } from './tilesetPixels.js';
 
-export const GROUND = Object.freeze({ floor: 0, path: 1, hazard: 2, blocked: 3 });
 const FLOOR_LAYER = 'floor';
 const ORGANIC = 'organic';
 const CHANNELS = 4;

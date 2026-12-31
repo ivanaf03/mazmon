@@ -2,7 +2,6 @@
   "id": "crypt",
   "name": "Cripta",
   "types": ["ghost", "dark", "poison", "psychic"],
-  "tileset": "tilesets/crypt.png",
   "music": "shadow",
   "event": "shadow",
   "hazard": "pit"

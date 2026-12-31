@@ -62,15 +62,3 @@ export function pathTargets(room, doors) {
   const spawnTiles = room.spawns.map((spawn) => ({ x: spawn.tileX, y: spawn.tileY }));
   return [...doorFronts, ...spawnTiles];
 }
-
-export function blockedShare(room, interior) {
-  let blocked = 0;
-  let total = 0;
-  for (let y = interior.top; y <= interior.bottom; y += 1) {
-    for (let x = interior.left; x <= interior.right; x += 1) {
-      total += 1;
-      if (!isWalkable(room, x, y)) blocked += 1;
-    }
-  }
-  return blocked / total;
-}

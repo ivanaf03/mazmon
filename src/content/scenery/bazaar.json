@@ -1,0 +1,215 @@
+{
+  "id": "bazaar",
+  "edges": "straight",
+  "tiles": "scenery/bazaar-tiles.png",
+  "sheet": "scenery/bazaar.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[145, 499]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[0, 450]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[194, 499]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[23, 450]]
+    }
+  },
+  "hazard": {
+    "frameMs": 220,
+    "bank": 6,
+    "frames": [
+      [145, 337],
+      [210, 337],
+      [275, 337],
+      [340, 337],
+      [405, 337],
+      [470, 337]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "fruitStall": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[535, 337]],
+      "width": 52,
+      "height": 58
+    },
+    "potionStall": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[588, 337]],
+      "width": 52,
+      "height": 58
+    },
+    "jar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[353, 450]],
+      "width": 24,
+      "height": 36
+    },
+    "tealJar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[378, 450]],
+      "width": 24,
+      "height": 36
+    },
+    "scales": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 1100,
+      "frames": [
+        [275, 450],
+        [314, 450]
+      ],
+      "width": 38,
+      "height": 44
+    },
+    "sacks": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[440, 450]],
+      "width": 38,
+      "height": 32
+    },
+    "rolls": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[403, 450]],
+      "width": 36,
+      "height": 34
+    },
+    "fountain": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 160,
+      "frames": [
+        [46, 450],
+        [87, 450],
+        [128, 450],
+        [169, 450]
+      ],
+      "width": 40,
+      "height": 48
+    },
+    "urn": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[243, 499]],
+      "width": 16,
+      "height": 16
+    },
+    "kecleonRug": {
+      "footprint": {
+        "width": 9,
+        "height": 7
+      },
+      "layer": "flat",
+      "frames": [[0, 337]],
+      "width": 144,
+      "height": 112
+    },
+    "rug": {
+      "footprint": {
+        "width": 4,
+        "height": 3
+      },
+      "layer": "flat",
+      "frames": [[210, 450]],
+      "width": 64,
+      "height": 48
+    },
+    "lampString": {
+      "footprint": {
+        "width": 4,
+        "height": 2
+      },
+      "layer": "flat",
+      "frameMs": 320,
+      "frames": [
+        [479, 450],
+        [544, 450],
+        [0, 499],
+        [65, 499]
+      ],
+      "width": 64,
+      "height": 30
+    },
+    "banner": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 10,
+      "frames": [[130, 499]],
+      "width": 14,
+      "height": 26
+    },
+    "shield": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 0,
+      "frames": [[260, 499]],
+      "width": 16,
+      "height": 16
+    }
+  }
+}

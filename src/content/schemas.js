@@ -141,7 +141,6 @@ function hasNoOverlap(type) {
 }
 
 const ENVIRONMENT_ID = /^[a-z]+$/;
-const TILESET_PATH = /^tilesets\/[a-z]+\.png$/;
 
 const bossTuning = {
   healthMultiplier: z.number().positive(),
@@ -168,9 +167,14 @@ export const floorSchema = z.strictObject({
   levels: floorLevels,
   strength: floorStrength,
   guardians: z.number().int().min(0),
-  environment: z.string().regex(ENVIRONMENT_ID),
   boss: z.strictObject({ count: positiveInteger.max(MAX_BOSSES), ...bossTuning }),
-  finalBoss: z.strictObject({ pokemonId: positiveInteger, ...bossTuning }).optional(),
+  finalBoss: z
+    .strictObject({
+      pokemonId: positiveInteger,
+      environment: z.string().regex(ENVIRONMENT_ID),
+      ...bossTuning,
+    })
+    .optional(),
 });
 
 const STONE_ID = /^[a-z-]+$/;
@@ -193,7 +197,6 @@ export const environmentSchema = z.strictObject({
     .array(z.enum(TYPE_IDS))
     .min(MINIMUM_ENVIRONMENT_TYPES)
     .refine(hasNoRepeats, 'Repeated type'),
-  tileset: z.string().regex(TILESET_PATH),
   music: z.enum(Object.keys(sounds.music)),
   event: z.enum(TERRAIN_EVENTS),
   hazard: z.enum(['water', 'lava', 'pit']),

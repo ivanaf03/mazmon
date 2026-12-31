@@ -1,0 +1,9 @@
+{
+  "id": "bazaar",
+  "name": "Bazar de Kecleon",
+  "types": ["normal", "ground", "fairy"],
+  "music": "meadow",
+  "event": "geyser",
+  "hazard": "water",
+  "isExclusive": true
+}

@@ -1,0 +1,175 @@
+{
+  "id": "dojo",
+  "edges": "straight",
+  "tiles": "scenery/dojo-tiles.png",
+  "sheet": "scenery/dojo.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[553, 450]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[47, 450]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[0, 503]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[70, 450]]
+    }
+  },
+  "hazard": {
+    "frameMs": 240,
+    "bank": 6,
+    "frames": [
+      [177, 337],
+      [242, 337],
+      [307, 337],
+      [372, 337],
+      [437, 337],
+      [502, 337]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "weaponRack": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[257, 450]],
+      "width": 38,
+      "height": 46
+    },
+    "taiko": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 800,
+      "frames": [
+        [567, 337],
+        [0, 450]
+      ],
+      "width": 46,
+      "height": 52
+    },
+    "dummy": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 320,
+      "frames": [
+        [296, 450],
+        [327, 450],
+        [358, 450],
+        [389, 450]
+      ],
+      "width": 30,
+      "height": 44
+    },
+    "bonsai": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[445, 450]],
+      "width": 36,
+      "height": 42
+    },
+    "boards": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[482, 450]],
+      "width": 38,
+      "height": 34
+    },
+    "pillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[420, 450]],
+      "width": 24,
+      "height": 44
+    },
+    "lamp": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 280,
+      "frames": [
+        [93, 450],
+        [134, 450],
+        [175, 450],
+        [216, 450]
+      ],
+      "width": 40,
+      "height": 48
+    },
+    "mat": {
+      "footprint": {
+        "width": 11,
+        "height": 7
+      },
+      "layer": "flat",
+      "frames": [[0, 337]],
+      "width": 176,
+      "height": 112
+    },
+    "scroll": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 12,
+      "frames": [[521, 450]],
+      "width": 16,
+      "height": 28
+    },
+    "banner": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 10,
+      "frames": [[538, 450]],
+      "width": 14,
+      "height": 26
+    }
+  }
+}

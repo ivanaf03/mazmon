@@ -1,6 +1,11 @@
 import { placeEnemies } from '../../core/rooms/enemyPlacement.js';
 import { SCATTER, formationTiles, pickFormation } from '../../core/rooms/formations.js';
-import { centerTile, nearestApart, nearestWalkable } from '../../core/rooms/reach.js';
+import {
+  centerTile,
+  nearestApart,
+  nearestWalkable,
+  walkableTiles,
+} from '../../core/rooms/reach.js';
 import { entryTile, spawnsNamed } from '../../core/rooms/spawns.js';
 import { centerOf, tileOf } from '../../core/rooms/tiles.js';
 
@@ -40,10 +45,11 @@ export function entryTileOf({ layout, sides, entrySide }) {
 }
 
 function scatteredTiles(room, { layout, playerTile, roles, rules }, roll) {
-  const spawns = spawnsNamed(room.model.spawns, layout.spawnNames.enemy).map((spawn) => ({
+  const marked = spawnsNamed(room.model.spawns, layout.spawnNames.enemy).map((spawn) => ({
     x: spawn.tileX,
     y: spawn.tileY,
   }));
+  const spawns = marked.length > 0 ? marked : walkableTiles(room.model);
   return placeEnemies(room.model, { spawns, entry: playerTile, roles, rules }, roll);
 }
 

@@ -1,4 +1,4 @@
-import { EMPTY_PIECE, pieceAt, propertiesAt } from '../../core/rooms/tiles.js';
+import { EMPTY_PIECE, pieceAt } from '../../core/rooms/tiles.js';
 import { ROOM_SHADOW } from '../ui/theme.js';
 
 export const ROOM_DEPTHS = Object.freeze({
@@ -28,7 +28,7 @@ function addShadow(scene, topLeft, { tileSize, shadow }) {
 export function createObstacleArt(scene, { room, layout, textureKey, art }) {
   const { tileSize } = room.model;
   const layer = layout.breakableLayer;
-  const unseen = [layout.decorationPiece, layout.chamber.propPiece];
+  const { propPiece } = layout.chamber;
   const parts = new Map();
 
   function remove(key) {
@@ -40,18 +40,15 @@ export function createObstacleArt(scene, { room, layout, textureKey, art }) {
     const key = y * room.model.width + x;
     remove(key);
     const piece = pieceAt(room.model, layer, x, y);
-    if (piece === EMPTY_PIECE || unseen.includes(piece)) return;
-    const properties = propertiesAt(room.model, layer, x, y);
+    if (piece === EMPTY_PIECE || piece === propPiece) return;
     const topLeft = room.toWorld({ x: x * tileSize, y: y * tileSize });
-    const base = topLeft.y + tileSize * (1 + (properties.baseOffset ?? 0));
+    const base = topLeft.y + tileSize;
     const image = scene.add
       .image(topLeft.x, topLeft.y, textureKey, piece)
       .setOrigin(0)
       .setDepth(base);
-    const shadow = properties.collides
-      ? [addShadow(scene, topLeft, { tileSize, shadow: art.obstacleShadow })]
-      : [];
-    parts.set(key, [image, ...shadow]);
+    const shadow = addShadow(scene, topLeft, { tileSize, shadow: art.obstacleShadow });
+    parts.set(key, [image, shadow]);
   }
 
   for (let y = 0; y < room.model.height; y += 1) {

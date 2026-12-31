@@ -9,11 +9,15 @@ export function sheetKeyOf({ id }) {
   return `scenery-${id}`;
 }
 
-export function loadScenery(scene, scenery, tileSize) {
-  scene.load.spritesheet(tilesKeyOf(scenery), `${ASSETS_ROOT}${scenery.tiles}`, {
+export function queueSceneryTiles(load, scenery, tileSize) {
+  load.spritesheet(tilesKeyOf(scenery), `${ASSETS_ROOT}${scenery.tiles}`, {
     frameWidth: tileSize,
     frameHeight: tileSize,
   });
+}
+
+export function loadScenery(scene, scenery, tileSize) {
+  queueSceneryTiles(scene.load, scenery, tileSize);
   scene.load.image(sheetKeyOf(scenery), `${ASSETS_ROOT}${scenery.sheet}`);
 }
 

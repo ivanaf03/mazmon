@@ -2,7 +2,6 @@
   "id": "hearth",
   "name": "Un rincón tranquilo",
   "types": ["electric", "normal", "fire"],
-  "tileset": "tilesets/hearth.png",
   "music": "meadow",
   "event": "geyser",
   "hazard": "water",

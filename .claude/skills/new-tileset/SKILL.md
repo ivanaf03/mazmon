@@ -1,36 +1,35 @@
 ---
 name: new-tileset
-description: Create, reorder or review an environment tileset as a 40-piece sheet. Use when talking about environments, biomes, tilesets, a new ambient, or adapting a third-party tileset.
+description: Paint, change or review the scenery of a biome or special room. Use when talking about environments, biomes, tilesets, a new ambient, props or room art.
 argument-hint: [environment name]
 ---
 
 Environment: $ARGUMENTS
 
-Design reference: `docs/guide.md`, "The 40-piece sheet" (position table), "Environments" (which type uses which) and "Rooms" (licenses).
+Design reference: `docs/guide.md`, "The scenery of a biome" and "Environments" (which type uses which).
 
 ## The contract
 
-- One image per environment, 8 x 5 tiles of 16 px, which is 128 x 80, saved to `public/assets/tilesets/{id}.png`.
-- One data file per environment, `src/content/environments/{id}.json`, with `id`, `name` (Spanish, shown in the wiki and the test room), `tileset`, `hazard` (water, lava or pit: what pieces 29 and 30 show, which decides who can cross them) and `music` (a track id from `src/content/sounds.js`; several environments share a track). The registry picks it up: no code changes.
-- `isExclusive: true` marks an environment for one special room (`champion`, `nest` and one per legend, named in `src/content/legends`). It has no type of its own and `poolEnvironments()` leaves it out of combat rooms, the menu and the wiki.
-- Each type points to exactly one environment with the `environment` field of `src/content/types/{type}.json`. Every type has its own.
-- Every environment keeps each piece at the same position (floor variants, path, walls, door states, obstacles, hazard, warning, free slots). Rooms are drawn once and work with any environment. Never move a piece for one environment only.
-- Seven environments are drawn by hand: meadow, forest, cave, coast, volcano, snow and ruins. The rest are color variants generated from them.
-- Pieces 34 to 39 stay free for berries and items.
-- Piece 24 is a sturdy obstacle and 25 a breakable one. Pieces 26 and 27 are a tree top that creatures walk behind, 32 and 33 its base. Obstacles, the tree and decoration (28) need a transparent background.
-- The floor is baked into one texture in the game, and the outline, shadow and dust tones come from the average color of the floor and path pieces. Keep floor pieces 0 to 2 and path piece 4 representative of the environment.
+- Each environment is painted by code in `tools/biomeArt/{id}/` (the 18 biomes) or `tools/biomeArt/special/{id}.js` (the special rooms). `npm run make-biome-art` writes `public/assets/scenery/{id}.png`, `{id}-tiles.png` and the manifest `src/content/scenery/{id}.json`. Never edit those by hand.
+- The draw function returns the floor and path blocks (64 x 64), the wall ring with its door plugs, the animated hazard frames, the small pieces (crate, door posts) and the props with their `footprint` in tiles and their `layer`: `tall` blocks and is walked behind, `flat` is stepped on, `wall` hangs on the back wall.
+- `edges: "organic"` rounds the shores and paths, `"straight"` keeps them square.
+- Shared brushes are in `tools/biomeArt/kit/`: ground, liquids, fire, rock, flora, stone, `decor.js` (rugs, banners, shelves, posts, pools) and `sigil.js` (the type emblems of the arenas).
+- One data file per environment, `src/content/environments/{id}.json`, with `id`, `name` (Spanish, shown in the wiki and the test room), `types` (the ecosystem, main type first), `event` (its living terrain), `hazard` (water, lava or pit: who can cross it) and `music` (a track id from `src/content/sounds.js`). The registry picks it up: no code changes.
+- `isExclusive: true` marks an environment for special rooms. `poolEnvironments()` leaves it out of the wiki.
+- Each type points to exactly one environment with the `environment` field of `src/content/types/{type}.json`. Every type has its own, with a boss arena.
+- The game takes the outline, shadow and dust tones from floor pieces 0 to 2 and path piece 4 of `{id}-tiles.png`.
 
-## Painted biomes (2.0)
+## Style
 
-- Handmade rooms use a painted biome, not the 40-piece sheet. Each one is a folder in `tools/biomeArt/{id}/` whose draw function returns the floor and path blocks (64 x 64), the wall ring with its door plugs, the animated hazard frames and the props with their footprint and layer (`flat`, `tall` or `wall`).
-- Add the biome to `tools/make-biome-art.js` and run `npm run make-biome-art`. It writes `public/assets/scenery/{id}.png`, `{id}-tiles.png` and the manifest `src/content/scenery/{id}.json`. Never edit those by hand.
-- `edges: "organic"` rounds the shores of the hazard, `"straight"` keeps them square.
+- Mystery Dungeon look: 16 px tiles, light from the top left, a dark outline tinted with the biome, ramps of four or five tones with shifted hue, never pure black or gray.
+- Props stand out from the floor; the floor stays calm, so attacks and warnings read on top.
+- Loops of two to six frames for water, lava, fire and lights. Reduced effects shows the first frame only.
 
 ## Steps
 
-1. Say whether it is a new drawing or a color variant of an existing one, and which type it is for. Wait for approval.
-2. Color variant: add a recipe to `tools/tileset-variants.json` (base sheet, hue range, hue shift or fixed hue, saturation and lightness, an optional `accent` with its own hue range and color, and an optional `tear` that shifts some rows) and run `npm run recolor-tilesets`. Pieces listed in `keptPieces` (closed doors and the attack warning) keep their colors. New drawing: start from an existing sheet and redraw the pieces, or reorder a third-party tileset into the 40 slots with [Aseprite](https://www.aseprite.org) or [LibreSprite](https://libresprite.github.io).
-3. Add the environment file and point the type to it.
-4. Check in the test room with a few structures that doors, obstacles, trees and hazards read clearly, and look at the wiki Biomas tab.
-5. Update the environment table in `docs/guide.md`.
-6. Add the author and license to `public/assets/CREDITS.md`. CC-BY-SA needs credit and sharing alike. Never use tilesets extracted from the games.
+1. Say what the place is, its palette and its props. Wait for approval if it is a new environment.
+2. Paint it, add it to `tools/make-biome-art.js` (or `special/index.js`) and run `node tools/make-biome-art.js {id}`.
+3. Look at the sheets, then draw its rooms with `new-room`.
+4. Check in the test room that doors, crates, props and hazards read clearly, and look at the wiki Biomas tab.
+5. Update the environment tables in `docs/guide.md`.
+6. If anything is not drawn for this project, add its author and license to `public/assets/CREDITS.md`. Never use tilesets extracted from the games.

@@ -1,0 +1,9 @@
+{
+  "id": "geode",
+  "name": "Gran geoda",
+  "types": ["rock", "fairy", "ground"],
+  "music": "cave",
+  "event": "rockfall",
+  "hazard": "water",
+  "isExclusive": true
+}

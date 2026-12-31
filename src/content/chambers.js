@@ -9,6 +9,7 @@ const CHAMBERS_FOLDER = 'chambers/';
 const JSON_EXTENSION = '.json';
 const MIRROR_SUFFIX = '-mirror';
 const { widthInTiles, heightInTiles, roomClasses, chamber } = roomLayout;
+const { bossClass, legendClass } = roomLayout;
 const knownCells = Object.values(chamber.cells);
 
 const chamberSchema = z.strictObject({
@@ -103,4 +104,25 @@ export function readChambers(files, { sceneryById, environmentsById }, errors) {
     if (!environmentsById.has(sheet.environment)) report('environment: Unknown environment');
     return chamberPair(sheet, location, { sceneryById, report });
   });
+}
+
+function arenaEnvironments({ typesById, floors }) {
+  const finales = floors.flatMap(({ finalBoss }) => finalBoss?.environment ?? []);
+  return [...[...typesById.values()].map(({ value }) => value.environment), ...finales];
+}
+
+export function checkSpecialRooms(rooms, { typesById, floors, legendsById }, errors) {
+  const exists = (roomClass, environment) =>
+    rooms.some((room) => room.roomClass === roomClass && room.environment === environment);
+  roomClasses
+    .filter((roomClass) => !rooms.some((room) => room.roomClass === roomClass))
+    .forEach((roomClass) => errors.push(`${CHAMBERS_FOLDER}: No room of class ${roomClass}`));
+  arenaEnvironments({ typesById, floors })
+    .filter((environment) => !exists(bossClass, environment))
+    .forEach((environment) => errors.push(`${CHAMBERS_FOLDER}: No boss arena in ${environment}`));
+  [...legendsById.values()]
+    .filter(({ environment }) => !exists(legendClass, environment))
+    .forEach(({ environment }) =>
+      errors.push(`${CHAMBERS_FOLDER}: No legend room in ${environment}`),
+    );
 }

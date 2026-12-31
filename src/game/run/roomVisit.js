@@ -6,10 +6,7 @@ import { hostIdsOf } from '../../core/run/hosts.js';
 import { doorsOf, isCleared } from '../../core/run/runState.js';
 import { leaderOf } from '../../core/run/team.js';
 import { choosePlace, sideNames } from '../rooms/place.js';
-import { runRoomBuild, testRoomBuild } from '../rooms/roomBuild.js';
-import { CHALLENGE_CLASSES, placeOf } from './roomPlace.js';
-
-const SEED_RANGE = 2 ** 32;
+import { CHALLENGE_CLASSES, arenaOf, placeOf } from './roomPlace.js';
 
 function opponentOf({ pokedex, balance }, { pokemonId, floor, helpers, startInSecondPhase }) {
   const pokemon = pokedex.getPokemon(pokemonId);
@@ -92,7 +89,6 @@ export function runVisit(context, { plan, run }) {
     hosts,
     host: hosts[0] ?? null,
     enemies: waves.flat(),
-    build: runRoomBuild(context, { seed: run.seed, floor: run.floor, cell: planned.cell }),
   };
 }
 
@@ -114,8 +110,8 @@ export function testVisit(context, setup, roll) {
   const enemy = pokedex.getPokemon(setup.enemyId);
   const bosses = testBossesOf(context, setup);
   const [boss = null] = bosses;
-  const [bossRoom] = pokedex.roomsOfClass(ROOM_CLASSES.boss);
-  const placeSetup = boss ? { ...setup, enemyId: boss.pokemon.id, roomId: bossRoom.id } : setup;
+  const arena = boss && arenaOf(pokedex, [setup.bossId]);
+  const placeSetup = boss ? { ...setup, roomId: arena.id } : setup;
   const wave = Array.from({ length: setup.enemyCount }, () => enemy);
   const guardian = setup.guardian && !boss ? { pokemon: enemy, escorts: [enemy] } : null;
   const waves = boss || guardian ? [] : [wave];
@@ -134,7 +130,6 @@ export function testVisit(context, setup, roll) {
     hosts: [],
     host: null,
     enemies: waves.flat(),
-    build: testRoomBuild(context, Math.floor(roll() * SEED_RANGE)),
   };
 }
 

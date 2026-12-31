@@ -1,0 +1,227 @@
+{
+  "id": "laboratory",
+  "edges": "straight",
+  "tiles": "scenery/laboratory-tiles.png",
+  "sheet": "scenery/laboratory.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[349, 572]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[513, 450]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[398, 572]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[536, 450]]
+    }
+  },
+  "hazard": {
+    "frameMs": 240,
+    "bank": 5,
+    "frames": [
+      [123, 450],
+      [188, 450],
+      [253, 450],
+      [318, 450],
+      [383, 450],
+      [448, 450]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "tank": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 260,
+      "frames": [
+        [580, 337],
+        [0, 450],
+        [41, 450],
+        [82, 450]
+      ],
+      "width": 40,
+      "height": 72
+    },
+    "brokenTank": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[559, 450]],
+      "width": 40,
+      "height": 48
+    },
+    "console": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 220,
+      "frames": [
+        [100, 523],
+        [155, 523],
+        [210, 523],
+        [265, 523]
+      ],
+      "width": 54,
+      "height": 46
+    },
+    "server": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 240,
+      "frames": [
+        [600, 450],
+        [0, 523],
+        [25, 523],
+        [50, 523]
+      ],
+      "width": 24,
+      "height": 48
+    },
+    "column": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[75, 523]],
+      "width": 24,
+      "height": 48
+    },
+    "rail": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "joins": [],
+      "frames": [
+        [516, 523],
+        [533, 523],
+        [550, 523],
+        [567, 523],
+        [584, 523],
+        [601, 523],
+        [618, 523],
+        [0, 572],
+        [17, 572],
+        [34, 572],
+        [51, 572],
+        [68, 572],
+        [85, 572],
+        [102, 572],
+        [119, 572],
+        [136, 572]
+      ],
+      "width": 16,
+      "height": 28
+    },
+    "containment": {
+      "footprint": {
+        "width": 9,
+        "height": 7
+      },
+      "layer": "flat",
+      "frameMs": 260,
+      "frames": [
+        [0, 337],
+        [145, 337],
+        [290, 337],
+        [435, 337]
+      ],
+      "width": 144,
+      "height": 112
+    },
+    "cables": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "flat",
+      "frames": [[497, 572]],
+      "width": 48,
+      "height": 16
+    },
+    "spill": {
+      "footprint": {
+        "width": 3,
+        "height": 2
+      },
+      "layer": "flat",
+      "frameMs": 280,
+      "frames": [
+        [320, 523],
+        [369, 523],
+        [418, 523],
+        [467, 523]
+      ],
+      "width": 48,
+      "height": 32
+    },
+    "alarm": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 520,
+      "drop": 4,
+      "frames": [
+        [447, 572],
+        [472, 572]
+      ],
+      "width": 24,
+      "height": 22
+    },
+    "wallScreen": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 240,
+      "drop": 4,
+      "frames": [
+        [153, 572],
+        [202, 572],
+        [251, 572],
+        [300, 572]
+      ],
+      "width": 48,
+      "height": 26
+    }
+  }
+}

@@ -114,7 +114,6 @@ export function generateFloorPlan(context) {
   return {
     seed,
     floor,
-    environment: settings.environment,
     levels: settings.levels,
     experience: shareExperience(requiredFights, progress, context.experience),
     grid,

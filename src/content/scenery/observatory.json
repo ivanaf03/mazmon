@@ -1,0 +1,204 @@
+{
+  "id": "observatory",
+  "edges": "straight",
+  "tiles": "scenery/observatory-tiles.png",
+  "sheet": "scenery/observatory.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[269, 628]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[340, 563]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[318, 628]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[363, 563]]
+    }
+  },
+  "hazard": {
+    "frameMs": 260,
+    "bank": 8,
+    "frames": [
+      [291, 450],
+      [356, 450],
+      [421, 450],
+      [486, 450],
+      [551, 450],
+      [0, 563]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "telescope": {
+      "footprint": {
+        "width": 3,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 900,
+      "frames": [
+        [177, 450],
+        [234, 450]
+      ],
+      "width": 56,
+      "height": 72
+    },
+    "armillary": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 260,
+      "frames": [
+        [94, 563],
+        [135, 563],
+        [176, 563],
+        [217, 563],
+        [258, 563],
+        [299, 563]
+      ],
+      "width": 40,
+      "height": 56
+    },
+    "totem": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[65, 563]],
+      "width": 28,
+      "height": 60
+    },
+    "desk": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[0, 628]],
+      "width": 38,
+      "height": 40
+    },
+    "globe": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 420,
+      "frames": [
+        [39, 628],
+        [68, 628],
+        [97, 628],
+        [126, 628]
+      ],
+      "width": 28,
+      "height": 40
+    },
+    "shelf": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[550, 563]],
+      "width": 34,
+      "height": 44
+    },
+    "pillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[585, 563]],
+      "width": 24,
+      "height": 44
+    },
+    "lamp": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 280,
+      "frames": [
+        [386, 563],
+        [427, 563],
+        [468, 563],
+        [509, 563]
+      ],
+      "width": 40,
+      "height": 48
+    },
+    "starMap": {
+      "footprint": {
+        "width": 11,
+        "height": 7
+      },
+      "layer": "flat",
+      "frameMs": 460,
+      "frames": [
+        [0, 337],
+        [177, 337],
+        [354, 337],
+        [0, 450]
+      ],
+      "width": 176,
+      "height": 112
+    },
+    "window": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 520,
+      "drop": 6,
+      "frames": [
+        [155, 628],
+        [188, 628],
+        [221, 628]
+      ],
+      "width": 32,
+      "height": 30
+    },
+    "banner": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 10,
+      "frames": [[254, 628]],
+      "width": 14,
+      "height": 26
+    }
+  }
+}

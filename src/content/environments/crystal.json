@@ -2,7 +2,6 @@
   "id": "crystal",
   "name": "Gruta del cristal",
   "types": ["psychic", "dark", "rock"],
-  "tileset": "tilesets/crystal.png",
   "music": "cave",
   "event": "rockfall",
   "hazard": "pit",

@@ -2,7 +2,6 @@
   "id": "cave",
   "name": "Cueva",
   "types": ["rock", "ground", "dark", "poison"],
-  "tileset": "tilesets/cave.png",
   "music": "cave",
   "event": "rockfall",
   "hazard": "pit"

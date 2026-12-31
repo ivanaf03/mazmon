@@ -4,47 +4,41 @@ import { pickOne } from '../../core/random/pick.js';
 import { roomRandom } from '../../core/random/rng.js';
 
 export const CHALLENGE_CLASSES = [ROOM_CLASSES.dojo, ROOM_CLASSES.champion];
-const REST_LIKE_CLASSES = [
-  ...CHALLENGE_CLASSES,
-  ROOM_CLASSES.nest,
-  ROOM_CLASSES.stone,
-  ROOM_CLASSES.treasure,
-  ROOM_CLASSES.trade,
-  ROOM_CLASSES.altar,
-  ROOM_CLASSES.secret,
-  ROOM_CLASSES.lookout,
-  ROOM_CLASSES.legend,
-  ROOM_CLASSES.garden,
-];
-const CLASS_ENVIRONMENTS = {
-  [ROOM_CLASSES.garden]: 'garden',
-  [ROOM_CLASSES.champion]: 'champion',
-  [ROOM_CLASSES.nest]: 'nest',
-};
 
-function homeOf(pokedex, { seed, floor }, { cell, ally }) {
-  const roll = roomRandom(seed, floor, cell);
-  const type = pickOne(pokedex.getPokemon(ally).types, roll);
+function roomIn(pokedex, roomClass, environmentId) {
+  return pokedex.roomsOfClass(roomClass).find(({ environment }) => environment === environmentId);
+}
+
+function finaleOf(pokedex, pokemonId) {
+  return pokedex.allFloors().find(({ finalBoss }) => finalBoss?.pokemonId === pokemonId)?.finalBoss;
+}
+
+export function arenaOf(pokedex, bossIds) {
+  const finale = bossIds.map((id) => finaleOf(pokedex, id)).find(Boolean);
+  if (finale) return roomIn(pokedex, ROOM_CLASSES.boss, finale.environment);
+  const [mainType] = pokedex.getPokemon(bossIds[0]).types;
+  return roomIn(pokedex, ROOM_CLASSES.boss, pokedex.environmentForType(mainType).id);
+}
+
+function homeOf(pokedex, allyId, roll) {
+  const type = pickOne(pokedex.getPokemon(allyId).types, roll);
   return pickHome(pokedex.roomsOfClass(ROOM_CLASSES.combat), type, roll);
 }
 
-function roomFor(pokedex, plan, planned) {
-  const { encounter, roomClass } = planned;
+function roomFor(pokedex, { seed, floor, bosses }, { cell, roomClass, encounter, ally }) {
   if (encounter) return pokedex.getRoom(encounter.template);
-  if (roomClass === ROOM_CLASSES.ally) return homeOf(pokedex, plan, planned);
-  const templateClass = REST_LIKE_CLASSES.includes(roomClass) ? ROOM_CLASSES.rest : roomClass;
-  return pokedex.roomsOfClass(templateClass)[0];
-}
-
-function environmentIdFor(pokedex, { roomClass, ally }) {
-  if (roomClass === ROOM_CLASSES.legend) return pokedex.getLegend(ally).environment;
-  return CLASS_ENVIRONMENTS[roomClass];
+  if (roomClass === ROOM_CLASSES.boss) return arenaOf(pokedex, bosses);
+  if (roomClass === ROOM_CLASSES.legend) {
+    return roomIn(pokedex, roomClass, pokedex.getLegend(ally).environment);
+  }
+  const roll = roomRandom(seed, floor, cell);
+  if (roomClass === ROOM_CLASSES.ally) return homeOf(pokedex, ally, roll);
+  return pickOne(pokedex.roomsOfClass(roomClass), roll);
 }
 
 export function placeOf(pokedex, plan, planned) {
   const room = roomFor(pokedex, plan, planned);
-  const own = room.environment ?? environmentIdFor(pokedex, planned);
-  return { room, environment: pokedex.getEnvironment(own ?? plan.environment) };
+  return { room, environment: pokedex.getEnvironment(room.environment) };
 }
 
 export function floorTracks(pokedex, plan, bossTrack) {

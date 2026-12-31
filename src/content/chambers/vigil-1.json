@@ -1,0 +1,43 @@
+{
+  "name": "El jardín de la espera",
+  "class": "legend",
+  "environment": "vigil",
+  "types": ["fairy"],
+  "ambience": "petals",
+  "props": {
+    "M": "moonField",
+    "T": "eternalFlower",
+    "A": "archway",
+    "B": "bench",
+    "P": "pillar",
+    "b": "brokenPillar",
+    "m": "moonTree",
+    "L": "lamp",
+    "l": "lilies",
+    "F": "firefly",
+    "S": "blades"
+  },
+  "rows": [
+    "###################################",
+    "################DDD################",
+    "#..F............:::.........F.....#",
+    "#.m.lS.lb.......:::FS...S.bS....m.#",
+    "#...P.....AAAl..:::...AAA.....P...#",
+    "#...............:::........S..S...#",
+    "#....lTTl......:::::.....l.TTl....#",
+    "#....ll.l.L..MMMMMMMMM....l.l.....#",
+    "#..BB.l..l.l:MMMMMMMMM:..ll.lFBB..#",
+    "D::::::::::::MMMMMMMMM::::::::::::D",
+    "D::::::::::::MMMMMMMMM::::::::::::D",
+    "D::::::::::::MMMMMMMMM::::::::::::D",
+    "#....oS..F..:MMMMMMMMM:.....So....#",
+    "#.........L..MMMMMMMMM..L.........#",
+    "#.mlF.TT.ll...S:::::S...S.lTTlS.m.#",
+    "#......lll......:::........F.l.l..#",
+    "#...P.S.lBBF....:::.....BB...lP...#",
+    "#l.....l....b...:::.l.b..l.l.lS...#",
+    "#...Fl.m...l.l..:::........ml..FS.#",
+    "#.............S.:::...............#",
+    "################DDD################"
+  ]
+}

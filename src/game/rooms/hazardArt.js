@@ -1,5 +1,5 @@
-import { mix } from './floorArt.js';
-import { GROUND } from './chamberGround.js';
+import { GROUND } from './groundKinds.js';
+import { mix } from './pixelMix.js';
 import { toRgb } from './tilesetPixels.js';
 
 const CHANNELS = 4;

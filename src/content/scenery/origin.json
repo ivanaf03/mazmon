@@ -1,0 +1,129 @@
+{
+  "id": "origin",
+  "edges": "straight",
+  "tiles": "scenery/origin-tiles.png",
+  "sheet": "scenery/origin.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[542, 868]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[260, 868]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[591, 868]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[283, 868]]
+    }
+  },
+  "hazard": {
+    "frameMs": 240,
+    "bank": 9,
+    "frames": [
+      [482, 691],
+      [547, 691],
+      [0, 868],
+      [65, 868],
+      [130, 868],
+      [195, 868]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "pillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[306, 868]],
+      "width": 24,
+      "height": 44
+    },
+    "sigil": {
+      "footprint": {
+        "width": 15,
+        "height": 11
+      },
+      "layer": "flat",
+      "frameMs": 220,
+      "frames": [
+        [0, 337],
+        [241, 337],
+        [0, 514],
+        [241, 514],
+        [0, 691],
+        [241, 691]
+      ],
+      "width": 240,
+      "height": 176
+    },
+    "mote": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 260,
+      "frames": [
+        [0, 933],
+        [17, 933],
+        [34, 933],
+        [51, 933]
+      ],
+      "width": 16,
+      "height": 22
+    },
+    "relief": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 420,
+      "drop": 6,
+      "frames": [
+        [331, 868],
+        [380, 868],
+        [429, 868],
+        [478, 868]
+      ],
+      "width": 48,
+      "height": 30
+    },
+    "banner": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 10,
+      "frames": [[527, 868]],
+      "width": 14,
+      "height": 26
+    }
+  }
+}

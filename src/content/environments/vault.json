@@ -1,0 +1,9 @@
+{
+  "id": "vault",
+  "name": "Cámara del tesoro",
+  "types": ["steel", "normal", "dragon"],
+  "music": "cave",
+  "event": "rockfall",
+  "hazard": "pit",
+  "isExclusive": true
+}

@@ -4,10 +4,9 @@ import { attachEvolutions } from './evolutions.js';
 import { REQUIRED_ITEM_IDS, berrySchema, itemSchema } from './itemSchema.js';
 import { readLegends } from './legends.js';
 import { readMasters } from './masters.js';
-import { readPieces } from './pieces.js';
-import { readChambers } from './chambers.js';
+import { checkSpecialRooms, readChambers } from './chambers.js';
 import { readScenery } from './scenery.js';
-import { readEnvironments, readFloors, readRooms } from './places.js';
+import { readEnvironments, readFloors } from './places.js';
 import { SEPARATOR, addUnique, deepFreeze, readFolder, validate } from './readFiles.js';
 import { TYPE_IDS, pokemonSchema, spriteSchema, stoneSchema, typeSchema } from './schemas.js';
 
@@ -125,10 +124,9 @@ function lookupOrThrow(map, key, label) {
   return map.get(key);
 }
 
-function placeLookups({ typeChart, environmentsById, rooms, floors, pieces }) {
+function placeLookups({ typeChart, environmentsById, sceneryById, rooms, floors }) {
   const environments = deepFreeze([...environmentsById.values()]);
   const poolEnvironments = Object.freeze(environments.filter(({ isExclusive }) => !isExclusive));
-  const frozenPieces = deepFreeze(pieces);
   const frozenRooms = deepFreeze(rooms);
   const frozenFloors = deepFreeze(floors);
   const roomsById = new Map(frozenRooms.map((room) => [room.id, room]));
@@ -137,13 +135,13 @@ function placeLookups({ typeChart, environmentsById, rooms, floors, pieces }) {
     allEnvironments: () => environments,
     poolEnvironments: () => poolEnvironments,
     getEnvironment: (id) => lookupOrThrow(environmentsById, id, 'environment'),
+    getScenery: (id) => lookupOrThrow(sceneryById, id, 'scenery'),
     environmentForType: (type) =>
       lookupOrThrow(environmentsById, typeChart[type]?.environment, 'environment for type'),
     allRooms: () => frozenRooms,
     getRoom: (id) => lookupOrThrow(roomsById, id, 'room'),
     roomsOfClass: (roomClass) => roomsByClass.get(roomClass) ?? NO_ENTRIES,
     allFloors: () => frozenFloors,
-    allPieces: () => frozenPieces,
   };
 }
 
@@ -237,10 +235,9 @@ export function buildRegistry(files) {
   const legendsById = readLegends(files, { pokemonById, environmentsById }, errors);
   const mastersById = readMasters(files, pokemonById, errors);
   const sceneryById = readScenery(files, errors);
-  const chambers = readChambers(files, { sceneryById, environmentsById }, errors);
-  const rooms = [...readRooms(files, errors), ...chambers];
-  const pieces = readPieces(files, errors);
+  const rooms = readChambers(files, { sceneryById, environmentsById }, errors);
   const floors = readFloors(files, environmentsById, errors);
+  checkSpecialRooms(rooms, { typesById, floors, legendsById }, errors);
   const patternsByType = readBossPatterns(files, errors);
   const bossesById = readBosses(files, { pokemonById, floors }, errors);
   if (errors.length > 0) {
@@ -255,9 +252,9 @@ export function buildRegistry(files) {
     itemsById,
     berries,
     environmentsById,
+    sceneryById,
     rooms,
     floors,
-    pieces,
     patternsByType,
     bossesById,
     legendsById,
@@ -276,10 +273,8 @@ const contentFiles = import.meta.glob(
     './items/*.json',
     './berries/*.json',
     './environments/*.json',
-    './rooms/*.json',
     './chambers/*.json',
     './scenery/*.json',
-    './pieces/*.json',
     './floors/*.json',
     './bosses/*.json',
     './bossPatterns/*.json',

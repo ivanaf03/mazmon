@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { roomLayout } from '../src/content/roomLayout.js';
+import { withSigil } from './biomeArt/arenaSigils.js';
 import { drawBadlands } from './biomeArt/badlands.js';
 import { drawCanyon } from './biomeArt/canyon.js';
 import { drawCave } from './biomeArt/cave.js';
@@ -15,6 +16,7 @@ import { drawPeaks } from './biomeArt/peaks.js';
 import { drawPowerplant } from './biomeArt/powerplant/index.js';
 import { drawRuins } from './biomeArt/ruins.js';
 import { drawSnow } from './biomeArt/snow.js';
+import { SPECIALS } from './biomeArt/special/index.js';
 import { drawSwamp } from './biomeArt/swamp.js';
 import { drawThicketBiome } from './biomeArt/thicket.js';
 import { drawVolcano } from './biomeArt/volcano.js';
@@ -86,12 +88,13 @@ const BIOMES = {
   swamp: drawSwamp,
   thicket: drawThicketBiome,
   volcano: drawVolcano,
+  ...SPECIALS,
 };
 const wanted = process.argv.slice(2);
 
 for (const [id, draw] of Object.entries(BIOMES)) {
   if (wanted.length > 0 && !wanted.includes(id)) continue;
-  const biome = draw();
+  const biome = withSigil(draw());
   const { edges } = biome;
   const manifest = { id, edges, tiles: writeTiles(biome), ...writeSheet(biome) };
   writeFileSync(`${MANIFESTS}${id}.json`, `${JSON.stringify(manifest, null, JSON_INDENT)}\n`);

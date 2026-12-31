@@ -4,7 +4,6 @@
   "levels": { "first": 30, "last": 38, "boss": 40 },
   "strength": { "minimum": 23, "maximum": 42 },
   "guardians": 1,
-  "environment": "cave",
   "boss": {
     "count": 1,
     "healthMultiplier": 8,

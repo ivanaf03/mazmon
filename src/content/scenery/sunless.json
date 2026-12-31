@@ -1,0 +1,209 @@
+{
+  "id": "sunless",
+  "edges": "organic",
+  "tiles": "scenery/sunless-tiles.png",
+  "sheet": "scenery/sunless.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[533, 515]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[384, 515]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[582, 515]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[407, 515]]
+    }
+  },
+  "hazard": {
+    "frameMs": 260,
+    "bank": 7,
+    "frames": [
+      [0, 450],
+      [65, 450],
+      [130, 450],
+      [195, 450],
+      [260, 450],
+      [325, 450]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "shrine": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 420,
+      "frames": [
+        [390, 450],
+        [437, 450],
+        [484, 450],
+        [531, 450]
+      ],
+      "width": 46,
+      "height": 60
+    },
+    "darkTree": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 520,
+      "frames": [
+        [578, 450],
+        [0, 515],
+        [49, 515],
+        [98, 515]
+      ],
+      "width": 48,
+      "height": 52
+    },
+    "deadTree": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[147, 515]],
+      "width": 48,
+      "height": 52
+    },
+    "thorns": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[430, 515]],
+      "width": 40,
+      "height": 40
+    },
+    "stump": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[471, 515]],
+      "width": 38,
+      "height": 32
+    },
+    "toadstool": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 440,
+      "frames": [
+        [196, 515],
+        [243, 515],
+        [290, 515],
+        [337, 515]
+      ],
+      "width": 46,
+      "height": 50
+    },
+    "boulder": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[510, 515]],
+      "width": 22,
+      "height": 24
+    },
+    "hollow": {
+      "footprint": {
+        "width": 9,
+        "height": 7
+      },
+      "layer": "flat",
+      "frameMs": 380,
+      "frames": [
+        [0, 337],
+        [145, 337],
+        [290, 337],
+        [435, 337]
+      ],
+      "width": 144,
+      "height": 112
+    },
+    "eyes": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 620,
+      "frames": [
+        [136, 568],
+        [153, 568],
+        [170, 568],
+        [187, 568]
+      ],
+      "width": 16,
+      "height": 16
+    },
+    "spores": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 320,
+      "frames": [
+        [0, 568],
+        [17, 568],
+        [34, 568],
+        [51, 568]
+      ],
+      "width": 16,
+      "height": 22
+    },
+    "blades": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 400,
+      "frames": [
+        [68, 568],
+        [85, 568],
+        [102, 568],
+        [119, 568]
+      ],
+      "width": 16,
+      "height": 20
+    }
+  }
+}

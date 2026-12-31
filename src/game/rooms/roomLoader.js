@@ -1,10 +1,7 @@
 import Phaser from 'phaser';
-import { assembleRoom } from '../../core/rooms/assembly.js';
 import { readTemplate } from '../../core/rooms/template.js';
 import { isWalkable, withPieces } from '../../core/rooms/tiles.js';
-import { biomeTextureKey } from '../assets/biomeTiles.js';
 import { dressChamber } from './chamberArt.js';
-import { dressRoom } from './roomArt.js';
 import { roomFrameOf } from './roomFrame.js';
 import { fillSurroundings } from './roomSurroundings.js';
 import { loadScenery, tilesKeyOf } from './sceneryTextures.js';
@@ -19,7 +16,7 @@ export function loadRoom(scene, { room }) {
   if (!scene.cache.tilemap.exists(key)) {
     scene.load.tilemapTiledJSON(key, structuredClone(room.map));
   }
-  if (room.scenery) loadScenery(scene, room.scenery, room.map.tilewidth);
+  loadScenery(scene, room.scenery, room.map.tilewidth);
 }
 
 function createLayers(map, tileset, { layout, origin }) {
@@ -32,23 +29,13 @@ function createLayers(map, tileset, { layout, origin }) {
   );
 }
 
-function applyAssembly(layers, tileset, changes) {
-  Object.entries(layers).forEach(([name, layer]) =>
-    applyPieces(
-      layer,
-      tileset,
-      changes.filter((change) => change.layer === name),
-    ),
-  );
-}
-
 function blocksActor(model, actor, tile) {
   return !isWalkable(model, tile.x, tile.y, actor.movementMode);
 }
 
-export function createRoom(scene, { room, environment, layout, build, art }) {
+export function createRoom(scene, { room, environment, layout, art }) {
   const mapKey = mapKeyOf(room);
-  const textureKey = room.scenery ? tilesKeyOf(room.scenery) : biomeTextureKey(environment);
+  const textureKey = tilesKeyOf(room.scenery);
   const map = scene.make.tilemap({ key: mapKey });
   const tileset = map.addTilesetImage(layout.tilesetName, textureKey);
   const frame = roomFrameOf(layout);
@@ -57,10 +44,7 @@ export function createRoom(scene, { room, environment, layout, build, art }) {
   const layers = createLayers(map, tileset, { layout, origin });
   const colliders = [];
   const listeners = new Set();
-  const { pieces, rules, progress, roll } = build;
-  const assembly = assembleRoom(readTemplate(room.map, layout), { pieces, rules, progress }, roll);
-  applyAssembly(layers, tileset, assembly.changes);
-  let model = assembly.room;
+  let model = readTemplate(room.map, layout);
   scene.physics.world.setBounds(origin.x, origin.y, map.widthInPixels, map.heightInPixels);
 
   const handle = {
@@ -94,10 +78,7 @@ export function createRoom(scene, { room, environment, layout, build, art }) {
     },
   };
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, handle.destroy);
-  const stage = { room: handle, layers, layout, textureKey, art };
-  const dressed = room.scenery
-    ? dressChamber(scene, { ...stage, chamber: room })
-    : dressRoom(scene, stage);
-  Object.assign(handle, dressed);
+  const stage = { room: handle, layers, layout, textureKey, art, chamber: room };
+  Object.assign(handle, dressChamber(scene, stage));
   return handle;
 }

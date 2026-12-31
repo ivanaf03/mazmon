@@ -5,7 +5,6 @@ import { readScenery } from '../../src/content/scenery.js';
 
 const CONTENT = 'src/content';
 const FOLDERS = ['chambers', 'scenery', 'environments'];
-const ROOMS = 'rooms';
 
 function readFolder(folder) {
   return fs
@@ -27,11 +26,4 @@ export function readChamberFiles() {
   );
   const chambers = readChambers(files, { sceneryById, environmentsById }, errors);
   return { chambers, errors };
-}
-
-export function readRoomFiles() {
-  const { chambers, errors } = readChamberFiles();
-  const rooms = readFolder(ROOMS).map(([file, map]) => ({ label: file, map, hasSlots: true }));
-  const handmade = chambers.map(({ id, map }) => ({ label: id, map, hasSlots: false }));
-  return { rooms: [...rooms, ...handmade], errors };
 }

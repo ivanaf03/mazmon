@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { queueAttackArt, registerAttackArt } from '../assets/attackArt.js';
-import { queueBiomeTiles } from '../assets/biomeTiles.js';
 import { queueBerryTrees } from '../assets/berryTrees.js';
 import { queueItems } from '../assets/items.js';
 import { queueKitArt, registerKitAnimations } from '../assets/kitArt.js';
@@ -8,6 +7,7 @@ import { queueNestArt } from '../assets/nestArt.js';
 import { queueRestArt, registerRestAnimations } from '../assets/restArt.js';
 import { queueStones } from '../assets/stones.js';
 import { queueMiniMachine } from '../capsule/capsuleAssets.js';
+import { queueSceneryTiles } from '../rooms/sceneryTextures.js';
 import { showLoadingScreen } from '../ui/loadingScreen.js';
 import { FONT, LOGO } from '../ui/theme.js';
 
@@ -34,7 +34,10 @@ export class Boot extends Phaser.Scene {
     queueStones(this.load, pokedex.allStones());
     queueItems(this.load, [...pokedex.allItems(), ...pokedex.allBerries()]);
     queueBerryTrees(this.load, pokedex.allBerries());
-    queueBiomeTiles(this.load, pokedex.allEnvironments(), this.registry.get('roomLayout').tileSize);
+    const { tileSize } = this.registry.get('roomLayout');
+    pokedex
+      .poolEnvironments()
+      .forEach(({ id }) => queueSceneryTiles(this.load, pokedex.getScenery(id), tileSize));
   }
 
   create() {

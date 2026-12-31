@@ -1,0 +1,9 @@
+{
+  "id": "observatory",
+  "name": "Observatorio",
+  "types": ["psychic", "flying", "fairy"],
+  "music": "cold",
+  "event": "shadow",
+  "hazard": "pit",
+  "isExclusive": true
+}

@@ -1,5 +1,0 @@
-{
-  "tag": "breakable",
-  "rows": ["bbb..", "bbbb.", ".bbbb", "..bbb", "....."],
-  "mirrors": ["horizontal", "vertical", "both"]
-}

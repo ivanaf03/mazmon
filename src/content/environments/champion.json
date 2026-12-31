@@ -2,9 +2,8 @@
   "id": "champion",
   "name": "Salón de la campeona",
   "types": ["dragon", "ghost", "water"],
-  "tileset": "tilesets/champion.png",
   "music": "shadow",
   "event": "rockfall",
-  "hazard": "lava",
+  "hazard": "pit",
   "isExclusive": true
 }

@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { usesReducedEffects } from '../ui/reducedEffects.js';
-import { GROUND, paintChamberGround } from './chamberGround.js';
+import { paintChamberGround } from './chamberGround.js';
 import { environmentTones } from './environmentTones.js';
+import { GROUND } from './groundKinds.js';
 import { createShore, paintBorder, paintHazardFrame } from './hazardArt.js';
 import { ROOM_DEPTHS, createObstacleArt } from './obstacleArt.js';
 import { placeProps, placeWalls } from './sceneryProps.js';
@@ -77,7 +78,7 @@ export function dressChamber(scene, { room, layers, layout, textureKey, art, cha
   const isStill = usesReducedEffects(scene);
   const size = { width: model.width * model.tileSize, height: model.height * model.tileSize };
   const pixels = readTilesetPixels(scene, textureKey, layout.tileSize);
-  const tones = environmentTones(pixels, layout.backdropPieces);
+  const tones = environmentTones(pixels, layout.tonePieces);
   const classes = bakeGround(scene, { size, scenery, model, layout, pixels, tones, art });
   const topLeft = room.toWorld({ x: 0, y: 0 });
   scene.add.image(topLeft.x, topLeft.y, GROUND_KEY).setOrigin(0).setDepth(ROOM_DEPTHS.floor);
