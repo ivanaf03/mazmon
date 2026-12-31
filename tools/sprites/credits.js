@@ -32,11 +32,11 @@ function readAuthors(path) {
   return existsSync(path) ? authorKeys(readFileSync(path, 'utf8')) : [];
 }
 
-export function readCreditEntry({ number, name, assetFolder, repaintedFrom }) {
+export function readCreditEntry({ number, name, assetFolder, adapted }) {
   return {
     number,
     name,
-    repaintedFrom,
+    adapted,
     spriteAuthors: readAuthors(join(assetFolder, 'credits.txt')),
     portraitAuthors: readAuthors(join(assetFolder, 'portrait-credits.txt')),
   };
@@ -52,7 +52,7 @@ function describeAuthor(key, names) {
 function renderRow(entry, names) {
   const sprite = entry.spriteAuthors.map((key) => describeAuthor(key, names)).join(', ');
   const portrait = entry.portraitAuthors.map((key) => describeAuthor(key, names)).join(', ');
-  const change = entry.repaintedFrom ? ` (repainted from ${entry.repaintedFrom})` : '';
+  const change = entry.adapted ? ' (adapted for this project)' : '';
   return `| ${entry.number} | ${entry.name} | ${sprite || '-'}${change} | ${portrait || '-'} |`;
 }
 
