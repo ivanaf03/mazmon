@@ -2,8 +2,7 @@
   "id": "volcano",
   "name": "Volcán",
   "types": ["fire", "rock", "ground", "dragon"],
-  "tileset": "tilesets/volcano.png",
-  "music": "heat",
+  "music": "volcano",
   "event": "eruption",
   "hazard": "lava"
 }

@@ -1,0 +1,9 @@
+{
+  "id": "origin",
+  "name": "Sala del Origen",
+  "types": ["normal", "psychic", "dragon"],
+  "music": "shrine",
+  "event": "shadow",
+  "hazard": "pit",
+  "isExclusive": true
+}

@@ -53,13 +53,14 @@ export async function ensurePortrait({ sourceFolder, number, assetFolder, portra
   return false;
 }
 
-export function completeSavedSheet(pokemon, paths) {
+export function completeSavedSheet(pokemon, paths, file = SHEET_FILE) {
+  const sheet = join(paths.assetFolder, file);
   const { directions, animations } = readJson(paths.manifest);
   const missing = missingActions(animations);
   if (missing.length === 0) return '';
-  const completed = completeSheet(readFileSync(paths.sheet), animations);
-  writeFileSync(paths.sheet, completed.buffer);
+  const completed = completeSheet(readFileSync(sheet), animations);
+  writeFileSync(sheet, completed.buffer);
   const layout = { directions, animations: completed.animations };
-  writeManifest(pokemon, paths, { file: SHEET_FILE, layout });
+  writeManifest(pokemon, paths, { file, layout });
   return `, derived from idle (${missing.join(', ')})`;
 }

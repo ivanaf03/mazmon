@@ -1,0 +1,43 @@
+{
+  "name": "El laboratorio Clave",
+  "class": "legend",
+  "environment": "laboratory",
+  "types": ["dark"],
+  "ambience": "sparks",
+  "props": {
+    "C": "containment",
+    "T": "tank",
+    "B": "brokenTank",
+    "c": "console",
+    "S": "server",
+    "R": "rail",
+    "P": "column",
+    "s": "spill",
+    "K": "cables",
+    "A": "alarm",
+    "W": "wallScreen"
+  },
+  "rows": [
+    "###################################",
+    "####A#WWWA#WWW##DDD##WWW#AWWW#A####",
+    "#...............:::...............#",
+    "#.S.......cccS..:::...ccc.......S.#",
+    "#...TT.TT.......:::.......TT.TT...#",
+    "#...TT.TT....KKK:::.......TT.TT...#",
+    "#.........R:::::::::::::R.........#",
+    "#....KKK..R::CCCCCCCCC::R..KKK....#",
+    "#..oo...P.R::CCCCCCCCC::R.P.......#",
+    "D::::::::::::CCCCCCCCC::::::::::::D",
+    "D::::::::::::CCCCCCCCC::::::::::::D",
+    "D::::::::::::CCCCCCCCC::::::::::::D",
+    "#...sss.P.R::CCCCCCCCC::R.P...oo..#",
+    "#.S.sss...R::CCCCCCCCC::R.......S.#",
+    "#.........R:::::::::::::R..o......#",
+    "#...BB..........:::KKK.......BB...#",
+    "#....sss........:::...............#",
+    "#....sssccc.S...:::...S.ccc.......#",
+    "#...............:::...............#",
+    "#...............:::...............#",
+    "################DDD################"
+  ]
+}

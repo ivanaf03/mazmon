@@ -1,12 +1,11 @@
 import Phaser from 'phaser';
 import { stoneKeyFor } from '../assets/stones.js';
-import { shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { createButton } from '../ui/kit/button.js';
-import { drawPanel } from '../ui/kit/panel.js';
+import { createPanel } from '../ui/kit/panel.js';
 import { addDim } from '../ui/kit/overlay.js';
 import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
-import { typeFillOf } from '../ui/typeChip.js';
+import { createTypeChip } from '../ui/typeChip.js';
 import { VIEW } from '../ui/viewport.js';
 
 const PANEL = { width: 320, height: 216 };
@@ -43,12 +42,10 @@ function createSide(scene, x, { typeChart, portraits }) {
     chips.removeAll(true);
     types.forEach((type, index) => {
       const y = index * (CHIP.height + CHIP.gap);
-      const fill = typeFillOf(typeChart, type);
-      const label = scene.add.text(0, y + CHIP.height / 2, typeChart[type].name, TEXT_STYLES.chip);
-      chips.add([
-        scene.add.rectangle(0, y, CHIP.width, CHIP.height, fill).setOrigin(0.5, 0),
-        shrinkText(label.setOrigin(0.5), { width: CHIP.width }),
-      ]);
+      const { width, height } = CHIP;
+      const chip = createTypeChip(scene, { x: -width / 2, y, width, height });
+      chip.show(typeChart, type);
+      chips.add([chip.box, chip.text]);
     });
   }
 
@@ -110,7 +107,7 @@ export function openCompareView(scene, config) {
     createButton(scene, { x, y: ROWS.arrows, label, onPress: () => move(step) }),
   );
   const container = scene.add.container(VIEW.width / 2, VIEW.height / 2, [
-    drawPanel(scene.add.graphics(), area),
+    createPanel(scene, area),
     centered(ROWS.title, fillTemplate(text.bag.question, { name: row.pokemon.name }), {
       ...TEXT_STYLES.accent,
     }),

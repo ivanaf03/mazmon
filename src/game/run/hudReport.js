@@ -1,5 +1,7 @@
 import { floorProgress, minimapCells, minimapLinks } from '../../core/run/minimap.js';
 import { totalOf } from '../../core/run/bag.js';
+import { playSound } from '../audio/interfaceSound.js';
+import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { teamView } from './teamView.js';
 
 export const HUD_SCENE = 'Hud';
@@ -32,7 +34,9 @@ export function showHudPanel(registry, panel, isOpen) {
 }
 
 export function toggleHudPanel(registry, panel) {
-  showHudPanel(registry, panel, !registry.get(panel));
+  const isOpen = !registry.get(panel);
+  playSound({ registry }, isOpen ? SOUND_EVENTS.open : SOUND_EVENTS.back);
+  showHudPanel(registry, panel, isOpen);
 }
 
 const NOTHING_REPORTED = Object.freeze({ version: null, health: null, readyAt: null });

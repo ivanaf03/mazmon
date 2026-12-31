@@ -1,0 +1,150 @@
+const TORKOAL = 324;
+
+const HEADS = {
+  0: {
+    left: -5,
+    top: -8,
+    rows: [
+      '...kkkkk...',
+      '..kblllbk..',
+      '.kbbmmmbbk.',
+      '.kbmmmmmbk.',
+      'kbwwmmmwwbk',
+      'kbwkmmmkwbk',
+      'kbbmmMmmbbk',
+      '.kbbmMmbbk.',
+      '.kkrrMrrkk.',
+      '..kkrrrkk..',
+      '.kbbkkkbbk.',
+    ],
+  },
+  1: {
+    left: -5,
+    top: -9,
+    clears: [{ left: -4, top: -10, right: 4, bottom: -7 }],
+    rows: [
+      '....kkkkk....',
+      '..kkbbbmmkk..',
+      '.kbllbmmmmmk.',
+      '.kbbbbmmwwmk.',
+      '.kbbbmmmwkmmk',
+      '.kbbbbmmmmmMk',
+      '.kbbbbbmmmMk.',
+      '..kbbbbrrMk..',
+      '..kbbbbbrrk..',
+      '..kbbbbbkk...',
+    ],
+  },
+  2: {
+    left: -6,
+    top: -9,
+    clears: [{ left: -4, top: -10, right: 5, bottom: 0 }],
+    rows: [
+      '....kkkkk....',
+      '..kkbbbmmkk..',
+      '.kbllbmmmmmk.',
+      '.kbbbbmmwwmmk',
+      '.kbbbmmmwkmMk',
+      '.kbbbbmmmmMMk',
+      '.kbbbbbrrkMk.',
+      '..kbbbbbrrkk.',
+      '..kbbbbbkk...',
+      '.kbbbbbbk....',
+      '.kbbbbbk.....',
+      '.bbbbbk......',
+      '.bbbbk.......',
+    ],
+  },
+  3: {
+    left: -7,
+    top: -8,
+    clears: [{ left: -5, top: -8, right: 3, bottom: -1 }],
+    rows: [
+      '....kkkk...',
+      '..kkbbbmkk.',
+      '.kbllbbmmmk',
+      '.kbbbbbmmwk',
+      '.kbbbbbbmkk',
+      '.kbbbbbbmmk',
+      '..kbbbbbkk.',
+      '..kbbbbbk..',
+      '..kbbbbk...',
+      '..kbbbbk...',
+      '..kbbbk....',
+    ],
+  },
+  4: {
+    left: -4,
+    top: -5,
+    clears: [{ left: -4, top: -4, right: 4, bottom: 0 }],
+    rows: ['..kkkkk..', '.kbllbbk.', '.kbbmbbk.', '.kbbmbbk.', '.kbbbbbk.', '.kbbbbbk.'],
+  },
+};
+
+const FLIPPERS = {
+  0: {
+    left: -14,
+    top: 3,
+    isBehind: true,
+    rows: [
+      '...kkkk...............kkkk...',
+      '.kkbbbbk.............kbbbbkk.',
+      'kbbbbbbb.............bbbbbbbk',
+      'kbbddddk.............kddddbbk',
+      '.kkkkkk...............kkkkkk.',
+    ],
+  },
+  4: {
+    left: -14,
+    top: 3,
+    isBehind: true,
+    rows: [
+      '.kkkk...................kkkk.',
+      'kbbbbkk...............kkbbbbk',
+      'kdbbbbbk.............kbbbbbdk',
+      '.kkddddk.............kddddkk.',
+      '...kkkk...............kkkk...',
+    ],
+  },
+};
+
+export const tirtouga = {
+  baseId: TORKOAL,
+  keptColors: ['ffffff'],
+  materials: { '5b9fd4': 'smooth', '4b557f': 'smooth' },
+  palette: {
+    k: '000000',
+    b: '5b9fd4',
+    l: '8cc4ea',
+    d: '3c74ac',
+    m: '4b557f',
+    M: '333a5c',
+    w: 'ffffff',
+    r: 'd9828a',
+  },
+  recolors: [
+    {
+      colors: {
+        afb7bf: '5f6b98',
+        '7f8f97': '4b557f',
+        '47676f': '333a5c',
+        '9f0000': '272d49',
+        d73f00: '333a5c',
+        df771f: '5b9fd4',
+        a75f1f: '3c74ac',
+        '773f00': '2c5788',
+        ffffff: '2c5788',
+        d7dfdf: '4b557f',
+      },
+    },
+  ],
+  tones: {
+    '5b9fd4': { light: '8cc4ea', dark: '3c74ac' },
+    '5f6b98': { light: '7c88b4', dark: '4b557f' },
+    '4b557f': { light: '65709c', dark: '333a5c' },
+  },
+  pieces: [
+    { mark: 'center', directions: FLIPPERS },
+    { mark: 'head', directions: HEADS },
+  ],
+};

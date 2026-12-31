@@ -1,8 +1,10 @@
-import { waveFront } from '../../core/combat/boss/areas.js';
-import { drawShotMarks, fillArea, fillRingBand, strokeArea } from './areaDrawing.js';
-import { DEPTHS } from '../ui/theme.js';
+import { DEPTHS, DURATIONS } from '../ui/theme.js';
+import { drawShotMarks } from './areaDrawing.js';
+import { createSkinPool, hasSkin } from './areaSkins.js';
+import { createFlatMarks } from './flatMarks.js';
+import { createSkinnedMarks } from './skinnedMarks.js';
 
-const GROUND_DEPTH = DEPTHS.warnings;
+const FLAT_DEPTH = DEPTHS.warnings;
 const MARK_KINDS = Object.freeze({
   warning: 'warning',
   flash: 'flash',
@@ -12,79 +14,66 @@ const MARK_KINDS = Object.freeze({
 });
 
 const NOTHING = () => null;
-
-function progressOf(entry) {
-  return 1 - entry.remainingMs / entry.totalMs;
-}
-
-function lerp(from, to, progress) {
-  return from + (to - from) * progress;
-}
+const UNSHOWN = Object.freeze({ release() {} });
 
 export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius, motifs }) {
-  const entries = Array.from({ length: visuals.telegraphPool }, () => ({
-    graphics: scene.add.graphics().setDepth(GROUND_DEPTH).setVisible(false),
+  const { telegraphPool: size } = visuals;
+  const skins = createSkinPool(scene, { size, depth: DEPTHS.floorMarks });
+  const charges = createSkinPool(scene, { size, depth: DEPTHS.floorMarks });
+  const entries = Array.from({ length: size }, (unused, index) => ({
+    graphics: scene.add.graphics().setVisible(false),
+    skin: skins[index],
+    charge: charges[index],
     remainingMs: 0,
     decor: null,
+    showing: null,
   }));
+  const flat = createFlatMarks({ visuals, lineWidth });
+  const skinned = createSkinnedMarks({ skinned: visuals.skinned, lineWidth });
 
-  const DRAWERS = {
-    warning(graphics, entry) {
-      const alpha = lerp(visuals.warnAlpha.from, visuals.warnAlpha.to, progressOf(entry));
-      fillArea(graphics, entry.area, { color: entry.color, alpha });
-    },
-    flash(graphics, entry) {
-      const alpha = visuals.flashAlpha * (1 - progressOf(entry));
-      fillArea(graphics, entry.area, { color: entry.color, alpha });
-    },
-    zone(graphics, entry) {
-      fillArea(graphics, entry.area, { color: entry.color, alpha: visuals.zoneAlpha });
-      strokeArea(graphics, entry.area, { color: entry.color, alpha: visuals.zoneAlpha, lineWidth });
-    },
-    wave(graphics, entry) {
-      const front = waveFront(entry.area, entry.motion, entry.totalMs - entry.remainingMs);
-      if (!front) return;
-      fillRingBand(graphics, entry.area, front, { color: entry.color, alpha: visuals.flashAlpha });
-      entry.decor.moveTo((front.inner + front.outer) / 2);
-    },
-    shots(graphics, entry) {
-      const marks = {
-        launches: entry.area,
-        length: visuals.shotMarkLength,
-        innerRadius: hurtRadius,
-      };
-      drawShotMarks(graphics, marks, {
-        color: entry.color,
-        alpha: visuals.outlineAlpha,
-        lineWidth,
-      });
-    },
-  };
+  function drawShots({ graphics, area, color }) {
+    const marks = { launches: area, length: visuals.shotMarkLength, innerRadius: hurtRadius };
+    drawShotMarks(graphics, marks, { color, alpha: visuals.outlineAlpha, lineWidth });
+  }
 
-  function show(kind, { area, color, durationMs, motion = null, decorate = NOTHING }) {
-    const entry = entries.find((candidate) => candidate.remainingMs <= 0);
-    if (!entry) return;
-    Object.assign(entry, {
-      kind,
-      area,
-      color,
-      motion,
-      remainingMs: durationMs,
-      totalMs: durationMs,
-      decor: decorate(),
-    });
-    entry.graphics.setVisible(true);
-    redraw(entry);
+  function drawerOf(kind, type) {
+    if (kind === MARK_KINDS.shots) return drawShots;
+    return (hasSkin(scene, type) ? skinned : flat)[kind];
   }
 
   function redraw(entry) {
     entry.graphics.clear();
-    DRAWERS[entry.kind](entry.graphics, entry);
+    entry.draw(entry, 1 - entry.remainingMs / entry.totalMs);
+  }
+
+  function show(kind, { area, color, type, durationMs, motion = null, decorate = NOTHING }) {
+    const entry = entries.find((candidate) => candidate.remainingMs <= 0);
+    if (!entry) return UNSHOWN;
+    const draw = drawerOf(kind, type);
+    const showing = { release: () => entry.showing === showing && hide(entry) };
+    const isOnFloor = draw === skinned[kind];
+    Object.assign(entry, {
+      draw,
+      area,
+      color,
+      type,
+      motion,
+      remainingMs: durationMs,
+      totalMs: durationMs,
+      decor: decorate(),
+      showing,
+    });
+    entry.graphics.setDepth(isOnFloor ? DEPTHS.floorMarks : FLAT_DEPTH).setVisible(true);
+    redraw(entry);
+    return showing;
   }
 
   function hide(entry) {
     entry.remainingMs = 0;
+    entry.showing = null;
     entry.graphics.clear().setVisible(false);
+    entry.skin.hide();
+    entry.charge.hide();
     entry.decor?.release();
     entry.decor = null;
   }
@@ -99,17 +88,26 @@ export function createTelegraphs(scene, { visuals, lineWidth, hurtRadius, motifs
   }
 
   return {
-    warn: (area, color, durationMs) => show(MARK_KINDS.warning, { area, color, durationMs }),
+    warn: (area, { color, type }, durationMs) =>
+      show(MARK_KINDS.warning, { area, color, type, durationMs }),
     flash(area, { color, type }) {
-      show(MARK_KINDS.flash, { area, color, durationMs: visuals.flashMs });
-      motifs.burst(type, area);
+      const durationMs = hasSkin(scene, type) ? DURATIONS.medium : visuals.flashMs;
+      motifs.strike(type, area);
+      return show(MARK_KINDS.flash, { area, color, type, durationMs });
     },
     zone: (area, { color, type }, durationMs) =>
-      show(MARK_KINDS.zone, { area, color, durationMs, decorate: () => motifs.hold(type, area) }),
+      show(MARK_KINDS.zone, {
+        area,
+        color,
+        type,
+        durationMs,
+        decorate: () => motifs.linger(type, area),
+      }),
     wave: (ring, { color, type }, { motion, durationMs }) =>
       show(MARK_KINDS.wave, {
         area: ring,
         color,
+        type,
         durationMs,
         motion,
         decorate: () => motifs.ride(type, ring),

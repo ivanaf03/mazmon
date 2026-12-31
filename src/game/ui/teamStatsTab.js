@@ -1,16 +1,14 @@
 import Phaser from 'phaser';
 import { onClick } from './kit/click.js';
+import { SLOT_LOOKS, dress, wearLook } from './kit/skin.js';
 import { FILLS, HUD_DEPTHS } from './theme.js';
 
 const TAB = { width: 11, height: 30 };
 const ARROW = { width: 5, height: 8 };
-const LINE_WIDTH = 1;
 const FACING = { open: 180, closed: 0 };
 
 export function createTeamStatsTab(scene, { closedX, openX, y, onPress }) {
-  const box = scene.add
-    .rectangle(closedX, y, TAB.width, TAB.height)
-    .setOrigin(0)
+  const box = dress(scene, SLOT_LOOKS.lit, { x: closedX, y, ...TAB })
     .setDepth(HUD_DEPTHS.stats)
     .setInteractive({ useHandCursor: true });
   const arrow = scene.add
@@ -18,8 +16,7 @@ export function createTeamStatsTab(scene, { closedX, openX, y, onPress }) {
     .setDepth(HUD_DEPTHS.stats);
 
   function paint(isHovered) {
-    box.setFillStyle(isHovered ? FILLS.raised : FILLS.panel);
-    box.setStrokeStyle(LINE_WIDTH, isHovered ? FILLS.focus : FILLS.frame);
+    wearLook(box, isHovered ? SLOT_LOOKS.focus : SLOT_LOOKS.lit);
     arrow.setFillStyle(isHovered ? FILLS.focus : FILLS.silk);
   }
 

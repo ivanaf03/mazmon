@@ -3,17 +3,19 @@ import { listenNavigation } from '../../platform/input.js';
 import { CREDIT_KINDS, creditEntries } from '../credits/creditEntries.js';
 import { addBackControl } from '../ui/backControl.js';
 import { fillTemplate } from '../ui/format.js';
+import { addBackdrop, addFooterBeam, addHeaderBeam } from '../ui/kit/backdrop.js';
+import { createPanel } from '../ui/kit/panel.js';
 import { listenScroll } from '../ui/kit/scroll.js';
 import { goTo } from '../ui/sceneTransition.js';
-import { FILLS, TEXT_STYLES } from '../ui/theme.js';
-import { VIEW, coverOf } from '../ui/viewport.js';
+import { TEXT_STYLES } from '../ui/theme.js';
+import { VIEW } from '../ui/viewport.js';
 
 const CREDITS_KEY = 'credits';
 const CREDITS_URL = 'assets/CREDITS.md';
 const LAYOUT = {
   margin: 8,
   top: 24,
-  bandHeight: 20,
+  panel: { x: 2, y: 10, width: 476, height: 250 },
   bottomBand: 18,
   entryGap: 4,
   headingGap: 10,
@@ -35,6 +37,8 @@ export class Credits extends Phaser.Scene {
 
   create() {
     this.text = this.registry.get('text');
+    addBackdrop(this);
+    createPanel(this, LAYOUT.panel);
     this.content = this.add.container(0, LAYOUT.top);
     const markdown = this.cache.text.get(CREDITS_KEY);
     const entries = markdown ? creditEntries(markdown) : [];
@@ -71,17 +75,9 @@ export class Credits extends Phaser.Scene {
 
   drawFrame() {
     const { width, height } = VIEW;
-    const cover = coverOf(this);
-    const coverBottom = cover.y + cover.height;
-    const top = LAYOUT.bandHeight - cover.y;
-    this.add.rectangle(cover.x, cover.y, cover.width, top, FILLS.background).setOrigin(0);
-    this.add.rectangle(0, 0, width, LAYOUT.bandHeight, FILLS.panel).setOrigin(0);
-    this.add.rectangle(0, LAYOUT.bandHeight, width, 1, FILLS.divider).setOrigin(0);
-    const bottomY = height - LAYOUT.bottomBand;
-    this.add
-      .rectangle(cover.x, bottomY, cover.width, coverBottom - bottomY, FILLS.background)
-      .setOrigin(0);
-    this.add.rectangle(0, bottomY, width, LAYOUT.bottomBand, FILLS.panel).setOrigin(0);
+    const behind = new Set(this.children.list);
+    addHeaderBeam(this);
+    addFooterBeam(this);
     this.add.text(LAYOUT.margin, 2, this.text.credits.title, TEXT_STYLES.accent);
     this.add.text(width / 2, height, this.text.credits.help, TEXT_STYLES.muted).setOrigin(0.5, 1);
     addBackControl(this, {
@@ -90,7 +86,7 @@ export class Credits extends Phaser.Scene {
       onBack: () => goTo(this, 'Menu'),
     });
     this.children.list
-      .filter((child) => child !== this.content)
+      .filter((child) => !behind.has(child))
       .forEach((child) => child.setDepth(BAND_DEPTH));
   }
 

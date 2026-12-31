@@ -2,11 +2,11 @@ import Phaser from 'phaser';
 import { openSoftKeyboard } from '../../../platform/softKeyboard.js';
 import { isTouching } from '../../../platform/touchMode.js';
 import { fillTemplate } from '../format.js';
-import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
+import { COLORS, SPACING, TEXT_STYLES } from '../theme.js';
+import { SLOT_LOOKS, dress, slotLook, wearLook } from './skin.js';
 
 const CARET = '_';
 const SPACE = ' ';
-const BORDER_WIDTH = 1;
 const MIDDLE_LEFT = [0, 0.5];
 const ANY_CHARACTER = () => true;
 
@@ -17,10 +17,8 @@ function isPrintable(event) {
 export function createTextField(scene, config) {
   const { x, y, width, height, template, maxLength, onChange, onTyping } = config;
   const accepts = config.accepts ?? ANY_CHARACTER;
-  const box = scene.add
-    .rectangle(x, y, width, height, FILLS.field)
-    .setOrigin(0)
-    .setInteractive({ useHandCursor: true });
+  const box = dress(scene, SLOT_LOOKS.normal, { x, y, width, height });
+  box.setInteractive({ useHandCursor: true });
   const label = scene.add
     .text(x + SPACING.small, y + height / 2 - SPACING.hairline, '', TEXT_STYLES.body)
     .setOrigin(...MIDDLE_LEFT);
@@ -33,8 +31,7 @@ export function createTextField(scene, config) {
     const isLit = typing || focused;
     label.setText(fillTemplate(template, { value: typing ? `${value}${CARET}` : value }));
     label.setColor(isLit || value !== '' ? COLORS.highlight : COLORS.text);
-    box.setFillStyle(isLit ? FILLS.raised : FILLS.field);
-    box.setStrokeStyle(BORDER_WIDTH, isLit ? FILLS.focus : FILLS.border);
+    wearLook(box, slotLook({ focused: isLit }));
   }
 
   function setTyping(active) {

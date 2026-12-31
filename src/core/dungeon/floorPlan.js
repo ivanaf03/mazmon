@@ -42,6 +42,13 @@ function addHiddenRooms({ grid, floor, rooms }, { legend, champion }, random) {
   );
 }
 
+function allyTypeLookup(rewardsByCell, pokemonOf) {
+  return (cell) => {
+    const { ally } = rewardsByCell.get(cell);
+    return ally === null ? null : pokemonOf(ally).types;
+  };
+}
+
 function shareExperience(encounters, { bossCount, startLevel, bossLevel, guardians }, rules) {
   const total = floorExperience({ startLevel, bossLevel }, rules);
   const enemyLevels = encounters.reduce(
@@ -56,7 +63,7 @@ function shareExperience(encounters, { bossCount, startLevel, bossLevel, guardia
 }
 
 export function generateFloorPlan(context) {
-  const { seed, floor, floors, rules, pool, templates, environments } = context;
+  const { seed, floor, floors, rules, pool, places } = context;
   const { legends, allies, rewards, roleOf } = context;
   const settings = floors[floor - 1];
   const random = floorRandom(seed, floor);
@@ -70,14 +77,19 @@ export function generateFloorPlan(context) {
   const rooms = addHiddenRooms({ grid, floor, rooms: placed }, rules.specials.rareRooms, random);
   const leveledRooms = rooms.filter((room) => !FIXED_CLASSES.includes(room.roomClass));
   const roomLevels = assignRoomLevels(leveledRooms, settings.levels);
+  const rewardsByCell = planRewards(
+    rooms,
+    { rules: rewards, rollers: createAllyRollers({ pool, legends, floor, floors }, allies) },
+    random.allies,
+  );
   const encounters = generateEncounters(
     {
       rooms: rooms.filter(isFight),
       levelOf: (cell) => roomLevels.get(cell),
       pool,
       strength: settings.strength,
-      templates,
-      environments,
+      places,
+      allyTypesOf: allyTypeLookup(rewardsByCell, context.pokemonOf),
       rules: rules.encounters,
       guardians: rules.guardians,
       horde: rules.horde,
@@ -92,11 +104,6 @@ export function generateFloorPlan(context) {
   const hordeCells = rooms.filter(isHorde).map(({ cell }) => cell);
   const requiredFights = encounters.filter(({ cell }) => !hordeCells.includes(cell));
   const byCell = new Map(encounters.map((encounter) => [encounter.cell, encounter]));
-  const rewardsByCell = planRewards(
-    rooms,
-    { rules: rewards, rollers: createAllyRollers({ pool, legends, floor, floors }, allies) },
-    random.allies,
-  );
   const bosses = draftBosses(context)[floor - 1];
   const progress = {
     bossCount: bosses.length,
@@ -107,7 +114,6 @@ export function generateFloorPlan(context) {
   return {
     seed,
     floor,
-    environment: settings.environment,
     levels: settings.levels,
     experience: shareExperience(requiredFights, progress, context.experience),
     grid,

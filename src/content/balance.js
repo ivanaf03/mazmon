@@ -95,6 +95,7 @@ export const balance = {
     flashAlpha: 0.55,
     zoneAlpha: 0.3,
     lineWidth: 2,
+    waveThickness: 16,
     shotFrameMs: 70,
     pools: {
       projectiles: 200,
@@ -103,6 +104,7 @@ export const balance = {
       flashes: 64,
       zones: 48,
       casts: 36,
+      floor: 96,
       slashes: 8,
     },
   },
@@ -153,7 +155,8 @@ export const balance = {
   },
   effects: {
     pixelSize: 1,
-    pools: { dots: 160, rings: 24 },
+    pools: { dots: 160, rings: 24, echoes: 32 },
+    echo: { everyMs: 35, alpha: 0.6, durationMs: 250 },
     puff: { size: 2, rise: 4, drift: 4, grow: 1.5, durationMs: 250, alpha: 0.6 },
     trail: { size: 2, durationMs: 120, everyMs: 35, alpha: 0.6 },
     flash: { alpha: 0.8, grow: 1.8, durationMs: 120, radius: 4 },
@@ -162,7 +165,14 @@ export const balance = {
     defeat: { radius: 10, count: 10, distance: 16 },
     reward: { radius: 12 },
     threads: { size: 3 },
-    motifs: { pool: 360, spacing: 18, margin: 9, perArea: 20, perRing: 16 },
+    motifs: {
+      pool: 360,
+      spacing: 18,
+      margin: 9,
+      perArea: 20,
+      perRing: 24,
+      eruptions: { pool: 60, spacing: 44, margin: 20, perArea: 7, attackRadius: 34 },
+    },
   },
   motion: {
     accelerationMs: 90,
@@ -210,7 +220,6 @@ export const balance = {
     flightShare: 0.5,
   },
   testRoom: {
-    roomProgress: 0.5,
     level: 10,
     bossFloor: 1,
     maxEnemies: 6,
@@ -324,24 +333,6 @@ export const balance = {
     maxHitRatio: 0.35,
     maxBurnRatio: 0.28,
   },
-  rooms: {
-    coverage: { min: 0.12, max: 0.22, early: 0.14, late: 0.2, jitter: 0.02 },
-    tagWeights: {
-      early: { cover: 5, block: 2, hazard: 1, breakable: 3 },
-      late: { cover: 2, block: 3, hazard: 5, breakable: 2 },
-    },
-    themeBoost: 4,
-    fillerTag: 'decoration',
-    fillerChance: 0.5,
-    classTags: {
-      combat: ['cover', 'block', 'hazard', 'breakable', 'decoration'],
-      start: ['cover', 'breakable', 'decoration'],
-      rest: ['cover', 'decoration'],
-      boss: [],
-    },
-    attemptsPerSlot: 8,
-    assemblyAttempts: 6,
-  },
   livingTerrain: {
     firstDelayMs: 3000,
     intervalMs: 4200,
@@ -372,10 +363,27 @@ export const balance = {
     },
   },
   roomArt: {
-    cornerRadius: 5,
     wallShadow: { depth: 5, side: 2, strength: 0.45 },
     obstacleShadow: { width: 14, height: 5, offsetX: 1, offsetY: 6 },
-    pathEdgeBlend: 0.5,
+    chamber: { roughness: 0.55, pathRim: 0.35, foamReach: 3, foamGap: 1, bankShade: 0.55 },
+    shores: {
+      organic: { smoothing: 7, limit: 6, wobble: 0.13 },
+      straight: { smoothing: 7, limit: 6, wobble: 0 },
+    },
+    coverFade: { alpha: 0.45, reach: 8, perSecond: 4 },
+  },
+  ambience: {
+    fireflies: { count: 16, speed: 7, lifeMs: 4200 },
+    sparks: { count: 14, speed: 16, lifeMs: 1500 },
+    embers: { count: 22, speed: 8, wind: { x: 2, y: -20 }, lifeMs: 3200 },
+    snow: { count: 46, speed: 6, wind: { x: -7, y: 26 }, lifeMs: 4600 },
+    petals: { count: 24, speed: 6, wind: { x: -16, y: 13 }, lifeMs: 5200 },
+    spores: { count: 22, speed: 5, wind: { x: 3, y: -6 }, lifeMs: 5200 },
+    motes: { count: 18, speed: 4, lifeMs: 5000 },
+    dust: { count: 20, speed: 5, wind: { x: 14, y: 1 }, lifeMs: 4200 },
+    feathers: { count: 16, speed: 7, wind: { x: -26, y: 7 }, lifeMs: 4600 },
+    wisps: { count: 16, speed: 6, wind: { x: 0, y: -9 }, lifeMs: 4800 },
+    breeze: { count: 14, speed: 5, wind: { x: 18, y: 3 }, lifeMs: 4600 },
   },
   dungeon: {
     layout: {
@@ -388,6 +396,7 @@ export const balance = {
     encounters: {
       weightPower: 2,
       mainTypeShare: 0.4,
+      minimumNatives: 4,
       stages: { evolvedLevel: 20, finalFormLevel: 40, weakRating: 20 },
       enemies: { base: 2.6, perLevel: 0.06, minimum: 3, maximum: 12, waveSize: 3, maxAlive: 5 },
       rhythms: {
@@ -600,6 +609,13 @@ export const balance = {
       flashMs: 120,
       flashAlpha: 0.7,
       zoneAlpha: 0.28,
+      skinned: {
+        warnAlpha: { from: 0.45, to: 0.95 },
+        chargeAlpha: 0.55,
+        rimAlpha: 0.9,
+        zoneFadeMs: 500,
+        frameMs: 140,
+      },
       shotMarkLength: 14,
       shakeMs: 250,
       shakeIntensity: 0.01,

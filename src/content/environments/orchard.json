@@ -1,0 +1,9 @@
+{
+  "id": "orchard",
+  "name": "Invernadero de bayas",
+  "types": ["grass", "bug", "fairy"],
+  "music": "meadow",
+  "event": "geyser",
+  "hazard": "water",
+  "isExclusive": true
+}

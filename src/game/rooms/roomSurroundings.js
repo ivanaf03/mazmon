@@ -1,8 +1,10 @@
-import { isTouchDevice } from '../../platform/touchMode.js';
-import { DEPTHS, FILLS, HUD_STRIP } from '../ui/theme.js';
+import { KIT_TEXTURE } from '../assets/kitArt.js';
+import { dress } from '../ui/kit/skin.js';
+import { DEPTHS, FILLS, HUD_STRIP, SIDE_PANEL_WIDTH } from '../ui/theme.js';
 import { SCREEN } from '../ui/viewport.js';
 
 const MARGIN_TILES = 24;
+const STRIP_FRAME = 'strip';
 
 function wallAreas({ x, y, width, height }, margin) {
   const outerWidth = width + margin * 2;
@@ -14,25 +16,24 @@ function wallAreas({ x, y, width, height }, margin) {
   ];
 }
 
-function stripAreas({ x, width }, margin) {
+function addStrips(scene, { x, width }, margin) {
   const { height } = HUD_STRIP;
-  const span = { x: x - margin, width: width + margin * 2, height };
-  return [
-    { ...span, y: 0 },
-    { ...span, y: SCREEN.height - height },
-  ];
+  const strip = (y) =>
+    scene.add.tileSprite(x - margin, y, width + margin * 2, height, KIT_TEXTURE, STRIP_FRAME);
+  return [strip(0), strip(SCREEN.height - height).setFlipY(true)];
+}
+
+function addSidePanel(scene, { x, y, height }) {
+  return dress(scene, 'panel', { x: x - SIDE_PANEL_WIDTH, y, width: SIDE_PANEL_WIDTH, height });
 }
 
 export function fillSurroundings(scene, { frame, layout, textureKey }) {
-  if (!isTouchDevice) return;
   const margin = MARGIN_TILES * layout.tileSize;
   const walls = wallAreas(frame, margin).map(({ x, y, width, height }) =>
     scene.add
       .tileSprite(x, y, width, height, textureKey, layout.wallTiles.fill)
       .setTint(FILLS.surroundings),
   );
-  const strips = stripAreas(frame, margin).map(({ x, y, width, height }) =>
-    scene.add.rectangle(x, y, width, height, FILLS.background),
-  );
-  [...walls, ...strips].forEach((part) => part.setOrigin(0).setDepth(DEPTHS.surroundings));
+  const woodwork = [addSidePanel(scene, frame), ...addStrips(scene, frame, margin)];
+  [...walls, ...woodwork].forEach((part) => part.setOrigin(0).setDepth(DEPTHS.surroundings));
 }

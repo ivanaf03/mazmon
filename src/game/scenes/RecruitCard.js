@@ -7,6 +7,8 @@ import { leaderUnlockedBy } from '../../core/run/starters.js';
 import { isFull } from '../../core/run/team.js';
 import { listenNavigation, slotHandlers } from '../../platform/input.js';
 import { isTouching } from '../../platform/touchMode.js';
+import { playSound } from '../audio/interfaceSound.js';
+import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createCardView } from '../recruit/cardView.js';
 import { createReplaceView } from '../recruit/replaceView.js';
 import { RECRUIT_CARD_SCENE } from '../run/recruitDesk.js';
@@ -48,6 +50,7 @@ export class RecruitCard extends Phaser.Scene {
       origin: TOP_RIGHT,
       variant: BUTTON_VARIANTS.plain,
       label: this.text.close,
+      sound: SOUND_EVENTS.back,
       onPress: () => this.goBack(),
     });
   }
@@ -57,7 +60,10 @@ export class RecruitCard extends Phaser.Scene {
       left: () => this.view.move(-1),
       right: () => this.view.move(1),
       confirm: () => this.view.confirm(),
-      back: () => this.goBack(),
+      back: () => {
+        playSound(this, SOUND_EVENTS.back);
+        this.goBack();
+      },
       ...slotHandlers((index) => this.view.pick?.(index)),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);

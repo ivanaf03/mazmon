@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { REVIVE_ID } from '../../core/run/revives.js';
 import { listenNavigation, slotHandlers } from '../../platform/input.js';
 import { createPortraitLoader } from '../assets/portraits.js';
+import { playSound } from '../audio/interfaceSound.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { BAG_TABS, TAB_ORDER, createBagModel } from '../bag/bagModel.js';
 import { openCompareView } from '../bag/compareView.js';
@@ -78,6 +79,7 @@ export class Bag extends Phaser.Scene {
       ...at(LAYOUT.close),
       variant: BUTTON_VARIANTS.plain,
       label: text.bag.close,
+      sound: SOUND_EVENTS.back,
       onPress: () => this.close(),
     });
     label({ x: LAYOUT.title.x, y: LAYOUT.helpY }, this.helpText(), TEXT_STYLES.muted);
@@ -158,7 +160,7 @@ export class Bag extends Phaser.Scene {
       confirm: () => this.confirm(),
       remove: () => this.removeFocused(),
       back: () => this.goBack(),
-      bag: () => this.close(),
+      bag: () => this.dismiss(),
       ...slotHandlers((index) => this.rows.pick(index)),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -191,6 +193,7 @@ export class Bag extends Phaser.Scene {
   }
 
   goBack() {
+    playSound(this, SOUND_EVENTS.back);
     if (this.compare) this.closeCompare();
     else if (this.rows.hasFocus()) this.rows.blur();
     else this.close();
@@ -274,6 +277,11 @@ export class Bag extends Phaser.Scene {
       commit: () => this.request.access.evolve({ index, stoneType, targetId: to.id }),
       onDone: { scene: BAG_SCENE, data: this.request },
     });
+  }
+
+  dismiss() {
+    playSound(this, SOUND_EVENTS.back);
+    this.close();
   }
 
   close() {

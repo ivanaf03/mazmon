@@ -6,7 +6,7 @@
   "outputDirectory": "dist",
   "headers": [
     {
-      "source": "/assets/(audio|berries|capsule|fonts|items|pokemon|rest|stones|tilesets|trees|ui)/(.*)",
+      "source": "/assets/(audio|berries|capsule|fonts|items|pokemon|rest|scenery|stones|trees|ui)/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
     }
   ]

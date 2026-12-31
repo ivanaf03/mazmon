@@ -1,20 +1,17 @@
-import { DURATIONS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
+import { DURATIONS, SPACING, TEXT_STYLES } from '../theme.js';
 import { VIEW } from '../viewport.js';
+import { createPanel, placePanel } from './panel.js';
 
 const TOOLTIP_DEPTH = 3000;
 const MAX_WIDTH = 120;
-const BORDER_WIDTH = 1;
+const NO_AREA = { x: 0, y: 0, width: 0, height: 0 };
 
 export function createTooltip(scene) {
   const padding = SPACING.small;
   const label = scene.add
     .text(0, 0, '', { ...TEXT_STYLES.muted, wordWrap: { width: MAX_WIDTH } })
     .setDepth(TOOLTIP_DEPTH + 1);
-  const box = scene.add
-    .rectangle(0, 0, 1, 1, FILLS.panel)
-    .setOrigin(0)
-    .setStrokeStyle(BORDER_WIDTH, FILLS.frame)
-    .setDepth(TOOLTIP_DEPTH);
+  const box = createPanel(scene, NO_AREA, { depth: TOOLTIP_DEPTH });
   let pending = null;
 
   function place(bounds) {
@@ -26,7 +23,7 @@ export function createTooltip(scene) {
     const y = fitsBeside
       ? Math.min(bounds.y, VIEW.height - height - padding)
       : Math.min(bounds.bottom + SPACING.small, VIEW.height - height - padding);
-    box.setPosition(x, y).setSize(width, height);
+    placePanel(box, { x, y, width, height });
     label.setPosition(x + padding, y + padding);
   }
 

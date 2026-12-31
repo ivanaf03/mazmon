@@ -1,6 +1,6 @@
 import { combatRoleOf } from '../../core/combat/roles.js';
 import { generateFloorPlan, roomOf } from '../../core/dungeon/floorPlan.js';
-import { combatTemplates } from '../../core/dungeon/templates.js';
+import { combatPlaces } from '../../core/dungeon/places.js';
 import { createRun, nextFloor } from '../../core/run/runState.js';
 
 function createRoleLookup(pokedex, balance) {
@@ -20,8 +20,7 @@ function createRoleLookup(pokedex, balance) {
 
 export function createFloorPlanner({ pokedex, balance, layout }) {
   const floors = pokedex.allFloors();
-  const templates = combatTemplates(pokedex.allRooms(), layout);
-  const environments = pokedex.poolEnvironments();
+  const places = combatPlaces(pokedex.allRooms(), layout);
   const pool = pokedex.poolPokemon();
   const legends = pokedex.legendPokemon();
   const knownIds = new Set(pokedex.allPokemon().map((pokemon) => pokemon.id));
@@ -38,8 +37,7 @@ export function createFloorPlanner({ pokedex, balance, layout }) {
       experience: balance.experience,
       pool,
       legends,
-      templates,
-      environments,
+      places,
       allies: balance.recruit,
       rewards: balance.rewards,
       roleOf,

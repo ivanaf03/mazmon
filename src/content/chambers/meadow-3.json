@@ -1,0 +1,41 @@
+{
+  "name": "La granja",
+  "class": "combat",
+  "environment": "meadow",
+  "types": ["normal"],
+  "ambience": "breeze",
+  "props": {
+    "H": "hedge",
+    "h": "haystack",
+    "S": "scarecrow",
+    "W": "well",
+    "A": "appleTree",
+    "s": "sunflower",
+    "B": "bunting",
+    "F": "flowers",
+    "T": "tallGrass"
+  },
+  "rows": [
+    "###################################",
+    "###BBB###BBB####DDD####BBB###BBB###",
+    "#...FFFFF.......:::.....FT........#",
+    "#..HHHHHHHHHHH.F:::..Too..FFTAA...#",
+    "#..H::::hh::....:::...F.F.e..AA...#",
+    "#..H:hh:hh::....:::....FWWF.TTTT..#",
+    "#F.H:hh:::S:e...:::...eFWW..AAT...#",
+    "#..H::::::::....:::..oo..FF.AA....#",
+    "#...F.e.........:::..T...T..T.e.T.#",
+    "D:::::::::::::::::::::::::::::::::D",
+    "D:::::::::::::::::::::::::::::::::D",
+    "D:::::::::::::::::::::::::::::::::D",
+    "#.T.TTT.F.......:::........e......#",
+    "#.....e.sFs.s.T.:::.F..:hh:::::H..#",
+    "#.T..T..sFs.s.e.:::....:hh::hh:HT.#",
+    "#...AA.F..T.....:::....e::S:hh:H..#",
+    "#..TAA.FAATFoo..:::....::::::::H..#",
+    "#F.....FAAFeoo..:::..HHHHHHHHHHH.T#",
+    "#....e.FT.T.....:::T.....FFFeF....#",
+    "#T......TT.F....:::......FF.FF....#",
+    "################DDD################"
+  ]
+}

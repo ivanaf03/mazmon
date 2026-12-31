@@ -47,7 +47,8 @@ export const DURATIONS = {
   slow: SLOW,
   press: FAST,
   hover: FAST,
-  sceneFade: MEDIUM,
+  pageFade: FAST,
+  lanternFade: MEDIUM,
   tooltipDelay: SLOW,
   loadingGrace: MEDIUM,
   barFill: SLOW,
@@ -58,7 +59,8 @@ export const DURATIONS = {
 export const AMBIENT_LOOPS = {
   tipRotation: 3500,
   lanternFlicker: 900,
-  backgroundDrift: 16000,
+  eyesAway: 1600,
+  eyesStare: 1300,
   titleFloat: 2400,
   splashPulse: 700,
   noticeHold: 2000,
@@ -78,6 +80,7 @@ export const AMBIENT_LOOPS = {
 };
 
 export const DEPTHS = {
+  floorMarks: -17,
   lowEffects: -15,
   effects: 900,
   projectiles: 1000,
@@ -89,6 +92,7 @@ export const DEPTHS = {
   touch: 1180,
   interface: 1200,
   notices: 1250,
+  iris: 3000,
 };
 
 export const COLORS = {
@@ -132,6 +136,8 @@ export const CURSOR_ART = {
 export const FILLS = {
   background: 0x0b0908,
   surroundings: 0x8a8a8a,
+  cellar: 0x8a8a8a,
+  cellarDusk: 0x4c4c4c,
   panel: 0x17120f,
   raised: 0x261d17,
   pressed: 0x3a2c20,
@@ -306,6 +312,20 @@ export const CAPSULE_MACHINE = {
 
 export const ENVIRONMENT_SHADES = { outline: 0.3, shadow: 0.25, dust: 1.1 };
 
+export const AMBIENCE_COLORS = {
+  fireflies: 0xf4f29a,
+  sparks: 0x9ff4ff,
+  embers: [0xffb347, 0xff6a2b, 0xffe08a],
+  snow: 0xffffff,
+  petals: [0xffb7d5, 0xff8fbd, 0xffe3ef],
+  spores: [0xc58af0, 0xd6f08a],
+  motes: [0xe7b8ff, 0xfff4c9],
+  dust: [0xe8cfa0, 0xc9a877],
+  feathers: [0xffffff, 0xd5e8ff],
+  wisps: [0x8ad4ff, 0xb5a4ff],
+  breeze: [0xffffff, 0xfff1b8],
+};
+
 export const EFFECT_LIGHT = { highlight: 0xfff1d6, offset: { x: 1, y: 1 } };
 
 export const READABILITY = {
@@ -360,6 +380,27 @@ export const FEEDBACK_COLORS = {
 export const ROOM_SHADOW = { color: 0x0b0908, alpha: 0.3 };
 
 export const ATTACK_OUTLINE = { color: 0x0b0908, width: 1, alphaScale: 2 };
+
+export const ELEMENT_ART = {
+  fire: { crust: [0x2b100c, 0x4a1a10, 0x6e2a14], glint: 0xfff6cf },
+  flying: { air: 0x5a4c94, plume: 0xf7f2ff, quill: 0xa98ff3 },
+  normal: { deep: 0x3a3424, shade: 0x6b6040, glint: 0xffffff },
+  water: { deep: 0x152460, shade: 0x26428f, glint: 0xffffff },
+  grass: { deep: 0x14300f, shade: 0x255a20, glint: 0xf3ffd0, bloom: 0xf27ca2 },
+  electric: { deep: 0x3a2608, shade: 0x7a520e, glint: 0xffffff },
+  ice: { deep: 0x1f4a63, shade: 0x35738f, glint: 0xffffff },
+  fighting: { deep: 0x2c0a0c, shade: 0x551214, glint: 0xffe6c8 },
+  poison: { deep: 0x270a30, shade: 0x43164c, glint: 0xffe4ff },
+  ground: { deep: 0x3a2410, shade: 0x68481f, glint: 0xfff6d6 },
+  psychic: { deep: 0x3c0c38, shade: 0x741c52, glint: 0xffffff },
+  bug: { deep: 0x2a3008, shade: 0x515c0e, glint: 0xffffff, wing: 0xdff2ff },
+  rock: { deep: 0x2a2212, shade: 0x4a3f1c, glint: 0xfff5c4 },
+  ghost: { deep: 0x140c24, shade: 0x281b40, glint: 0xffe14a },
+  dragon: { deep: 0x160a4a, shade: 0x2c148a, glint: 0xf0eaff },
+  dark: { deep: 0x100c12, shade: 0x261c22, glint: 0xfff2e4, blood: 0xc02a3c },
+  steel: { deep: 0x2a2c3e, shade: 0x4c4e66, glint: 0xffffff, spark: 0xffd257 },
+  fairy: { deep: 0x4a1f48, shade: 0x7c3a6a, glint: 0xffffff, heart: 0xffd66b },
+};
 
 export const ATTACK_ART = {
   outline: 0x0b0908,

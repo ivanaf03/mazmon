@@ -5,6 +5,7 @@ import { itemKeyFor } from '../assets/items.js';
 import { addBackControl } from '../ui/backControl.js';
 import { createItemGrid } from '../ui/itemGrid.js';
 import { rarityColorOf } from '../ui/itemRarity.js';
+import { addPage } from '../ui/kit/backdrop.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { createItemPanel } from '../wiki/itemPanel.js';
@@ -30,6 +31,7 @@ export class WikiItems extends Phaser.Scene {
   }
 
   create() {
+    addPage(this);
     const text = this.registry.get('text');
     const pokedex = this.registry.get('pokedex');
     const { rewards, revives } = this.registry.get('balance');

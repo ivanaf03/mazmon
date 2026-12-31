@@ -2,8 +2,7 @@
   "id": "coast",
   "name": "Costa",
   "types": ["water", "flying", "ice", "normal"],
-  "tileset": "tilesets/coast.png",
-  "music": "meadow",
+  "music": "coast",
   "event": "geyser",
   "hazard": "water"
 }

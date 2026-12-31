@@ -6,16 +6,11 @@ import {
   spriteDataFor,
   textureKeyFor,
 } from '../assets/pokemonSprites.js';
+import { standIn } from '../assets/portraitStand.js';
 import { FILLS } from '../ui/theme.js';
 
 const IDLE_ROW = 0;
-const MAX_SCALE = 2;
 const EMPTY_TEXTURE = '__DEFAULT';
-
-function scaleToFit(frame, maxSize) {
-  const largestSide = Math.max(frame.frameWidth, frame.frameHeight);
-  return Phaser.Math.Clamp(Math.floor(maxSize / largestSide), 1, MAX_SCALE);
-}
 
 function paintSilhouette(sprite, silhouette) {
   if (silhouette) {
@@ -26,16 +21,15 @@ function paintSilhouette(sprite, silhouette) {
 }
 
 export function createDetailSprite(scene, config) {
-  const { x, y, maxSize, loadOptions } = config;
-  const sprite = scene.add.sprite(x, y, EMPTY_TEXTURE).setVisible(false);
+  const { x, stand, loadOptions } = config;
+  const sprite = scene.add.sprite(x, stand.top, EMPTY_TEXTURE).setVisible(false);
   const loading = new Set();
   let wantedId = null;
   let shownKey = null;
 
   function display(textureKey, silhouette) {
     if (shownKey === textureKey) return;
-    const idle = spriteDataFor(scene, textureKey).animations.idle;
-    sprite.setTexture(textureKey).setScale(scaleToFit(idle, maxSize));
+    standIn(sprite.setTexture(textureKey), spriteDataFor(scene, textureKey), stand);
     sprite.play(animationKey(textureKey, 'idle', IDLE_ROW));
     paintSilhouette(sprite, silhouette);
     sprite.setVisible(true);

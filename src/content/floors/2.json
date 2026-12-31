@@ -4,7 +4,6 @@
   "levels": { "first": 10, "last": 18, "boss": 20 },
   "strength": { "minimum": 13, "maximum": 32 },
   "guardians": 1,
-  "environment": "forest",
   "boss": {
     "count": 1,
     "healthMultiplier": 6,

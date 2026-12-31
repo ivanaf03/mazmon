@@ -47,3 +47,7 @@ export function shadeColor(color, factor) {
 export function toHex([red, green, blue]) {
   return (red << 16) | (green << 8) | blue;
 }
+
+export function toRgb(color) {
+  return [(color >> 16) & 255, (color >> 8) & 255, color & 255];
+}

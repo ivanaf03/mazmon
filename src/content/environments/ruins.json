@@ -2,8 +2,7 @@
   "id": "ruins",
   "name": "Ruinas",
   "types": ["psychic", "ghost", "normal", "fairy"],
-  "tileset": "tilesets/ruins.png",
-  "music": "cave",
+  "music": "ruins",
   "event": "rockfall",
   "hazard": "water"
 }

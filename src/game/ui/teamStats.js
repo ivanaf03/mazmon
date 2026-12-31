@@ -1,4 +1,5 @@
 import { fitText } from './fitText.js';
+import { createCell } from './kit/cell.js';
 import { usesLargerText } from './largerText.js';
 import { usesReducedEffects } from './reducedEffects.js';
 import { COLORS, DURATIONS, FILLS, HUD_DEPTHS, TEXT_STYLES } from './theme.js';
@@ -42,7 +43,7 @@ function createStatLine(scene, { y, rise, label }) {
 
 function createRow(scene, { y, height, pokedex, text }) {
   const { typeChart } = pokedex;
-  const frame = scene.add.rectangle(0, y, TEAM_STATS_WIDTH, height, FILLS.panel).setOrigin(0);
+  const frame = createCell(scene, { x: 0, y, width: TEAM_STATS_WIDTH, height });
   const top = y + (height - STAT_IDS.length * LINE_HEIGHT) / 2 - 1;
   const rise = usesLargerText(scene) ? LARGER_TEXT_RISE : 0;
   const lineText = (line, style) => scene.add.text(LEFT.x, lineY(top, line) - rise, '', style);
@@ -60,14 +61,14 @@ function createRow(scene, { y, height, pokedex, text }) {
   const stats = STAT_IDS.map((stat, index) =>
     createStatLine(scene, { y: lineY(top, index), rise, label: text.wiki.stats[stat] }),
   );
-  const container = scene.add.container(0, 0, [
-    frame,
+  const contents = scene.add.container(0, 0, [
     name,
     ...chips.flatMap((chip) => [chip.box, chip.text]),
     moves,
     held,
     ...stats.flatMap(({ parts }) => parts),
   ]);
+  const container = scene.add.container(0, 0, [...frame.parts, contents]);
 
   function showTypes(types) {
     chips.forEach((chip, index) => {
@@ -88,7 +89,7 @@ function createRow(scene, { y, height, pokedex, text }) {
     container,
     show(member, { isLeader, best }) {
       const pokemon = pokedex.getPokemon(member.pokemonId);
-      frame.setStrokeStyle(1, isLeader ? FILLS.selection : FILLS.divider);
+      frame.show({ focused: isLeader });
       fitText(name, pokemon.name, LEFT.width);
       showTypes(pokemon.types);
       showHeld(member.heldIds);
@@ -99,7 +100,7 @@ function createRow(scene, { y, height, pokedex, text }) {
           isBest: amountOf(member, stat) === best[stat],
         }),
       );
-      container.setAlpha(member.defeated ? DEFEATED_ALPHA : 1);
+      contents.setAlpha(member.defeated ? DEFEATED_ALPHA : 1);
     },
   };
 }

@@ -1,0 +1,256 @@
+{
+  "id": "dusk",
+  "edges": "straight",
+  "shores": "straight",
+  "tiles": "scenery/dusk-tiles.png",
+  "sheet": "scenery/dusk.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[136, 574]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[49, 521]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[185, 574]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[72, 521]]
+    }
+  },
+  "hazard": {
+    "frameMs": 260,
+    "bank": 9,
+    "frames": [
+      [49, 450],
+      [114, 450],
+      [179, 450],
+      [244, 450],
+      [309, 450],
+      [374, 450]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "streetLamp": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 380,
+      "frames": [
+        [452, 337],
+        [501, 337],
+        [550, 337],
+        [0, 450]
+      ],
+      "width": 48,
+      "height": 70
+    },
+    "fireBin": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 120,
+      "frames": [
+        [392, 521],
+        [417, 521],
+        [442, 521],
+        [467, 521]
+      ],
+      "width": 24,
+      "height": 34
+    },
+    "raven": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 900,
+      "frames": [
+        [488, 450],
+        [523, 450]
+      ],
+      "width": 34,
+      "height": 54
+    },
+    "stall": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[558, 450]],
+      "width": 56,
+      "height": 54
+    },
+    "crates": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[355, 521]],
+      "width": 36,
+      "height": 40
+    },
+    "deadTree": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[0, 521]],
+      "width": 48,
+      "height": 52
+    },
+    "fence": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "joins": [],
+      "frames": [
+        [492, 521],
+        [509, 521],
+        [526, 521],
+        [543, 521],
+        [560, 521],
+        [577, 521],
+        [594, 521],
+        [611, 521],
+        [0, 574],
+        [17, 574],
+        [34, 574],
+        [51, 574],
+        [68, 574],
+        [85, 574],
+        [102, 574],
+        [119, 574]
+      ],
+      "width": 16,
+      "height": 29
+    },
+    "lightPool": {
+      "footprint": {
+        "width": 4,
+        "height": 3
+      },
+      "layer": "flat",
+      "frameMs": 380,
+      "frames": [
+        [95, 521],
+        [160, 521],
+        [225, 521],
+        [290, 521]
+      ],
+      "width": 64,
+      "height": 48
+    },
+    "manhole": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 220,
+      "frames": [
+        [234, 574],
+        [255, 574],
+        [276, 574],
+        [297, 574]
+      ],
+      "width": 20,
+      "height": 22
+    },
+    "grateBridge": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "flat",
+      "spansHazard": true,
+      "drop": 4,
+      "frames": [[439, 450]],
+      "width": 48,
+      "height": 56
+    },
+    "neonSign": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 420,
+      "drop": 0,
+      "frames": [
+        [318, 574],
+        [343, 574],
+        [368, 574],
+        [393, 574]
+      ],
+      "width": 24,
+      "height": 16
+    },
+    "window": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 1100,
+      "drop": 0,
+      "frames": [
+        [418, 574],
+        [435, 574],
+        [452, 574],
+        [469, 574]
+      ],
+      "width": 16,
+      "height": 14
+    },
+    "sigil": {
+      "footprint": {
+        "width": 7,
+        "height": 7
+      },
+      "layer": "flat",
+      "frameMs": 340,
+      "frames": [
+        [0, 337],
+        [113, 337],
+        [226, 337],
+        [339, 337]
+      ],
+      "width": 112,
+      "height": 112
+    }
+  }
+}

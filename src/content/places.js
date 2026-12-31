@@ -1,11 +1,8 @@
-import { SEPARATOR, filesIn, readFolder, validate } from './readFiles.js';
-import { roomPropertiesOf, roomSchema } from './roomSchema.js';
+import { SEPARATOR, readFolder } from './readFiles.js';
 import { environmentSchema, floorSchema } from './schemas.js';
 
 const ENVIRONMENTS_FOLDER = 'environments/';
-const ROOMS_FOLDER = 'rooms/';
 const FLOORS_FOLDER = 'floors/';
-const JSON_EXTENSION = '.json';
 
 export function readEnvironments(files, typesById, errors) {
   const environmentsById = readFolder(files, ENVIRONMENTS_FOLDER, environmentSchema, errors);
@@ -18,16 +15,13 @@ export function readEnvironments(files, typesById, errors) {
   return new Map([...environmentsById].map(([id, entry]) => [id, entry.value]));
 }
 
-function roomIdOf(location) {
-  return location.slice(ROOMS_FOLDER.length, -JSON_EXTENSION.length);
-}
-
 function checkFloor({ value, location }, index, { environmentsById, errors }) {
   const expectedId = index + 1;
   if (value.id !== expectedId)
     errors.push(`${location}${SEPARATOR}id: Expected floor ${expectedId}`);
-  if (!environmentsById.has(value.environment)) {
-    errors.push(`${location}${SEPARATOR}environment: Unknown environment ${value.environment}`);
+  const arena = value.finalBoss?.environment;
+  if (arena && !environmentsById.has(arena)) {
+    errors.push(`${location}${SEPARATOR}finalBoss: Unknown environment ${arena}`);
   }
 }
 
@@ -45,12 +39,4 @@ export function readFloors(files, environmentsById, errors) {
   });
   if (sorted.length === 0) errors.push(`${FLOORS_FOLDER}: No floors`);
   return sorted.map((entry) => entry.value);
-}
-
-export function readRooms(files, errors) {
-  return filesIn(files, ROOMS_FOLDER).flatMap(([location, data]) => {
-    const map = validate(roomSchema, data, location, errors);
-    if (!map) return [];
-    return [{ id: roomIdOf(location), ...roomPropertiesOf(map), map }];
-  });
 }

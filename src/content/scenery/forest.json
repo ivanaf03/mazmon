@@ -1,0 +1,206 @@
+{
+  "id": "forest",
+  "edges": "organic",
+  "shores": "organic",
+  "tiles": "scenery/forest-tiles.png",
+  "sheet": "scenery/forest.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[51, 515]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[537, 450]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[100, 515]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[560, 450]]
+    }
+  },
+  "hazard": {
+    "frameMs": 170,
+    "bank": 3,
+    "foam": 14086894,
+    "frames": [
+      [452, 337],
+      [517, 337],
+      [0, 450],
+      [65, 450],
+      [130, 450],
+      [195, 450]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "oak": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 420,
+      "frames": [
+        [341, 450],
+        [390, 450],
+        [439, 450],
+        [488, 450]
+      ],
+      "width": 48,
+      "height": 52
+    },
+    "mushrooms": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frames": [[174, 515]],
+      "width": 16,
+      "height": 16
+    },
+    "stump": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[149, 515]],
+      "width": 24,
+      "height": 22
+    },
+    "fern": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frames": [[191, 515]],
+      "width": 20,
+      "height": 16
+    },
+    "flowers": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 640,
+      "frames": [
+        [212, 515],
+        [229, 515]
+      ],
+      "width": 16,
+      "height": 16
+    },
+    "daisies": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 760,
+      "frames": [
+        [246, 515],
+        [263, 515]
+      ],
+      "width": 16,
+      "height": 16
+    },
+    "tallGrass": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 380,
+      "frames": [
+        [280, 515],
+        [297, 515],
+        [314, 515],
+        [331, 515]
+      ],
+      "width": 16,
+      "height": 16
+    },
+    "bridge": {
+      "footprint": {
+        "width": 4,
+        "height": 3
+      },
+      "layer": "flat",
+      "spansHazard": true,
+      "drop": 5,
+      "frames": [[260, 450]],
+      "width": 80,
+      "height": 58
+    },
+    "footbridge": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "flat",
+      "spansHazard": true,
+      "drop": 4,
+      "frames": [[583, 450]],
+      "width": 32,
+      "height": 40
+    },
+    "vine": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 6,
+      "frameMs": 420,
+      "frames": [
+        [616, 450],
+        [0, 515],
+        [17, 515],
+        [34, 515]
+      ],
+      "width": 16,
+      "height": 28
+    },
+    "sigil": {
+      "footprint": {
+        "width": 7,
+        "height": 7
+      },
+      "layer": "flat",
+      "frameMs": 340,
+      "frames": [
+        [0, 337],
+        [113, 337],
+        [226, 337],
+        [339, 337]
+      ],
+      "width": 112,
+      "height": 112
+    }
+  }
+}

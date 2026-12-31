@@ -2,8 +2,7 @@
   "id": "foundry",
   "name": "Fundición",
   "types": ["steel", "fire", "electric", "rock"],
-  "tileset": "tilesets/foundry.png",
-  "music": "heat",
+  "music": "factory",
   "event": "lightning",
-  "hazard": "pit"
+  "hazard": "lava"
 }

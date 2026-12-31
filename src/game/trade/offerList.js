@@ -1,22 +1,22 @@
 import Phaser from 'phaser';
+import { playMove } from '../audio/interfaceSound.js';
 import { shrinkText } from '../ui/fitText.js';
+import { createCell } from '../ui/kit/cell.js';
 import { onClick } from '../ui/kit/click.js';
 import { createMark } from '../ui/kit/mark.js';
-import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
+import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 
 const ROW = { height: 52, gap: 2, iconX: 20, textX: 40 };
-const LINE = { normal: 1, focused: 2 };
 const NOTHING = -1;
 
 function createOffer(scene, { x, y, width, offer, onPick, onHover }) {
   const middle = y + ROW.height / 2;
-  const frame = scene.add
-    .rectangle(x, y, width, ROW.height)
-    .setOrigin(0)
+  const frame = createCell(scene, { x, y, width, height: ROW.height });
+  frame.box
     .setInteractive({ useHandCursor: true })
     .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => onHover(true))
     .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => onHover(false));
-  onClick(frame, onPick);
+  onClick(frame.box, onPick);
   scene.add.image(x + ROW.iconX, middle, offer.textureKey);
   const wordWrap = { width: width - ROW.textX - SPACING.small };
   const name = scene.add.text(x + ROW.textX, y, offer.name, TEXT_STYLES.accent);
@@ -50,18 +50,17 @@ export function createOfferList(scene, { x, y, width, offers, onPick }) {
 
   function draw() {
     rows.forEach(({ frame, mark }, index) => {
-      const isFocused = index === focused;
-      const border = index === hovered ? FILLS.frame : (offers[index].color ?? FILLS.border);
-      frame.setFillStyle(index === chosen ? FILLS.pressed : FILLS.cell);
-      frame.setStrokeStyle(
-        isFocused ? LINE.focused : LINE.normal,
-        isFocused ? FILLS.selection : border,
-      );
+      frame.show({
+        focused: index === focused,
+        hovered: index === hovered || index === chosen,
+        color: offers[index].color,
+      });
       mark.show(index === chosen ? 1 : 0);
     });
   }
 
   function focus(index) {
+    if (index !== NOTHING && index !== focused) playMove(scene);
     focused = index;
     draw();
   }

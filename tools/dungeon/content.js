@@ -4,10 +4,10 @@ import { balance } from '../../src/content/balance.js';
 import { bossPatternSetSchema, bossSchema } from '../../src/content/bossSchema.js';
 import { attachEvolutions } from '../../src/content/evolutions.js';
 import { roomLayout } from '../../src/content/roomLayout.js';
-import { roomPropertiesOf } from '../../src/content/roomSchema.js';
-import { environmentSchema, floorSchema, pokemonSchema } from '../../src/content/schemas.js';
+import { floorSchema, pokemonSchema } from '../../src/content/schemas.js';
 import { combatRoleOf } from '../../src/core/combat/roles.js';
-import { combatTemplates } from '../../src/core/dungeon/templates.js';
+import { combatPlaces } from '../../src/core/dungeon/places.js';
+import { readChamberFiles } from '../rooms/readRoomFiles.js';
 
 const CONTENT_FOLDER = new URL('../../src/content/', import.meta.url);
 
@@ -35,10 +35,6 @@ export function loadBossPatterns() {
 
 export function loadTypeChart() {
   return Object.fromEntries(readFolder('types/').map(({ id, data }) => [id, data]));
-}
-
-function readRooms() {
-  return readFolder('rooms/').map(({ id, data }) => ({ id, ...roomPropertiesOf(data), map: data }));
 }
 
 function roleLookup(attacks) {
@@ -70,10 +66,7 @@ export function loadDungeonContent() {
     experience: balance.experience,
     allies: balance.recruit,
     rewards: balance.rewards,
-    environments: readFolder('environments/')
-      .map(({ data }) => environmentSchema.parse(data))
-      .filter(({ isExclusive }) => !isExclusive),
-    templates: combatTemplates(readRooms(), roomLayout),
+    places: combatPlaces(readChamberFiles().chambers, roomLayout),
     pokemonOf: (id) => pokemonById.get(id),
     roleOf: roleLookup(loadAttacks()),
   };

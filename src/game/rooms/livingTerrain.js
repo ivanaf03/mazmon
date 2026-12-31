@@ -14,7 +14,7 @@ export function createLivingTerrain(scene, context) {
   const { firstDelayMs, intervalMs, warningMs, healthShare, kinds } = balance.livingTerrain;
   const { hurtRadius } = balance.actor;
   const kind = kinds[event];
-  const color = context.colorOf(kind.type);
+  const look = { color: context.colorOf(kind.type), type: kind.type };
   const arena = shiftArena(arenaOf(room.model, NO_MARGIN), room.toWorld(ROOM_ORIGIN));
   let untilWarningMs = firstDelayMs;
   let strike = null;
@@ -23,13 +23,13 @@ export function createLivingTerrain(scene, context) {
     const { x, y } = player().actor;
     const areas = terrainStrike(kind, { arena, target: { x, y } }, roll);
     strike = { areas, remainingMs: warningMs };
-    areas.forEach((area) => telegraphs.warn(area, color, warningMs));
+    areas.forEach((area) => telegraphs.warn(area, look, warningMs));
   }
 
   function land({ areas }) {
     strike = null;
     untilWarningMs = intervalMs - warningMs;
-    areas.forEach((area) => telegraphs.flash(area, { color, type: kind.type }));
+    areas.forEach((area) => telegraphs.flash(area, look));
     audio.play(STRIKE_SOUND);
     fighters
       .living()

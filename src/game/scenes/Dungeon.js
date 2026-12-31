@@ -9,7 +9,7 @@ import { createTeam } from '../../core/run/team.js';
 import { createInput, listenGameKeys, slotHandlers } from '../../platform/input.js';
 import { isTouching, watchTouching } from '../../platform/touchMode.js';
 import { createActorLooks } from '../actors/actorLooks.js';
-import { MUSIC_TRACKS, SOUND_EVENTS } from '../audio/soundEvents.js';
+import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createBossEncounter } from '../boss/bossEncounter.js';
 import { createTelegraphs } from '../boss/telegraphs.js';
 import { createDungeonCombat } from '../combat/dungeonCombat.js';
@@ -22,6 +22,8 @@ import { playBlast } from '../effects/blast.js';
 import { createEffectKit } from '../effects/effectKit.js';
 import { createTypeMotifs } from '../effects/typeMotifs.js';
 import { createRestStop } from '../rest/restStop.js';
+import { createAmbience } from '../rooms/ambience.js';
+import { createCoverFade } from '../rooms/coverFade.js';
 import { watchDoors } from '../rooms/doorWatch.js';
 import { createLivingTerrain } from '../rooms/livingTerrain.js';
 import { createNavigator, feetOf } from '../rooms/navigator.js';
@@ -55,9 +57,10 @@ import { usesLargerText } from '../ui/largerText.js';
 import { minimapArea } from '../ui/minimap.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { createTestRoomInterface } from '../ui/testRoomInterface.js';
+import { DEPTHS } from '../ui/theme.js';
 import { createTouchControls } from '../ui/touch/touchControls.js';
 
-const BACK_POSITION = { x: 1, y: 0, origin: [0, 0] };
+const BACK_POSITION = { x: 1, y: 0, origin: [0, 0], depth: DEPTHS.interface };
 const LARGER_BACK_POSITION = { ...BACK_POSITION, y: -3 };
 const COMBAT_CHANNEL = 'combat';
 const ROOM_CHANNEL = 'room';
@@ -145,6 +148,7 @@ export class Dungeon extends Phaser.Scene {
       art: this.balance.roomArt,
     });
     if (this.session) this.flow = this.createFlow();
+    this.coverFade = createCoverFade(this.room.covers, this.balance.roomArt.coverFade);
     this.terrain = createTerrain(this.room, this.flow?.onBreak);
     this.navigator = createNavigator(this.room, this.terrain, this.balance.navigation);
     this.controls = createInput(this.input, {
@@ -164,8 +168,8 @@ export class Dungeon extends Phaser.Scene {
     this.listenTeamKeys();
     this.createTouch();
     this.registry.set(RUN_CLOCK_KEY, this.clock);
-    this.audio.playMusic(roomTrack(this.visit, MUSIC_TRACKS.boss));
-    if (this.session) this.audio.prepareMusic(MUSIC_TRACKS.boss);
+    this.audio.playMusic(roomTrack(this.visit));
+    if (this.session) this.audio.prepareMusic(this.visit.bossTrack);
     if (this.flow) this.startRunExtras();
     fadeInThenUnlock(this, this.balance.dungeon.transitionFadeMs);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.combat.destroy());
@@ -211,6 +215,12 @@ export class Dungeon extends Phaser.Scene {
       dustColor: this.room.tones.dustColor,
       motion: this.balance.motion,
       effects: this.effects,
+    });
+    createAmbience(this.effects, {
+      visit: this.visit,
+      room: this.room,
+      layout: this.roomLayout,
+      rules: this.balance.ambience,
     });
   }
 
@@ -271,6 +281,10 @@ export class Dungeon extends Phaser.Scene {
 
   update(time, rawDelta) {
     this.clock.advance(rawDelta);
+    this.coverFade.update(
+      this.fighters.living().map(({ actor }) => actor),
+      rawDelta,
+    );
     this.touchControls.update(this.player);
     if (this.locked || this.intro) return;
     this.driver.wake();
@@ -561,7 +575,13 @@ export class Dungeon extends Phaser.Scene {
   openBag() {
     if (!this.bagAccess) return;
     this.hints?.done(HINT_IDS.bag);
+    this.audio.play(SOUND_EVENTS.open);
     openBag(this, this.bagAccess);
+  }
+
+  pauseRun() {
+    this.audio.play(SOUND_EVENTS.open);
+    openPause(this);
   }
 
   showMap(isOpen) {
@@ -666,7 +686,7 @@ export class Dungeon extends Phaser.Scene {
       { label: touchNames.map, onPress: this.whenFree(() => this.toggleMap()) },
       { label: touchNames.bag, onPress: this.whenFree(() => this.openBag()) },
       { label: touchNames.stats, onPress: this.whenFree(() => this.toggleStats()) },
-      { label: touchNames.pause, onPress: () => openPause(this) },
+      { label: touchNames.pause, onPress: () => this.pauseRun() },
     ];
   }
 
@@ -792,8 +812,12 @@ export class Dungeon extends Phaser.Scene {
   createInterface() {
     const position = usesLargerText(this) ? LARGER_BACK_POSITION : BACK_POSITION;
     if (!this.testRoom) {
-      const onPause = () => openPause(this);
-      this.addCornerButton({ ...position, label: this.text.pause.button, onBack: onPause });
+      this.addCornerButton({
+        ...position,
+        label: this.text.pause.button,
+        sound: SOUND_EVENTS.open,
+        onBack: () => openPause(this),
+      });
       return;
     }
     const onBack = () => goTo(this, 'TestSetup');

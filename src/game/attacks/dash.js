@@ -1,10 +1,9 @@
-import { circleArea } from '../../core/combat/boss/areas.js';
+import { bandArea, circleArea } from '../../core/combat/boss/areas.js';
 import { distanceBetween, pointAt } from '../../core/combat/geometry.js';
 import { angleBetween } from '../../core/movement/direction.js';
 import { createCasts } from './casts.js';
-import { drawDisc } from './drawing.js';
 import { showProp } from './props.js';
-import { canReach, positionOf, styleFor } from './targeting.js';
+import { canReach, positionOf } from './targeting.js';
 
 const FIST = { radius: 8, lead: 10 };
 
@@ -29,30 +28,38 @@ export function createDashShape(kit) {
     const { slamRadius } = cast.attack.settings;
     if (slamRadius === undefined) return;
     const center = positionOf(cast.fighter);
-    const color = kit.colorOf(cast.attack.type);
-    kit.effects.flash(center, { color, radius: slamRadius / 2 });
-    kit.motifs.burst(cast.attack.type, circleArea(center, slamRadius));
+    kit.floor.flash(circleArea(center, slamRadius), kit.lookOf(cast.attack));
     kit.effects.burst(center, {
-      color,
+      color: kit.colorOf(cast.attack.type),
       count: kit.effectRules.defeat.count,
       distance: slamRadius,
     });
     strikeWithin(cast, slamRadius);
   }
 
+  function leaveEcho(cast) {
+    if (cast.elapsedMs < cast.echoedAt + kit.effectRules.echo.everyMs) return;
+    cast.echoedAt = cast.elapsedMs;
+    kit.effects.echo(cast.fighter.actor, kit.colorOf(cast.attack.type));
+  }
+
+  function scorch({ fighter, attack, from }) {
+    const track = bandArea(from, positionOf(fighter), attack.settings.radius * 2);
+    kit.floor.flash(track, kit.lookOf(attack));
+  }
+
   const casts = createCasts(kit, {
     advance(cast) {
       strikeWithin(cast, cast.attack.settings.radius);
-      kit.effects.trail(positionOf(cast.fighter), kit.colorOf(cast.attack.type));
+      leaveEcho(cast);
       if (cast.elapsedMs < cast.attack.settings.durationMs) return true;
+      scorch(cast);
       slam(cast);
       return false;
     },
     draw(graphics, cast) {
       const { fighter, attack, angle } = cast;
       const position = positionOf(fighter);
-      const style = styleFor(kit, attack, kit.visuals.zoneAlpha);
-      drawDisc(graphics, position, attack.settings.radius, style);
       const { x, y } = pointAt(position, angle, FIST.lead);
       showProp(kit, cast, { x, y, type: attack.type, radius: FIST.radius, angle });
     },
@@ -68,7 +75,7 @@ export function createDashShape(kit) {
       const angle = angleBetween(from, aim);
       actor.lunge(destination, attack.settings.durationMs, kit.now());
       actor.setDashing(true);
-      casts.start({ fighter, attack, actor, angle, hitIds: new Set() });
+      casts.start({ fighter, attack, actor, from, angle, echoedAt: 0, hitIds: new Set() });
     },
     update: casts.update,
     clearFrom: casts.clearFrom,

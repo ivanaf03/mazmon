@@ -1,0 +1,9 @@
+{
+  "id": "camp",
+  "name": "Campamento base",
+  "types": ["normal", "grass", "fire"],
+  "music": "hearth",
+  "event": "geyser",
+  "hazard": "water",
+  "isExclusive": true
+}

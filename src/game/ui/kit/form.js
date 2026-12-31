@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playMove } from '../../audio/interfaceSound.js';
 import { shrinkText } from '../fitText.js';
 import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
 import { createControl } from './formControls.js';
@@ -53,6 +54,7 @@ export function createForm(scene, config) {
   let focused = null;
 
   function focus(index) {
+    if (index !== null && index !== focused) playMove(scene);
     focused = index;
     rows.forEach((row, rowIndex) => row.setFocused(rowIndex === focused));
     if (index !== null) onFocus?.(index);

@@ -1,0 +1,31 @@
+{
+  "name": "La Sala del Origen",
+  "class": "boss",
+  "environment": "origin",
+  "types": ["normal"],
+  "ambience": "sparks",
+  "props": { "S": "sigil", "R": "relief", "B": "banner", "M": "mote" },
+  "rows": [
+    "###################################",
+    "###BRRR##B#RRRB#DDD#BRRR#B##RRRB###",
+    "#.M......M.....M:::...............#",
+    "#...............:::...............#",
+    "#...............:::M..............#",
+    "#.........SSSSSSSSSSSSSSS.M.......#",
+    "#.........SSSSSSSSSSSSSSS......M..#",
+    "#....M....SSSSSSSSSSSSSSS.........#",
+    "#M........SSSSSSSSSSSSSSS.........#",
+    "D:::::::::SSSSSSSSSSSSSSS:::::::::D",
+    "D:::::::::SSSSSSSSSSSSSSS:::::::::D",
+    "D:::::::::SSSSSSSSSSSSSSS:::::::::D",
+    "#...M.....SSSSSSSSSSSSSSS.........#",
+    "#.........SSSSSSSSSSSSSSS....M....#",
+    "#.........SSSSSSSSSSSSSSSM........#",
+    "#.........SSSSSSSSSSSSSSS.........#",
+    "#.........M.....:::...............#",
+    "#...............:::...........M...#",
+    "#...............:::..M............#",
+    "#...............:::...............#",
+    "################DDD################"
+  ]
+}

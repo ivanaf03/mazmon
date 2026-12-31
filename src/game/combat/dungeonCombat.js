@@ -37,6 +37,7 @@ export function createDungeonCombat(scene, setup) {
   const parts = { colorOf, fighters };
   parts.attacks = createAttackSystem(scene, {
     visuals: balance.attackVisuals,
+    floorVisuals: balance.boss.visuals,
     effects,
     motifs,
     effectRules: balance.effects,
@@ -60,7 +61,7 @@ export function createDungeonCombat(scene, setup) {
     colorOf,
     attacks: parts.attacks,
     flashes: parts.attacks.flashes,
-    motifs,
+    floor: parts.attacks.floor,
     visuals: balance.attackVisuals,
     onDefeat,
     onRetreat,

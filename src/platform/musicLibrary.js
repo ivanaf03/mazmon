@@ -1,3 +1,5 @@
+import { closeLoop } from './musicLoop.js';
+
 const musicKey = (trackId) => `music-${trackId}`;
 
 export function createMusicLibrary(sound, { manifest }) {
@@ -7,9 +9,11 @@ export function createMusicLibrary(sound, { manifest }) {
   const isReady = (trackId) => cache.exists(musicKey(trackId));
 
   async function download(trackId) {
-    const response = await fetch(`${manifest.basePath}${manifest.music[trackId]}`);
+    const { file, loopEnd = Infinity } = manifest.music[trackId];
+    const response = await fetch(`${manifest.basePath}${file}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    cache.add(musicKey(trackId), await sound.context.decodeAudioData(await response.arrayBuffer()));
+    const buffer = await sound.context.decodeAudioData(await response.arrayBuffer());
+    cache.add(musicKey(trackId), closeLoop(sound.context, buffer, loopEnd));
   }
 
   async function fetchTrack(trackId) {

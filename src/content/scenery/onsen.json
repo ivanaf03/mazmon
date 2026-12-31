@@ -1,0 +1,260 @@
+{
+  "id": "onsen",
+  "edges": "straight",
+  "shores": "straight",
+  "tiles": "scenery/onsen-tiles.png",
+  "sheet": "scenery/onsen.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[346, 605]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[601, 491]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[395, 605]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[0, 556]]
+    }
+  },
+  "hazard": {
+    "frameMs": 240,
+    "bank": 5,
+    "frames": [
+      [402, 422],
+      [467, 422],
+      [532, 422],
+      [0, 491],
+      [65, 491],
+      [130, 491]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "bigSpring": {
+      "footprint": {
+        "width": 6,
+        "height": 4
+      },
+      "layer": "tall",
+      "frameMs": 240,
+      "frames": [
+        [0, 337],
+        [99, 337],
+        [198, 337],
+        [297, 337],
+        [396, 337],
+        [495, 337]
+      ],
+      "width": 98,
+      "height": 84
+    },
+    "spring": {
+      "footprint": {
+        "width": 4,
+        "height": 3
+      },
+      "layer": "tall",
+      "frameMs": 240,
+      "frames": [
+        [0, 422],
+        [67, 422],
+        [134, 422],
+        [201, 422],
+        [268, 422],
+        [335, 422]
+      ],
+      "width": 66,
+      "height": 68
+    },
+    "tub": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 240,
+      "frames": [
+        [195, 491],
+        [230, 491],
+        [265, 491],
+        [300, 491],
+        [335, 491],
+        [370, 491]
+      ],
+      "width": 34,
+      "height": 52
+    },
+    "bamboo": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[386, 556]],
+      "width": 34,
+      "height": 40
+    },
+    "stoneLantern": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 260,
+      "frames": [
+        [187, 556],
+        [224, 556],
+        [261, 556],
+        [298, 556]
+      ],
+      "width": 36,
+      "height": 46
+    },
+    "screen": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[335, 556]],
+      "width": 50,
+      "height": 46
+    },
+    "buckets": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[195, 605]],
+      "width": 24,
+      "height": 32
+    },
+    "towels": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[220, 605]],
+      "width": 36,
+      "height": 30
+    },
+    "boulder": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[257, 605]],
+      "width": 22,
+      "height": 24
+    },
+    "maple": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 460,
+      "frames": [
+        [405, 491],
+        [454, 491],
+        [503, 491],
+        [552, 491]
+      ],
+      "width": 48,
+      "height": 52
+    },
+    "lampPost": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 260,
+      "frames": [
+        [23, 556],
+        [64, 556],
+        [105, 556],
+        [146, 556]
+      ],
+      "width": 40,
+      "height": 48
+    },
+    "steam": {
+      "footprint": {
+        "width": 4,
+        "height": 2
+      },
+      "layer": "flat",
+      "frameMs": 260,
+      "frames": [
+        [421, 556],
+        [486, 556],
+        [551, 556],
+        [0, 605],
+        [65, 605],
+        [130, 605]
+      ],
+      "width": 64,
+      "height": 40
+    },
+    "koi": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 200,
+      "spansHazard": true,
+      "frames": [
+        [444, 605],
+        [461, 605],
+        [478, 605],
+        [495, 605]
+      ],
+      "width": 16,
+      "height": 16
+    },
+    "noren": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 900,
+      "drop": 6,
+      "frames": [
+        [280, 605],
+        [313, 605]
+      ],
+      "width": 32,
+      "height": 24
+    }
+  }
+}

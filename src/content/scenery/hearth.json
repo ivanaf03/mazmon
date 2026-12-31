@@ -1,0 +1,194 @@
+{
+  "id": "hearth",
+  "edges": "straight",
+  "shores": "straight",
+  "tiles": "scenery/hearth-tiles.png",
+  "sheet": "scenery/hearth.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[99, 513]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[153, 450]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[148, 513]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[176, 450]]
+    }
+  },
+  "hazard": {
+    "frameMs": 240,
+    "bank": 5,
+    "frames": [
+      [113, 337],
+      [178, 337],
+      [243, 337],
+      [308, 337],
+      [373, 337],
+      [438, 337]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "fireplace": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 130,
+      "frames": [
+        [503, 337],
+        [560, 337],
+        [0, 450],
+        [57, 450]
+      ],
+      "width": 56,
+      "height": 62
+    },
+    "bed": {
+      "footprint": {
+        "width": 2,
+        "height": 3
+      },
+      "layer": "tall",
+      "frames": [[114, 450]],
+      "width": 38,
+      "height": 56
+    },
+    "table": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[398, 450]],
+      "width": 38,
+      "height": 40
+    },
+    "armchair": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[553, 450]],
+      "width": 30,
+      "height": 38
+    },
+    "shelf": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[363, 450]],
+      "width": 34,
+      "height": 44
+    },
+    "plant": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 460,
+      "frames": [
+        [437, 450],
+        [466, 450],
+        [495, 450],
+        [524, 450]
+      ],
+      "width": 28,
+      "height": 40
+    },
+    "lamp": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 280,
+      "frames": [
+        [199, 450],
+        [240, 450],
+        [281, 450],
+        [322, 450]
+      ],
+      "width": 40,
+      "height": 48
+    },
+    "ballRug": {
+      "footprint": {
+        "width": 7,
+        "height": 7
+      },
+      "layer": "flat",
+      "frames": [[0, 337]],
+      "width": 112,
+      "height": 112
+    },
+    "toys": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "flat",
+      "frames": [[246, 513]],
+      "width": 32,
+      "height": 16
+    },
+    "photos": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 0,
+      "frames": [[197, 513]],
+      "width": 48,
+      "height": 20
+    },
+    "window": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 620,
+      "drop": 4,
+      "frames": [
+        [584, 450],
+        [0, 513],
+        [33, 513],
+        [66, 513]
+      ],
+      "width": 32,
+      "height": 26
+    }
+  }
+}

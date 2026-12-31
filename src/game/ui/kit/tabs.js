@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../../platform/input.js';
-import { FILLS, SPACING } from '../theme.js';
+import { playSound } from '../../audio/interfaceSound.js';
+import { SOUND_EVENTS } from '../../audio/soundEvents.js';
+import { SPACING } from '../theme.js';
 import { BUTTON_VARIANTS, createButton } from './button.js';
 
 const TOP_LEFT = [0, 0];
-const DIVIDER_OFFSET_Y = 15;
-const DIVIDER_HEIGHT = 1;
 const TAB_KEY = 'TAB';
 const NEXT_TAB_INTENT = 'nextTab';
 const NEXT = 1;
@@ -50,16 +50,19 @@ export function createTabs(scene, config) {
       label,
       origin: TOP_LEFT,
       variant: BUTTON_VARIANTS.plain,
+      sound: SOUND_EVENTS.toggle,
       onPress: () => open(index),
     });
     button.setSelected(index === current);
     return button;
   });
   placeInRow(buttons, { x: x + SPACING.small, width: width - reserved, gap });
-  scene.add.rectangle(x, y + DIVIDER_OFFSET_Y, width, DIVIDER_HEIGHT, FILLS.divider).setOrigin(0);
   scene.input.keyboard.addCapture(TAB_KEY);
   const stopNavigation = listenNavigation(scene.input.keyboard, {
-    [intent]: (event) => open(current + (event?.shiftKey ? PREVIOUS : NEXT)),
+    [intent]: (event) => {
+      playSound(scene, SOUND_EVENTS.toggle);
+      open(current + (event?.shiftKey ? PREVIOUS : NEXT));
+    },
   });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
 }

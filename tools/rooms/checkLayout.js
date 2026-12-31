@@ -1,7 +1,7 @@
 import { joinsAll, pathTargets } from '../../src/core/rooms/clearance.js';
 import { frontTiles } from '../../src/core/rooms/doors.js';
 import { reachableTiles, walkableTiles } from '../../src/core/rooms/reach.js';
-import { isWalkable, pieceAt, tileKey, withPieces } from '../../src/core/rooms/tiles.js';
+import { isWalkable, pieceAt, tileKey } from '../../src/core/rooms/tiles.js';
 
 function describeTile(tile) {
   return `${tile.x},${tile.y}`;
@@ -59,54 +59,18 @@ function checkReachability(room, reached) {
     .map((tile) => `floor: unreachable tile ${describeTile(tile)}`);
 }
 
-function slotTiles(slot) {
-  const tiles = [];
-  for (let y = slot.y; y < slot.y + slot.height; y += 1) {
-    for (let x = slot.x; x < slot.x + slot.width; x += 1) tiles.push({ x, y });
-  }
-  return tiles;
+function checkWidePath(room, layout) {
+  if (joinsAll(room, pathTargets(room, layout.doors), layout.pathWidth)) return [];
+  return [`path: doors and spawns need a ${layout.pathWidth} tile path between them`];
 }
 
-function checkSlot(room, slot, layout) {
-  const label = `slot at ${describeTile(slot)}`;
-  const sized = layout.slots.sizes.some(
-    (size) => size.width === slot.width && size.height === slot.height,
-  );
-  if (!sized) return [`${label}: size ${slot.width}x${slot.height} is not a slot size`];
-  const tiles = slotTiles(slot);
-  const errors = [];
-  if (tiles.some((tile) => !isWalkable(room, tile.x, tile.y)))
-    errors.push(`${label}: not on free floor`);
-  const spawnInside = room.spawns.some((spawn) =>
-    tiles.some((tile) => tile.x === spawn.tileX && tile.y === spawn.tileY),
-  );
-  if (spawnInside) errors.push(`${label}: covers a spawn point`);
-  const doorFront = Object.values(layout.doors).flatMap((door) =>
-    frontTiles(door, layout.doorClearance),
-  );
-  if (tiles.some((tile) => doorFront.some((front) => front.x === tile.x && front.y === tile.y))) {
-    errors.push(`${label}: covers the free tiles in front of a door`);
-  }
-  return errors;
-}
-
-function checkSlots(room, layout) {
-  const { min, max } = layout.slots;
-  const count = room.slots.length;
-  const errors =
-    count >= min && count <= max ? [] : [`slots: ${count}, a room needs ${min} to ${max}`];
-  const slotErrors = room.slots.flatMap((slot) => checkSlot(room, slot, layout));
-  if (slotErrors.length > 0) return [...errors, ...slotErrors];
-  const filledChanges = room.slots.flatMap(slotTiles).map((tile) => ({
-    ...tile,
-    piece: layout.wallTiles.fill,
-  }));
-  const filled = withPieces(room, layout.outerLayer, filledChanges);
-  if (joinsAll(filled, pathTargets(room, layout.doors), layout.pathWidth)) return errors;
-  return [
-    ...errors,
-    `path: with every slot full, doors and spawns lose the ${layout.pathWidth} tile path`,
-  ];
+function checkArena(room, { bossClass, interior }) {
+  if (room.roomClass !== bossClass) return [];
+  const { left, right, top, bottom } = interior;
+  const isInterior = ({ x, y }) => x >= left && x <= right && y >= top && y <= bottom;
+  const open = walkableTiles(room).filter(isInterior).length;
+  const total = (right - left + 1) * (bottom - top + 1);
+  return open === total ? [] : [`arena: ${total - open} tiles are not open floor`];
 }
 
 export function checkLayout(room, layout) {
@@ -117,6 +81,7 @@ export function checkLayout(room, layout) {
     ...checkEnemyCount(room, layout),
     ...room.spawns.flatMap((spawn) => checkSpawn(room, spawn, { layout, reached })),
     ...checkReachability(room, reached),
-    ...checkSlots(room, layout),
+    ...checkWidePath(room, layout),
+    ...checkArena(room, layout),
   ];
 }

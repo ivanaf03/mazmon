@@ -1,0 +1,172 @@
+{
+  "id": "crystal",
+  "edges": "organic",
+  "shores": "organic",
+  "tiles": "scenery/crystal-tiles.png",
+  "sheet": "scenery/crystal.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[473, 545]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[106, 545]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[522, 545]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[129, 545]]
+    }
+  },
+  "hazard": {
+    "frameMs": 240,
+    "bank": 8,
+    "frames": [
+      [316, 450],
+      [381, 450],
+      [446, 450],
+      [511, 450],
+      [576, 450],
+      [0, 545]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "titan": {
+      "footprint": {
+        "width": 4,
+        "height": 3
+      },
+      "layer": "tall",
+      "frameMs": 300,
+      "frames": [
+        [0, 450],
+        [79, 450],
+        [158, 450],
+        [237, 450]
+      ],
+      "width": 78,
+      "height": 94
+    },
+    "cluster": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 300,
+      "frames": [
+        [152, 545],
+        [193, 545],
+        [234, 545],
+        [275, 545]
+      ],
+      "width": 40,
+      "height": 46
+    },
+    "floating": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 260,
+      "frames": [
+        [316, 545],
+        [337, 545],
+        [358, 545],
+        [379, 545]
+      ],
+      "width": 20,
+      "height": 44
+    },
+    "throne": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[65, 545]],
+      "width": 40,
+      "height": 58
+    },
+    "pillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[400, 545]],
+      "width": 24,
+      "height": 44
+    },
+    "brokenPillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[425, 545]],
+      "width": 24,
+      "height": 44
+    },
+    "boulder": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[450, 545]],
+      "width": 22,
+      "height": 24
+    },
+    "rift": {
+      "footprint": {
+        "width": 9,
+        "height": 7
+      },
+      "layer": "flat",
+      "frameMs": 280,
+      "frames": [
+        [0, 337],
+        [145, 337],
+        [290, 337],
+        [435, 337]
+      ],
+      "width": 144,
+      "height": 112
+    },
+    "shards": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frames": [[571, 545]],
+      "width": 16,
+      "height": 17
+    }
+  }
+}

@@ -4,7 +4,6 @@
   "levels": { "first": 70, "last": 78, "boss": 80 },
   "strength": { "minimum": 41, "maximum": 60 },
   "guardians": 2,
-  "environment": "ruins",
   "boss": {
     "count": 2,
     "healthMultiplier": 7.5,

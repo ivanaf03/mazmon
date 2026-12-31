@@ -21,6 +21,7 @@ export function createNestStop(scene, context) {
   const color = FILLS.minimap.markers.nest;
   const host = createHost(scene, context, { color, describe: () => lines.prompt });
   const cinematics = createCinematics(scene);
+  audio.prepareMusic(MUSIC_TRACKS.duel);
   let isAsleep = true;
 
   function announce({ index, count }) {
@@ -37,7 +38,7 @@ export function createNestStop(scene, context) {
       onWave: announce,
     });
     audio.play(SOUND_EVENTS.bossWarning);
-    audio.playMusic(MUSIC_TRACKS.boss);
+    audio.playMusic(MUSIC_TRACKS.duel);
     shakeCamera(scene, DURATIONS.medium, SHAKE_INTENSITY);
   }
 

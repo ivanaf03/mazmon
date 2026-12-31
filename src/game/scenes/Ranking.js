@@ -4,7 +4,10 @@ import { ACCOUNT_STATUS } from '../../platform/account.js';
 import { ACCOUNT_STATE_KEY } from '../account/accountState.js';
 import { addBackControl } from '../ui/backControl.js';
 import { fillTemplate, formatDuration } from '../ui/format.js';
+import { addBackdrop, addHeaderBeam } from '../ui/kit/backdrop.js';
 import { createButton } from '../ui/kit/button.js';
+import { centeredArea } from '../ui/kit/overlay.js';
+import { createPanel } from '../ui/kit/panel.js';
 import { createTable } from '../ui/kit/table.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { trackVisit } from '../ui/sceneVisit.js';
@@ -22,6 +25,7 @@ const COLUMNS = [
   { key: 'starter', x: 320 },
 ];
 const FOOTER = { y: 249, buttonX: 87, buttonWidth: 160, noteX: 174 };
+const MESSAGE_PANEL = { width: 300, height: 136 };
 const MESSAGE_BUTTON = { offsetY: 44, width: 160 };
 
 export class Ranking extends Phaser.Scene {
@@ -30,6 +34,8 @@ export class Ranking extends Phaser.Scene {
   }
 
   create() {
+    addBackdrop(this);
+    addHeaderBeam(this);
     this.allText = this.registry.get('text');
     this.text = this.allText.ranking;
     this.isVisiting = trackVisit(this);
@@ -39,6 +45,7 @@ export class Ranking extends Phaser.Scene {
       label: this.allText.back,
       onBack: () => goTo(this, 'Menu'),
     });
+    this.board = createPanel(this, centeredArea(MESSAGE_PANEL.width, MESSAGE_PANEL.height));
     this.message = this.add
       .text(VIEW.width / 2, VIEW.height / 2, '', {
         ...TEXT_STYLES.body,
@@ -49,14 +56,19 @@ export class Ranking extends Phaser.Scene {
     this.open(this.registry.get(ACCOUNT_STATE_KEY).status);
   }
 
+  say(message) {
+    this.message.setText(message);
+    this.board.setVisible(message !== '');
+  }
+
   open(status) {
-    if (status === ACCOUNT_STATUS.disabled) this.message.setText(this.text.disabled);
+    if (status === ACCOUNT_STATUS.disabled) this.say(this.text.disabled);
     else if ([ACCOUNT_STATUS.guest, ACCOUNT_STATUS.expired].includes(status)) this.askSignIn();
     else this.loadEntries();
   }
 
   askSignIn() {
-    this.message.setText(this.text.signedOut);
+    this.say(this.text.signedOut);
     this.addAction({
       x: VIEW.width / 2,
       y: VIEW.height / 2 + MESSAGE_BUTTON.offsetY,
@@ -67,19 +79,19 @@ export class Ranking extends Phaser.Scene {
   }
 
   async loadEntries() {
-    this.message.setText(this.text.loading);
+    this.say(this.text.loading);
     try {
       const entries = await this.registry.get('ranking').read();
       if (this.isVisiting()) this.show(entries);
     } catch (error) {
       console.warn('Ranking unavailable', error);
-      if (this.isVisiting()) this.message.setText(this.text.failed);
+      if (this.isVisiting()) this.say(this.text.failed);
     }
   }
 
   show(entries) {
     const ranked = entries.filter(({ place }) => place !== null);
-    this.message.setText(ranked.length === 0 ? this.text.empty : '');
+    this.say(ranked.length === 0 ? this.text.empty : '');
     if (ranked.length > 0) this.showTable(ranked);
     this.showOwn(entries.find(({ isOwn }) => isOwn));
   }

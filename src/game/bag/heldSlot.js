@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { createCell } from '../ui/kit/cell.js';
 import { onClick } from '../ui/kit/click.js';
 import { makeDraggable } from '../ui/kit/drag.js';
 import { FILLS } from '../ui/theme.js';
@@ -6,7 +7,6 @@ import { FILLS } from '../ui/theme.js';
 export const HELD_SLOT_SIZE = 26;
 
 const EMPTY_TEXTURE = '__DEFAULT';
-const LINE_WIDTH = 1;
 const ICON_SCALE = 0.8;
 const DIMMED = 0.45;
 const REMOVE_MARK = { size: 7, inset: 5, lineWidth: 2 };
@@ -27,10 +27,8 @@ function createRemoveMark(scene, { x, y }) {
 }
 
 export function createHeldSlot(scene, { x, y, dropTargets, onHover, onRemove, onMove }) {
-  const box = scene.add
-    .rectangle(x, y, HELD_SLOT_SIZE, HELD_SLOT_SIZE, FILLS.field)
-    .setOrigin(0)
-    .setInteractive({ useHandCursor: true });
+  const cell = createCell(scene, { x, y, width: HELD_SLOT_SIZE, height: HELD_SLOT_SIZE });
+  const box = cell.box.setInteractive({ useHandCursor: true });
   const icon = scene.add
     .image(x + HELD_SLOT_SIZE / 2, y + HELD_SLOT_SIZE / 2, EMPTY_TEXTURE)
     .setScale(ICON_SCALE);
@@ -42,7 +40,7 @@ export function createHeldSlot(scene, { x, y, dropTargets, onHover, onRemove, on
   const isRemovable = () => canRemove && isFull();
 
   function paint(isHovered) {
-    box.setStrokeStyle(LINE_WIDTH, isHovered ? FILLS.silk : (entry?.color ?? FILLS.border));
+    cell.show({ hovered: isHovered, color: entry?.color });
     mark.setVisible(isHovered && isRemovable());
   }
 
@@ -72,7 +70,7 @@ export function createHeldSlot(scene, { x, y, dropTargets, onHover, onRemove, on
       entry = nextEntry ?? null;
       canRemove = isEditable;
       const isShown = entry !== null;
-      box.setVisible(isShown);
+      cell.setVisible(isShown);
       icon.setVisible(isFull());
       if (isFull()) icon.setTexture(entry.textureKey);
       paint(false);

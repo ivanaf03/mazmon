@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { addBackControl } from '../ui/backControl.js';
+import { addPage } from '../ui/kit/backdrop.js';
 import { createButton } from '../ui/kit/button.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { TEXT_STYLES } from '../ui/theme.js';
@@ -26,6 +27,7 @@ export class PokemonPicker extends Phaser.Scene {
   }
 
   create() {
+    addPage(this);
     const text = this.registry.get('text');
     const pokedex = this.registry.get('pokedex');
     this.add.text(LAYOUT.title.x, LAYOUT.title.y, this.request.title, TEXT_STYLES.accent);

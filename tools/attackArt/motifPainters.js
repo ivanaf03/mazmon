@@ -27,17 +27,26 @@ function firstColor(parts) {
   return parts.find((color) => color !== null) ?? null;
 }
 
+const TONGUES = [
+  { at: 0, tall: 23, half: 5.6, lean: 1.5, turn: 0 },
+  { at: -4, tall: 14, half: 3.8, lean: -2.5, turn: 2 },
+  { at: 4.2, tall: 16, half: 3.6, lean: 2.8, turn: 4 },
+];
+
+function tongueDepth(x, height, { at, tall, half, lean, turn }, { grow, phase }) {
+  const along = height / (tall * grow * (1 + Math.sin(phase + turn) * 0.12));
+  if (along < 0 || along > 1) return 0;
+  const lick = Math.sin(along * 5 - phase + turn) * 1.7 * along + lean * along ** 2;
+  const width = half * grow * Math.sin(Math.PI * (0.3 + 0.7 * along)) ** 0.9;
+  return Math.max(0, 1 - Math.abs(x - at * grow - lick) / Math.max(width, 0.1)) * (1.15 - along);
+}
+
 function flamePillar(tones) {
-  return motif((x, height, { grow, phase }) => {
-    const tall = 20 * grow;
-    const along = height / tall;
-    if (along < 0 || along > 1) return null;
-    const sway = Math.sin(along * 4 + phase) * 2.2 * along;
-    const width = 7 * grow * Math.sin(Math.PI * (0.22 + 0.78 * along)) ** 0.8;
-    const side = Math.abs(x - sway);
-    if (side > width) return null;
-    if (side < width * 0.45 && along < 0.55) return tones.light;
-    return side > width * 0.75 ? tones.dark : tones.mid;
+  return motif((x, height, moment) => {
+    const depth = Math.max(...TONGUES.map((tongue) => tongueDepth(x, height, tongue, moment)));
+    if (depth <= 0) return null;
+    if (depth > 0.5) return tones.light;
+    return depth > 0.18 ? tones.mid : tones.dark;
   });
 }
 

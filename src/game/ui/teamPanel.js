@@ -4,6 +4,7 @@ import { stoneKeyFor } from '../assets/stones.js';
 import { isTouching } from '../../platform/touchMode.js';
 import { fitText } from './fitText.js';
 import { fillTemplate } from './format.js';
+import { createCell } from './kit/cell.js';
 import { onClick } from './kit/click.js';
 import { makeDraggable } from './kit/drag.js';
 import { usesLargerText } from './largerText.js';
@@ -28,12 +29,10 @@ const LEVEL_BLINK = { alpha: 0.2, repeat: 3 };
 const STRIPE = { width: 18, height: 3 };
 const NAME_WIDTH = 66;
 const MAX_TYPES = 2;
-const FRAME = { alpha: 0.75 };
 const DEFEATED = FILLS.team.defeated;
 const COOLDOWN = FILLS.team.cooldown;
 const EMPTY_TEXTURE = '__DEFAULT';
 const FULL = 1;
-const LINE = { normal: 1, target: 2 };
 const DRAGGED_ALPHA = 0.35;
 const DROP_MARGIN = 24;
 const KEY_WIDTH = 24;
@@ -56,12 +55,10 @@ function createSlot(scene, { x, y, healthTemplate }) {
   const left = x + PORTRAIT.inset;
   const infoX = x + INFO_X;
   const portraitY = y + PORTRAIT.top;
+  const frame = createCell(scene, { x, y, width: SLOT.width, height: SLOT.height });
   const stripes = Array.from({ length: MAX_TYPES }, (unused, index) =>
     createStripe(scene, infoX, y + rows.stripes + index * (STRIPE.height + 1)),
   );
-  const frame = scene.add
-    .rectangle(x, y, SLOT.width, SLOT.height, FILLS.panel, FRAME.alpha)
-    .setOrigin(0);
   const glow = createSlotGlow(scene, {
     slot: { x, y, width: SLOT.width, height: SLOT.height },
     portrait: { x: left, y: portraitY, size: PORTRAIT.size },
@@ -164,15 +161,15 @@ export function createTeamPanel(scene, config) {
 
   function listenHover({ parts: { frame } }, index) {
     const subject = { y: slotY(index), member: () => view?.members[index] };
-    frame.setInteractive({ useHandCursor: true });
-    frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
+    frame.box.setInteractive({ useHandCursor: true });
+    frame.box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
       if (!areStatsOpen && !isTouching()) card.open(subject);
     });
-    frame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, card.close);
+    frame.box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, card.close);
   }
 
   function listenTap({ parts: { frame } }, index) {
-    onClick(frame, () => {
+    onClick(frame.box, () => {
       if (isTouching() && view?.members[index]) onSwitch(index);
     });
   }
@@ -184,7 +181,7 @@ export function createTeamPanel(scene, config) {
   }
 
   function listenDrag({ parts: { frame, portrait } }, index) {
-    makeDraggable(scene, frame, {
+    makeDraggable(scene, frame.box, {
       ghost: () => ({ textureKey: portrait.texture.key, scale: 1 }),
       targetAt: slotAt,
       onStart() {
@@ -209,13 +206,10 @@ export function createTeamPanel(scene, config) {
   function paintFrames() {
     slots.forEach(({ parts: { frame, portrait } }, index) => {
       const isTarget = dragged !== null && index === target && index !== dragged;
-      const isLit = isTarget || index === view?.leader;
-      frame
-        .setStrokeStyle(
-          isTarget ? LINE.target : LINE.normal,
-          isLit ? FILLS.selection : FILLS.divider,
-        )
-        .setFillStyle(isTarget ? FILLS.pressed : FILLS.panel, FRAME.alpha);
+      frame.show({
+        focused: isTarget || index === view?.leader,
+        color: isTarget ? FILLS.selection : null,
+      });
       const rest = view?.members[index]?.defeated ? DEFEATED.alpha : FULL;
       portrait.setAlpha(index === dragged ? DRAGGED_ALPHA : rest);
     });

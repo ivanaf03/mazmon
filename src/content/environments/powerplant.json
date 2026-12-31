@@ -2,8 +2,7 @@
   "id": "powerplant",
   "name": "Central",
   "types": ["electric", "steel", "poison", "psychic"],
-  "tileset": "tilesets/powerplant.png",
-  "music": "heat",
+  "music": "factory",
   "event": "lightning",
   "hazard": "pit"
 }

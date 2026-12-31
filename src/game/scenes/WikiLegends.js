@@ -4,6 +4,7 @@ import { listenNavigation } from '../../platform/input.js';
 import { createPortraitLoader } from '../assets/portraits.js';
 import { addBackControl } from '../ui/backControl.js';
 import { fillTemplate } from '../ui/format.js';
+import { addPage } from '../ui/kit/backdrop.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { TEXT_STYLES } from '../ui/theme.js';
@@ -26,6 +27,7 @@ export class WikiLegends extends Phaser.Scene {
   }
 
   create() {
+    addPage(this);
     this.pokedex = this.registry.get('pokedex');
     const text = this.registry.get('text');
     const collection = this.registry.get('collection');

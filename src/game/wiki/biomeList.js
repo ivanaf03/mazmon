@@ -1,4 +1,4 @@
-import { biomeTextureKey } from '../assets/biomeTiles.js';
+import { tilesKeyOf } from '../rooms/sceneryTextures.js';
 import { shrinkText } from '../ui/fitText.js';
 import { createTypeChip } from '../ui/typeChip.js';
 import { TEXT_STYLES } from '../ui/theme.js';
@@ -22,9 +22,7 @@ function biomesByType(pokedex) {
 
 function drawPreview(scene, { x, y }, { environment, pieces }) {
   pieces.forEach((piece, index) => {
-    scene.add
-      .image(x + index * TILE_SIZE, y, biomeTextureKey(environment), piece)
-      .setOrigin(0, 0.5);
+    scene.add.image(x + index * TILE_SIZE, y, tilesKeyOf(environment), piece).setOrigin(0, 0.5);
   });
 }
 

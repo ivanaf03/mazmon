@@ -1,0 +1,267 @@
+{
+  "id": "cave",
+  "edges": "organic",
+  "shores": "organic",
+  "tiles": "scenery/cave-tiles.png",
+  "sheet": "scenery/cave.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[501, 515]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[309, 450]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[550, 515]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[332, 450]]
+    }
+  },
+  "hazard": {
+    "frameMs": 260,
+    "bank": 7,
+    "frames": [
+      [452, 337],
+      [517, 337],
+      [0, 450],
+      [65, 450],
+      [130, 450],
+      [195, 450]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "gems": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[500, 450]],
+      "width": 38,
+      "height": 42
+    },
+    "amethyst": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[539, 450]],
+      "width": 38,
+      "height": 42
+    },
+    "stalagmites": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[469, 450]],
+      "width": 30,
+      "height": 43
+    },
+    "ore": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[578, 450]],
+      "width": 38,
+      "height": 40
+    },
+    "rock": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[478, 515]],
+      "width": 22,
+      "height": 24
+    },
+    "bigRock": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[0, 515]],
+      "width": 38,
+      "height": 40
+    },
+    "cart": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[171, 515]],
+      "width": 34,
+      "height": 34
+    },
+    "mineProp": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 480,
+      "frames": [
+        [355, 450],
+        [412, 450]
+      ],
+      "width": 56,
+      "height": 48
+    },
+    "ridge": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "joins": [],
+      "frames": [
+        [206, 515],
+        [223, 515],
+        [240, 515],
+        [257, 515],
+        [274, 515],
+        [291, 515],
+        [308, 515],
+        [325, 515],
+        [342, 515],
+        [359, 515],
+        [376, 515],
+        [393, 515],
+        [410, 515],
+        [427, 515],
+        [444, 515],
+        [461, 515]
+      ],
+      "width": 16,
+      "height": 27
+    },
+    "rail": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "joins": ["cart"],
+      "frames": [
+        [0, 556],
+        [17, 556],
+        [34, 556],
+        [51, 556],
+        [68, 556],
+        [85, 556],
+        [102, 556],
+        [119, 556],
+        [136, 556],
+        [153, 556],
+        [170, 556],
+        [187, 556],
+        [204, 556],
+        [221, 556],
+        [238, 556],
+        [255, 556]
+      ],
+      "width": 16,
+      "height": 16
+    },
+    "glowshrooms": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 620,
+      "frames": [
+        [599, 515],
+        [620, 515]
+      ],
+      "width": 20,
+      "height": 20
+    },
+    "plankBridge": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "flat",
+      "spansHazard": true,
+      "drop": 4,
+      "frames": [[260, 450]],
+      "width": 48,
+      "height": 56
+    },
+    "vein": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "frames": [[272, 556]],
+      "width": 32,
+      "height": 16
+    },
+    "torch": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 120,
+      "drop": 8,
+      "frames": [
+        [39, 515],
+        [72, 515],
+        [105, 515],
+        [138, 515]
+      ],
+      "width": 32,
+      "height": 36
+    },
+    "sigil": {
+      "footprint": {
+        "width": 7,
+        "height": 7
+      },
+      "layer": "flat",
+      "frameMs": 340,
+      "frames": [
+        [0, 337],
+        [113, 337],
+        [226, 337],
+        [339, 337]
+      ],
+      "width": 112,
+      "height": 112
+    }
+  }
+}

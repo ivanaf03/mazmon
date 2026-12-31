@@ -1,4 +1,5 @@
 import { duelBlock, duelPrize } from '../../core/run/duel.js';
+import { MUSIC_TRACKS } from '../audio/soundEvents.js';
 import { createDuel } from '../combat/duel.js';
 import { fillTemplate } from '../ui/format.js';
 import { showNotice } from '../ui/notice.js';
@@ -6,8 +7,9 @@ import { FILLS } from '../ui/theme.js';
 import { createHost } from './host.js';
 
 export function createDojoStop(scene, context) {
-  const { flow, squad, visit, pokedex, balance, text, arena } = context;
+  const { flow, squad, visit, pokedex, balance, text, arena, audio } = context;
   if (flow.isCleared()) return null;
+  audio.prepareMusic(MUSIC_TRACKS.duel);
   const { dojo } = balance.specialRooms;
   const labels = text.run.dojo;
   const color = FILLS.minimap.markers.dojo;
@@ -32,6 +34,7 @@ export function createDojoStop(scene, context) {
   }
 
   function onEnd(hasWon) {
+    audio.playMusic(visit.environment.music);
     if (hasWon) {
       arena.train(dojo.levels);
       flow.dropDuelPrize();
@@ -43,6 +46,7 @@ export function createDojoStop(scene, context) {
     host.leave();
     flow.springFight();
     arena.trap();
+    audio.playMusic(MUSIC_TRACKS.duel);
     duel = createDuel(scene, {
       ...context,
       ...arena,

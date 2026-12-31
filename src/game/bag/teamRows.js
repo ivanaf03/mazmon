@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
+import { playMove } from '../audio/interfaceSound.js';
 import { fitText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
+import { createCell } from '../ui/kit/cell.js';
 import { onClick } from '../ui/kit/click.js';
 import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { HELD_SLOT_SIZE, createHeldSlot } from './heldSlot.js';
@@ -10,7 +12,6 @@ const ICON = { spacing: 14, insetX: 10, insetY: 8, scale: 0.6, count: 2 };
 const HELD = { count: 2, gap: 3, inset: 3 };
 const HELD_WIDTH = HELD.count * (HELD_SLOT_SIZE + HELD.gap) + HELD.inset;
 const KEY = { x: 3, y: 17, width: 26 };
-const LINE = { normal: 1, focused: 2 };
 const BLOCKED_ALPHA = 0.55;
 const NOBODY = null;
 
@@ -43,7 +44,7 @@ function createHeldSlots(scene, { x, y, width, dropTargets, onHeldHover, onRemov
 
 function createRow(scene, config) {
   const { x, y, width, portraits, levelText, keyText, onFocus, onPick } = config;
-  const frame = scene.add.rectangle(x, y, width, ROW.height, FILLS.cell).setOrigin(0);
+  const frame = createCell(scene, { x, y, width, height: ROW.height });
   const portrait = scene.add.image(x + SPACING.tiny, y + SPACING.tiny, '__DEFAULT').setOrigin(0);
   portrait.setVisible(false);
   const key = scene.add.text(x + KEY.x, y + KEY.y, '', TEXT_STYLES.chip);
@@ -51,10 +52,10 @@ function createRow(scene, config) {
   const name = scene.add.text(x + ROW.textX, y + ROW.nameY, '', TEXT_STYLES.body);
   const status = scene.add.text(x + ROW.textX, y + ROW.statusY, '', TEXT_STYLES.body);
   const showIcons = createIcons(scene, { x, y, width });
-  frame
+  frame.box
     .setInteractive({ useHandCursor: true })
     .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onFocus);
-  onClick(frame, onPick);
+  onClick(frame.box, onPick);
   const heldSlots = createHeldSlots(scene, config);
 
   return {
@@ -68,7 +69,7 @@ function createRow(scene, config) {
       showIcons(icons);
       heldSlots.forEach((slot, index) => slot.show(held[index], canRemove));
       status.setColor(isReady ? COLORS.highlight : COLORS.muted);
-      frame.setFillStyle(isReady ? FILLS.raised : FILLS.field);
+      frame.box.setAlpha(isReady ? 1 : BLOCKED_ALPHA);
       portrait.setAlpha(isReady ? 1 : BLOCKED_ALPHA);
       portraits.request(pokemon, (textureKey) => {
         if (!portrait.active) return;
@@ -123,22 +124,18 @@ export function createTeamRows(scene, config) {
   const isFocusable = (index) =>
     Boolean(entries[index]) && (entries[index].isReady || Boolean(heldOf(index)));
 
-  function lineOf(index) {
-    if (aimed?.index === index)
-      return { width: LINE.focused, color: aimed.isAllowed ? FILLS.selection : FILLS.danger };
-    if (index === focused) return { width: LINE.focused, color: FILLS.selection };
-    return { width: LINE.normal, color: FILLS.border };
+  function lookOf(index) {
+    if (aimed?.index !== index) return { focused: index === focused };
+    return aimed.isAllowed ? { focused: true } : { hovered: true, color: FILLS.danger };
   }
 
   function paint() {
-    rows.forEach(({ frame }, index) => {
-      const line = lineOf(index);
-      frame.setStrokeStyle(line.width, line.color);
-    });
+    rows.forEach(({ frame }, index) => frame.show(lookOf(index)));
   }
 
   function focus(index) {
     if (index !== NOBODY && !isFocusable(index)) return;
+    if (index !== NOBODY && index !== focused) playMove(scene);
     focused = index;
     paint();
   }

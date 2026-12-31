@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { ACCOUNT_STATUS } from '../../platform/account.js';
+import { playSound } from '../audio/interfaceSound.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { fontSizeOf, shrinkText } from '../ui/fitText.js';
 import { onClick } from '../ui/kit/click.js';
-import { drawPanel } from '../ui/kit/panel.js';
-import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
+import { createPanel, raisePanel } from '../ui/kit/panel.js';
+import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 import { ACCOUNT_STATE_KEY, watchAccountState } from './accountState.js';
 import { drawAvatar } from './avatar.js';
@@ -36,7 +37,7 @@ function addClickArea(scene, area, { onOpen, onHover }) {
   zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => onHover(true));
   zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => onHover(false));
   onClick(zone, () => {
-    scene.registry.get('audio').play(SOUND_EVENTS.switch);
+    playSound(scene, SOUND_EVENTS.select);
     onOpen();
   });
 }
@@ -50,14 +51,15 @@ export function createAccountCorner(scene, { onOpen }) {
   const area = cornerArea();
   const textX = area.x + INSET + AVATAR.size + SPACING.medium;
   const width = area.x + area.width - SPACING.small - textX;
+  const panel = createPanel(scene, area);
   const card = scene.add.graphics();
   const setTitle = addTitle(scene, { x: textX, y: area.y + LINES.title, width });
   const statusLine = createStatusLine(scene, { x: textX, y: area.y + LINES.status, width });
   let isHovered = false;
 
   function drawCard({ status }) {
-    drawPanel(card.clear(), area, isHovered ? FILLS.raised : FILLS.panel);
-    drawAvatar(card, { x: area.x + INSET, y: area.y + INSET, ...AVATAR, status });
+    raisePanel(panel, isHovered);
+    drawAvatar(card.clear(), { x: area.x + INSET, y: area.y + INSET, ...AVATAR, status });
   }
 
   function render(state) {

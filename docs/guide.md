@@ -279,7 +279,7 @@ Each type has one move with a way of attacking and an effect. The 18 combination
 - **Bounces and webs:** `settings.bounces` makes a projectile rebound with more power each time; `pierce` counts its hits across all bounces. `settings.web` leaves a zone with effects where the shot ends.
 - **Recall and bombs:** `settings.recall` makes a projectile stop at the end of its range, wait `hoverMs` and fly back to its attacker, hitting again with the effects of `recall.effects`. `settings.bombs` sets how many bombs a lob throws around the aim, how far apart and how long between landings.
 - **Crossing the room:** Flying creatures, the player included, move over every obstacle, but any attack they use inside a solid one fizzles and spends its cooldown. Flying enemies leave the obstacle before attacking, and bosses are exempt. Water ones cross water and Fire ones cross lava. Outer walls stop everyone. The rule is in `core/movement/movementMode.js`. A creature that ends up without its power over an obstacle, for example after a switch, is moved to the nearest free tile.
-- **Attack art:** the sprite of a shot never decides a hit: hits compare distances with `radius`, and the sprite is drawn to that size. `motifs.png` holds what sprouts inside an area (roots, flames, spikes), always within its real edge.
+- **Attack art:** the sprite of a shot never decides a hit: hits compare distances with `radius`, and the sprite is drawn to that size. `motifs.png` holds what sprouts inside a small area (roots, flames, spikes), always within its real edge. `elements.png` holds the ground each type paints inside its areas and `eruptions.png` the big eruptions of bosses, dojo slams and other wide hits. The marks of every attack, from a puddle to a boss pattern, are drawn by `game/boss/telegraphs.js`.
 - **Attack data:** each attack is one file in `content/attacks/{type}.json` with power, cooldown, range, shape settings and effects. Status numbers (burn ticks, slow amount, durations) live in the effect entry of the attack. `impact` (0 to 1) scales how long the target stays invulnerable after the hit, so attacks with many small hits work. `expectedHits` tells the DPS table how many hits of one use normally land. Global numbers (critical, multipliers, enemy warning) live in `balance.js`.
 - **Statuses:** burn, toxin, slow, freeze, stun, paralyze, stagger, weaken, rend and webbed live in the combatant state, advance with `delta`, refresh on reapply and are cleared on defeat. A refresh keeps the progress of the current tick, so quick hits never silence a burn. Only toxin stacks.
 - **Webbed:** stepping on a foe's web gives it for 1 s, renewed while standing on it. `vulnerabilityMultiplier` raises damage from every source: attacks of any type, contact, zones, status ticks and terrain. Rend only raises the damage of attacks.
@@ -298,87 +298,61 @@ Build **Ember, Water Gun and Razor Leaf** first (Ascuas, Pistola Agua and Hoja A
 
 ## Rooms, floors and bosses
 
-Draw the structure of each room by hand in Tiled and let a seeded assembler fill it with obstacle pieces. A room generated entirely by code tends to feel bland or unfair; a fixed room gets repetitive. Mixing both is what _Isaac_ does with its room pools.
+Every room is a finished drawing in `src/content/chambers`: nothing inside a room is random. Variety comes from having many (90 for fights, 28 special ones and 19 boss arenas, plus mirrored twins) and from which one the seed picks. Until version 1.6 a seeded assembler filled eight Tiled structures with obstacle pieces; the rooms looked alike and it is gone.
 
 ```text
-Part of a floor                      A room structure: 35 × 21 tiles
+Part of a floor                      A room: 35 × 21 tiles
 
         [Rest]--[Water]                   +-------------[N]-------------+
-                  |                       |  [slot]   path   [slot]     |
+                  |                       |   trees    path    pond     |
  [Bug]--[Grass]--[Start]--[Normal]--[Ground]--[Boss]                    |
                                          [W]  spawn points (10-14)     [E]
- Doors are always in the middle of        |  [slot]   6 to 9 slots      |
+ Doors are always in the middle of        |   rocks    path    crates   |
  each side, three tiles wide.             +-------------[S]-------------+
 ```
 
 ### How a room is designed
 
-[Tiled](https://www.mapeditor.org) is a free map editor that exports JSON, and Phaser reads it directly. Each structure has three tile layers (floor, walls, obstacles) and one object layer with spawn points and slots.
+Each room is a JSON file with 21 rows of 35 characters, one per tile, that can be read and edited as a drawing. `src/content/chamberMap.js` turns it into a Tiled map when the game starts and Phaser loads it. The `new-room` skill has the format.
 
 - **Fixed size:** 35 × 21 tiles of 16 px, which is 560 × 336. It fits on the 640 × 360 screen beside the 56 px team column.
 - **The four doors are always in the middle of each side, three tiles wide.** That way any room fits with any other. The code walls off the ones that are not used.
-- **The structure does not know its type.** The type only changes the tile drawing. A room belongs to a biome: it uses that environment, and its enemies are Pokémon of the biome's types.
-- **Map properties:** `class` (combat, start, rest or boss) and `name` (shown to the player). Spawn points are objects named `enemy`, `boss` or `exit`. Slots are rectangles named `slot`, of 3 × 3, 5 × 3 or 5 × 5 tiles. The player enters one tile inside the first used door, in the order south, west, east, north.
-- **What the structure draws:** the outer walls, inner walls, door paths and the empty slots. Obstacles come from the pieces.
-- **Tile properties** in the embedded tileset `room-template`: `collides` (walls, closed doors, obstacles, water, lava and pits), `breakable` (piece 25), `anchorX`/`anchorY` (offset from each piece of a large obstacle to its top-left piece) and `baseOffset` (rows from a tree top down to its base, used for drawing order). Walkers stop at any solid tile, except the types that can cross it. Attacks stop only at solid tiles in `walls` and `obstacles`, so hazards on the floor never block a shot.
-- **Keep two tiles free in front of each door**, so nobody hits you on arrival, and a path two tiles wide between every door and spawn point even with every slot full.
-- **Between 10 and 14 enemy spots** in combat rooms, 3 tiles or more from any door. Enemies are placed by role, never closer than 7 tiles to the player.
-- **Room classes:** besides combat there are _start_ (no enemies), _rest_ (a green lantern that heals the team once per floor), _guardian_, _stone_, _ally_, _boss_ and those of [Special rooms](#special-rooms). Guardian rooms and monster houses use combat structures; all the others use the rest structure.
+- **Combat rooms:** 54 of a single type, three per biome, and 36 that mix the types of 12 biomes. A floor takes half of each kind. A fight that gives an ally uses a room of one of its types.
+- **Special rooms** have their own place: an explorers' camp to start, hot springs to rest, a vault, a bazaar, a shrine, an observatory, a geode, dojos, a greenhouse for the berries, Cynthia's hall, Shuckle's nest and one room per legend.
+- **Boss arenas:** one per type with its emblem on the floor, and the Hall of Origin for the final boss. The main type of the first boss chooses it. **They have no obstacles at all**: obstacles trapped the bosses.
+- **Solid tiles:** walkers stop at props, crates, water, lava and pits, except the types that can cross them. Attacks stop only at walls, tall props and crates, so hazards on the floor never block a shot. Crates break.
+- **Keep two tiles free in front of each door**, so nobody hits you on arrival, and a path two tiles wide between every door and spawn point.
+- **Between 10 and 14 enemy spots** in combat rooms, 3 tiles or more from any door. Enemies are placed by role, never closer than 7 tiles to the player. The player enters one tile inside the first used door, in the order south, west, east, north.
+- Guardian rooms and monster houses use combat rooms.
 
-**Obstacle pieces** live in `src/content/pieces/`, one file each, with a `tag` (cover, block, hazard, breakable or decoration), `rows` drawn with the legend of `src/content/roomLayout.js` and optional `mirrors` (horizontal, vertical, both). `r` is a sturdy rock (piece 24), `b` a breakable one (25), `[]` over `{}` a tree whose top can be walked behind (26, 27, 32 and 33), `d` decoration (28), `~` a hazard (29 and 30) and `#` a wall block. `core/rooms/assembly.js` fills the slots from the seed: tag weights move from cover to hazards as floors go deeper, combat rooms end with 12 % to 22 % of their floor taken, and a piece that breaks the two-tile path is removed. Decoration only fills slots left over. Pieces are placed in mirrored pairs (`core/rooms/symmetry.js`), and each combat room favors one tag so it has a theme. **Boss rooms have no pieces at all**, not even decoration: obstacles trapped the bosses.
+### The scenery of a biome
 
-For the drawing to be swappable, every tileset must have the same pieces in the same place of the image. This is the most important rule of this part.
-
-### The 40-piece sheet
-
-Each environment is one image of 8 × 5 tiles of 16 px (128 × 80). Pieces are numbered 0 to 39, left to right and top to bottom.
-
-| Pieces            | What they are                                  |
-| ----------------- | ---------------------------------------------- |
-| 0 to 2            | Floor, three variants                          |
-| 3                 | Floor with decoration                          |
-| 4, 5 and 22       | Path and door threshold                        |
-| 6                 | Floor in shadow, under the wall                |
-| 7                 | Path with edges                                |
-| 8 to 15           | Top-down wall, edges and corners               |
-| 16 to 18          | Front-facing wall, the last one decorated      |
-| 19                | Door frame                                     |
-| 20                | Open door, far side                            |
-| 21 and 23         | Closed door, front and side                    |
-| 24                | Sturdy single-piece obstacle                   |
-| 25                | Breakable single-piece obstacle                |
-| 26, 27, 32 and 33 | Tree: the top row is walked behind, the base collides |
-| 28                | Decoration without collision                   |
-| 29 and 30         | Water, lava or pit                             |
-| 31                | Attack warning                                 |
-| 34 to 39          | Free, for berries and items                    |
-
-The game never draws the floor tile by tile: `game/rooms/floorArt.js` bakes floor, paths, hazards and decoration into one texture with rounded corners, soft edges and a shadow under walls, and takes the outline, shadow and dust tones from the sheet itself. A new environment only needs its sheet.
+Each environment is painted by code in `tools/biomeArt` and exported by `npm run make-biome-art` as two images and a manifest: floor and path blocks, a wall ring, animated water or lava, and its own props (see the `new-tileset` skill). At run time `game/rooms/chamberArt.js` bakes the floor, paths and shores into one texture with soft edges and a shadow under the walls, animates the hazard and places the props, which hide creatures walking behind them. The outline, shadow and dust tones come from the scenery itself.
 
 ### Environments
 
-Each type has its own environment. Seven are drawn by hand; the other eleven are color variants of one of them, generated by `npm run recolor-tilesets` from `tools/tileset-variants.json`. Each environment is a file in `src/content/environments/`, and each type points to one with the `environment` field of `src/content/types/{type}.json`. The wiki lists them in the Biomas tab. `hazard` (water, lava or pit) says what the hazard tiles are, which decides who can cross them. `types` is the ecosystem of the biome, main type first, and `event` is its living terrain.
+Each type has its own environment, with its own scenery. Each environment is a file in `src/content/environments/`, and each type points to one with the `environment` field of `src/content/types/{type}.json`. The wiki lists them in the Biomas tab. `hazard` (water, lava or pit) says what the hazard tiles are, which decides who can cross them. `types` is the ecosystem of the biome, main type first, and `event` is its living terrain.
 
-| Environment | Spanish name  | Type     | Drawn from | Hazard |
-| ----------- | ------------- | -------- | ---------- | ------ |
-| meadow      | Pradera       | Normal   | Hand drawn | water  |
-| peaks       | Cumbres       | Flying   | meadow     | water  |
-| garden      | Jardín        | Fairy    | meadow     | water  |
-| forest      | Bosque        | Grass    | Hand drawn | water  |
-| thicket     | Espesura      | Bug      | forest     | water  |
-| swamp       | Ciénaga       | Poison   | forest     | water  |
-| cave        | Cueva         | Rock     | Hand drawn | pit    |
-| canyon      | Cañón         | Ground   | cave       | pit    |
-| badlands    | Tierras rojas | Fighting | cave       | pit    |
-| coast       | Costa         | Water    | Hand drawn | water  |
-| volcano     | Volcán        | Fire     | Hand drawn | lava   |
-| lair        | Guarida       | Dragon   | volcano    | lava   |
-| snow        | Nieve         | Ice      | Hand drawn | water  |
-| ruins       | Ruinas        | Psychic  | Hand drawn | water  |
-| crypt       | Cripta        | Ghost    | ruins      | pit    |
-| dusk        | Ocaso         | Dark     | ruins      | pit    |
-| powerplant  | Central       | Electric | ruins      | pit    |
-| foundry     | Fundición     | Steel    | ruins      | pit    |
+| Environment | Spanish name  | Type     | Hazard |
+| ----------- | ------------- | -------- | ------ |
+| meadow      | Pradera       | Normal   | water  |
+| peaks       | Cumbres       | Flying   | water  |
+| garden      | Jardín        | Fairy    | water  |
+| forest      | Bosque        | Grass    | water  |
+| thicket     | Espesura      | Bug      | water  |
+| swamp       | Ciénaga       | Poison   | water  |
+| cave        | Cueva         | Rock     | pit    |
+| canyon      | Cañón         | Ground   | pit    |
+| badlands    | Tierras rojas | Fighting | pit    |
+| coast       | Costa         | Water    | water  |
+| volcano     | Volcán        | Fire     | lava   |
+| lair        | Guarida       | Dragon   | lava   |
+| snow        | Nieve         | Ice      | water  |
+| ruins       | Ruinas        | Psychic  | water  |
+| crypt       | Cripta        | Ghost    | pit    |
+| dusk        | Ocaso         | Dark     | pit    |
+| powerplant  | Central       | Electric | pit    |
+| foundry     | Fundición     | Steel    | pit    |
 
 | Environment | Ecosystem, main type first | Living terrain |
 | ----------- | -------------------------- | -------------- |
@@ -401,7 +375,7 @@ Each type has its own environment. Seven are drawn by hand; the other eleven are
 | powerplant | Electric, Steel, Poison, Psychic | lightning |
 | foundry | Steel, Fire, Electric, Rock | lightning |
 
-There are two more for special rooms, `champion` (Salón de la campeona, drawn from ruins with gold accents) for Cynthia's room and `nest` (Nido de Shuckle, from cave) for the Shuckle nest, and one per legend: `hearth` (Ash's Pikachu, from meadow), `vigil` (Floette, from meadow), `sunless` (Celebi, from forest), `laboratory` (Lugia, from ruins), `crystal` (Mewtwo, from cave) and `corrupted` (MissingNo., from ruins, with torn rows: the `tear` of its recipe). `isExclusive` in their files keeps them out of combat rooms, the menu and the wiki; the test room does list them.
+The special rooms have theirs: `camp` (start), `onsen` (rest), `vault` (treasure), `bazaar` (Kecleon), `keystone` (Spiritomb), `observatory` (Xatu), `geode` (stone), `dojo`, `orchard` (berries), `champion` (Cynthia), `nest` (Shuckle), `origin` (Arceus) and one per legend: `hearth` (Ash's Pikachu), `vigil` (Floette), `sunless` (Celebi), `laboratory` (Lugia), `crystal` (Mewtwo) and `corrupted` (MissingNo.). `isExclusive` in their files keeps them out of the wiki; the test room does list them.
 
 ### How a floor is generated
 
@@ -499,7 +473,7 @@ With 90 usable legendaries you will not program 90 fights. Each **type** has a s
 - A boss uses the same formulas as everybody at the floor's boss level. Its health is multiplied by the floor's `healthMultiplier` and its waits by `waitMultiplier`.
 - **Two bosses** share a director (`core/combat/boss/director.js`): they never launch large patterns together, there are 700 ms between launches, and a pattern that would leave no safe spot waits. Each hits at 80 % power. They take turns to summon, so the rhythm and the limit are those of a single boss; when one falls the other keeps summoning.
 - When one of the two falls, the other heals 10 %, becomes 20 % faster and changes color, with a notice. Each boss has its own health bar.
-- Every pattern attack marks the floor at least 500 ms before it hits with a soft fill and no outline, and the marked area is exactly the damaged area. Moves, from bosses and enemies alike, show only the charge animation. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
+- Every pattern attack marks the floor at least 500 ms before it hits with the painted ground of its type and a thin edge, and the marked area is exactly the damaged area. Moves, from bosses and enemies alike, show only the charge animation. At startup the game checks that every pattern leaves a safe spot reachable at the speed of the slowest creature.
 - Some areas **linger**: lava, ice tracks, acid and puddles stay on the floor for a few seconds and hurt or slow whoever steps on them.
 - At half health: 1 s pause, attacks cleared, the boss can't be hurt, a red tint and an aura. Then phase 2.
 - The boss never uses the same attack twice in a row, except Normal's copy and Arceus's type wave.
@@ -558,7 +532,7 @@ Which legendaries can be bosses on each floor comes from their stat sum (see abo
 
 ## Sprites and tilesets
 
-Pokémon come from PMD SpriteCollab and rooms from fan-made or self-drawn tilesets. Everything is stored in `public/assets`, which Vite serves as is. See `.claude/skills/pokemon-data` for the download procedure.
+Pokémon come from PMD SpriteCollab and rooms from scenery painted for the game. Everything is stored in `public/assets`, which Vite serves as is. See `.claude/skills/pokemon-data` for the download procedure.
 
 ### Pokémon
 
@@ -592,7 +566,7 @@ That is why the script converts each `AnimData.xml` into a small manifest, `src/
 - A sheet is _usable_ when it has at least `Idle`. The script derives the missing actions from its `Idle` by moving, leaning and squashing the frames, so all 1025 have the six. The game still falls back to `attack`, then `idle`.
 - Falinks, Gimmighoul, Ting-Lu and Miraidon only have sprites in an alternate form. The `c` field of their entry names the folder. Pyroar uses its female form, listed in the script.
 - Jellicent, Sirfetch'd, Toedscool, Pyroar and Raging Bolt use `Swing` as their attack. Ten more of the 50 have only `Idle`, or `Idle` and `Walk`, and enter with those.
-- **Drawn sprites:** the 37 that SpriteCollab has not drawn play with a sprite of our own, with eight directions and the six animations. `tools/sprites/drawn` renders them as pixel art from a small model per Pokémon in `drawn/models`. They are saved as `drawn.png`, never `sheet.png`, so every run of the script tries the real sprite again and replaces the drawing when it exists.
+- **Drawn sprites:** the 37 that SpriteCollab has not drawn play with the sheet of a real relative repainted by us, with eight directions and the six animations. `tools/sprites/repaint` applies one model per Pokémon, in `repaint/models`: new colors, pixel pieces stamped on the SpriteCollab marks of each frame, and shading by material. They are saved as `drawn.png`, never `sheet.png`, so every run of the script tries the real sprite again and replaces the drawing when it exists.
 - **Ash's Pikachu:** SpriteCollab has its portrait but no sheet with the cap. `npm run make-ash-pikachu` draws the cap from `tools/sprites/ashCap` over the sheet of Pikachu, following the head marks SpriteCollab publishes.
 - **MissingNo.:** the one in SpriteCollab is a template, so `npm run make-missingno` draws ours with its portrait, from `tools/sprites/missingno`: eight directions and the six actions. The other four legends use their sheets of SpriteCollab.
 - **Portrait tokens:** only a Pokémon with neither a sheet nor a model plays as a token: its portrait cut into a still 26 px circle with a ring in the color of its first type. Today there are none.
@@ -601,28 +575,19 @@ That is why the script converts each `AnimData.xml` into a small manifest, `src/
 
 ### Rooms
 
-| Tileset                                                                                                                                           | Size    | License                       | Recommended use                  |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------------- | -------------------------------- |
-| The seven of the resource pack                                                                                                                    | 16 px   | Yours                         | All environments, ready to use   |
-| [Pokemon-inspired 16x16 tiles](https://opengameart.org/content/pokemon-inspired-16x16-tiles), by Red_Voxel                                        | 16 px   | CC-BY-SA 3.0                  | Meadow and forest                |
-| [Tuxemon tileset](https://opengameart.org/content/tuxemon-tileset), by Buch                                                                       | 16 px   | CC-BY-SA 3.0                  | Coast and paths                  |
-| [DungeonTileset II](https://0x72.itch.io/dungeontileset-ii), by 0x72                                                                              | 16 px   | CC0                           | Cave and ruins                   |
-| [Dense Forest](https://monkeyimage.itch.io/dense-forest-tilesheet), by MonkeyImage                                                                | Unknown | Unknown: ask the author       | Closest to Mystery Dungeon       |
-| [Explorers of Sky](https://projectpokemon.org/home/gallery/category/12-pok%C3%A9mon-mystery-dungeon-explorers-of-sky/), extracted from the game   | 24 px   | Nintendo's                    | Private tests only               |
-
-The third-party ones do not come with the pieces in the same order. You will have to build your own sheet per environment, copying the 40 pieces to the same positions. [Aseprite](https://www.aseprite.org) or [LibreSprite](https://libresprite.github.io) work for that. Never ship tilesets, music or cries extracted from the games: they are Nintendo's and the first thing you would be asked to remove.
+All the scenery is drawn for this project by `tools/biomeArt`. Never ship tilesets, music or cries extracted from the games: they are Nintendo's and the first thing you would be asked to remove.
 
 ### Where everything is stored
 
 ```text
 src/content/sprites/
   0001.json          the manifest: offsets, frame sizes, durations
-src/content/rooms/
-  clearing.json  pillars.json  start.json  rest.json  boss.json ...
-src/content/pieces/
-  rock-cluster.json  pond-small.json  grove.json ...   obstacle pieces
+src/content/chambers/
+  meadow-1.json  onsen-1.json  volcano-arena.json ...   every room, as text
+src/content/scenery/
+  meadow.json ...              frames and props, from npm run make-biome-art
 src/content/environments/
-  meadow.json  cave.json ...   name and tileset of each environment
+  meadow.json  cave.json ...   name, types, hazard and music of each environment
 src/content/items/
   revive.json ...              name, image and effects of each item that is not a stone
 src/content/stones/
@@ -634,14 +599,14 @@ public/assets/
       portrait.png
       credits.txt
       portrait-credits.txt
-  tilesets/
-    meadow.png  forest.png  cave.png ...   one per environment
+  scenery/
+    meadow.png  meadow-tiles.png ...   two per environment, from npm run make-biome-art
   items/
     revive.png                 from npm run fetch-stones too
   stones/
     fire-stone.png ...         one per type, from npm run fetch-stones
   attacks/
-    shots.png  motifs.png  slash.png   attack sprites, from npm run make-attack-art
+    shots.png  motifs.png  elements.png  eruptions.png  slash.png   attack sprites, from npm run make-attack-art
   berries/  trees/
     oran.png  oran.gif ...     one per berry, from npm run fetch-berries
   nest/
@@ -654,6 +619,25 @@ public/assets/
 
 **Licenses:** SpriteCollab asks for attribution and forbids commercial use (CC BY-NC 4.0). CC-BY-SA asks for attribution and sharing your changes alike. Write each resource into `CREDITS.md` the day you add it. The characters still belong to Nintendo, so all of this is valid for a personal project, not for one that earns money.
 
+### Music
+
+23 looping tracks, chosen by place and not by floor. `src/content/sounds.js` lists them, and the `music` of each environment names its own.
+
+| Track | Where |
+| --- | --- |
+| `menu` | Menus |
+| `meadow`, `coast`, `forest`, `gloom`, `wilds` | Open air: meadow, garden and orchard; coast; forest and thicket; the sunless forest; swamp, canyon and badlands |
+| `cave`, `ruins`, `crypt`, `dream`, `shrine` | Underground and sacred: caves, crystal, geode, nest and vault; ruins; crypt; dusk and observatory; the shrine of Spiritomb, Cynthia's hall and the Hall of Origin |
+| `snow`, `volcano`, `factory` | Snow and peaks; volcano and lair; power plant, laboratory and foundry |
+| `hearth`, `shop`, `dojo` | Camp, hot springs and quiet corners; Kecleon; dojo |
+| `duel`, `champion` | The fights of the dojo and the Shuckle nest; Cynthia |
+| `bossCharge`, `bossTitan`, `bossStorm` | Bosses. The seed shuffles the three and each floor takes the next one (`game/run/bossTrack.js`) |
+| `finale` | The floor of Arceus |
+
+- `gain` evens out the loudness, because the originals were up to 20 dB apart. Aim at about -16 LUFS for rooms and -13 for fights.
+- `loopEnd` is the second where the last bar ends. `platform/musicLoop.js` cuts the track there and adds the leftover echo to its beginning, so it repeats without a gap.
+- Only the track of the room, the one of the floor's boss and the one still playing stay decoded: each takes about 40 MB of memory.
+
 ### Resource pack and tools
 
 | What                    | Where from                                                                                         | Terms                                          | Stored in                            |
@@ -661,12 +645,12 @@ public/assets/
 | Sprites and portraits   | [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab), with `fetch-pokemon.js`             | CC BY-NC 4.0: credit authors, no commercial use | `public/assets/pokemon/`             |
 | Stats, types and names  | `pokemon.json` of the pack, taken from [PokeAPI](https://pokeapi.co)                               | Credit the source                              | `src/content/pokemon.json`           |
 | Spanish cross-check     | [WikiDex](https://www.wikidex.net), base stats table                                               | CC BY-SA text; images are not free             | Only for cross-checking              |
-| Tilesets                | The seven of the pack, plus eleven color variants                                                  | Yours                                          | `public/assets/tilesets/`            |
+| Scenery                 | Painted by `tools/biomeArt`                                                                        | Yours                                          | `public/assets/scenery/`             |
 | Stones and evolutions   | Item sprites and species table of [PokeAPI](https://pokeapi.co), with `fetch-stones` and `fetch-evolutions` | Nintendo and Game Freak; personal use only | `public/assets/stones/`, `public/assets/items/`, `pokemon.json` |
 | Berries and their trees | Sprites of [WikiDex](https://www.wikidex.net), with `fetch-berries` | Nintendo and Game Freak; personal use only | `public/assets/berries/`, `public/assets/trees/` |
-| Rooms                   | The eight of the pack, and yours in [Tiled](https://www.mapeditor.org)                             | Yours                                          | `src/content/rooms/`                 |
+| Rooms                   | Drawn as text, one file each                                                                       | Yours                                          | `src/content/chambers/`              |
 | Sound effects           | [jsfxr](https://sfxr.me): generate, tweak and export to WAV                                        | Free use                                       | `public/assets/audio/sfx/`           |
-| Music                   | [CC0 collection on OpenGameArt](https://opengameart.org/content/cc0-retro-music), for example [8-Bit Battle Loop](https://opengameart.org/content/8-bit-battle-loop) | CC0, check each track | `public/assets/audio/music/`         |
+| Music                   | CC0 tracks of [OpenGameArt](https://opengameart.org), one page per track in `CREDITS.md`           | CC0, check each track                          | `public/assets/audio/music/`         |
 | Typeface                | [Jersey 20](https://fonts.google.com/specimen/Jersey+20)                                           | OFL open license                               | `public/assets/fonts/`               |
 
 The resource pack (`recursos-mazmon.zip`, delivered earlier in the chat) holds `pokemon.json`, the seven tilesets, a placeholder sheet of 18 creature drawings (one per type), eight Tiled rooms (five combat plus start, rest and boss) and `generador.js`. It is not in the repository yet: copy each piece in during the phase that uses it.
@@ -675,7 +659,6 @@ The resource pack (`recursos-mazmon.zip`, delivered earlier in the chat) holds `
 | ------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------- |
 | Programming        | [Node LTS](https://nodejs.org), [Git](https://git-scm.com), [VS Code](https://code.visualstudio.com) and [Claude Code](https://code.claude.com/docs) | 1          |
 | The game           | [Phaser 4](https://phaser.io), Vite, zod, ESLint and Prettier                                                        | 1          |
-| Rooms              | [Tiled](https://www.mapeditor.org)                                                                                   | 6          |
 | Pixel touch-ups    | [Aseprite](https://www.aseprite.org), paid, or [LibreSprite](https://libresprite.github.io), free                    | 6          |
 | Accounts           | [Supabase](https://supabase.com), `@supabase/supabase-js` and [Google Cloud](https://console.cloud.google.com)       | 15         |
 | Publishing         | [GitHub](https://github.com) and [Vercel](https://vercel.com)                                                        | 1, private |
@@ -764,7 +747,7 @@ src/
     rooms/      roomLoader.js  doors.js  terrain.js  navigator.js
   platform/
     storage.js  cloud.js  sync.js  input.js  audio.js
-public/assets/  pokemon/  tilesets/  audio/  fonts/
+public/assets/  pokemon/  scenery/  audio/  fonts/
 tools/          fetch-pokemon.js  check-rooms.js
 docs/           guide.md
 ```
@@ -797,8 +780,8 @@ Code is in English and the text the player sees is in Spanish. That way everythi
 | Another generation                | The generation number in `balance.js` and the sprite script | Code                                          |
 | A move with known shapes          | A file in `content/attacks`                              | `core` and `game`                                |
 | An attack shape                   | A file in `game/attacks`                                 | The other shapes                                 |
-| A room                            | A Tiled structure in `content/rooms`, pieces in `content/pieces` | Code                                             |
-| An environment                    | A 40-piece sheet and a file in `content/environments`    | The maps and the code                            |
+| A room                            | A drawing in `content/chambers`                         | Code                                             |
+| An environment                    | Its painter in `tools/biomeArt` and a file in `content/environments` | The code                            |
 | A boss                            | A file in `content/bosses`                               | Combat                                           |
 | A legend | A record with `x` in `pokemon.json`, its sprites, an exclusive environment, a file in `content/legends` and its number in the Supabase checks. A new gesture goes in `legendStagings.js` | `core`, the wiki and the rooms |
 | A stone                           | A file in `content/stones`, then `npm run fetch-stones`  | The bag, the wiki and evolution                  |
@@ -1090,7 +1073,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
-      "source": "/assets/(audio|berries|capsule|fonts|items|pokemon|rest|stones|tilesets|trees|ui)/(.*)",
+      "source": "/assets/(audio|berries|capsule|fonts|items|pokemon|rest|scenery|stones|trees|ui)/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
     }
   ]
@@ -1099,7 +1082,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
 
 ### Offline edition
 
-A second Vercel project of the same repository with `VITE_OFFLINE=true` builds a copy that plays without a connection, made for an iPhone on a plane. It has no account and no ranking, and saves in the browser. `tools/offline/plugin.js` writes the list of files and the service worker; `platform/offline.js` downloads them (65 MB, about 4,300 requests), resumes if it is cut short, and the menu shows the progress. The normal site has none of this. Keep Vercel Authentication off for its production address, and install it from Safari with _Añadir a pantalla de inicio_.
+A second Vercel project of the same repository with `VITE_OFFLINE=true` builds a copy that plays without a connection, made for an iPhone on a plane. It has no account and no ranking, and saves in the browser. `tools/offline/plugin.js` writes the list of files and the service worker; `platform/offline.js` downloads them (99 MB, about 4,500 requests), resumes if it is cut short, and the menu shows the progress. The normal site has none of this. Keep Vercel Authentication off for its production address, and install it from Safari with _Añadir a pantalla de inicio_.
 
 ### The limit is requests, not megabytes
 
@@ -1213,7 +1196,7 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 
 **Goal:** drawn rooms that change environment by type.
 
-1. Copy the seven tilesets and eight rooms of the resource pack, and generate one color variant for each type without its own environment. Keep the 40-piece layout (see [The 40-piece sheet](#the-40-piece-sheet)). Rooms go to `src/content/rooms/`: they are bundled, so they cost no request, and validated at startup.
+1. Copy the seven tilesets and eight rooms of the resource pack, and generate one color variant for each type without its own environment. Keep the same layout of pieces in every sheet. (Since 2.0 both are replaced by [the scenery of a biome](#the-scenery-of-a-biome) and handmade rooms.) Rooms go to `src/content/rooms/`: they are bundled, so they cost no request, and validated at startup.
 2. Check in Tiled that a room has the layers `floor`, `walls`, `obstacles` and the object layer `spawns`, solid tiles with the `collides` property, and the tileset **embedded** with layers as CSV. Phaser does not load external `.tsx` tilesets or compressed layers.
 3. Write `roomLoader.js`: it receives template, environment and open doors, and builds the room.
 4. Draw the meadow for real, and check that changing the image is enough.
@@ -1303,7 +1286,7 @@ Twelve phases in order. Do not move on until you meet the "Done when" and make a
 2. Write `game/ui/theme.js` with colors, fonts, sizes, spacing and durations: a dark dungeon lit by warm lanterns. No color or font size outside it, enforced by ESLint.
 3. Build the UI kit in `game/ui/kit/`: button, panel, bar, tabs, chip, tooltip, dialog and list, with normal, hover, focus, pressed and disabled states, usable with mouse and keyboard.
 4. Loading screen with logo, real progress bar and rotating tips. It shows nothing if loading takes under 300 ms.
-5. Main menu over an animated dungeon made from the environment tilesets, with Continue, Play, Wiki, Stats, Settings, Credits and the test room, open to every player.
+5. Main menu over an animated dungeon made from the environment art, with Continue, Play, Wiki, Stats, Settings, Credits and the test room, open to every player.
 6. One shared 250 ms scene transition that locks input while it runs.
 7. Redesign leader selection, wiki, pause, settings, ally card and end screen with the kit. Same behavior, new look.
 8. `core/stats/playerStats.js`: runs, wins, best floor, best time, play time, defeated, recruited, bosses, damage dealt and taken, uses per creature and per type (runs in which it was on the team) and the last 20 runs. Abandoned runs count as played, never as won.
@@ -1461,6 +1444,19 @@ Rules: the coin is charged and the result saved when the lever completes its tur
 
 **Done when:** five friends play for a week without serious failures.
 
+### Phase 17. Version 2.0
+
+**Goal:** the same game, with better looks and sound.
+
+1. Repaint the 37 hand-drawn Pokémon from real relatives.
+2. Replace the assembled rooms with handmade ones, each biome with its own scenery.
+3. Give special rooms and bosses their own places.
+4. Paint the attacks of the 18 types.
+5. Dress the interface as a lantern-lit dungeon, with its own sounds and a circle of light between rooms.
+6. Choose the [music](#music) by place, with several boss themes and one for the end.
+
+**Done when:** a full run looks and sounds like one game, and no rule has changed.
+
 ### After
 
 In this order, which goes from less to more work:
@@ -1480,7 +1476,7 @@ The skills live in `.claude/skills/<name>/SKILL.md`, inside the project and in G
 | `new-attack`       | Create a move, shape or effect                     | `/new-attack Shadow Ball`    |
 | `new-boss`         | Create or tune a boss and its pattern              | `/new-boss Zapdos`           |
 | `new-room`         | Create or review room structures and pieces        | `/new-room combat-06`        |
-| `new-tileset`      | Create or reorder an environment sheet             | `/new-tileset swamp`         |
+| `new-tileset`      | Paint or change the scenery of a biome            | `/new-tileset swamp`         |
 | `supabase-accounts`| Google sign-in, tables, sync and account deletion  | `/supabase-accounts sync`    |
 | `explain`          | Understand JS or Phaser code                       | `/explain Dungeon.js`        |
 | `close-phase`      | Finish a phase of this guide                       | `/close-phase 3`             |

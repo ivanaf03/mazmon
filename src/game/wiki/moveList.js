@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { shrinkText } from '../ui/fitText.js';
+import { createPanel } from '../ui/kit/panel.js';
 import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { createTypeChip } from '../ui/typeChip.js';
 
@@ -10,6 +11,7 @@ const LAYOUT = {
   nameGap: 4,
   frameWidth: 1,
 };
+const MARGIN = 2;
 const LEFT_MIDDLE = [0, 0.5];
 
 function addRow(scene, config) {
@@ -38,6 +40,12 @@ export function createMoveList(scene, config) {
   const { x, y, width, attacks, typeChart, onSelect } = config;
   const { rowHeight, frameWidth } = LAYOUT;
   let selected = 0;
+  createPanel(scene, {
+    x: x - MARGIN,
+    y: y - MARGIN,
+    width: width + MARGIN * 2,
+    height: attacks.length * rowHeight + MARGIN * 2,
+  });
   attacks.forEach((attack, index) => {
     const rowY = y + index * rowHeight;
     addRow(scene, { x, y: rowY, width, attack, typeChart, onHover: () => select(index) });

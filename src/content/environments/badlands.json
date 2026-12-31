@@ -2,8 +2,7 @@
   "id": "badlands",
   "name": "Tierras rojas",
   "types": ["fighting", "ground", "rock", "dark"],
-  "tileset": "tilesets/badlands.png",
-  "music": "cave",
+  "music": "wilds",
   "event": "rockfall",
   "hazard": "pit"
 }

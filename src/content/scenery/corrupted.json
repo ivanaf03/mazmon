@@ -1,0 +1,171 @@
+{
+  "id": "corrupted",
+  "edges": "straight",
+  "shores": "straight",
+  "tiles": "scenery/corrupted-tiles.png",
+  "sheet": "scenery/corrupted.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[278, 523]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[513, 450]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[327, 523]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[536, 450]]
+    }
+  },
+  "hazard": {
+    "frameMs": 110,
+    "bank": 4,
+    "frames": [
+      [123, 450],
+      [188, 450],
+      [253, 450],
+      [318, 450],
+      [383, 450],
+      [448, 450]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "missing": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 180,
+      "frames": [
+        [580, 337],
+        [0, 450],
+        [41, 450],
+        [82, 450]
+      ],
+      "width": 40,
+      "height": 72
+    },
+    "brokenBlock": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 160,
+      "frames": [
+        [78, 523],
+        [103, 523],
+        [128, 523],
+        [153, 523]
+      ],
+      "width": 24,
+      "height": 34
+    },
+    "tornBlock": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 210,
+      "frames": [
+        [178, 523],
+        [203, 523],
+        [228, 523],
+        [253, 523]
+      ],
+      "width": 24,
+      "height": 34
+    },
+    "monitor": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 140,
+      "frames": [
+        [559, 450],
+        [598, 450],
+        [0, 523],
+        [39, 523]
+      ],
+      "width": 38,
+      "height": 44
+    },
+    "brokenField": {
+      "footprint": {
+        "width": 9,
+        "height": 7
+      },
+      "layer": "flat",
+      "frameMs": 260,
+      "frames": [
+        [0, 337],
+        [145, 337],
+        [290, 337],
+        [435, 337]
+      ],
+      "width": 144,
+      "height": 112
+    },
+    "scrap": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 170,
+      "frames": [
+        [376, 523],
+        [393, 523],
+        [410, 523],
+        [427, 523]
+      ],
+      "width": 16,
+      "height": 16
+    },
+    "error": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 240,
+      "drop": 0,
+      "frames": [
+        [444, 523],
+        [477, 523],
+        [510, 523],
+        [543, 523]
+      ],
+      "width": 32,
+      "height": 16
+    }
+  }
+}

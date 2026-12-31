@@ -1,0 +1,40 @@
+{
+  "name": "Feria de la pradera",
+  "class": "combat",
+  "environment": "meadow",
+  "types": ["normal", "fairy", "flying", "grass"],
+  "ambience": "breeze",
+  "props": {
+    "W": "well",
+    "H": "haystack",
+    "A": "appleTree",
+    "h": "hedge",
+    "S": "scarecrow",
+    "B": "bunting",
+    "F": "flowers",
+    "T": "tallGrass"
+  },
+  "rows": [
+    "###################################",
+    "###BBB#BBB#BBB##DDD##BBB#BBB#BBB###",
+    "#...F........T..:::.....e.........#",
+    "#.AAF...F..T...F:::............AA.#",
+    "#.AA.FFFF.hhh...:::...hhh.F.FT.AA.#",
+    "#.F.F.HH..h...T.:::....FhFFHH...T.#",
+    "#...e.HH..hFe...:::...FFh..HHTe...#",
+    "#...ooF.......:::::::..F..e..oo.T.#",
+    "#T.......S...:::::::::......TT....#",
+    "D:::::::::::::::WW::::::::::::::::D",
+    "D:::::::::::::::WW::::::::::::::::D",
+    "D:::::::::::::::::::::::::::::::::D",
+    "#.TT.TTF.....:::::::::...S..F.....#",
+    "#..Too..e..F.e:::::::.....e..oo.F.#",
+    "#FT...HH.Fh.....:::...e.h..HH.....#",
+    "#.....HHT.hFT...:::.....hF.HHFT...#",
+    "#.AA...FF.hhhT..:::..Fhhh.F.FFFAA.#",
+    "#.AA....e.FFe...:::.....e....F.AA.#",
+    "#.....T..TTT....:::........F..F...#",
+    "#.....F..T..T..T:::..............T#",
+    "################DDD################"
+  ]
+}

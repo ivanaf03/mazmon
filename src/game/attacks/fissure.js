@@ -2,8 +2,7 @@ import { circleArea } from '../../core/combat/boss/areas.js';
 import { distanceBetween, isInCircle, pointAt } from '../../core/combat/geometry.js';
 import { angleBetween } from '../../core/movement/direction.js';
 import { createCasts } from './casts.js';
-import { drawCircle } from './drawing.js';
-import { positionOf, strikeFoesWhere, styleFor } from './targeting.js';
+import { positionOf, strikeFoesWhere } from './targeting.js';
 
 export function createFissureShape(kit) {
   function erupt({ fighter, attack, from, angle }, index) {
@@ -14,13 +13,8 @@ export function createFissureShape(kit) {
       { fighter, attack },
       { contains: (point) => isInCircle(center, radius, point, kit.hurtRadius), from: center },
     );
-    const style = styleFor(kit, attack, kit.visuals.zoneAlpha);
-    kit.flashes.show(
-      (graphics) => drawCircle(graphics, center, radius, style),
-      kit.visuals.flashMs,
-    );
-    kit.motifs.burst(attack.type, circleArea(center, radius));
-    kit.effects.hit(center, style.color);
+    kit.floor.flash(circleArea(center, radius), kit.lookOf(attack));
+    kit.effects.hit(center, kit.colorOf(attack.type));
   }
 
   const casts = createCasts(kit, {

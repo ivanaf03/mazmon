@@ -1,0 +1,204 @@
+{
+  "id": "champion",
+  "edges": "straight",
+  "shores": "straight",
+  "tiles": "scenery/champion-tiles.png",
+  "sheet": "scenery/champion.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[0, 547]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[139, 482]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[49, 547]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[162, 482]]
+    }
+  },
+  "hazard": {
+    "frameMs": 240,
+    "bank": 9,
+    "frames": [
+      [316, 337],
+      [381, 337],
+      [446, 337],
+      [511, 337],
+      [576, 337],
+      [0, 482]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "piano": {
+      "footprint": {
+        "width": 4,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[241, 337]],
+      "width": 74,
+      "height": 70
+    },
+    "stool": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[570, 482]],
+      "width": 24,
+      "height": 24
+    },
+    "garchomp": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[65, 482]],
+      "width": 36,
+      "height": 58
+    },
+    "goldGarchomp": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[102, 482]],
+      "width": 36,
+      "height": 58
+    },
+    "trophy": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[439, 482]],
+      "width": 24,
+      "height": 42
+    },
+    "vase": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[464, 482]],
+      "width": 24,
+      "height": 42
+    },
+    "pillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[414, 482]],
+      "width": 24,
+      "height": 44
+    },
+    "candelabra": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 260,
+      "frames": [
+        [185, 482],
+        [226, 482],
+        [267, 482],
+        [308, 482]
+      ],
+      "width": 40,
+      "height": 48
+    },
+    "carpet": {
+      "footprint": {
+        "width": 15,
+        "height": 9
+      },
+      "layer": "flat",
+      "frames": [[0, 337]],
+      "width": 240,
+      "height": 144
+    },
+    "lightShaft": {
+      "footprint": {
+        "width": 4,
+        "height": 3
+      },
+      "layer": "flat",
+      "frames": [[349, 482]],
+      "width": 64,
+      "height": 48
+    },
+    "gracidea": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 700,
+      "frames": [
+        [98, 547],
+        [115, 547]
+      ],
+      "width": 16,
+      "height": 16
+    },
+    "window": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 1100,
+      "drop": 6,
+      "frames": [
+        [489, 482],
+        [522, 482]
+      ],
+      "width": 32,
+      "height": 34
+    },
+    "banner": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 10,
+      "frames": [[555, 482]],
+      "width": 14,
+      "height": 26
+    }
+  }
+}

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { fitText } from './fitText.js';
 import { fillTemplate } from './format.js';
 import { describeEffects } from './itemText.js';
-import { drawPanel } from './kit/panel.js';
+import { createPanel, placePanel } from './kit/panel.js';
 import { COLORS, DURATIONS, FILLS, HUD_DEPTHS, SPACING, TEXT_STYLES } from './theme.js';
 import { createTypeChip, typeFillOf } from './typeChip.js';
 import { SCREEN } from './viewport.js';
@@ -60,7 +60,7 @@ function setAllVisible(parts, visible) {
 
 export function createMemberCard(scene, { x, pokedex, text }) {
   const { typeChart } = pokedex;
-  const panel = scene.add.graphics();
+  const panel = createPanel(scene, { x: 0, y: 0, width: CARD.width, height: STONE_HEIGHT });
   const name = scene.add.text(CARD.padding, ROWS.name, '', TEXT_STYLES.accent);
   const level = scene.add
     .text(CARD.width - CARD.padding, ROWS.name, '', TEXT_STYLES.body)
@@ -155,7 +155,7 @@ export function createMemberCard(scene, { x, pokedex, text }) {
     const heldBottom = drawHeld(member, movesBottom);
     const height = heldBottom + stoneHeight + CARD.padding;
     container.setY(Phaser.Math.Clamp(subject.y, 0, SCREEN.height - height - SPACING.tiny));
-    drawPanel(panel.clear(), { x: 0, y: 0, width: CARD.width, height });
+    placePanel(panel, { x: 0, y: 0, width: CARD.width, height });
     fitText(name, pokemon.name, NAME_WIDTH);
     level
       .setText(fillTemplate(text.run.level, member))

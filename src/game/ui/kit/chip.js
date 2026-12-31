@@ -1,8 +1,9 @@
 import { fontSizeOf, shrinkText } from '../fitText.js';
 import { FILLS, TEXT_STYLES } from '../theme.js';
+import { PLAQUE, dress } from './skin.js';
 
 export function createChip(scene, { x, y, width, height, label = '', fill = FILLS.unknownType }) {
-  const box = scene.add.rectangle(x, y, width, height, fill).setOrigin(0);
+  const box = dress(scene, PLAQUE, { x, y, width, height }).setTint(fill);
   const text = scene.add
     .text(x + width / 2, y + height / 2, label, TEXT_STYLES.chip)
     .setOrigin(0.5);
@@ -14,9 +15,13 @@ export function createChip(scene, { x, y, width, height, label = '', fill = FILL
     box,
     text,
     show(newLabel, newFill) {
-      box.setFillStyle(newFill);
+      box.setTint(newFill);
       text.setText(newLabel);
       fit();
+    },
+    setX(nextX) {
+      box.setX(nextX);
+      text.setX(nextX + width / 2);
     },
     setVisible(visible) {
       box.setVisible(visible);

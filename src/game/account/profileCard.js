@@ -1,6 +1,6 @@
 import { fitText } from '../ui/fitText.js';
-import { drawPanel } from '../ui/kit/panel.js';
-import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
+import { createPanel } from '../ui/kit/panel.js';
+import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { drawAvatar } from './avatar.js';
 import { createStatusLine } from './statusLine.js';
 
@@ -13,6 +13,7 @@ export function createProfileCard(scene, { x, y, width }) {
   const inset = (PROFILE_HEIGHT - AVATAR.size) / 2;
   const textX = x + inset + AVATAR.size + SPACING.large;
   const textWidth = x + width - SPACING.medium - textX;
+  createPanel(scene, { x, y, width, height: PROFILE_HEIGHT }, { isRaised: true });
   const card = scene.add.graphics();
   const addLine = (lineY, style) => scene.add.text(textX, y + lineY, '', style).setOrigin(0, 0.5);
   const name = addLine(LINES.name, TEXT_STYLES.accent);
@@ -26,8 +27,7 @@ export function createProfileCard(scene, { x, y, width }) {
   return {
     show(profile) {
       const { status } = profile;
-      drawPanel(card.clear(), { x, y, width, height: PROFILE_HEIGHT }, FILLS.raised);
-      drawAvatar(card, { x: x + inset, y: y + inset, ...AVATAR, status });
+      drawAvatar(card.clear(), { x: x + inset, y: y + inset, ...AVATAR, status });
       fitText(name, profile.name, textWidth);
       fitText(detail, profile.detail, textWidth);
       statusLine.show({ status, message: profile.message });

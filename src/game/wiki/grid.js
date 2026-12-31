@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { pokemonNumber } from '../assets/pokemonSprites.js';
+import { playMove } from '../audio/interfaceSound.js';
 import { onClick } from '../ui/kit/click.js';
+import { SLOT_LOOKS, dress, wearLook } from '../ui/kit/skin.js';
 import { createScrollbar } from '../ui/kit/scrollbar.js';
 import { FILLS, TEXT_STYLES } from '../ui/theme.js';
 
@@ -11,10 +13,8 @@ const SCROLLBAR = { width: 3, gap: 1 };
 const NUMBER_LABEL = ({ id }) => pokemonNumber(id);
 
 function createCell(scene, position, size, onPress) {
-  const background = scene.add
-    .rectangle(position.x, position.y, size, size, FILLS.cell)
-    .setOrigin(0)
-    .setInteractive({ useHandCursor: true });
+  const background = dress(scene, SLOT_LOOKS.lit, { ...position, width: size, height: size });
+  background.setInteractive({ useHandCursor: true });
   onClick(background, onPress);
   const portrait = scene.add
     .image(position.x + PORTRAIT_INSET, position.y + PORTRAIT_INSET, EMPTY_TEXTURE)
@@ -43,7 +43,7 @@ export function createWikiGrid(scene, config) {
     ),
   );
   const selectionFrame = scene.add
-    .rectangle(0, 0, cellSize, cellSize)
+    .rectangle(0, 0, cellSize - 1, cellSize - 1)
     .setOrigin(0)
     .setStrokeStyle(SELECTION_LINE_WIDTH, FILLS.selection)
     .setVisible(false);
@@ -75,11 +75,11 @@ export function createWikiGrid(scene, config) {
     cell.background.setVisible(Boolean(pokemon));
     if (!pokemon) return;
     if (isKnown(pokemon)) {
-      cell.background.setFillStyle(FILLS.cell);
+      wearLook(cell.background, SLOT_LOOKS.lit);
       showPortrait(cell, pokemon);
       return;
     }
-    cell.background.setFillStyle(FILLS.hiddenCell);
+    wearLook(cell.background, SLOT_LOOKS.normal);
     cell.label.setText(hiddenLabelOf(pokemon)).setVisible(true);
   }
 
@@ -117,6 +117,7 @@ export function createWikiGrid(scene, config) {
 
   function selectIndex(index) {
     if (index < 0 || index >= entries.length) return;
+    if (index !== selected) playMove(scene);
     selected = index;
     revealSelection();
     renderSelection();

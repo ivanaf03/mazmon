@@ -36,6 +36,7 @@ The move table (type, move, shape, effect, environment) and the rules are in `do
 - `zone.maxActive` (lob) and `web.maxActive` limit the puddles or webs of one creature: a new one replaces the oldest.
 - `settings.bounces` and `settings.web` (projectile) belong to Steel and Bug, `settings.recall` to Ice, the `toxin` status to Poison and the `webbed` status to Bug: do not reuse them for another type.
 - Enemies dodge shots and lobs and walk out of zones. Judge a move in a real fight, not only with `dps-table`: lobs and slow shots land less often than the table assumes.
+- Anything an attack leaves on the floor (slams, puddles, waves, cracks, the track of a dash) goes through `kit.floor`, the same painted marks bosses use: `warn`, `flash`, `zone` and `wave`. Each returns a handle with `release`. Circles of `balance.effects.motifs.eruptions.attackRadius` or more get the big eruptions, smaller ones the small motifs.
 - A new shot radius for a type goes in `SHOT_LOOKS` (`game/attacks/art/shotGeometry.js`), then `npm run make-attack-art`, so the sprite matches the hitbox. It applies to boss shots too.
 - Any attack used inside a solid obstacle fizzles and spends its cooldown, except for bosses.
 - Recruited legendaries only have the moves of their types.

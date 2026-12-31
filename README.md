@@ -14,7 +14,7 @@ It is a personal fan project, shared only with friends. Pokémon belongs to Nint
 | `.claude/skills/`   | Project skills for Claude Code (listed below)                                  |
 | `CLAUDE.md`         | Short rules Claude Code reads on every session                                 |
 | `src/`              | The game, split into `core`, `content`, `game`, `platform` and `app`           |
-| `public/assets/`    | Sprites, tilesets, rooms, audio, fonts and `CREDITS.md`                        |
+| `public/assets/`    | Sprites, scenery, audio, fonts and `CREDITS.md`                                |
 | `tools/`            | Scripts that download sprites and check rooms                                  |
 
 ## The guide
@@ -24,7 +24,7 @@ It is a personal fan project, shared only with friends. Pokémon belongs to Nint
 - **Decisions:** every design choice, already closed, and what each one implies.
 - **Stats and rarity:** how six stats become three ratings, how rarity and recruiting odds work.
 - **Types and moves:** 18 moves built from six attack shapes.
-- **Rooms, floors and bosses:** Tiled structures filled with seeded obstacle pieces, ten procedural floors, bosses and difficulty rules.
+- **Rooms, floors and bosses:** handmade rooms with their own scenery, boss arenas, ten procedural floors, bosses and difficulty rules.
 - **Sprites, accounts and deployment:** PMD SpriteCollab, optional Google sign-in with Supabase, and Vercel.
 - **Step by step:** 16 phases, each ending in something you can play or test.
 
@@ -41,8 +41,8 @@ The skills live in [`.claude/skills`](.claude/skills), one folder each with a `S
 | `phaser-project`    | Automatic in `src/game` | How Phaser 4 is used in this game: scenes, actors, recycled groups, sprite sheet conventions and the Phaser 3 to 4 differences.   |
 | `new-attack`        | `/new-attack Ember` | Adds or changes a move, attack shape or combat effect. First classifies it (data only, new effect, new shape) and checks balance against other moves. |
 | `new-boss`          | `/new-boss Zapdos` | Builds or tunes a boss: one type pattern combined with the boss's moves, floor warnings, two phases and health multipliers.                  |
-| `new-room`          | `/new-room combat-06` | Creates or fixes a Tiled room structure (35 x 21 tiles of 16 px) or an obstacle piece, proposes it as text first and validates it with `tools/check-rooms.js`.       |
-| `new-tileset`       | `/new-tileset swamp` | Creates or reorders an environment into the fixed 40-piece sheet so every room works with every environment.                                  |
+| `new-room`          | `/new-room meadow-7` | Creates or fixes a handmade room, a special room or a boss arena, proposes it as text first and validates it with `tools/check-rooms.js`.       |
+| `new-tileset`       | `/new-tileset swamp` | Paints or changes the scenery of a biome or special room.                                  |
 | `supabase-accounts` | `/supabase-accounts sync` | Optional Google accounts: tables with row-level security, `cloud.js`, `sync.js`, merging collections, choosing a run, deleting an account and privacy. |
 | `explain`           | `/explain Dungeon.js` | Explains JS or Phaser code without touching it, aimed at someone who knows programming but not Phaser. Only you can call it.                     |
 | `close-phase`       | `/close-phase 3` | Reviews whether a guide phase is truly done: runs lint and build, checks each step, layer breaks and credits, and gives a verdict. Fixes nothing. |

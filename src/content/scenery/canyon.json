@@ -1,0 +1,227 @@
+{
+  "id": "canyon",
+  "edges": "organic",
+  "shores": "organic",
+  "tiles": "scenery/canyon-tiles.png",
+  "sheet": "scenery/canyon.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[313, 515]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[439, 450]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[362, 515]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[462, 450]]
+    }
+  },
+  "hazard": {
+    "frameMs": 260,
+    "bank": 7,
+    "frames": [
+      [0, 450],
+      [65, 450],
+      [130, 450],
+      [195, 450],
+      [260, 450],
+      [325, 450]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "hoodoo": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[452, 337]],
+      "width": 46,
+      "height": 66
+    },
+    "arch": {
+      "footprint": {
+        "width": 5,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[499, 337]],
+      "width": 86,
+      "height": 66
+    },
+    "cactus": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[485, 450]],
+      "width": 34,
+      "height": 44
+    },
+    "ribs": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[559, 450]],
+      "width": 56,
+      "height": 36
+    },
+    "rock": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[255, 515]],
+      "width": 22,
+      "height": 24
+    },
+    "bigRock": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[520, 450]],
+      "width": 38,
+      "height": 40
+    },
+    "adobe": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "joins": [],
+      "frames": [
+        [616, 450],
+        [0, 515],
+        [17, 515],
+        [34, 515],
+        [51, 515],
+        [68, 515],
+        [85, 515],
+        [102, 515],
+        [119, 515],
+        [136, 515],
+        [153, 515],
+        [170, 515],
+        [187, 515],
+        [204, 515],
+        [221, 515],
+        [238, 515]
+      ],
+      "width": 16,
+      "height": 27
+    },
+    "tumbleweed": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 180,
+      "frames": [
+        [411, 515],
+        [434, 515],
+        [457, 515],
+        [480, 515]
+      ],
+      "width": 22,
+      "height": 22
+    },
+    "burrow": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "flat",
+      "frames": [[278, 515]],
+      "width": 34,
+      "height": 24
+    },
+    "dryGrass": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 380,
+      "frames": [
+        [503, 515],
+        [520, 515],
+        [537, 515],
+        [554, 515]
+      ],
+      "width": 16,
+      "height": 20
+    },
+    "ropeBridge": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "flat",
+      "spansHazard": true,
+      "drop": 4,
+      "frames": [[390, 450]],
+      "width": 48,
+      "height": 56
+    },
+    "mural": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 0,
+      "frames": [[571, 515]],
+      "width": 32,
+      "height": 14
+    },
+    "sigil": {
+      "footprint": {
+        "width": 7,
+        "height": 7
+      },
+      "layer": "flat",
+      "frameMs": 340,
+      "frames": [
+        [0, 337],
+        [113, 337],
+        [226, 337],
+        [339, 337]
+      ],
+      "width": 112,
+      "height": 112
+    }
+  }
+}

@@ -1,9 +1,8 @@
 import { loadPokemonSprites, releaseUnusedSprites } from '../assets/pokemonSprites.js';
-import { MUSIC_TRACKS } from '../audio/soundEvents.js';
 import { loadRoom } from '../rooms/roomLoader.js';
 import { fillTemplate } from '../ui/format.js';
 import { showLoadingScreen } from '../ui/loadingScreen.js';
-import { floorPokemon, floorTracks } from './roomVisit.js';
+import { floorPokemon, roomTrack } from './roomVisit.js';
 
 function testPokemon(visit) {
   const bosses = visit.bosses.flatMap(({ pokemon, helpers }) => [pokemon, ...helpers]);
@@ -24,10 +23,8 @@ export function loadRoomAssets(scene, { session, visit, pokedex, balance, text, 
     ? floorPokemon(pokedex, session, balance.specialRooms)
     : testPokemon(visit);
   if (!session || session.newFloor) releaseUnusedSprites(scene, pokemonList);
-  if (session?.newFloor) {
-    showFloorLoading(scene, { floor: session.run.floor, text });
-    audio.releaseMusicExcept(floorTracks(pokedex, session.plan, MUSIC_TRACKS.boss));
-  }
+  if (session?.newFloor) showFloorLoading(scene, { floor: session.run.floor, text });
+  audio.releaseMusicExcept([roomTrack(visit), visit.bossTrack]);
   loadPokemonSprites(scene, pokemonList, {
     typeChart: pokedex.typeChart,
     fallbackSize: balance.actor.fallbackSpriteSize,

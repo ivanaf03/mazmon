@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { playMove } from '../audio/interfaceSound.js';
+import { createCell } from '../ui/kit/cell.js';
 import { makeDraggable } from '../ui/kit/drag.js';
 import { onClick } from '../ui/kit/click.js';
 import { listenScroll } from '../ui/kit/scroll.js';
@@ -9,7 +11,6 @@ import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
 
 const CELL = { width: 32, height: 30, gap: 2 };
 const HEADER = { height: 13, lineGap: 4, largerTextRise: 4 };
-const LINE = { normal: 1, focused: 2 };
 const SCROLLBAR = { width: 3, gap: 3 };
 const NOTHING = -1;
 
@@ -60,26 +61,26 @@ function createHeader(scene, { x, width, section }) {
   };
 }
 
-function createCell(scene, item, { x, onHover, onPick }) {
-  const frame = scene.add
-    .rectangle(x, 0, CELL.width, CELL.height, FILLS.cell)
-    .setOrigin(0)
+function createItemCell(scene, item, { x, onHover, onPick }) {
+  const cell = createCell(scene, { x, y: 0, width: CELL.width, height: CELL.height });
+  cell.box
     .setInteractive({ useHandCursor: true })
     .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => onHover(true))
     .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => onHover(false));
-  onClick(frame, onPick);
+  onClick(cell.box, onPick);
   const image = scene.add.image(x + CELL.width / 2, 0, item.textureKey);
   const count = scene.add
     .text(x + CELL.width - SPACING.hairline, 0, item.count > 1 ? item.count : '', TEXT_STYLES.chip)
     .setOrigin(1);
   return {
-    frame,
+    box: cell.box,
+    show: cell.show,
     placeAt(y) {
-      frame.setY(y);
+      cell.placeAt(y);
       image.setY(y + CELL.height / 2);
       count.setY(y + CELL.height + SPACING.tiny);
     },
-    setVisible: (visible) => [frame, image, count].forEach((part) => part.setVisible(visible)),
+    setVisible: (visible) => [cell, image, count].forEach((part) => part.setVisible(visible)),
   };
 }
 
@@ -96,7 +97,7 @@ export function createItemShelf(scene, config) {
   );
   const cells = items.map((item, index) => {
     const column = rows.find((row) => row.includes(index)).indexOf(index);
-    return createCell(scene, item, {
+    return createItemCell(scene, item, {
       x: x + column * (CELL.width + CELL.gap),
       onHover: (isOver) => hover(isOver ? index : NOTHING),
       onPick: () => focus(index),
@@ -144,16 +145,13 @@ export function createItemShelf(scene, config) {
   }
 
   function draw() {
-    cells.forEach(({ frame }, index) => {
-      const isFocused = index === focused;
-      const border = index === hovered ? FILLS.silk : (items[index].color ?? FILLS.border);
-      frame
-        .setStrokeStyle(
-          isFocused ? LINE.focused : LINE.normal,
-          isFocused ? FILLS.selection : border,
-        )
-        .setFillStyle(isFocused ? FILLS.pressed : FILLS.cell);
-    });
+    cells.forEach((cell, index) =>
+      cell.show({
+        focused: index === focused,
+        hovered: index === hovered,
+        color: items[index].color,
+      }),
+    );
   }
 
   function preview() {
@@ -169,6 +167,7 @@ export function createItemShelf(scene, config) {
 
   function focus(index) {
     if (index === focused || !items[index]) return;
+    playMove(scene);
     focused = index;
     reveal(index);
     draw();
@@ -185,8 +184,8 @@ export function createItemShelf(scene, config) {
     focus(nextRow[Math.min(column, nextRow.length - 1)]);
   }
 
-  cells.forEach(({ frame }, index) =>
-    makeDraggable(scene, frame, {
+  cells.forEach(({ box }, index) =>
+    makeDraggable(scene, box, {
       canDrag: (pointer) => !isVerticalSwipe(pointer),
       ghost: () => ({ textureKey: items[index].textureKey }),
       targetAt: dropTargets.at,
