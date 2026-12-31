@@ -1,6 +1,7 @@
 {
   "id": "crypt",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/crypt-tiles.png",
   "sheet": "scenery/crypt.png",
   "walls": {

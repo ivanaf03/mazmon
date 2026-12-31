@@ -1,6 +1,7 @@
 {
   "id": "origin",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/origin-tiles.png",
   "sheet": "scenery/origin.png",
   "walls": {

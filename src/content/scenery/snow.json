@@ -1,6 +1,7 @@
 {
   "id": "snow",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/snow-tiles.png",
   "sheet": "scenery/snow.png",
   "walls": {

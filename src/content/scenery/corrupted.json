@@ -1,6 +1,7 @@
 {
   "id": "corrupted",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/corrupted-tiles.png",
   "sheet": "scenery/corrupted.png",
   "walls": {

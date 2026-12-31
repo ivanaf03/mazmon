@@ -1,6 +1,7 @@
 {
   "id": "orchard",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/orchard-tiles.png",
   "sheet": "scenery/orchard.png",
   "walls": {

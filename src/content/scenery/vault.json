@@ -1,6 +1,7 @@
 {
   "id": "vault",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/vault-tiles.png",
   "sheet": "scenery/vault.png",
   "walls": {

@@ -12,7 +12,8 @@ Design reference: `docs/guide.md`, "The scenery of a biome" and "Environments" (
 
 - Each environment is painted by code in `tools/biomeArt/{id}/` (the 18 biomes) or `tools/biomeArt/special/{id}.js` (the special rooms). `npm run make-biome-art` writes `public/assets/scenery/{id}.png`, `{id}-tiles.png` and the manifest `src/content/scenery/{id}.json`. Never edit those by hand.
 - The draw function returns the floor and path blocks (64 x 64), the wall ring with its door plugs, the animated hazard frames, the small pieces (crate, door posts) and the props with their `footprint` in tiles and their `layer`: `tall` blocks and is walked behind, `flat` is stepped on, `wall` hangs on the back wall.
-- `edges: "organic"` rounds the shores and paths, `"straight"` keeps them square.
+- `edges` shapes the paths: `"organic"` rounds them, `"straight"` keeps them square.
+- `shores` shapes water, lava and pits, and copies `edges` if missing: `"organic"` winds like a natural shore, `"straight"` gives clean curves. The line comes from `game/rooms/shoreline.js`, with its numbers in `balance.roomArt.shores`. Creatures still collide with whole tiles, so the drawn shore never strays more than `limit` pixels.
 - Shared brushes are in `tools/biomeArt/kit/`: ground, liquids, fire, rock, flora, stone, `decor.js` (rugs, banners, shelves, posts, pools) and `sigil.js` (the type emblems of the arenas).
 - One data file per environment, `src/content/environments/{id}.json`, with `id`, `name` (Spanish, shown in the wiki and the test room), `types` (the ecosystem, main type first), `event` (its living terrain), `hazard` (water, lava or pit: who can cross it) and `music` (a track id from `src/content/sounds.js`). The registry picks it up: no code changes.
 - `isExclusive: true` marks an environment for special rooms. `poolEnvironments()` leaves it out of the wiki.

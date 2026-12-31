@@ -1,6 +1,7 @@
 {
   "id": "volcano",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/volcano-tiles.png",
   "sheet": "scenery/volcano.png",
   "walls": {

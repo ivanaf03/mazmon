@@ -65,7 +65,11 @@ function showHazard(scene, topLeft, { count, frameMs }) {
 function bakeGround(scene, { size, scenery, ...settings }) {
   const texture = freshCanvas(scene, GROUND_KEY, size);
   const image = texture.getContext().createImageData(size.width, size.height);
-  const classes = paintChamberGround(image, { ...settings, edges: scenery.edges });
+  const classes = paintChamberGround(image, {
+    ...settings,
+    edges: scenery.edges,
+    shores: scenery.shores,
+  });
   if (scenery.hazard.border) paintBorder(classes, image, scenery.hazard.border);
   texture.putData(image, 0, 0);
   texture.refresh();

@@ -1,6 +1,7 @@
 {
   "id": "geode",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/geode-tiles.png",
   "sheet": "scenery/geode.png",
   "walls": {

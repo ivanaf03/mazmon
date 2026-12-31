@@ -1,6 +1,7 @@
 {
   "id": "onsen",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/onsen-tiles.png",
   "sheet": "scenery/onsen.png",
   "walls": {

@@ -1,6 +1,7 @@
 {
   "id": "badlands",
   "edges": "straight",
+  "shores": "organic",
   "tiles": "scenery/badlands-tiles.png",
   "sheet": "scenery/badlands.png",
   "walls": {

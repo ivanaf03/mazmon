@@ -1,6 +1,7 @@
 {
   "id": "hearth",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/hearth-tiles.png",
   "sheet": "scenery/hearth.png",
   "walls": {

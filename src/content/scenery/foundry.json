@@ -1,6 +1,7 @@
 {
   "id": "foundry",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/foundry-tiles.png",
   "sheet": "scenery/foundry.png",
   "walls": {

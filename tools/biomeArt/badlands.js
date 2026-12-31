@@ -228,6 +228,7 @@ export function drawBadlands() {
   return composeBiome({
     id: 'badlands',
     edges: 'straight',
+    shores: 'organic',
     floor,
     path: drawSlabs({
       ramp: MAT,

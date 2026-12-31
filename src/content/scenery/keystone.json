@@ -1,6 +1,7 @@
 {
   "id": "keystone",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/keystone-tiles.png",
   "sheet": "scenery/keystone.png",
   "walls": {

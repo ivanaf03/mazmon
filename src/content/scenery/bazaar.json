@@ -1,6 +1,7 @@
 {
   "id": "bazaar",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/bazaar-tiles.png",
   "sheet": "scenery/bazaar.png",
   "walls": {

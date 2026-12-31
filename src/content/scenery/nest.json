@@ -1,6 +1,7 @@
 {
   "id": "nest",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/nest-tiles.png",
   "sheet": "scenery/nest.png",
   "walls": {

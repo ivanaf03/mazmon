@@ -1,6 +1,7 @@
 {
   "id": "canyon",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/canyon-tiles.png",
   "sheet": "scenery/canyon.png",
   "walls": {

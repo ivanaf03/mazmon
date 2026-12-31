@@ -21,11 +21,12 @@ export const tall = propOf('tall');
 export const onWall = propOf('wall');
 
 export function composeBiome({ id, edges, floor, path, frame, wall, gate, passage, ...parts }) {
-  const { breakable, hazard, props } = parts;
+  const { breakable, hazard, props, shores } = parts;
   const [still] = hazard.frames;
   return {
     id,
     edges,
+    shores,
     floor,
     path,
     frame,

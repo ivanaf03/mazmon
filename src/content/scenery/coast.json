@@ -1,6 +1,7 @@
 {
   "id": "coast",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/coast-tiles.png",
   "sheet": "scenery/coast.png",
   "walls": {

@@ -366,6 +366,10 @@ export const balance = {
     wallShadow: { depth: 5, side: 2, strength: 0.45 },
     obstacleShadow: { width: 14, height: 5, offsetX: 1, offsetY: 6 },
     chamber: { roughness: 0.55, pathRim: 0.35, foamReach: 3, foamGap: 1, bankShade: 0.55 },
+    shores: {
+      organic: { smoothing: 7, limit: 6, wobble: 0.13 },
+      straight: { smoothing: 7, limit: 6, wobble: 0 },
+    },
     coverFade: { alpha: 0.45, reach: 8, perSecond: 4 },
   },
   ambience: {

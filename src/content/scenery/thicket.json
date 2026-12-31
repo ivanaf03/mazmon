@@ -1,6 +1,7 @@
 {
   "id": "thicket",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/thicket-tiles.png",
   "sheet": "scenery/thicket.png",
   "walls": {

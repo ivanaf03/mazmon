@@ -1,6 +1,7 @@
 {
   "id": "dojo",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/dojo-tiles.png",
   "sheet": "scenery/dojo.png",
   "walls": {

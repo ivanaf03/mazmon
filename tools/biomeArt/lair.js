@@ -246,6 +246,7 @@ export function drawLair() {
   return composeBiome({
     id: 'lair',
     edges: 'straight',
+    shores: 'organic',
     floor: drawFlagstones({ ramp: SLAB, joint: JOINT, seed: 1941, wear: 0.26 }),
     path: drawScales(),
     wall,

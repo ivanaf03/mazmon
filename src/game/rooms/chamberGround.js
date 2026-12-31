@@ -1,6 +1,7 @@
 import { EMPTY_PIECE, isInside, pieceAt, propertiesAt } from '../../core/rooms/tiles.js';
 import { GROUND } from './groundKinds.js';
 import { mix } from './pixelMix.js';
+import { createShoreline } from './shoreline.js';
 import { paintWallShadows } from './wallShadows.js';
 import { averageColor, pixelIndex } from './tilesetPixels.js';
 
@@ -46,6 +47,16 @@ function shareOf(ground, kind, px, py) {
   return upper * (1 - down) + lower * down;
 }
 
+function landBeside(ground, { x, y }) {
+  const isPath = [
+    [x - 1, y],
+    [x + 1, y],
+    [x, y - 1],
+    [x, y + 1],
+  ].some((cell) => ground.nearest(...cell) === GROUND.path);
+  return isPath ? GROUND.path : GROUND.floor;
+}
+
 function blockColor(pixels, layout, block, { px, py }) {
   const { blockTiles } = layout.chamber;
   const { tileSize } = pixels;
@@ -54,16 +65,17 @@ function blockColor(pixels, layout, block, { px, py }) {
   return pixelIndex(pixels, block + row * blockTiles + column, px % tileSize, py % tileSize);
 }
 
-function createClassifier(ground, { pixels, layout, edges, roughness }) {
+function createClassifier(ground, { pixels, layout, edges, roughness, isHazard }) {
   const [, average] = averageColor(pixels, [layout.chamber.floorBlock]);
   const texture = (px, py) =>
     pixels.data[blockColor(pixels, layout, layout.chamber.floorBlock, { px, py }) + GREEN];
   return (px, py) => {
     const tile = { x: Math.floor(px / ground.tileSize), y: Math.floor(py / ground.tileSize) };
     const own = ground.terrainOf(tile.x, tile.y);
-    if (own === GROUND.blocked || edges !== ORGANIC) return own;
+    if (own === GROUND.blocked) return own;
+    if (isHazard(px, py)) return GROUND.hazard;
+    if (edges !== ORGANIC) return own === GROUND.hazard ? landBeside(ground, tile) : own;
     const threshold = HALF + ((texture(px, py) - average) / OPAQUE) * roughness;
-    if (shareOf(ground, GROUND.hazard, px, py) > threshold) return GROUND.hazard;
     return shareOf(ground, GROUND.path, px, py) > threshold ? GROUND.path : GROUND.floor;
   };
 }
@@ -101,10 +113,11 @@ function classify(ground, size, settings) {
   return classes;
 }
 
-export function paintChamberGround(image, { model, layout, pixels, tones, art, edges }) {
+export function paintChamberGround(image, { model, layout, pixels, tones, art, edges, shores }) {
   const { roughness, pathRim } = art.chamber;
   const ground = createGround(model, layout);
-  const classes = classify(ground, image, { pixels, layout, edges, roughness });
+  const isHazard = createShoreline(ground, image, art.shores[shores]);
+  const classes = classify(ground, image, { pixels, layout, edges, roughness, isHazard });
   paintGround(classes, image, { pixels, layout });
   if (edges === ORGANIC) paintPathRim(classes, image, { tones, strength: pathRim });
   paintWallShadows(ground, image, { tones, wallShadow: art.wallShadow });

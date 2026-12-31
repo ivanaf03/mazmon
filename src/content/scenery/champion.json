@@ -1,6 +1,7 @@
 {
   "id": "champion",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/champion-tiles.png",
   "sheet": "scenery/champion.png",
   "walls": {

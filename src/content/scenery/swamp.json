@@ -1,6 +1,7 @@
 {
   "id": "swamp",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/swamp-tiles.png",
   "sheet": "scenery/swamp.png",
   "walls": {

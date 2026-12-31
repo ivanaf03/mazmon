@@ -1,6 +1,7 @@
 {
   "id": "camp",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/camp-tiles.png",
   "sheet": "scenery/camp.png",
   "walls": {

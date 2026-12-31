@@ -1,6 +1,7 @@
 {
   "id": "dusk",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/dusk-tiles.png",
   "sheet": "scenery/dusk.png",
   "walls": {

@@ -1,6 +1,7 @@
 {
   "id": "vigil",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/vigil-tiles.png",
   "sheet": "scenery/vigil.png",
   "walls": {

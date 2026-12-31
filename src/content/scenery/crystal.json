@@ -1,6 +1,7 @@
 {
   "id": "crystal",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/crystal-tiles.png",
   "sheet": "scenery/crystal.png",
   "walls": {

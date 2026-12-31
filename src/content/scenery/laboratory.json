@@ -1,6 +1,7 @@
 {
   "id": "laboratory",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/laboratory-tiles.png",
   "sheet": "scenery/laboratory.png",
   "walls": {

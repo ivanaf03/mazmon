@@ -14,7 +14,7 @@ Every room is a finished drawing, with nothing random inside: one file per room 
 
 - Names: `{biome}-1` to `{biome}-3` are the monotype rooms (`types` with one type), `{biome}-4` to `{biome}-6` the mixed ones (the `types` of the environment). The 18 biomes have monotype rooms, 12 of them mixed ones.
 - Fields: `name` (Spanish, shown in the strip below the room), `class`, `environment`, `types` (which Pokémon appear), `ambience` (a key of `balance.ambience`, its colors in `AMBIENCE_COLORS`), `props` (one letter per prop of the biome) and `rows` (21 strings of 35 cells).
-- Cells: `#` wall, `.` floor, `:` path, `~` hazard, `o` breakable, `e` enemy spawn, `D` door. Any other letter must be in `props` and fill the whole footprint of that prop. Enemies, breakables and props standing between two path cells keep the path under them.
+- Cells: `#` wall, `.` floor, `:` path, `~` hazard (never a single loose tile: its shore is drawn curved and it would almost vanish), `o` breakable, `e` enemy spawn, `D` door. Any other letter must be in `props` and fill the whole footprint of that prop. Enemies, breakables and props standing between two path cells keep the path under them.
 - Prop layers, in `src/content/scenery/{biome}.json`: `tall` blocks and creatures walk behind it, `flat` is stepped on, `wall` only goes in row 1. Props with `spansHazard` are bridges: draw them over the hazard.
 - Each room that is not symmetric also gets a mirrored twin, `{id}-mirror`, made by `src/content/chambers.js`. The test room lists only the drawings.
 - `core/dungeon/places.js` picks the rooms of a floor: half monotype and half mixed, without repeating a biome until all are used. A fight that gives an ally, and the ally room, use the monotype room of one of its types.

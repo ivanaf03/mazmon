@@ -1,6 +1,7 @@
 {
   "id": "lair",
   "edges": "straight",
+  "shores": "organic",
   "tiles": "scenery/lair-tiles.png",
   "sheet": "scenery/lair.png",
   "walls": {

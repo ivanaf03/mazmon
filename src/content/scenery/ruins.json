@@ -1,6 +1,7 @@
 {
   "id": "ruins",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/ruins-tiles.png",
   "sheet": "scenery/ruins.png",
   "walls": {

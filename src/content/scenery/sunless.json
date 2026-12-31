@@ -1,6 +1,7 @@
 {
   "id": "sunless",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/sunless-tiles.png",
   "sheet": "scenery/sunless.png",
   "walls": {

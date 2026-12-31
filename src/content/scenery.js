@@ -40,6 +40,7 @@ const plugSchema = z.strictObject({ ...framesShape, x: position, y: position });
 const scenerySchema = z.strictObject({
   id: z.string().min(1),
   edges: z.enum(EDGE_STYLES),
+  shores: z.enum(EDGE_STYLES),
   tiles: z.string().regex(SCENERY_PATH),
   sheet: z.string().regex(SCENERY_PATH),
   walls: z.strictObject(framesShape),

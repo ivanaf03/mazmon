@@ -1,6 +1,7 @@
 {
   "id": "observatory",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/observatory-tiles.png",
   "sheet": "scenery/observatory.png",
   "walls": {

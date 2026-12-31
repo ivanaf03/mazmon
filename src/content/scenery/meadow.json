@@ -1,6 +1,7 @@
 {
   "id": "meadow",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/meadow-tiles.png",
   "sheet": "scenery/meadow.png",
   "walls": {

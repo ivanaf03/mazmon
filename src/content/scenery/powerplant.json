@@ -1,6 +1,7 @@
 {
   "id": "powerplant",
   "edges": "straight",
+  "shores": "straight",
   "tiles": "scenery/powerplant-tiles.png",
   "sheet": "scenery/powerplant.png",
   "walls": {

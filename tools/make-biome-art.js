@@ -95,7 +95,7 @@ const wanted = process.argv.slice(2);
 for (const [id, draw] of Object.entries(BIOMES)) {
   if (wanted.length > 0 && !wanted.includes(id)) continue;
   const biome = withSigil(draw());
-  const { edges } = biome;
-  const manifest = { id, edges, tiles: writeTiles(biome), ...writeSheet(biome) };
+  const { edges, shores = edges } = biome;
+  const manifest = { id, edges, shores, tiles: writeTiles(biome), ...writeSheet(biome) };
   writeFileSync(`${MANIFESTS}${id}.json`, `${JSON.stringify(manifest, null, JSON_INDENT)}\n`);
 }

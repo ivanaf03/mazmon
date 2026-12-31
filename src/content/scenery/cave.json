@@ -1,6 +1,7 @@
 {
   "id": "cave",
   "edges": "organic",
+  "shores": "organic",
   "tiles": "scenery/cave-tiles.png",
   "sheet": "scenery/cave.png",
   "walls": {
