@@ -1,6 +1,6 @@
 {
   "id": 213,
-  "image": "assets/pokemon/0213/sheet.png",
+  "image": "assets/pokemon/0213/sheet.png?v=ffc10d71dd",
   "headOffset": 10,
   "directions": 8,
   "animations": {

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { completeSheet, missingActions } from './completeSheet.js';
@@ -11,6 +12,7 @@ export const TOKEN_FILE = 'token.png';
 const ASSET_FOLDER = 'public/assets/pokemon';
 const PORTRAIT_FILE = 'portrait.png';
 const ALTERNATE_FORM_FOLDERS = { 668: '0668/0000/0000/0002' };
+const VERSION_LENGTH = 10;
 
 export function padNumber(id) {
   return String(id).padStart(4, '0');
@@ -35,9 +37,14 @@ export function pathsFor(pokemon) {
   };
 }
 
+function versionedImage(number, file, sheet) {
+  const version = createHash('sha256').update(sheet).digest('hex').slice(0, VERSION_LENGTH);
+  return `assets/pokemon/${number}/${file}?v=${version}`;
+}
+
 export function writeManifest(pokemon, paths, sprite) {
-  const image = `assets/pokemon/${paths.number}/${sprite.file}`;
   const sheet = readFileSync(join(paths.assetFolder, sprite.file));
+  const image = versionedImage(paths.number, sprite.file, sheet);
   const headOffset = headOffsetOf(sheet, sprite.layout.animations);
   const manifest = { id: pokemon.id, image, headOffset, ...sprite.layout };
   writeFileSync(paths.manifest, `${JSON.stringify(manifest)}\n`);
