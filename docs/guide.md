@@ -1066,7 +1066,7 @@ VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
 ```
 
-`vercel.json` makes the browser keep images, fonts and audio for a week instead of asking on every run. A file replaced under the same name can take that long to show:
+`vercel.json` makes the browser keep images, fonts and audio for a week instead of asking on every run. A file replaced under the same name can take that long to show, except Pokémon sheets: their manifest asks for `sheet.png?v=` plus a hash of the file, so a new sheet is a new address and never mixes with an old manifest:
 
 ```json
 {
