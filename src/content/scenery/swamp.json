@@ -1,0 +1,241 @@
+{
+  "id": "swamp",
+  "edges": "organic",
+  "tiles": "scenery/swamp-tiles.png",
+  "sheet": "scenery/swamp.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[371, 455]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[237, 402]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[420, 455]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[260, 402]]
+    }
+  },
+  "hazard": {
+    "frameMs": 200,
+    "bank": 3,
+    "foam": 15782655,
+    "frames": [
+      [561, 0],
+      [0, 337],
+      [65, 337],
+      [130, 337],
+      [195, 337],
+      [260, 337]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "willow": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 420,
+      "frames": [
+        [325, 337],
+        [382, 337],
+        [439, 337],
+        [496, 337]
+      ],
+      "width": 56,
+      "height": 60
+    },
+    "toadstool": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 480,
+      "drop": 1,
+      "frames": [
+        [49, 402],
+        [96, 402],
+        [143, 402],
+        [190, 402]
+      ],
+      "width": 46,
+      "height": 50
+    },
+    "smallToadstool": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[447, 402]],
+      "width": 30,
+      "height": 34
+    },
+    "cauldron": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 190,
+      "frames": [
+        [283, 402],
+        [324, 402],
+        [365, 402],
+        [406, 402]
+      ],
+      "width": 40,
+      "height": 46
+    },
+    "drum": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 240,
+      "frames": [
+        [478, 402],
+        [505, 402],
+        [532, 402],
+        [559, 402]
+      ],
+      "width": 26,
+      "height": 32
+    },
+    "deadTree": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[0, 402]],
+      "width": 48,
+      "height": 52
+    },
+    "roots": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "joins": [],
+      "frames": [
+        [99, 455],
+        [116, 455],
+        [133, 455],
+        [150, 455],
+        [167, 455],
+        [184, 455],
+        [201, 455],
+        [218, 455],
+        [235, 455],
+        [252, 455],
+        [269, 455],
+        [286, 455],
+        [303, 455],
+        [320, 455],
+        [337, 455],
+        [354, 455]
+      ],
+      "width": 16,
+      "height": 25
+    },
+    "puddle": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 420,
+      "frames": [
+        [537, 455],
+        [570, 455],
+        [603, 455]
+      ],
+      "width": 32,
+      "height": 16
+    },
+    "bones": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frames": [[0, 482]],
+      "width": 16,
+      "height": 16
+    },
+    "reeds": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 380,
+      "frames": [
+        [469, 455],
+        [486, 455],
+        [503, 455],
+        [520, 455]
+      ],
+      "width": 16,
+      "height": 20
+    },
+    "boardwalk": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "flat",
+      "spansHazard": true,
+      "drop": 3,
+      "frames": [[553, 337]],
+      "width": 48,
+      "height": 54
+    },
+    "moss": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 420,
+      "drop": 8,
+      "frames": [
+        [586, 402],
+        [0, 455],
+        [33, 455],
+        [66, 455]
+      ],
+      "width": 32,
+      "height": 26
+    }
+  }
+}

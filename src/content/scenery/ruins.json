@@ -1,0 +1,242 @@
+{
+  "id": "ruins",
+  "edges": "straight",
+  "tiles": "scenery/ruins-tiles.png",
+  "sheet": "scenery/ruins.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[336, 459]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[49, 402]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[385, 459]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[72, 402]]
+    }
+  },
+  "hazard": {
+    "frameMs": 200,
+    "bank": 5,
+    "foam": 16055295,
+    "frames": [
+      [561, 0],
+      [0, 337],
+      [65, 337],
+      [130, 337],
+      [195, 337],
+      [260, 337]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "mindOrb": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 240,
+      "frames": [
+        [449, 337],
+        [486, 337],
+        [523, 337],
+        [560, 337]
+      ],
+      "width": 36,
+      "height": 56
+    },
+    "obelisk": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 360,
+      "frames": [
+        [325, 337],
+        [356, 337],
+        [387, 337],
+        [418, 337]
+      ],
+      "width": 30,
+      "height": 64
+    },
+    "floatingStones": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 320,
+      "frames": [
+        [291, 402],
+        [332, 402],
+        [373, 402],
+        [414, 402]
+      ],
+      "width": 40,
+      "height": 44
+    },
+    "pillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[455, 402]],
+      "width": 24,
+      "height": 44
+    },
+    "brokenPillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[480, 402]],
+      "width": 24,
+      "height": 44
+    },
+    "fallenColumn": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[505, 402]],
+      "width": 54,
+      "height": 30
+    },
+    "lowWall": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "joins": [],
+      "frames": [
+        [560, 402],
+        [577, 402],
+        [594, 402],
+        [611, 402],
+        [0, 459],
+        [17, 459],
+        [34, 459],
+        [51, 459],
+        [68, 459],
+        [85, 459],
+        [102, 459],
+        [119, 459],
+        [136, 459],
+        [153, 459],
+        [170, 459],
+        [187, 459]
+      ],
+      "width": 16,
+      "height": 27
+    },
+    "runeRing": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "flat",
+      "frameMs": 300,
+      "frames": [
+        [95, 402],
+        [144, 402],
+        [193, 402],
+        [242, 402]
+      ],
+      "width": 48,
+      "height": 48
+    },
+    "tallGrass": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 380,
+      "frames": [
+        [434, 459],
+        [451, 459],
+        [468, 459],
+        [485, 459]
+      ],
+      "width": 16,
+      "height": 20
+    },
+    "bridge": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "flat",
+      "spansHazard": true,
+      "drop": 5,
+      "frames": [[0, 402]],
+      "width": 48,
+      "height": 56
+    },
+    "ivy": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 420,
+      "drop": 8,
+      "frames": [
+        [204, 459],
+        [237, 459],
+        [270, 459],
+        [303, 459]
+      ],
+      "width": 32,
+      "height": 24
+    },
+    "eye": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 800,
+      "drop": 0,
+      "frames": [
+        [502, 459],
+        [523, 459],
+        [544, 459],
+        [565, 459]
+      ],
+      "width": 20,
+      "height": 14
+    }
+  }
+}

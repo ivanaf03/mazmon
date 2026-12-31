@@ -1,8 +1,24 @@
 import { writeFileSync } from 'node:fs';
 import { roomLayout } from '../src/content/roomLayout.js';
+import { drawBadlands } from './biomeArt/badlands.js';
+import { drawCanyon } from './biomeArt/canyon.js';
+import { drawCave } from './biomeArt/cave.js';
+import { drawCoast } from './biomeArt/coast.js';
+import { drawCrypt } from './biomeArt/crypt.js';
+import { drawDusk } from './biomeArt/dusk.js';
 import { drawForest } from './biomeArt/forest/index.js';
-import { packSheet } from './biomeArt/packSheet.js';
+import { drawFoundry } from './biomeArt/foundry.js';
+import { drawGarden } from './biomeArt/garden.js';
+import { drawLair } from './biomeArt/lair.js';
+import { drawMeadow } from './biomeArt/meadow.js';
+import { drawPeaks } from './biomeArt/peaks.js';
 import { drawPowerplant } from './biomeArt/powerplant/index.js';
+import { drawRuins } from './biomeArt/ruins.js';
+import { drawSnow } from './biomeArt/snow.js';
+import { drawSwamp } from './biomeArt/swamp.js';
+import { drawThicketBiome } from './biomeArt/thicket.js';
+import { drawVolcano } from './biomeArt/volcano.js';
+import { packSheet } from './biomeArt/packSheet.js';
 import { composeTiles } from './biomeArt/tileSheet.js';
 import { writeCanvas } from './capsuleArt/pixelCanvas.js';
 
@@ -51,8 +67,32 @@ function writeSheet({ id, frame, hazard, props }) {
   };
 }
 
-for (const biome of [drawForest(), drawPowerplant()]) {
-  const { id, edges } = biome;
+const BIOMES = {
+  badlands: drawBadlands,
+  canyon: drawCanyon,
+  cave: drawCave,
+  coast: drawCoast,
+  crypt: drawCrypt,
+  dusk: drawDusk,
+  forest: drawForest,
+  foundry: drawFoundry,
+  garden: drawGarden,
+  lair: drawLair,
+  meadow: drawMeadow,
+  peaks: drawPeaks,
+  powerplant: drawPowerplant,
+  ruins: drawRuins,
+  snow: drawSnow,
+  swamp: drawSwamp,
+  thicket: drawThicketBiome,
+  volcano: drawVolcano,
+};
+const wanted = process.argv.slice(2);
+
+for (const [id, draw] of Object.entries(BIOMES)) {
+  if (wanted.length > 0 && !wanted.includes(id)) continue;
+  const biome = draw();
+  const { edges } = biome;
   const manifest = { id, edges, tiles: writeTiles(biome), ...writeSheet(biome) };
   writeFileSync(`${MANIFESTS}${id}.json`, `${JSON.stringify(manifest, null, JSON_INDENT)}\n`);
 }

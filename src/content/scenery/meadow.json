@@ -1,0 +1,220 @@
+{
+  "id": "meadow",
+  "edges": "organic",
+  "tiles": "scenery/meadow-tiles.png",
+  "sheet": "scenery/meadow.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[291, 489]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[326, 424]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[340, 489]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[349, 424]]
+    }
+  },
+  "hazard": {
+    "frameMs": 170,
+    "bank": 3,
+    "foam": 15268084,
+    "frames": [
+      [325, 337],
+      [390, 337],
+      [455, 337],
+      [520, 337],
+      [0, 424],
+      [65, 424]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "windmill": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "tall",
+      "frameMs": 130,
+      "frames": [
+        [561, 0],
+        [0, 337],
+        [65, 337],
+        [130, 337],
+        [195, 337],
+        [260, 337]
+      ],
+      "width": 64,
+      "height": 86
+    },
+    "appleTree": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 420,
+      "frames": [
+        [130, 424],
+        [179, 424],
+        [228, 424],
+        [277, 424]
+      ],
+      "width": 48,
+      "height": 52
+    },
+    "haystack": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "drop": 1,
+      "frames": [[543, 424]],
+      "width": 38,
+      "height": 36
+    },
+    "well": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[372, 424]],
+      "width": 38,
+      "height": 46
+    },
+    "scarecrow": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 340,
+      "frames": [
+        [411, 424],
+        [444, 424],
+        [477, 424],
+        [510, 424]
+      ],
+      "width": 32,
+      "height": 40
+    },
+    "sunflower": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 360,
+      "frames": [
+        [582, 424],
+        [601, 424],
+        [620, 424],
+        [0, 489]
+      ],
+      "width": 18,
+      "height": 34
+    },
+    "hedge": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "joins": [],
+      "frames": [
+        [19, 489],
+        [36, 489],
+        [53, 489],
+        [70, 489],
+        [87, 489],
+        [104, 489],
+        [121, 489],
+        [138, 489],
+        [155, 489],
+        [172, 489],
+        [189, 489],
+        [206, 489],
+        [223, 489],
+        [240, 489],
+        [257, 489],
+        [274, 489]
+      ],
+      "width": 16,
+      "height": 25
+    },
+    "flowers": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 640,
+      "frames": [
+        [49, 524],
+        [66, 524]
+      ],
+      "width": 16,
+      "height": 16
+    },
+    "tallGrass": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 380,
+      "frames": [
+        [389, 489],
+        [406, 489],
+        [423, 489],
+        [440, 489]
+      ],
+      "width": 16,
+      "height": 20
+    },
+    "bunting": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 260,
+      "drop": 2,
+      "frames": [
+        [457, 489],
+        [506, 489],
+        [555, 489],
+        [0, 524]
+      ],
+      "width": 48,
+      "height": 18
+    }
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "id": "canyon",
+  "edges": "organic",
+  "tiles": "scenery/canyon-tiles.png",
+  "sheet": "scenery/canyon.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[426, 404]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[526, 337]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[475, 404]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[549, 337]]
+    }
+  },
+  "hazard": {
+    "frameMs": 260,
+    "bank": 7,
+    "frames": [
+      [87, 337],
+      [152, 337],
+      [217, 337],
+      [282, 337],
+      [347, 337],
+      [412, 337]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "hoodoo": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[561, 0]],
+      "width": 46,
+      "height": 66
+    },
+    "arch": {
+      "footprint": {
+        "width": 5,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[0, 337]],
+      "width": 86,
+      "height": 66
+    },
+    "cactus": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[572, 337]],
+      "width": 34,
+      "height": 44
+    },
+    "ribs": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[39, 404]],
+      "width": 56,
+      "height": 36
+    },
+    "rock": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[368, 404]],
+      "width": 22,
+      "height": 24
+    },
+    "bigRock": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[0, 404]],
+      "width": 38,
+      "height": 40
+    },
+    "adobe": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "joins": [],
+      "frames": [
+        [96, 404],
+        [113, 404],
+        [130, 404],
+        [147, 404],
+        [164, 404],
+        [181, 404],
+        [198, 404],
+        [215, 404],
+        [232, 404],
+        [249, 404],
+        [266, 404],
+        [283, 404],
+        [300, 404],
+        [317, 404],
+        [334, 404],
+        [351, 404]
+      ],
+      "width": 16,
+      "height": 27
+    },
+    "tumbleweed": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 180,
+      "frames": [
+        [524, 404],
+        [547, 404],
+        [570, 404],
+        [593, 404]
+      ],
+      "width": 22,
+      "height": 22
+    },
+    "burrow": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "flat",
+      "frames": [[391, 404]],
+      "width": 34,
+      "height": 24
+    },
+    "dryGrass": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 380,
+      "frames": [
+        [616, 404],
+        [0, 445],
+        [17, 445],
+        [34, 445]
+      ],
+      "width": 16,
+      "height": 20
+    },
+    "ropeBridge": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "flat",
+      "spansHazard": true,
+      "drop": 4,
+      "frames": [[477, 337]],
+      "width": 48,
+      "height": 56
+    },
+    "mural": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 0,
+      "frames": [[51, 445]],
+      "width": 32,
+      "height": 14
+    }
+  }
+}

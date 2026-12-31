@@ -1,0 +1,269 @@
+{
+  "id": "crypt",
+  "edges": "straight",
+  "tiles": "scenery/crypt-tiles.png",
+  "sheet": "scenery/crypt.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[404, 451]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[464, 337]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[453, 451]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[487, 337]]
+    }
+  },
+  "hazard": {
+    "frameMs": 240,
+    "bank": 9,
+    "frames": [
+      [561, 0],
+      [0, 337],
+      [65, 337],
+      [130, 337],
+      [195, 337],
+      [260, 337]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "grave": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[297, 451]],
+      "width": 22,
+      "height": 26
+    },
+    "coffin": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 320,
+      "frames": [
+        [510, 337],
+        [545, 337],
+        [580, 337],
+        [0, 402]
+      ],
+      "width": 34,
+      "height": 48
+    },
+    "angel": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[325, 337]],
+      "width": 40,
+      "height": 56
+    },
+    "pillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[231, 402]],
+      "width": 24,
+      "height": 44
+    },
+    "brokenPillar": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[256, 402]],
+      "width": 24,
+      "height": 44
+    },
+    "brazier": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 130,
+      "frames": [
+        [281, 402],
+        [314, 402],
+        [347, 402],
+        [380, 402]
+      ],
+      "width": 32,
+      "height": 40
+    },
+    "deadTree": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[415, 337]],
+      "width": 48,
+      "height": 52
+    },
+    "railing": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "joins": [],
+      "frames": [
+        [25, 451],
+        [42, 451],
+        [59, 451],
+        [76, 451],
+        [93, 451],
+        [110, 451],
+        [127, 451],
+        [144, 451],
+        [161, 451],
+        [178, 451],
+        [195, 451],
+        [212, 451],
+        [229, 451],
+        [246, 451],
+        [263, 451],
+        [280, 451]
+      ],
+      "width": 16,
+      "height": 28
+    },
+    "wisp": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 260,
+      "frames": [
+        [545, 402],
+        [570, 402],
+        [595, 402],
+        [0, 451]
+      ],
+      "width": 24,
+      "height": 34
+    },
+    "candles": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frameMs": 150,
+      "frames": [
+        [320, 451],
+        [341, 451],
+        [362, 451],
+        [383, 451]
+      ],
+      "width": 20,
+      "height": 24
+    },
+    "seal": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "flat",
+      "frameMs": 360,
+      "frames": [
+        [35, 402],
+        [84, 402],
+        [133, 402],
+        [182, 402]
+      ],
+      "width": 48,
+      "height": 48
+    },
+    "web": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frames": [[502, 451]],
+      "width": 16,
+      "height": 16
+    },
+    "bridge": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "flat",
+      "spansHazard": true,
+      "drop": 5,
+      "frames": [[366, 337]],
+      "width": 48,
+      "height": 56
+    },
+    "niche": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 900,
+      "drop": 0,
+      "frames": [
+        [519, 451],
+        [538, 451]
+      ],
+      "width": 18,
+      "height": 16
+    },
+    "torch": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "wall",
+      "frameMs": 130,
+      "drop": 8,
+      "frames": [
+        [413, 402],
+        [446, 402],
+        [479, 402],
+        [512, 402]
+      ],
+      "width": 32,
+      "height": 36
+    }
+  }
+}

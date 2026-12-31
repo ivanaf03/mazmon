@@ -1,0 +1,199 @@
+{
+  "id": "snow",
+  "edges": "organic",
+  "tiles": "scenery/snow-tiles.png",
+  "sheet": "scenery/snow.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[578, 402]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[570, 337]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[0, 451]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[593, 337]]
+    }
+  },
+  "hazard": {
+    "frameMs": 200,
+    "bank": 3,
+    "foam": 16055807,
+    "frames": [
+      [561, 0],
+      [0, 337],
+      [65, 337],
+      [130, 337],
+      [195, 337],
+      [260, 337]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "pine": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frameMs": 460,
+      "frames": [
+        [325, 337],
+        [374, 337],
+        [423, 337],
+        [472, 337]
+      ],
+      "width": 48,
+      "height": 56
+    },
+    "snowman": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[163, 402]],
+      "width": 30,
+      "height": 42
+    },
+    "igloo": {
+      "footprint": {
+        "width": 3,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[0, 402]],
+      "width": 56,
+      "height": 48
+    },
+    "iceCluster": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[122, 402]],
+      "width": 40,
+      "height": 44
+    },
+    "snowRock": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[555, 402]],
+      "width": 22,
+      "height": 24
+    },
+    "bigSnowRock": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[194, 402]],
+      "width": 38,
+      "height": 40
+    },
+    "lantern": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 520,
+      "frames": [
+        [233, 402],
+        [258, 402]
+      ],
+      "width": 24,
+      "height": 32
+    },
+    "iceWall": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "joins": [],
+      "frames": [
+        [283, 402],
+        [300, 402],
+        [317, 402],
+        [334, 402],
+        [351, 402],
+        [368, 402],
+        [385, 402],
+        [402, 402],
+        [419, 402],
+        [436, 402],
+        [453, 402],
+        [470, 402],
+        [487, 402],
+        [504, 402],
+        [521, 402],
+        [538, 402]
+      ],
+      "width": 16,
+      "height": 26
+    },
+    "frozenPond": {
+      "footprint": {
+        "width": 4,
+        "height": 3
+      },
+      "layer": "flat",
+      "frames": [[57, 402]],
+      "width": 64,
+      "height": 48
+    },
+    "iceBridge": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "flat",
+      "spansHazard": true,
+      "drop": 4,
+      "frames": [[521, 337]],
+      "width": 48,
+      "height": 56
+    },
+    "icicles": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 2,
+      "frames": [[49, 451]],
+      "width": 32,
+      "height": 20
+    }
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "id": "coast",
+  "edges": "organic",
+  "tiles": "scenery/coast-tiles.png",
+  "sheet": "scenery/coast.png",
+  "walls": {
+    "width": 560,
+    "height": 336,
+    "frames": [[0, 0]]
+  },
+  "plugs": {
+    "north": {
+      "x": 256,
+      "y": 16,
+      "width": 48,
+      "height": 22,
+      "frames": [[0, 459]]
+    },
+    "east": {
+      "x": 538,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[49, 402]]
+    },
+    "south": {
+      "x": 256,
+      "y": 314,
+      "width": 48,
+      "height": 22,
+      "frames": [[49, 459]]
+    },
+    "west": {
+      "x": 0,
+      "y": 144,
+      "width": 22,
+      "height": 48,
+      "frames": [[72, 402]]
+    }
+  },
+  "hazard": {
+    "frameMs": 170,
+    "bank": 1,
+    "foam": 15925243,
+    "frames": [
+      [561, 0],
+      [0, 337],
+      [65, 337],
+      [130, 337],
+      [195, 337],
+      [260, 337]
+    ],
+    "width": 64,
+    "height": 64
+  },
+  "props": {
+    "palm": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 400,
+      "frames": [
+        [325, 337],
+        [380, 337],
+        [435, 337],
+        [490, 337]
+      ],
+      "width": 54,
+      "height": 58
+    },
+    "boat": {
+      "footprint": {
+        "width": 3,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[545, 337]],
+      "width": 56,
+      "height": 58
+    },
+    "parasol": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[95, 402]],
+      "width": 36,
+      "height": 42
+    },
+    "castle": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[171, 402]],
+      "width": 36,
+      "height": 36
+    },
+    "coral": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frameMs": 420,
+      "frames": [
+        [208, 402],
+        [233, 402],
+        [258, 402],
+        [283, 402]
+      ],
+      "width": 24,
+      "height": 26
+    },
+    "rock": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "frames": [[580, 402]],
+      "width": 22,
+      "height": 24
+    },
+    "bigRock": {
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "layer": "tall",
+      "frames": [[132, 402]],
+      "width": 38,
+      "height": 40
+    },
+    "reef": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "tall",
+      "joins": [],
+      "frames": [
+        [308, 402],
+        [325, 402],
+        [342, 402],
+        [359, 402],
+        [376, 402],
+        [393, 402],
+        [410, 402],
+        [427, 402],
+        [444, 402],
+        [461, 402],
+        [478, 402],
+        [495, 402],
+        [512, 402],
+        [529, 402],
+        [546, 402],
+        [563, 402]
+      ],
+      "width": 16,
+      "height": 25
+    },
+    "shells": {
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "layer": "flat",
+      "frames": [[98, 459]],
+      "width": 16,
+      "height": 16
+    },
+    "pier": {
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "layer": "flat",
+      "spansHazard": true,
+      "drop": 4,
+      "frames": [[0, 402]],
+      "width": 48,
+      "height": 56
+    },
+    "net": {
+      "footprint": {
+        "width": 2,
+        "height": 1
+      },
+      "layer": "wall",
+      "drop": 8,
+      "frames": [[603, 402]],
+      "width": 32,
+      "height": 24
+    }
+  }
+}
