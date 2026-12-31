@@ -9,8 +9,6 @@ import {
   replaceSpriteCredits,
 } from './sprites/credits.js';
 import { download, downloadText, downloadTo } from './sprites/download.js';
-import { drawSheets } from './sprites/drawn/drawSheets.js';
-import { modelFor } from './sprites/drawn/models/index.js';
 import { packSheets, readPng } from './sprites/packSheet.js';
 import { repaintFor } from './sprites/repaint/models/index.js';
 import { repaintSheet } from './sprites/repaint/repaintSheet.js';
@@ -118,21 +116,6 @@ async function saveSheet(pokemon, paths, { actions, images }) {
   return `downloaded (${Object.keys(actions).join(', ')})${derived}${sizeWarning(sheet)}`;
 }
 
-async function saveDrawn(pokemon, paths, { model, reason }) {
-  mkdirSync(paths.assetFolder, { recursive: true });
-  await ensurePortrait(paths);
-  const { actions, images } = drawSheets(model);
-  const sheet = packSheets(images);
-  writeFileSync(paths.drawn, sheet.buffer);
-  rmSync(paths.token, { force: true });
-  const layout = {
-    directions: SHEET_DIRECTIONS,
-    animations: sheetAnimations(actions, sheet.offsets),
-  };
-  writeManifest(pokemon, paths, { file: DRAWN_FILE, layout });
-  return `drawn from its model (${reason})${sizeWarning(sheet)}`;
-}
-
 async function repaintActions({ actions, images }, { model, sourceFolder }) {
   const repainted = new Map();
   for (const anim of new Map(Object.values(actions).map((each) => [each.name, each])).values()) {
@@ -158,6 +141,7 @@ async function saveRepainted(pokemon, paths, { model, reason }) {
   mkdirSync(paths.assetFolder, { recursive: true });
   await ensurePortrait(paths);
   writeFileSync(paths.drawn, sheet.buffer);
+  rmSync(paths.token, { force: true });
   await downloadTo(`sprite/${sourceFolder}/credits.txt`, join(paths.assetFolder, 'credits.txt'));
   const layout = {
     directions: SHEET_DIRECTIONS,
@@ -190,16 +174,22 @@ async function fetchPokemon(pokemon) {
   if (usable.actions) return saveSheet(pokemon, paths, usable);
   const repaint = repaintFor(pokemon.id);
   if (repaint) return saveRepainted(pokemon, paths, { model: repaint, reason: usable.reason });
-  const model = modelFor(pokemon.id);
-  if (model) return saveDrawn(pokemon, paths, { model, reason: usable.reason });
   return saveToken(pokemon, paths, usable.reason);
+}
+
+function creditEntryFor(pokemon) {
+  const paths = pathsFor(pokemon);
+  const base = existsSync(paths.sheet) ? undefined : repaintFor(pokemon.id)?.baseId;
+  return readCreditEntry({
+    ...paths,
+    name: pokemon.name,
+    repaintedFrom: base && padNumber(base),
+  });
 }
 
 function creditEntries(pokemonList) {
   const downloaded = new Set(readdirSync(MANIFEST_FOLDER).map((file) => Number.parseInt(file, 10)));
-  return pokemonList
-    .filter((pokemon) => downloaded.has(pokemon.id))
-    .map((pokemon) => readCreditEntry({ ...pathsFor(pokemon), name: pokemon.name }));
+  return pokemonList.filter((pokemon) => downloaded.has(pokemon.id)).map(creditEntryFor);
 }
 
 async function updateCredits(pokemonList) {

@@ -26,14 +26,15 @@ export function clearArea(frame, area, place) {
 }
 
 export function stamp(frame, { left, top, rows, onlyOver, isBehind }, { mark, side, palette }) {
-  rows.forEach((row, rowIndex) =>
-    [...row].forEach((symbol, column) => {
-      if (symbol === EMPTY) return;
+  return rows.flatMap((row, rowIndex) =>
+    [...row].flatMap((symbol, column) => {
+      if (symbol === EMPTY) return [];
       const pixel = { x: mark.x + side * (left + column), y: mark.y + top + rowIndex };
-      if (!isInside(frame, pixel)) return;
-      if (isBehind && colorAt(frame, pixel)) return;
-      if (onlyOver && !onlyOver.includes(colorAt(frame, pixel))) return;
+      if (!isInside(frame, pixel)) return [];
+      if (isBehind && colorAt(frame, pixel)) return [];
+      if (onlyOver && !onlyOver.includes(colorAt(frame, pixel))) return [];
       paint(frame, pixel, palette[symbol]);
+      return [pixel];
     }),
   );
 }

@@ -20,8 +20,10 @@ function copyLines(frame, { columns, rows, left, top }) {
 
 export function resizeBySeams(frame, seams, { marks, side, feet }) {
   const { center } = marks;
+  const toColumns = (columns = []) => columns.map((column) => center.x + column * side);
   const columns = sourceLines(frame.width, {
-    repeated: seams.columns.map((column) => center.x + column * side),
+    repeated: toColumns(seams.columns),
+    removed: toColumns(seams.removedColumns),
   });
   const rows = sourceLines(frame.height, {
     removed: seams.removedRows.map((row) => center.y + row).filter((row) => row !== feet),
@@ -30,7 +32,8 @@ export function resizeBySeams(frame, seams, { marks, side, feet }) {
   const top = feet - rows.indexOf(feet);
   const moved = ({ x, y }) => {
     const row = rows.findIndex((source) => source >= y);
-    return { x: columns.indexOf(x) + left, y: row + top };
+    const column = columns.findIndex((source) => source >= x);
+    return { x: column + left, y: row + top };
   };
   return {
     frame: copyLines(frame, { columns, rows, left, top }),

@@ -3,7 +3,8 @@ import { clearArea, recolor, stamp } from './brushes.js';
 import { despeckle } from './despeckle.js';
 import { bodyPixels, dropFragments } from './fragments.js';
 import { colorAt, cutFrame, pixelsOf } from './frame.js';
-import { findMarks } from './marks.js';
+import { correctMarks, findMarks } from './marks.js';
+import { addRelief, softenLines } from './relief.js';
 import { resizeBySeams } from './seams.js';
 import { addVolume } from './volume.js';
 
@@ -30,12 +31,20 @@ function resized(frame, marks, { seams, side }) {
   return resizeBySeams(frame, seams, { marks, side, feet: lowestRow(frame) });
 }
 
-function repaintFrame(source, sourceMarks, { model, direction, action }) {
+function repaintFrame(source, sourceMarks, { model, direction, action, column }) {
   const { drawn, side } = facingOf(direction);
-  const { frame, marks } = resized(source, sourceMarks, { seams: model.seams?.[drawn], side });
+  const fixedMarks = correctMarks(sourceMarks, model.markFixes ?? [], {
+    drawn,
+    side,
+    action,
+    column,
+  });
+  const { frame, marks } = resized(source, fixedMarks, { seams: model.seams?.[drawn], side });
   const originalBody = bodyPixels(frame);
   const placeAt = (name) => ({ mark: marks[name], side, palette: model.palette });
-  model.recolors.forEach((change) => recolor(frame, change, placeAt(change.mark ?? 'head')));
+  model.recolors
+    .filter(({ directions }) => !directions || directions.includes(drawn))
+    .forEach((change) => recolor(frame, change, placeAt(change.mark ?? 'head')));
   despeckle(frame, model.keptColors);
   const pieces = model.pieces.filter(
     ({ directions, actions }) => directions[drawn] && (!actions || actions.includes(action)),
@@ -44,7 +53,11 @@ function repaintFrame(source, sourceMarks, { model, direction, action }) {
     (directions[drawn].clears ?? []).forEach((area) => clearArea(frame, area, placeAt(mark))),
   );
   dropFragments(frame, originalBody);
-  pieces.forEach(({ mark, directions }) => stamp(frame, directions[drawn], placeAt(mark)));
+  const stamped = pieces.flatMap(({ mark, directions }) =>
+    stamp(frame, directions[drawn], placeAt(mark)),
+  );
+  softenLines(frame, stamped, model.keptColors);
+  addRelief(frame, model.materials ?? {}, placeAt('center'));
   addVolume(frame, model.tones);
   return frame;
 }
@@ -58,6 +71,7 @@ function repaintedFrames({ image, offsets, anim }, model) {
       return repaintFrame(cutFrame(image, place, MARGIN), marks, {
         model,
         direction,
+        column,
         action: anim.name.toLowerCase(),
       });
     }),
