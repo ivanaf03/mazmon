@@ -2,7 +2,7 @@
   "id": "dojo",
   "name": "Dojo",
   "types": ["fighting", "normal", "steel"],
-  "music": "heat",
+  "music": "dojo",
   "event": "rockfall",
   "hazard": "water",
   "isExclusive": true

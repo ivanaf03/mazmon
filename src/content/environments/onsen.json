@@ -2,7 +2,7 @@
   "id": "onsen",
   "name": "Baños del farol",
   "types": ["water", "fire", "normal"],
-  "music": "meadow",
+  "music": "hearth",
   "event": "geyser",
   "hazard": "water",
   "isExclusive": true

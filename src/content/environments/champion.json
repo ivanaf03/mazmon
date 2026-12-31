@@ -2,7 +2,7 @@
   "id": "champion",
   "name": "Salón de la campeona",
   "types": ["dragon", "ghost", "water"],
-  "music": "shadow",
+  "music": "shrine",
   "event": "rockfall",
   "hazard": "pit",
   "isExclusive": true

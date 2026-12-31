@@ -2,7 +2,7 @@
   "id": "laboratory",
   "name": "Laboratorio Clave",
   "types": ["dark", "flying", "steel"],
-  "music": "heat",
+  "music": "factory",
   "event": "shadow",
   "hazard": "water",
   "isExclusive": true

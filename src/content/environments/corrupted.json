@@ -2,7 +2,7 @@
   "id": "corrupted",
   "name": "SALA N0 ENC0NTRADA",
   "types": ["normal", "flying", "ghost"],
-  "music": "shadow",
+  "music": "crypt",
   "event": "shadow",
   "hazard": "pit",
   "isExclusive": true

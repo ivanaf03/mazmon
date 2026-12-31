@@ -22,9 +22,12 @@ export const SOUND_EVENTS = Object.freeze({
 
 export const MUSIC_TRACKS = Object.freeze({
   menu: 'menu',
-  boss: 'boss',
   champion: 'champion',
+  duel: 'duel',
+  finale: 'finale',
 });
+
+export const BOSS_TRACKS = Object.freeze(['bossCharge', 'bossTitan', 'bossStorm']);
 
 export const CAPSULE_SOUNDS = Object.freeze({
   coin: 'capsule.coin',

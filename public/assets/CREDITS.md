@@ -26,13 +26,31 @@ All from [The Essential Retro Video Game Sound Effects Collection [512 sounds]](
 
 All under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), from OpenGameArt. Renamed, otherwise unchanged:
 
-- `audio/music/menu.ogg`: [Other Center](https://opengameart.org/content/other-center) by zesona.
-- `audio/music/boss.ogg`: [Let the Battles Begin!](https://opengameart.org/content/let-the-battles-begin) by northivanastan.
-- `audio/music/champion.ogg`: [Battle! vs Minor Gyokaijuu](https://opengameart.org/content/battle-vs-minor-gyokaijuu) by Spring Spring.
+- `audio/music/menu.ogg`: [Relics of Past](https://opengameart.org/content/relics-of-past) by Centurion_of_war.
 - `audio/music/meadow.ogg`: [Flowerbed Fields [Loop]](https://opengameart.org/content/flowerbed-fields-loop) by Zane Little Music.
-- `audio/music/forest.ogg`: "02 - Exploration", and `audio/sfx/victory.ogg`: "04 - Victory", from [Bite Sized: RPG Tunes](https://opengameart.org/content/bite-sized-rpg-tunes) by Guy G. Gamerson.
-- `audio/music/cave.ogg`: "Dungeon", `shadow.ogg`: "The Shrine of Mysteries", `heat.ogg`: "Castle on the Mountain", and `audio/sfx/defeat.ogg`: "Game Over", from [15 Melodic RPG Chiptunes](https://opengameart.org/content/15-melodic-rpg-chiptunes) by Aureolus_Omicron.
-- `audio/music/cold.mp3`: [Snow City Theme](https://opengameart.org/content/snow-city-theme) by Tarush Singhal.
+- `audio/music/coast.mp3`: [Merchants and Sea Salt](https://opengameart.org/content/merchants-and-sea-salt) by NBJDLukasAbsolute.
+- `audio/music/forest.ogg`: [8-bit Forest Theme](https://opengameart.org/content/8-bit-forest-theme) by Wolfgang_.
+- `audio/music/gloom.mp3`: [Dark Forest Theme](https://opengameart.org/content/dark-forest-theme) by cynicmusic.
+- `audio/music/wilds.mp3`: [Unexplored Expansion](https://opengameart.org/content/unexplored-expansion) by Bo Jingles.
+- `audio/music/cave.ogg`: [Mysterious Cave Theme Loop](https://opengameart.org/content/mysterious-cave-theme-loop) by beardalaxy.
+- `audio/music/ruins.ogg`: [Deadly Ruins](https://opengameart.org/content/deadly-ruins) by Some Weirdo.
+- `audio/music/snow.mp3`: [The Frigid Seas](https://opengameart.org/content/the-frigid-seas) by Joth.
+- `audio/music/dream.ogg`: [Zeal Soul](https://opengameart.org/content/zeal-soul) by zesona.
+- `audio/music/crypt.ogg`: [Spooky Dungeon](https://opengameart.org/content/spooky-dungeon) by You're Perfect Studio.
+- `audio/music/shrine.ogg`: [Dark Shrine Loop](https://opengameart.org/content/dark-shrine-loop) by qubodup, from a piece by yd.
+- `audio/music/volcano.ogg`: [Heavy Dungeon](https://opengameart.org/content/heavy-dungeon) by MintoDog.
+- `audio/music/factory.ogg`: [Machines](https://opengameart.org/content/machines) by Tsorthan Grove.
+- `audio/music/hearth.mp3`: [A Small Fire Will Do](https://opengameart.org/content/a-small-fire-will-do-calming-loop) by Trex0n.
+- `audio/music/shop.ogg`: [Welcome to the Item Shop](https://opengameart.org/content/welcome-to-the-item-shop) by congusbongus.
+- `audio/music/dojo.mp3`: [Self Discipline](https://opengameart.org/content/self-discipline) by Tsorthan Grove.
+- `audio/music/duel.ogg`: [Let the Battles Begin!](https://opengameart.org/content/let-the-battles-begin) by northivanastan.
+- `audio/music/champion.ogg`: [Battle! vs Minor Gyokaijuu](https://opengameart.org/content/battle-vs-minor-gyokaijuu) by Spring Spring.
+- `audio/music/boss-charge.ogg`: [Boss Battle Theme](https://opengameart.org/content/boss-battle-theme) by CleytonKauffman.
+- `audio/music/boss-titan.mp3`: [Boss Battle Music](https://opengameart.org/content/boss-battle-music) by SubspaceAudio.
+- `audio/music/boss-storm.mp3`: [JRPG Epic Rock Battle Theme #1](https://opengameart.org/content/jrpg-epic-rock-battle-theme-1) by HydroGene.
+- `audio/music/finale.ogg`: [The Final Battle](https://opengameart.org/content/the-final-battle) by skrjablin.
+- `audio/sfx/victory.ogg`: "04 - Victory", from [Bite Sized: RPG Tunes](https://opengameart.org/content/bite-sized-rpg-tunes) by Guy G. Gamerson.
+- `audio/sfx/defeat.ogg`: "Game Over", from [15 Melodic RPG Chiptunes](https://opengameart.org/content/15-melodic-rpg-chiptunes) by Aureolus_Omicron.
 
 ## Scenery and rooms
 

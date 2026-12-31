@@ -2,7 +2,7 @@
   "id": "powerplant",
   "name": "Central",
   "types": ["electric", "steel", "poison", "psychic"],
-  "music": "heat",
+  "music": "factory",
   "event": "lightning",
   "hazard": "pit"
 }

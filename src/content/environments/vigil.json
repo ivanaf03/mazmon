@@ -2,7 +2,7 @@
   "id": "vigil",
   "name": "Jardín de la espera",
   "types": ["fairy", "grass", "ghost"],
-  "music": "cold",
+  "music": "hearth",
   "event": "geyser",
   "hazard": "water",
   "isExclusive": true

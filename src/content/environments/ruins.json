@@ -2,7 +2,7 @@
   "id": "ruins",
   "name": "Ruinas",
   "types": ["psychic", "ghost", "normal", "fairy"],
-  "music": "cave",
+  "music": "ruins",
   "event": "rockfall",
   "hazard": "water"
 }

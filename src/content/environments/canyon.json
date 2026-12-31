@@ -2,7 +2,7 @@
   "id": "canyon",
   "name": "Cañón",
   "types": ["ground", "rock", "fighting", "steel"],
-  "music": "cave",
+  "music": "wilds",
   "event": "rockfall",
   "hazard": "pit"
 }

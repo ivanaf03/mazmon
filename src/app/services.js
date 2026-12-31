@@ -8,7 +8,7 @@ import { createCapsuleState } from '../core/meta/capsule.js';
 import { createWallet } from '../core/meta/wallet.js';
 import { createCollection, recruitedIds } from '../core/run/collection.js';
 import { SAVE_KINDS } from '../core/run/saveFormat.js';
-import { MUSIC_TRACKS, requiredSounds } from '../game/audio/soundEvents.js';
+import { BOSS_TRACKS, MUSIC_TRACKS, requiredSounds } from '../game/audio/soundEvents.js';
 import { OFFLINE_KEY } from '../game/menu/offlineBadge.js';
 import { STORAGE_WARNING_KEY } from '../game/ui/storageWarning.js';
 import { ACCOUNT_STATE_KEY } from '../game/account/accountState.js';
@@ -41,7 +41,8 @@ export function assertSoundsListed() {
   const rarities = Object.keys(balance.recruit.rarityWeights);
   const missing = requiredSounds({ shapes, rarities }).filter((name) => !sounds.effects[name]);
   if (missing.length > 0) throw new Error(`sounds.js effects: missing ${missing.join(', ')}`);
-  const missingTracks = Object.values(MUSIC_TRACKS).filter((trackId) => !sounds.music[trackId]);
+  const tracks = [...Object.values(MUSIC_TRACKS), ...BOSS_TRACKS];
+  const missingTracks = tracks.filter((trackId) => !sounds.music[trackId]);
   if (missingTracks.length > 0)
     throw new Error(`sounds.js music: missing ${missingTracks.join(', ')}`);
 }

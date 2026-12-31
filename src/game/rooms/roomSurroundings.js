@@ -1,4 +1,3 @@
-import { isTouchDevice } from '../../platform/touchMode.js';
 import { KIT_TEXTURE } from '../assets/kitArt.js';
 import { dress } from '../ui/kit/skin.js';
 import { DEPTHS, FILLS, HUD_STRIP, SIDE_PANEL_WIDTH } from '../ui/theme.js';
@@ -28,18 +27,12 @@ function addSidePanel(scene, { x, y, height }) {
   return dress(scene, 'panel', { x: x - SIDE_PANEL_WIDTH, y, width: SIDE_PANEL_WIDTH, height });
 }
 
-function cover(scene, { x, y, width, height }) {
-  return scene.add.rectangle(x, y, width, height, FILLS.background);
-}
-
 export function fillSurroundings(scene, { frame, layout, textureKey }) {
   const margin = MARGIN_TILES * layout.tileSize;
-  const wallTiles = ({ x, y, width, height }) =>
+  const walls = wallAreas(frame, margin).map(({ x, y, width, height }) =>
     scene.add
       .tileSprite(x, y, width, height, textureKey, layout.wallTiles.fill)
-      .setTint(FILLS.surroundings);
-  const walls = wallAreas(frame, margin).map((area) =>
-    isTouchDevice ? wallTiles(area) : cover(scene, area),
+      .setTint(FILLS.surroundings),
   );
   const woodwork = [addSidePanel(scene, frame), ...addStrips(scene, frame, margin)];
   [...walls, ...woodwork].forEach((part) => part.setOrigin(0).setDepth(DEPTHS.surroundings));

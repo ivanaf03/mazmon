@@ -6,7 +6,10 @@ import { hostIdsOf } from '../../core/run/hosts.js';
 import { doorsOf, isCleared } from '../../core/run/runState.js';
 import { leaderOf } from '../../core/run/team.js';
 import { choosePlace, sideNames } from '../rooms/place.js';
+import { bossTrackOf } from './bossTrack.js';
 import { CHALLENGE_CLASSES, arenaOf, placeOf } from './roomPlace.js';
+
+const TEST_SEED = 0;
 
 function opponentOf({ pokedex, balance }, { pokemonId, floor, helpers, startInSecondPhase }) {
   const pokemon = pokedex.getPokemon(pokemonId);
@@ -75,6 +78,7 @@ export function runVisit(context, { plan, run }) {
   const hosts = hostsOf(context, situation);
   return {
     bosses: bossesOf(context, situation),
+    bossTrack: bossTrackOf(pokedex, plan),
     guardian: guardianOf(pokedex, situation),
     livingTerrain: Boolean(planned.encounter?.livingTerrain) && waves.length > 0,
     planned,
@@ -119,6 +123,11 @@ export function testVisit(context, setup, roll) {
     ...choosePlace({ pokedex, layout, setup: placeSetup }, roll),
     planned: null,
     bosses,
+    bossTrack: bossTrackOf(pokedex, {
+      seed: TEST_SEED,
+      floor: setup.bossFloor,
+      bosses: [setup.bossId, setup.partnerId],
+    }),
     guardian,
     livingTerrain: setup.livingTerrain && !guardian && !boss,
     player: pokedex.getPokemon(setup.playerId),
@@ -149,8 +158,8 @@ export function floorPokemon(pokedex, { plan, run }, specialRules) {
   return [...ids].map((id) => pokedex.getPokemon(id));
 }
 
-export function roomTrack(visit, bossTrack) {
-  return visit.bosses.length > 0 ? bossTrack : visit.environment.music;
+export function roomTrack(visit) {
+  return visit.bosses.length > 0 ? visit.bossTrack : visit.environment.music;
 }
 
 export function roomNameOf({ planned, room }, text) {

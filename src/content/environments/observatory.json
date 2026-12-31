@@ -2,7 +2,7 @@
   "id": "observatory",
   "name": "Observatorio",
   "types": ["psychic", "flying", "fairy"],
-  "music": "cold",
+  "music": "dream",
   "event": "shadow",
   "hazard": "pit",
   "isExclusive": true

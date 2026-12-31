@@ -2,7 +2,7 @@
   "id": "coast",
   "name": "Costa",
   "types": ["water", "flying", "ice", "normal"],
-  "music": "meadow",
+  "music": "coast",
   "event": "geyser",
   "hazard": "water"
 }

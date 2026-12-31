@@ -2,7 +2,7 @@
   "id": "crypt",
   "name": "Cripta",
   "types": ["ghost", "dark", "poison", "psychic"],
-  "music": "shadow",
+  "music": "crypt",
   "event": "shadow",
   "hazard": "pit"
 }

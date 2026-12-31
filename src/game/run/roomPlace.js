@@ -9,7 +9,7 @@ function roomIn(pokedex, roomClass, environmentId) {
   return pokedex.roomsOfClass(roomClass).find(({ environment }) => environment === environmentId);
 }
 
-function finaleOf(pokedex, pokemonId) {
+export function finaleOf(pokedex, pokemonId) {
   return pokedex.allFloors().find(({ finalBoss }) => finalBoss?.pokemonId === pokemonId)?.finalBoss;
 }
 
@@ -39,9 +39,4 @@ function roomFor(pokedex, { seed, floor, bosses }, { cell, roomClass, encounter,
 export function placeOf(pokedex, plan, planned) {
   const room = roomFor(pokedex, plan, planned);
   return { room, environment: pokedex.getEnvironment(room.environment) };
-}
-
-export function floorTracks(pokedex, plan, bossTrack) {
-  const tracks = plan.rooms.map((planned) => placeOf(pokedex, plan, planned).environment.music);
-  return [...new Set([...tracks, bossTrack])];
 }

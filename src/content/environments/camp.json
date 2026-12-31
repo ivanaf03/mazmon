@@ -2,7 +2,7 @@
   "id": "camp",
   "name": "Campamento base",
   "types": ["normal", "grass", "fire"],
-  "music": "meadow",
+  "music": "hearth",
   "event": "geyser",
   "hazard": "water",
   "isExclusive": true

@@ -2,7 +2,7 @@
   "id": "dusk",
   "name": "Ocaso",
   "types": ["dark", "ghost", "psychic", "fighting"],
-  "music": "shadow",
+  "music": "dream",
   "event": "shadow",
   "hazard": "pit"
 }

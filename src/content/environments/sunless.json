@@ -2,7 +2,7 @@
   "id": "sunless",
   "name": "Bosque sin sol",
   "types": ["psychic", "grass", "dark"],
-  "music": "forest",
+  "music": "gloom",
   "event": "spores",
   "hazard": "water",
   "isExclusive": true

@@ -619,6 +619,25 @@ public/assets/
 
 **Licenses:** SpriteCollab asks for attribution and forbids commercial use (CC BY-NC 4.0). CC-BY-SA asks for attribution and sharing your changes alike. Write each resource into `CREDITS.md` the day you add it. The characters still belong to Nintendo, so all of this is valid for a personal project, not for one that earns money.
 
+### Music
+
+23 looping tracks, chosen by place and not by floor. `src/content/sounds.js` lists them, and the `music` of each environment names its own.
+
+| Track | Where |
+| --- | --- |
+| `menu` | Menus |
+| `meadow`, `coast`, `forest`, `gloom`, `wilds` | Open air: meadow, garden and orchard; coast; forest and thicket; the sunless forest; swamp, canyon and badlands |
+| `cave`, `ruins`, `crypt`, `dream`, `shrine` | Underground and sacred: caves, crystal, geode, nest and vault; ruins; crypt; dusk and observatory; the shrine of Spiritomb, Cynthia's hall and the Hall of Origin |
+| `snow`, `volcano`, `factory` | Snow and peaks; volcano and lair; power plant, laboratory and foundry |
+| `hearth`, `shop`, `dojo` | Camp, hot springs and quiet corners; Kecleon; dojo |
+| `duel`, `champion` | The fights of the dojo and the Shuckle nest; Cynthia |
+| `bossCharge`, `bossTitan`, `bossStorm` | Bosses. The seed shuffles the three and each floor takes the next one (`game/run/bossTrack.js`) |
+| `finale` | The floor of Arceus |
+
+- `gain` evens out the loudness, because the originals were up to 20 dB apart. Aim at about -16 LUFS for rooms and -13 for fights.
+- `loopEnd` is the second where the last bar ends. `platform/musicLoop.js` cuts the track there and adds the leftover echo to its beginning, so it repeats without a gap.
+- Only the track of the room, the one of the floor's boss and the one still playing stay decoded: each takes about 40 MB of memory.
+
 ### Resource pack and tools
 
 | What                    | Where from                                                                                         | Terms                                          | Stored in                            |
@@ -631,7 +650,7 @@ public/assets/
 | Berries and their trees | Sprites of [WikiDex](https://www.wikidex.net), with `fetch-berries` | Nintendo and Game Freak; personal use only | `public/assets/berries/`, `public/assets/trees/` |
 | Rooms                   | Drawn as text, one file each                                                                       | Yours                                          | `src/content/chambers/`              |
 | Sound effects           | [jsfxr](https://sfxr.me): generate, tweak and export to WAV                                        | Free use                                       | `public/assets/audio/sfx/`           |
-| Music                   | [CC0 collection on OpenGameArt](https://opengameart.org/content/cc0-retro-music), for example [8-Bit Battle Loop](https://opengameart.org/content/8-bit-battle-loop) | CC0, check each track | `public/assets/audio/music/`         |
+| Music                   | CC0 tracks of [OpenGameArt](https://opengameart.org), one page per track in `CREDITS.md`           | CC0, check each track                          | `public/assets/audio/music/`         |
 | Typeface                | [Jersey 20](https://fonts.google.com/specimen/Jersey+20)                                           | OFL open license                               | `public/assets/fonts/`               |
 
 The resource pack (`recursos-mazmon.zip`, delivered earlier in the chat) holds `pokemon.json`, the seven tilesets, a placeholder sheet of 18 creature drawings (one per type), eight Tiled rooms (five combat plus start, rest and boss) and `generador.js`. It is not in the repository yet: copy each piece in during the phase that uses it.
@@ -1063,7 +1082,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
 
 ### Offline edition
 
-A second Vercel project of the same repository with `VITE_OFFLINE=true` builds a copy that plays without a connection, made for an iPhone on a plane. It has no account and no ranking, and saves in the browser. `tools/offline/plugin.js` writes the list of files and the service worker; `platform/offline.js` downloads them (65 MB, about 4,300 requests), resumes if it is cut short, and the menu shows the progress. The normal site has none of this. Keep Vercel Authentication off for its production address, and install it from Safari with _Añadir a pantalla de inicio_.
+A second Vercel project of the same repository with `VITE_OFFLINE=true` builds a copy that plays without a connection, made for an iPhone on a plane. It has no account and no ranking, and saves in the browser. `tools/offline/plugin.js` writes the list of files and the service worker; `platform/offline.js` downloads them (99 MB, about 4,500 requests), resumes if it is cut short, and the menu shows the progress. The normal site has none of this. Keep Vercel Authentication off for its production address, and install it from Safari with _Añadir a pantalla de inicio_.
 
 ### The limit is requests, not megabytes
 
@@ -1424,6 +1443,19 @@ Rules: the coin is charged and the result saved when the lever completes its tur
 4. Watch what happens during a week: note crashes, odd balance and what they ask for.
 
 **Done when:** five friends play for a week without serious failures.
+
+### Phase 17. Version 2.0
+
+**Goal:** the same game, with better looks and sound.
+
+1. Repaint the 37 hand-drawn Pokémon from real relatives.
+2. Replace the assembled rooms with handmade ones, each biome with its own scenery.
+3. Give special rooms and bosses their own places.
+4. Paint the attacks of the 18 types.
+5. Dress the interface as a lantern-lit dungeon, with its own sounds and a circle of light between rooms.
+6. Choose the [music](#music) by place, with several boss themes and one for the end.
+
+**Done when:** a full run looks and sounds like one game, and no rule has changed.
 
 ### After
 

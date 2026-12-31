@@ -2,7 +2,7 @@
   "id": "peaks",
   "name": "Cumbres",
   "types": ["flying", "ice", "rock", "dragon"],
-  "music": "cold",
+  "music": "snow",
   "event": "icicle",
   "hazard": "pit"
 }

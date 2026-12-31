@@ -2,7 +2,7 @@
   "id": "lair",
   "name": "Guarida",
   "types": ["dragon", "fire", "dark", "flying"],
-  "music": "shadow",
+  "music": "volcano",
   "event": "eruption",
   "hazard": "lava"
 }

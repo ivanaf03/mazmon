@@ -2,7 +2,7 @@
   "id": "foundry",
   "name": "Fundición",
   "types": ["steel", "fire", "electric", "rock"],
-  "music": "heat",
+  "music": "factory",
   "event": "lightning",
   "hazard": "lava"
 }

@@ -2,7 +2,7 @@
   "id": "hearth",
   "name": "Un rincón tranquilo",
   "types": ["electric", "normal", "fire"],
-  "music": "meadow",
+  "music": "hearth",
   "event": "geyser",
   "hazard": "water",
   "isExclusive": true

@@ -40,7 +40,8 @@ export function createAudio(sound, { manifest, rules, roll }) {
   let wantedId = null;
 
   const musicVolume = () => rules.musicVolume * volumes.music;
-  const applyMusic = (track) => track.sound.setVolume(track.level * musicVolume());
+  const applyMusic = (track) =>
+    track.sound.setVolume(track.level * manifest.music[track.id].gain * musicVolume());
 
   function playingCopies(key) {
     return sound.getAll(key).filter((copy) => copy.isPlaying).length;

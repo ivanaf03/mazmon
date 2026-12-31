@@ -2,7 +2,7 @@
   "id": "snow",
   "name": "Nieve",
   "types": ["ice", "water", "steel", "fairy"],
-  "music": "cold",
+  "music": "snow",
   "event": "icicle",
   "hazard": "water"
 }

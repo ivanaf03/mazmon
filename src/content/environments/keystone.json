@@ -2,7 +2,7 @@
   "id": "keystone",
   "name": "Santuario de las almas",
   "types": ["ghost", "dark", "psychic"],
-  "music": "shadow",
+  "music": "shrine",
   "event": "shadow",
   "hazard": "water",
   "isExclusive": true
