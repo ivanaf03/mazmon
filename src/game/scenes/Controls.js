@@ -12,6 +12,7 @@ import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { addPanelBackControl } from '../ui/backControl.js';
 import { fillTemplate } from '../ui/format.js';
 import { keyLabel } from '../ui/keyText.js';
+import { addBackdrop } from '../ui/kit/backdrop.js';
 import { createForm } from '../ui/kit/form.js';
 import { CONTROLS } from '../ui/kit/formControls.js';
 import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
@@ -43,6 +44,7 @@ export class Controls extends Phaser.Scene {
   create() {
     const centerX = VIEW.width / 2;
     if (this.overlay) addDim(this, FILLS.dim.strongAlpha);
+    else addBackdrop(this);
     const area = addCenteredPanel(this, PANEL.width, PANEL.height);
     this.add
       .text(centerX, area.y + TITLE_OFFSET, this.text.title, TEXT_STYLES.title)

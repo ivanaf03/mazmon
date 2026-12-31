@@ -2,14 +2,13 @@ import Phaser from 'phaser';
 import { isTouchDevice } from '../../../platform/touchMode.js';
 import { COLORS, DURATIONS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
 import { KIT_TEXTURE } from '../../assets/kitArt.js';
+import { playSound } from '../../audio/interfaceSound.js';
 import { SOUND_EVENTS } from '../../audio/soundEvents.js';
 import { fontSizeOf, shrinkText } from '../fitText.js';
 import { PIXEL_ICON_SIZE, drawPixelIcon } from '../pixelIcons.js';
-
-const AUDIO_KEY = 'audio';
+import { dress, wearLook } from './skin.js';
 
 export const BUTTON_VARIANTS = Object.freeze({ framed: 'framed', plain: 'plain' });
-export const BUTTON_SKINS = Object.freeze({ wood: 'wood' });
 
 const CENTERED = [0.5, 0.5];
 const PADDING = {
@@ -18,64 +17,57 @@ const PADDING = {
 };
 const MARKER = { width: 4, height: 6, gap: SPACING.small };
 const PRESS_OFFSET = 1;
-const BORDER_WIDTH = 1;
 const LABEL_MARGIN = SPACING.small;
 const INVISIBLE = 0;
-const PLANK_EDGE = 5;
 const UNDERLINE_HEIGHT = 1;
 const TOUCH_MARGIN = { framed: 0, plain: SPACING.small };
 
 const LOOKS = {
   primary: {
     plank: 'hover',
-    fill: FILLS.pressed,
     border: FILLS.frame,
     color: COLORS.highlight,
     underline: false,
   },
   normal: {
     plank: 'normal',
-    fill: FILLS.panel,
     border: FILLS.border,
     color: COLORS.text,
     underline: false,
   },
   hover: {
     plank: 'hover',
-    fill: FILLS.raised,
     border: FILLS.frame,
     color: COLORS.text,
     underline: true,
   },
   focus: {
     plank: 'focus',
-    fill: FILLS.raised,
     border: FILLS.focus,
     color: COLORS.highlight,
     underline: true,
   },
   pressed: {
     plank: 'pressed',
-    fill: FILLS.pressed,
     border: FILLS.focus,
     color: COLORS.highlight,
     underline: true,
   },
   selected: {
     plank: 'focus',
-    fill: FILLS.raised,
     border: FILLS.focus,
     color: COLORS.highlight,
     underline: true,
   },
   disabled: {
     plank: 'disabled',
-    fill: FILLS.field,
     border: FILLS.field,
     color: COLORS.disabled,
     underline: false,
   },
 };
+
+const NO_AREA = { x: 0, y: 0, width: 0, height: 0 };
 
 const plankFrame = ({ plank }) => `button-${plank}`;
 
@@ -100,15 +92,9 @@ function createIcon(scene, { name, color, frame }) {
   return icon;
 }
 
-function createPlank(scene) {
-  const edges = [PLANK_EDGE, PLANK_EDGE, PLANK_EDGE, PLANK_EDGE];
-  return scene.add
-    .nineslice(0, 0, KIT_TEXTURE, plankFrame(LOOKS.normal), 0, 0, ...edges, true, false)
-    .setOrigin(0);
-}
-
 function createParts(scene, config) {
-  const plank = config.skin === BUTTON_SKINS.wood ? { plank: createPlank(scene) } : {};
+  const isFramed = config.variant === BUTTON_VARIANTS.framed;
+  const plank = isFramed ? { plank: dress(scene, plankFrame(LOOKS.normal), NO_AREA) } : {};
   const box = scene.add.rectangle(0, 0, 1, 1).setOrigin(0);
   const underline = scene.add.rectangle(0, 0, 0, UNDERLINE_HEIGHT).setOrigin(0);
   const marker = scene.add.triangle(0, 0, 0, 0, MARKER.width, MARKER.height / 2, 0, MARKER.height);
@@ -159,6 +145,7 @@ export function createButton(scene, config) {
     origin: CENTERED,
     depth: 0,
     maxHeight: Infinity,
+    sound: SOUND_EVENTS.select,
     ...definedEntries(config),
   };
   const parts = createParts(scene, settings);
@@ -174,17 +161,15 @@ export function createButton(scene, config) {
     disabled: false,
     primary: Boolean(settings.primary),
   };
-  const framed = settings.variant === BUTTON_VARIANTS.framed;
 
   function render() {
     const look = lookOf(flags);
-    box.setFillStyle(look.fill, !plank && (framed || flags.selected) ? 1 : INVISIBLE);
-    plank?.setFrame(plankFrame(look), false, false);
-    if (framed && !plank) box.setStrokeStyle(BORDER_WIDTH, look.border);
+    box.setFillStyle(FILLS.raised, !plank && flags.selected ? 1 : INVISIBLE);
+    if (plank) wearLook(plank, plankFrame(look));
     text.setColor(look.color);
     text.y = box.y + box.height / 2 + (flags.pressed ? PRESS_OFFSET : 0);
     marker.setVisible(flags.focused && !flags.disabled);
-    underline.setFillStyle(look.border).setVisible(!framed && look.underline);
+    underline.setFillStyle(look.border).setVisible(!plank && look.underline);
   }
 
   function set(changes) {
@@ -193,7 +178,7 @@ export function createButton(scene, config) {
   }
 
   function activate() {
-    scene.registry.get(AUDIO_KEY)?.play(SOUND_EVENTS.switch);
+    playSound(scene, settings.sound);
     settings.onPress?.();
   }
 

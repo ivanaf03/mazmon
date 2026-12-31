@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../platform/input.js';
 import { addBackControl } from '../ui/backControl.js';
+import { addPage } from '../ui/kit/backdrop.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { createMoveList } from '../wiki/moveList.js';
@@ -21,6 +22,7 @@ export class WikiMoves extends Phaser.Scene {
   }
 
   create() {
+    addPage(this);
     const text = this.registry.get('text');
     const { typeChart, attackForType } = this.registry.get('pokedex');
     const { combat } = this.registry.get('balance');

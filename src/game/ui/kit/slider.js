@@ -1,19 +1,20 @@
 import Phaser from 'phaser';
+import { KIT_TEXTURE } from '../../assets/kitArt.js';
 import { FILLS } from '../theme.js';
 
 const TRACK_HEIGHT = 4;
-const HANDLE = { width: 5, height: 11 };
+const HANDLE_FRAME = 'knob';
 const HIT = { height: 14, overhang: 4 };
 
 export function createSlider(scene, config) {
   const { x: left, y, width, minimum, maximum, value, onChange, onRelease, onHover } = config;
-  const { handleHeight = HANDLE.height, hitHeight = HIT.height } = config;
+  const { hitHeight = HIT.height } = config;
   const track = scene.add
     .rectangle(left, y, width, TRACK_HEIGHT, FILLS.barTrack)
     .setOrigin(0, 0.5)
     .setStrokeStyle(1, FILLS.border);
   const fill = scene.add.rectangle(left, y, width, TRACK_HEIGHT, FILLS.accent).setOrigin(0, 0.5);
-  const handle = scene.add.rectangle(left, y, HANDLE.width, handleHeight, FILLS.silk);
+  const handle = scene.add.image(left, y, KIT_TEXTURE, HANDLE_FRAME);
   const hitArea = scene.add
     .rectangle(left - HIT.overhang, y, width + HIT.overhang * 2, hitHeight)
     .setOrigin(0, 0.5)

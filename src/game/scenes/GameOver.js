@@ -3,7 +3,10 @@ import { formatSeed } from '../../core/random/seed.js';
 import { RUN_RESULTS } from '../../core/stats/playerStats.js';
 import { listenNavigation } from '../../platform/input.js';
 import { createPortraitLoader } from '../assets/portraits.js';
+import { playSound } from '../audio/interfaceSound.js';
+import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { fillTemplate, formatDuration } from '../ui/format.js';
+import { addBackdrop } from '../ui/kit/backdrop.js';
 import { createList } from '../ui/kit/list.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
@@ -30,6 +33,7 @@ export class GameOver extends Phaser.Scene {
   }
 
   create(data) {
+    addBackdrop(this);
     this.text = this.registry.get('text').gameOver;
     const centerX = VIEW.width / 2;
     createPanel(this, LAYOUT.panel);
@@ -53,7 +57,10 @@ export class GameOver extends Phaser.Scene {
       options: this.optionsOf(data),
     });
     const stopNavigation = listenNavigation(this.input.keyboard, {
-      back: () => goTo(this, 'Menu'),
+      back: () => {
+        playSound(this, SOUND_EVENTS.back);
+        goTo(this, 'Menu');
+      },
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
   }

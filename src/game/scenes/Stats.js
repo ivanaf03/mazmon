@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { hasPlayed } from '../../core/stats/playerStats.js';
 import { addBackControl } from '../ui/backControl.js';
+import { addPage } from '../ui/kit/backdrop.js';
 import { createButton } from '../ui/kit/button.js';
 import { addCenteredPanel } from '../ui/kit/overlay.js';
 import { createTabs } from '../ui/kit/tabs.js';
@@ -11,6 +12,7 @@ import { showCreaturesTab } from '../stats/creaturesTab.js';
 import { showProgressTab } from '../stats/progressTab.js';
 import { showHistoryTab } from '../stats/historyTab.js';
 import { showSummaryTab } from '../stats/summaryTab.js';
+import { addTorches } from '../menu/torch.js';
 import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 
 const TABS = [
@@ -31,6 +33,7 @@ export class Stats extends Phaser.Scene {
   }
 
   create() {
+    addPage(this);
     const text = this.registry.get('text');
     const { stats } = this.registry.get('collection');
     addBackControl(this, {
@@ -52,6 +55,7 @@ export class Stats extends Phaser.Scene {
   }
 
   showEmpty(text) {
+    addTorches(this);
     this.add.text(SPACING.medium, SPACING.tiny, text.stats.title, TEXT_STYLES.accent);
     const area = addCenteredPanel(this, EMPTY.width, EMPTY.height);
     this.add

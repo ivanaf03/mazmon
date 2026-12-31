@@ -1,20 +1,18 @@
 import Phaser from 'phaser';
+import { playSound } from '../../audio/interfaceSound.js';
 import { SOUND_EVENTS } from '../../audio/soundEvents.js';
 import { fitText } from '../fitText.js';
 import { COLORS, FILLS, SPACING, TEXT_STYLES } from '../theme.js';
 import { onClick } from './click.js';
+import { SLOT_LOOKS, dress, slotLook, wearLook } from './skin.js';
 
-const AUDIO_KEY = 'audio';
-const BORDER_WIDTH = 1;
 const ARROW = { width: 6, height: 4, inset: 5 };
 const MIDDLE_LEFT = [0, 0.5];
 
 export function createSelect(scene, { x, y, width, height, onPress, onHover }) {
   const middle = y + height / 2;
-  const box = scene.add
-    .rectangle(x, y, width, height)
-    .setOrigin(0)
-    .setInteractive({ useHandCursor: true });
+  const box = dress(scene, SLOT_LOOKS.normal, { x, y, width, height });
+  box.setInteractive({ useHandCursor: true });
   const label = scene.add
     .text(x + SPACING.small, middle - SPACING.hairline, '', TEXT_STYLES.body)
     .setOrigin(...MIDDLE_LEFT);
@@ -34,8 +32,7 @@ export function createSelect(scene, { x, y, width, height, onPress, onHover }) {
 
   function render() {
     const isLit = flags.hovered || flags.focused;
-    box.setFillStyle(isLit ? FILLS.raised : FILLS.field);
-    box.setStrokeStyle(BORDER_WIDTH, flags.focused ? FILLS.focus : FILLS.border);
+    wearLook(box, slotLook(flags));
     arrow.setFillStyle(isLit || flags.changed ? FILLS.focus : FILLS.frame);
     label.setColor(flags.changed ? COLORS.highlight : COLORS.text);
   }
@@ -46,7 +43,7 @@ export function createSelect(scene, { x, y, width, height, onPress, onHover }) {
   }
 
   function press() {
-    scene.registry.get(AUDIO_KEY)?.play(SOUND_EVENTS.switch);
+    playSound(scene, SOUND_EVENTS.select);
     onPress();
   }
 

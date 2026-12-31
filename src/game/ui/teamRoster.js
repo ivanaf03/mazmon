@@ -1,3 +1,4 @@
+import { createCell } from './kit/cell.js';
 import { createSlotHealth } from './slotHealth.js';
 import { TEAM_STATS_WIDTH, createTeamStats } from './teamStats.js';
 import { COLORS, FILLS, SPACING, TEXT_STYLES } from './theme.js';
@@ -30,10 +31,7 @@ function addLevel(scene, { x, y, member, text }) {
 }
 
 function addSlot(scene, { x, y, member, isLeader, pokedex, portraits, text }) {
-  scene.add
-    .rectangle(x, y, SLOT.width, SLOT.height, FILLS.panel)
-    .setOrigin(0)
-    .setStrokeStyle(1, isLeader ? FILLS.selection : FILLS.divider);
+  createCell(scene, { x, y, width: SLOT.width, height: SLOT.height }).show({ focused: isLeader });
   addPortrait(scene, {
     x,
     y,

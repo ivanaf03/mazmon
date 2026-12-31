@@ -5,9 +5,10 @@ import {
   isNicknameCharacter,
   isNicknameValid,
 } from '../../core/meta/nickname.js';
-import { addBackControl } from '../ui/backControl.js';
+import { addPanelBackControl } from '../ui/backControl.js';
 import { fontSizeOf, shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
+import { addBackdrop } from '../ui/kit/backdrop.js';
 import { createButton } from '../ui/kit/button.js';
 import { addCenteredPanel } from '../ui/kit/overlay.js';
 import { createTextField } from '../ui/kit/textField.js';
@@ -15,7 +16,6 @@ import { goTo } from '../ui/sceneTransition.js';
 import { trackVisit } from '../ui/sceneVisit.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
-import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 
 const PANEL = { width: 320, height: 150 };
 const FIELD = { width: 200, height: 16 };
@@ -41,8 +41,10 @@ export class Nickname extends Phaser.Scene {
   }
 
   create() {
+    addBackdrop(this);
     const centerX = VIEW.width / 2;
-    const { y: top } = addCenteredPanel(this, PANEL.width, PANEL.height);
+    const area = addCenteredPanel(this, PANEL.width, PANEL.height);
+    const { y: top } = area;
     this.isVisiting = trackVisit(this);
     this.add.text(centerX, top + LAYOUT.titleY, this.text.title, TEXT_STYLES.title).setOrigin(0.5);
     this.body = this.add
@@ -62,8 +64,7 @@ export class Nickname extends Phaser.Scene {
       onPress: () => this.save(),
     });
     this.addField(centerX - FIELD.width / 2, top + LAYOUT.fieldY);
-    addBackControl(this, {
-      ...WIKI_LAYOUT.back,
+    addPanelBackControl(this, area, {
       label: this.text.back,
       onBack: () => goTo(this, 'Ranking'),
     });

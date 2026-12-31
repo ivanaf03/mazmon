@@ -7,6 +7,7 @@ import { flashCamera } from '../effects/cameraEffects.js';
 import { createEffectKit } from '../effects/effectKit.js';
 import { createEvolutionStage } from '../evolution/evolutionStage.js';
 import { fillTemplate } from '../ui/format.js';
+import { addWall } from '../ui/kit/backdrop.js';
 import { addDim } from '../ui/kit/overlay.js';
 import { DURATIONS, FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { typeFillOf } from '../ui/typeChip.js';
@@ -43,8 +44,8 @@ export class Evolution extends Phaser.Scene {
     const { fromId, toId, stoneType } = this.request;
     this.request.commit();
     this.target = this.pokedex.getPokemon(toId);
-    const dim = addDim(this, FILLS.dim.curtainAlpha);
-    this.tweens.add({ targets: dim, alpha: { from: 0, to: 1 }, duration: BEAT_MS });
+    const curtain = [addDim(this, FILLS.dim.curtainAlpha), addWall(this, FILLS.cellarDusk)];
+    this.tweens.add({ targets: curtain, alpha: { from: 0, to: 1 }, duration: BEAT_MS });
     this.stage = createEvolutionStage(this, {
       fromId,
       toId,

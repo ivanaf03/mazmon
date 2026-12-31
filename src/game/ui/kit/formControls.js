@@ -1,3 +1,5 @@
+import { playMove } from '../../audio/interfaceSound.js';
+import { SOUND_EVENTS } from '../../audio/soundEvents.js';
 import { SPACING, TEXT_STYLES } from '../theme.js';
 import { BUTTON_VARIANTS, createButton } from './button.js';
 import { createSelect } from './select.js';
@@ -12,7 +14,7 @@ export const CONTROLS = Object.freeze({
   button: 'button',
 });
 
-const RANGE = { width: 130, handleTrim: 3 };
+const RANGE = { width: 130 };
 const FLAG_SPACING = 20;
 const MIDDLE_LEFT = [0, 0.5];
 
@@ -33,7 +35,6 @@ function createRangeControl(scene, { definition, area, onHover }) {
     x: area.x + SPACING.small,
     y: middle,
     width: RANGE.width,
-    handleHeight: Math.min(area.height - RANGE.handleTrim, SPACING.large),
     hitHeight: area.height,
     minimum,
     maximum,
@@ -47,6 +48,7 @@ function createRangeControl(scene, { definition, area, onHover }) {
     .setOrigin(...MIDDLE_LEFT);
   return {
     change(step) {
+      playMove(scene);
       slider.changeBy(step * (definition.step ?? 1));
       onSettle?.();
     },
@@ -75,6 +77,7 @@ function createFlagsControl(scene, { definition, area, onHover }) {
       y: area.y + area.height / 2,
       origin: MIDDLE_LEFT,
       variant: BUTTON_VARIANTS.plain,
+      sound: SOUND_EVENTS.toggle,
       maxHeight: area.height,
       label,
       onPress: () => toggle(index),

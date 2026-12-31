@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
-import { drawPanel } from '../ui/kit/panel.js';
-import { FILLS, TEXT_STYLES } from '../ui/theme.js';
+import { playMove } from '../audio/interfaceSound.js';
+import { createCell } from '../ui/kit/cell.js';
+import { createPanel } from '../ui/kit/panel.js';
+import { TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 import { COLUMN_HEIGHT, createPokemonColumn } from './pokemonColumn.js';
 
@@ -9,8 +11,6 @@ const TOP = -PANEL.height / 2;
 const COLUMN = { width: 64, spacing: 66, headerY: TOP + 24, contentY: TOP + 40 };
 const FRAME_HEIGHT = COLUMN_HEIGHT + 20;
 const LAYOUT = { titleY: TOP + 4, helpY: TOP + 34 + FRAME_HEIGHT };
-const FOCUSED_LINE_WIDTH = 2;
-const FRAME_LINE_WIDTH = 1;
 const NEWCOMER_COLUMNS = 1;
 
 function columnX(columnIndex, columnCount) {
@@ -18,12 +18,14 @@ function columnX(columnIndex, columnCount) {
 }
 
 function createFrame(scene, x, { onPress, onHover }) {
-  const frame = scene.add
-    .rectangle(x, COLUMN.headerY - 2, COLUMN.width, FRAME_HEIGHT, FILLS.cell)
-    .setOrigin(0.5, 0)
-    .setStrokeStyle(FRAME_LINE_WIDTH, FILLS.cell);
+  const frame = createCell(scene, {
+    x: x - COLUMN.width / 2,
+    y: COLUMN.headerY - 2,
+    width: COLUMN.width,
+    height: FRAME_HEIGHT,
+  });
   if (onPress)
-    frame
+    frame.box
       .setInteractive({ useHandCursor: true })
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onHover)
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPress);
@@ -40,7 +42,7 @@ function createEntry(scene, entry, { x, header, onPress, onHover, config }) {
     compact: true,
   });
   const column = scene.add.container(x, COLUMN.contentY, content);
-  return { frame, parts: [frame, label, column] };
+  return { frame, parts: [...frame.parts, label, column] };
 }
 
 export function createReplaceView(scene, config) {
@@ -61,7 +63,7 @@ export function createReplaceView(scene, config) {
     }),
   );
   const container = scene.add.container(VIEW.width / 2, VIEW.height / 2, [
-    drawPanel(scene.add.graphics(), {
+    createPanel(scene, {
       x: -PANEL.width / 2,
       y: TOP,
       width: PANEL.width,
@@ -75,12 +77,11 @@ export function createReplaceView(scene, config) {
   let focused = 0;
 
   function focus(index) {
-    focused = Phaser.Math.Wrap(index, 0, memberEntries.length);
+    const next = Phaser.Math.Wrap(index, 0, memberEntries.length);
+    if (next !== focused) playMove(scene);
+    focused = next;
     memberEntries.forEach((entry, entryIndex) =>
-      entry.frame.setStrokeStyle(
-        entryIndex === focused ? FOCUSED_LINE_WIDTH : FRAME_LINE_WIDTH,
-        entryIndex === focused ? FILLS.selection : FILLS.cell,
-      ),
+      entry.frame.show({ focused: entryIndex === focused }),
     );
   }
 

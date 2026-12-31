@@ -96,7 +96,7 @@ export const text = {
       'La Defensa reduce el daño que recibes. La Salud decide cuántos PS tienes.',
       'Los guardianes brillan en rojo. Son duros, pero siempre sueltan una piedra y un objeto.',
       'Los guardianes hablan mucho. No te distraigas leyendo.',
-      'Cada bioma mezcla varios tipos. Elige líder según quién te espere dentro.',
+      'Unas salas son de un solo tipo y otras mezclan varios. Mira el suelo y elige líder.',
       'El terreno inestable también daña a los enemigos. Invítalos a pasar.',
       'Cuanto más bajas, más fuertes son los Pokémon: los que atacan y los que se unen.',
       'Abandonar cuenta como partida jugada. Como victoria no cuela.',

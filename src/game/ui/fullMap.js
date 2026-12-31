@@ -1,5 +1,6 @@
 import { currentCell, revealedBounds } from '../../core/run/minimap.js';
 import { fillTemplate } from './format.js';
+import { createPanel, placePanel } from './kit/panel.js';
 import { createMapLegend } from './mapLegend.js';
 import { drawMapIcons, drawMapLinks, drawMapRoom, mapIconsOf } from './mapRoom.js';
 import {
@@ -18,7 +19,9 @@ const ROOM = { width: 56, height: 27, gap: 12 };
 const HEADER_HEIGHT = 14;
 const LINK_WIDTH = 6;
 const ENTRANCE_DEPTH = 5;
-const BORDER_WIDTH = 1;
+const OUTLINE_WIDTH = 2;
+const NO_AREA = { x: 0, y: 0, width: 0, height: 0 };
+const PANEL_ALPHA = 0.94;
 const ICON_PIXEL = 2;
 const PORTRAIT = { scale: 0.6, size: 24 };
 const EMPTY_TEXTURE = '__DEFAULT';
@@ -52,17 +55,14 @@ function gapFor(count, size, available) {
 export function createFullMap(scene, { text, portraits }) {
   const playArea = playAreaOf(scene);
   const center = centerOfArea(playArea);
-  const panel = scene.add
-    .rectangle(0, 0, 1, 1, FILLS.plate.color, FILLS.plate.alpha)
-    .setOrigin(0)
-    .setStrokeStyle(BORDER_WIDTH, FILLS.frame);
+  const panel = createPanel(scene, NO_AREA).setAlpha(PANEL_ALPHA);
   const rooms = scene.add.graphics();
   const header = createHeader(scene);
   const portrait = scene.add.image(0, 0, EMPTY_TEXTURE).setOrigin(0).setScale(PORTRAIT.scale);
   const outline = scene.add
     .rectangle(0, 0, ROOM.width, ROOM.height)
     .setOrigin(0)
-    .setStrokeStyle(2 * BORDER_WIDTH, FILLS.selection);
+    .setStrokeStyle(OUTLINE_WIDTH, FILLS.selection);
   const legend = createMapLegend(scene, text.legend);
   const container = scene.add
     .container(0, 0, [panel, rooms, ...header.labels, portrait, outline, legend.container])
@@ -103,7 +103,7 @@ export function createFullMap(scene, { text, portraits }) {
     const left = Math.round(center.x - width / 2);
     const top = Math.round(center.y - height / 2);
     const gridTop = top + HEADER_HEIGHT + 2 * SPACING.medium;
-    panel.setPosition(left, top).setSize(width, height);
+    placePanel(panel, { x: left, y: top, width, height });
     header.place({
       left: left + SPACING.medium,
       right: left + width - SPACING.medium,

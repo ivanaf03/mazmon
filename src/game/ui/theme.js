@@ -47,7 +47,8 @@ export const DURATIONS = {
   slow: SLOW,
   press: FAST,
   hover: FAST,
-  sceneFade: MEDIUM,
+  pageFade: FAST,
+  lanternFade: MEDIUM,
   tooltipDelay: SLOW,
   loadingGrace: MEDIUM,
   barFill: SLOW,
@@ -91,6 +92,7 @@ export const DEPTHS = {
   touch: 1180,
   interface: 1200,
   notices: 1250,
+  iris: 3000,
 };
 
 export const COLORS = {
@@ -134,6 +136,8 @@ export const CURSOR_ART = {
 export const FILLS = {
   background: 0x0b0908,
   surroundings: 0x8a8a8a,
+  cellar: 0x8a8a8a,
+  cellarDusk: 0x4c4c4c,
   panel: 0x17120f,
   raised: 0x261d17,
   pressed: 0x3a2c20,

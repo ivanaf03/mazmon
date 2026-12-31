@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
+import { playMove } from '../audio/interfaceSound.js';
 import { shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { createButton } from '../ui/kit/button.js';
-import { drawPanel } from '../ui/kit/panel.js';
+import { createPanel } from '../ui/kit/panel.js';
 import { TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 import { COLUMN_HEIGHT, createPokemonColumn } from './pokemonColumn.js';
@@ -68,7 +69,7 @@ function createLines(scene, config) {
 export function createCardView(scene, config) {
   const { entry, rarityColor, typeChart, text, choices } = config;
   const area = { x: -PANEL.width / 2, y: TOP, width: PANEL.width, height: PANEL.height };
-  const panel = drawPanel(scene.add.graphics(), area);
+  const panel = createPanel(scene, area);
   const rarityFrame = scene.add
     .rectangle(0, 0, PANEL.width - RARITY_INSET * 2, PANEL.height - RARITY_INSET * 2)
     .setStrokeStyle(FRAME_LINE_WIDTH, rarityColor);
@@ -98,7 +99,9 @@ export function createCardView(scene, config) {
   let focused = 0;
 
   function focus(index) {
-    focused = Phaser.Math.Wrap(index, 0, buttons.length);
+    const next = Phaser.Math.Wrap(index, 0, buttons.length);
+    if (next !== focused) playMove(scene);
+    focused = next;
     buttons.forEach((button, buttonIndex) => button.setFocused(buttonIndex === focused));
   }
 

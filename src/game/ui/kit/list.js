@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../../platform/input.js';
+import { playMove } from '../../audio/interfaceSound.js';
 import { SPACING } from '../theme.js';
 import { createButton } from './button.js';
 import { createTooltip } from './tooltip.js';
@@ -8,7 +9,7 @@ const PREVIOUS = -1;
 const NEXT = 1;
 
 export function createList(scene, config) {
-  const { x, y, spacing, options, depth = 0, initialFocus = 0, width, variant, skin } = config;
+  const { x, y, spacing, options, depth = 0, initialFocus = 0, width, variant } = config;
   let focused = -1;
   let enabled = true;
   const hasHints = options.some((option) => option.hint);
@@ -27,14 +28,13 @@ export function createList(scene, config) {
       width,
       maxHeight: spacing - SPACING.tiny,
       variant,
-      skin,
       depth,
       origin: config.origin,
       label: option.label,
       icon: option.icon,
       primary: option.primary,
       onPress: whenEnabled(() => choose(index)),
-      onHover: whenEnabled(() => focus(index)),
+      onHover: whenEnabled(() => moveTo(index)),
     }),
   );
   options.forEach((option, index) => buttons[index].setDisabled(Boolean(option.disabled)));
@@ -46,11 +46,16 @@ export function createList(scene, config) {
     tooltip?.show(options[focused].hint, buttons[focused].bounds());
   }
 
+  function moveTo(index) {
+    if (index !== focused && !buttons[index].isDisabled()) playMove(scene);
+    focus(index);
+  }
+
   function step(direction) {
     const total = buttons.length;
     for (let offset = 1; offset <= total; offset += 1) {
       const candidate = Phaser.Math.Wrap(focused + direction * offset, 0, total);
-      if (!buttons[candidate].isDisabled()) return focus(candidate);
+      if (!buttons[candidate].isDisabled()) return moveTo(candidate);
     }
   }
 

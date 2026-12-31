@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../../platform/input.js';
+import { playSound } from '../../audio/interfaceSound.js';
+import { SOUND_EVENTS } from '../../audio/soundEvents.js';
 import { FILLS, SPACING, TEXT_STYLES } from '../theme.js';
 import { centerOfArea, coverOf, layoutOf } from '../viewport.js';
 import { createList } from './list.js';
@@ -59,6 +61,11 @@ export function openDialog(scene, config) {
     ],
   });
   const onBack = config.onBack ?? (cancelLabel ? onCancel : onConfirm);
-  const stopBack = listenNavigation(scene.input.keyboard, { back: () => close(onBack) });
+  const stopBack = listenNavigation(scene.input.keyboard, {
+    back() {
+      playSound(scene, SOUND_EVENTS.back);
+      close(onBack);
+    },
+  });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stopBack);
 }

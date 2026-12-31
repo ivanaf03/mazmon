@@ -575,7 +575,13 @@ export class Dungeon extends Phaser.Scene {
   openBag() {
     if (!this.bagAccess) return;
     this.hints?.done(HINT_IDS.bag);
+    this.audio.play(SOUND_EVENTS.open);
     openBag(this, this.bagAccess);
+  }
+
+  pauseRun() {
+    this.audio.play(SOUND_EVENTS.open);
+    openPause(this);
   }
 
   showMap(isOpen) {
@@ -680,7 +686,7 @@ export class Dungeon extends Phaser.Scene {
       { label: touchNames.map, onPress: this.whenFree(() => this.toggleMap()) },
       { label: touchNames.bag, onPress: this.whenFree(() => this.openBag()) },
       { label: touchNames.stats, onPress: this.whenFree(() => this.toggleStats()) },
-      { label: touchNames.pause, onPress: () => openPause(this) },
+      { label: touchNames.pause, onPress: () => this.pauseRun() },
     ];
   }
 
@@ -806,8 +812,12 @@ export class Dungeon extends Phaser.Scene {
   createInterface() {
     const position = usesLargerText(this) ? LARGER_BACK_POSITION : BACK_POSITION;
     if (!this.testRoom) {
-      const onPause = () => openPause(this);
-      this.addCornerButton({ ...position, label: this.text.pause.button, onBack: onPause });
+      this.addCornerButton({
+        ...position,
+        label: this.text.pause.button,
+        sound: SOUND_EVENTS.open,
+        onBack: () => openPause(this),
+      });
       return;
     }
     const onBack = () => goTo(this, 'TestSetup');

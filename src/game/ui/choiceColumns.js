@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playMove } from '../audio/interfaceSound.js';
 import { onClick } from './kit/click.js';
 import { COLORS, FILLS, SPACING, TEXT_STYLES } from './theme.js';
 
@@ -54,6 +55,7 @@ export function createChoiceColumns(scene, { options, currentIndex, onFocus, onP
   let focused = 0;
 
   function focus(index) {
+    if (index !== focused) playMove(scene);
     focused = index;
     choices.forEach((choice, choiceIndex) => choice.setFocused(choiceIndex === focused));
     onFocus(focused);

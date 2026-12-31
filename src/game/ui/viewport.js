@@ -87,6 +87,7 @@ function makeReadable(text, settings) {
     text.setFontSize(`${Math.round(size * READABILITY.largeTextScale)}px`);
   }
   if (!settings.highContrast) return;
+  if (text.style.color === COLORS.ink) return;
   if (READABILITY.softColors.includes(text.style.color)) text.setColor(COLORS.text);
   text.setStroke(COLORS.outline, READABILITY.contrastStroke);
 }

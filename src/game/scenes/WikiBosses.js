@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../platform/input.js';
 import { addBackControl } from '../ui/backControl.js';
+import { addPage } from '../ui/kit/backdrop.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { createBossPanel } from '../wiki/bossPanel.js';
@@ -31,6 +32,7 @@ export class WikiBosses extends Phaser.Scene {
   }
 
   create() {
+    addPage(this);
     const text = this.registry.get('text');
     const pokedex = this.registry.get('pokedex');
     const { typeChart } = pokedex;

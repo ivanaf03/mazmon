@@ -56,12 +56,17 @@ function rugColor(x, y) {
 export function paintGround(canvas) {
   for (let y = HALL.floorY; y < HALL.height; y += 1) {
     for (let x = 0; x < HALL.width; x += 1) {
-      const rug = rugColor(x, y);
-      if (rug !== null) canvas.set(x, y, rug);
-      else {
-        const light = floorLight(x, y) * 1.45 * wallShade(y);
-        paintLit(canvas, { x, y }, { ramp: FLOOR, light, relief: slabRelief(x, y), seed: 9 });
-      }
+      const light = floorLight(x, y) * 1.45 * wallShade(y);
+      paintLit(canvas, { x, y }, { ramp: FLOOR, light, relief: slabRelief(x, y), seed: 9 });
+    }
+  }
+}
+
+export function paintRug(canvas) {
+  for (let y = HALL.floorY; y < HALL.height; y += 1) {
+    for (let x = 0; x < HALL.width; x += 1) {
+      const color = rugColor(x, y);
+      if (color !== null) canvas.set(x, y, color);
     }
   }
 }

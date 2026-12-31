@@ -21,7 +21,6 @@ import { recordRunEnd } from '../run/runRecord.js';
 import { fillTemplate } from '../ui/format.js';
 import { openDialog } from '../ui/kit/dialog.js';
 import { createHangingBoard } from '../ui/kit/board.js';
-import { BUTTON_SKINS } from '../ui/kit/button.js';
 import { createList } from '../ui/kit/list.js';
 import { goTo, isLeaving } from '../ui/sceneTransition.js';
 import { watchStorageWarning } from '../ui/storageWarning.js';
@@ -211,7 +210,6 @@ export class Menu extends Phaser.Scene {
       y: boardTop + BOARD_PADDING.y + optionSpacing / 2,
       spacing: optionSpacing,
       width: optionWidth,
-      skin: BUTTON_SKINS.wood,
       hintBox: createHintNote(this, LAYOUT.hint),
       options,
     });

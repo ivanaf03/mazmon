@@ -3,14 +3,14 @@ import { ACCOUNT_STATUS, SIGN_OUT_RESULTS } from '../../platform/account.js';
 import { ACCOUNT_STATE_KEY, watchAccountState } from '../account/accountState.js';
 import { PROFILE_HEIGHT, createProfileCard } from '../account/profileCard.js';
 import { createSavedList } from '../account/savedList.js';
-import { addBackControl } from '../ui/backControl.js';
+import { addPanelBackControl } from '../ui/backControl.js';
+import { addBackdrop } from '../ui/kit/backdrop.js';
 import { openDialog } from '../ui/kit/dialog.js';
 import { createList } from '../ui/kit/list.js';
 import { addCenteredPanel } from '../ui/kit/overlay.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
-import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 
 const PANEL = { width: 340, height: 234 };
 const LAYOUT = { titleY: 18, profileY: 36, savedGap: 12, optionSpacing: 22, optionWidth: 170 };
@@ -39,6 +39,7 @@ export class Account extends Phaser.Scene {
   }
 
   create() {
+    addBackdrop(this);
     const centerX = VIEW.width / 2;
     this.area = addCenteredPanel(this, PANEL.width, PANEL.height);
     this.add
@@ -46,8 +47,7 @@ export class Account extends Phaser.Scene {
       .setOrigin(0.5);
     this.addProfile();
     this.addOptions();
-    addBackControl(this, {
-      ...WIKI_LAYOUT.back,
+    addPanelBackControl(this, this.area, {
       label: this.allText.back,
       onBack: () => this.leave(),
     });

@@ -5,7 +5,7 @@ import { fitText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { createTypeChip } from '../ui/typeChip.js';
-import { CAPSULE_MACHINE, DURATIONS, FILLS, TEXT_STYLES } from '../ui/theme.js';
+import { CAPSULE_MACHINE, DURATIONS, TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
 const DEPTH = 60;
@@ -116,7 +116,7 @@ export function createRevealCard(
     .setOrigin(0)
     .setStrokeStyle(1, pull.color);
   const parts = [
-    createPanel(scene, area, { fill: FILLS.panel }),
+    createPanel(scene, area),
     frame,
     ...addLines(scene, { pokemon, pull, text, area }),
     ...addChips(scene, { pokemon, typeChart, area }),

@@ -58,7 +58,9 @@ export function createMinimap(scene, layout) {
     };
     graphics
       .fillStyle(FILLS.plate.color, FILLS.plate.alpha)
-      .fillRect(area.x, area.y, area.width, area.height);
+      .fillRect(area.x, area.y, area.width, area.height)
+      .lineStyle(OUTLINE, FILLS.frame)
+      .strokeRect(area.x, area.y, area.width, area.height);
   }
 
   function drawOutline() {

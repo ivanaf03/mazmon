@@ -1,34 +1,34 @@
 import Phaser from 'phaser';
+import { playMove } from '../audio/interfaceSound.js';
 import { fitText } from './fitText.js';
+import { createCell } from './kit/cell.js';
 import { onClick } from './kit/click.js';
 import { createMark } from './kit/mark.js';
 import { listenScroll } from './kit/scroll.js';
 import { createScrollbar } from './kit/scrollbar.js';
-import { FILLS, SPACING, TEXT_STYLES } from './theme.js';
+import { SPACING, TEXT_STYLES } from './theme.js';
 
-const LINE = { normal: 1, focused: 2 };
 const SCROLLBAR = { width: 3, gap: 2 };
 const NOTHING = -1;
 
-function createCell(scene, item, { x, width, height, onHover, onPick }) {
-  const frame = scene.add
-    .rectangle(x, 0, width, height, FILLS.cell)
-    .setOrigin(0)
+function createItemCell(scene, item, { x, width, height, onHover, onPick }) {
+  const cell = createCell(scene, { x, y: 0, width, height });
+  cell.box
     .setInteractive({ useHandCursor: true })
     .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => onHover(true))
     .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => onHover(false));
-  onClick(frame, onPick);
+  onClick(cell.box, onPick);
   const centerX = x + width / 2;
   const image = item.textureKey && scene.add.image(centerX, 0, item.textureKey).setOrigin(0.5, 0);
   const caption = scene.add.text(centerX, 0, '', TEXT_STYLES.chip).setOrigin(0.5, 1);
   fitText(caption, item.caption, width);
   const mark = createMark(scene, { x, y: 0 });
-  const parts = [frame, image, caption, mark].filter(Boolean);
+  const parts = [cell, image, caption, mark].filter(Boolean);
   return {
-    frame,
+    show: cell.show,
     mark,
     placeAt(y) {
-      frame.setY(y);
+      cell.placeAt(y);
       image?.setY(y + SPACING.tiny);
       caption.setY(y + height);
       mark.placeAt(y);
@@ -45,7 +45,7 @@ export function createItemGrid(scene, config) {
   const rowHeight = cell.height + cell.gap;
   const rowOf = (index) => Math.floor(index / columns);
   const cells = items.map((item, index) =>
-    createCell(scene, item, {
+    createItemCell(scene, item, {
       x: x + (index % columns) * (cell.width + cell.gap),
       width: cell.width,
       height: cell.height,
@@ -85,14 +85,13 @@ export function createItemGrid(scene, config) {
   }
 
   function draw() {
-    cells.forEach(({ frame }, index) => {
-      const isFocused = index === focused;
-      const border = index === hovered ? FILLS.frame : (items[index].color ?? FILLS.border);
-      frame.setStrokeStyle(
-        isFocused ? LINE.focused : LINE.normal,
-        isFocused ? FILLS.selection : border,
-      );
-    });
+    cells.forEach((entry, index) =>
+      entry.show({
+        focused: index === focused,
+        hovered: index === hovered,
+        color: items[index].color,
+      }),
+    );
   }
 
   function preview() {
@@ -108,6 +107,7 @@ export function createItemGrid(scene, config) {
 
   function focus(index) {
     if (index === focused || !cells[index]) return;
+    playMove(scene);
     focused = index;
     reveal(index);
     draw();

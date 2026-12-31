@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { statsAt } from '../../core/combat/stats.js';
 import { pokemonNumber } from '../assets/pokemonSprites.js';
-import { fontSizeOf, shrinkText } from '../ui/fitText.js';
+import { shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
+import { createChip } from '../ui/kit/chip.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { createSlider } from '../ui/kit/slider.js';
 import { FILLS, SPACING, TEXT_STYLES } from '../ui/theme.js';
@@ -11,12 +12,12 @@ import { createDetailSprite } from './detailSprite.js';
 
 const BEST_RATINGS = { stats: { attack: 100, health: 100, defense: 100, speed: 100 } };
 const FIRST_LEVEL = 1;
+const MAX_TYPES = 2;
 const TOKEN_DIRECTIONS = 1;
 const NO_NOTE = () => '';
 const LAYOUT = {
   padding: 6,
-  spriteCenterY: 36,
-  spriteMaxSize: 58,
+  stand: { top: 5, height: 62 },
   nameY: 66,
   typesY: 83,
   chip: { width: 60, height: 13, gap: 4 },
@@ -32,25 +33,15 @@ const LAYOUT = {
   evolutionY: 208,
 };
 
-function createChip(scene, y) {
-  const { width, height } = LAYOUT.chip;
-  const box = scene.add.rectangle(0, y, width, height, FILLS.unknownType).setOrigin(0);
-  const label = scene.add.text(0, y + height / 2, '', TEXT_STYLES.chip).setOrigin(0.5);
-  return { box, label, fullSize: fontSizeOf(label) };
-}
-
 function placeChips(chips, labels, centerX) {
   const { width, gap } = LAYOUT.chip;
   const startX = centerX - (labels.length * width + (labels.length - 1) * gap) / 2;
   chips.forEach((chip, index) => {
     const label = labels[index];
-    chip.box.setVisible(Boolean(label));
-    chip.label.setVisible(Boolean(label));
+    chip.setVisible(Boolean(label));
     if (!label) return;
-    const chipX = startX + index * (width + gap);
-    chip.box.setX(chipX).setFillStyle(label.fill);
-    chip.label.setX(chipX + width / 2).setText(label.name);
-    shrinkText(chip.label, { width }, chip.fullSize);
+    chip.setX(startX + index * (width + gap));
+    chip.show(label.name, label.fill);
   });
 }
 
@@ -98,8 +89,7 @@ export function createDetailPanel(scene, config) {
   createPanel(scene, { x, y, width, height });
   const sprite = createDetailSprite(scene, {
     x: centerX,
-    y: y + LAYOUT.spriteCenterY,
-    maxSize: LAYOUT.spriteMaxSize,
+    stand: { top: y + LAYOUT.stand.top, height: LAYOUT.stand.height },
     loadOptions,
   });
   const lines = {
@@ -110,7 +100,9 @@ export function createDetailPanel(scene, config) {
     floors: scene.add.text(left, y + LAYOUT.floorsY, '', TEXT_STYLES.body),
     note: scene.add.text(left, y + LAYOUT.noteY, '', TEXT_STYLES.muted),
   };
-  const chips = [createChip(scene, y + LAYOUT.typesY), createChip(scene, y + LAYOUT.typesY)];
+  const chips = Array.from({ length: MAX_TYPES }, () =>
+    createChip(scene, { x: centerX, y: y + LAYOUT.typesY, ...LAYOUT.chip }),
+  );
   const statNames = Object.keys(wikiText.stats);
   const stats = statNames.map((stat, index) =>
     createStatRow(
@@ -127,7 +119,7 @@ export function createDetailPanel(scene, config) {
   const parts = [
     ...Object.values(lines),
     ...(slider?.parts ?? []),
-    ...chips.flatMap(({ box, label }) => [box, label]),
+    ...chips.flatMap((chip) => [chip.box, chip.text]),
     ...stats.flatMap(Object.values),
   ];
 

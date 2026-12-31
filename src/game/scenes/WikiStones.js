@@ -7,6 +7,7 @@ import { createPortraitLoader } from '../assets/portraits.js';
 import { stoneKeyFor } from '../assets/stones.js';
 import { addBackControl } from '../ui/backControl.js';
 import { createItemGrid } from '../ui/itemGrid.js';
+import { addPage } from '../ui/kit/backdrop.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { createStonePanel } from '../wiki/stonePanel.js';
@@ -25,6 +26,7 @@ export class WikiStones extends Phaser.Scene {
   }
 
   create() {
+    addPage(this);
     const text = this.registry.get('text');
     const pokedex = this.registry.get('pokedex');
     const { typeChart } = pokedex;

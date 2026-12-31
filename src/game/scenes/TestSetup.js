@@ -7,6 +7,7 @@ import { addBackControl } from '../ui/backControl.js';
 import { openChoiceMenu } from '../ui/choiceMenu.js';
 import { shrinkText } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
+import { addPage } from '../ui/kit/backdrop.js';
 import { createButton } from '../ui/kit/button.js';
 import { createForm } from '../ui/kit/form.js';
 import { createPanel } from '../ui/kit/panel.js';
@@ -16,8 +17,7 @@ import { TEXT_STYLES } from '../ui/theme.js';
 import { VIEW } from '../ui/viewport.js';
 
 const LAYOUT = {
-  titleY: 12,
-  titleHeight: 27,
+  titleY: 2,
   startY: 250,
   startHeight: 17,
   startWidth: 120,
@@ -43,10 +43,10 @@ export class TestSetup extends Phaser.Scene {
   }
 
   create() {
+    addPage(this);
     const text = this.text.testRoom;
     const centerX = VIEW.width / 2;
-    const title = this.add.text(centerX, LAYOUT.titleY, text.title, TEXT_STYLES.title);
-    shrinkText(title.setOrigin(0.5), { height: LAYOUT.titleHeight });
+    this.add.text(centerX, LAYOUT.titleY, text.title, TEXT_STYLES.accent).setOrigin(0.5, 0);
     createPanel(this, LAYOUT.panel);
     this.form = createForm(this, {
       ...LAYOUT.form,

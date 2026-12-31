@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../platform/input.js';
 import { addBackControl } from '../ui/backControl.js';
+import { addPage } from '../ui/kit/backdrop.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { addWikiTabs } from '../wiki/tabs.js';
@@ -10,6 +11,7 @@ import { createTypePanel } from '../wiki/typePanel.js';
 
 const LAYOUT = {
   matrix: { x: 4, y: 18 },
+  matrixPanel: { x: 2, y: 18, width: 280, height: 250 },
   panel: { x: 288, y: 20, width: 188, bottom: 268 },
 };
 const PANEL_MARGIN = 4;
@@ -21,6 +23,7 @@ export class WikiTypes extends Phaser.Scene {
   }
 
   create() {
+    addPage(this);
     const text = this.registry.get('text');
     const { typeChart } = this.registry.get('pokedex');
     const { typeMultipliers } = this.registry.get('balance');
@@ -42,6 +45,7 @@ export class WikiTypes extends Phaser.Scene {
       typeChart,
       multipliers: typeMultipliers,
     });
+    createPanel(this, LAYOUT.matrixPanel);
     const matrix = createTypeMatrix(this, {
       ...LAYOUT.matrix,
       typeChart,

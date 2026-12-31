@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../platform/input.js';
+import { playSound } from '../audio/interfaceSound.js';
+import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { BAG_SCENE } from '../run/bagControl.js';
 import { PAUSE_SCENE } from '../run/pauseControl.js';
 import { HUD_SCENE } from '../run/hudReport.js';
@@ -49,7 +51,9 @@ export class Pause extends Phaser.Scene {
     });
     const stopBack = listenNavigation(this.input.keyboard, {
       back: () => {
-        if (!this.dialogOpen) this.resumeRun();
+        if (this.dialogOpen) return;
+        playSound(this, SOUND_EVENTS.back);
+        this.resumeRun();
       },
     });
     const refreshBagKey = () => this.list.setLabel(BAG_OPTION, this.text.bag);

@@ -5,7 +5,7 @@ import { createDetailSprite } from './detailSprite.js';
 
 const MAX_TYPES = 2;
 const LAYOUT = {
-  sprite: { x: 36, y: 40, maxSize: 72 },
+  sprite: { x: 36, top: 8, height: 66 },
   chips: { y: 84, width: 72, height: 13, spacing: 17 },
   storyX: 82,
 };
@@ -29,8 +29,7 @@ export function createLegendPanel(scene, config) {
   const { unknown: unknownText, legends: wording } = text.wiki;
   const sprite = createDetailSprite(scene, {
     x: x + LAYOUT.sprite.x,
-    y: y + LAYOUT.sprite.y,
-    maxSize: LAYOUT.sprite.maxSize,
+    stand: { top: y + LAYOUT.sprite.top, height: LAYOUT.sprite.height },
     loadOptions,
   });
   const name = scene.add.text(nameSpot.x, nameSpot.y, '', TEXT_STYLES.accent);

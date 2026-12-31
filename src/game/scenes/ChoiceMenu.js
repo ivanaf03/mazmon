@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { listenNavigation } from '../../platform/input.js';
+import { playSound } from '../audio/interfaceSound.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createChoiceColumns } from '../ui/choiceColumns.js';
 import { CHOICE_MENU_SCENE } from '../ui/choiceMenu.js';
@@ -26,7 +27,7 @@ export class ChoiceMenu extends Phaser.Scene {
     const currentIndex = options.findIndex(({ value }) => value === current);
     addDim(this)
       .setInteractive()
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.close());
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.cancel());
     this.columns = createChoiceColumns(this, {
       options,
       currentIndex,
@@ -66,6 +67,7 @@ export class ChoiceMenu extends Phaser.Scene {
       origin: TOP_RIGHT,
       variant: BUTTON_VARIANTS.plain,
       label: this.registry.get('text').close,
+      sound: SOUND_EVENTS.back,
       onPress: () => this.close(),
     });
   }
@@ -77,16 +79,21 @@ export class ChoiceMenu extends Phaser.Scene {
       left: () => this.columns.moveSideways(-1),
       right: () => this.columns.moveSideways(1),
       confirm: () => this.pick(this.columns.focused()),
-      back: () => this.close(),
+      back: () => this.cancel(),
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, stop);
   }
 
   pick(index) {
     if (this.closed) return;
-    this.registry.get('audio').play(SOUND_EVENTS.switch);
+    playSound(this, SOUND_EVENTS.select);
     this.close();
     this.request.onPick(this.request.options[index].value);
+  }
+
+  cancel() {
+    playSound(this, SOUND_EVENTS.back);
+    this.close();
   }
 
   close() {

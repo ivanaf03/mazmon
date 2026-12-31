@@ -4,7 +4,8 @@ import { createCanvas, writeCanvas } from './capsuleArt/pixelCanvas.js';
 import { paintArch } from './menuArt/arch.js';
 import { paintDecor, paintVignette } from './menuArt/decor.js';
 import { drawEyes, drawFlames, drawSconce } from './menuArt/fixtures.js';
-import { paintGround } from './menuArt/ground.js';
+import { drawFurniture } from './menuArt/furniture.js';
+import { paintGround, paintRug } from './menuArt/ground.js';
 import { HALL } from './menuArt/hallPlan.js';
 import { drawIcons } from './menuArt/icons.js';
 import { paintColumns, paintWall } from './menuArt/wall.js';
@@ -14,10 +15,16 @@ const FOLDER = 'public/assets/ui/';
 
 function drawHall() {
   const hall = createCanvas(HALL.width, HALL.height);
-  [paintWall, paintGround, paintColumns, paintArch, paintDecor, paintVignette].forEach((paint) =>
-    paint(hall),
+  [paintWall, paintGround, paintRug, paintColumns, paintArch, paintDecor, paintVignette].forEach(
+    (paint) => paint(hall),
   );
   return hall;
+}
+
+function drawCellar() {
+  const cellar = createCanvas(HALL.width, HALL.height);
+  [paintWall, paintGround, paintColumns, paintVignette].forEach((paint) => paint(cellar));
+  return cellar;
 }
 
 function prefixed(prefix, canvases) {
@@ -35,6 +42,7 @@ function drawFrames() {
     board: drawBoard(),
     paper: drawPaper(),
     chain: drawChain(),
+    ...drawFurniture(),
     sconce: drawSconce(),
     ...prefixed('button', drawButtons()),
     ...prefixed('flame', drawFlames()),
@@ -66,5 +74,6 @@ function atlasOf(frames, { sheet, places }) {
 const frames = drawFrames();
 const packed = packSheet(Object.values(frames));
 writeCanvas(`${FOLDER}hall.png`, drawHall());
+writeCanvas(`${FOLDER}cellar.png`, drawCellar());
 writeCanvas(`${FOLDER}kit.png`, packed.sheet);
 writeFileSync(`${FOLDER}kit.json`, `${JSON.stringify(atlasOf(frames, packed))}\n`);

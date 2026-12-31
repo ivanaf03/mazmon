@@ -5,6 +5,7 @@ import { addPanelBackControl } from '../ui/backControl.js';
 import { openChoiceMenu } from '../ui/choiceMenu.js';
 import { CURSOR_IDS } from '../ui/cursorGeometry.js';
 import { formatPercent } from '../ui/format.js';
+import { addBackdrop } from '../ui/kit/backdrop.js';
 import { createForm } from '../ui/kit/form.js';
 import { CONTROLS } from '../ui/kit/formControls.js';
 import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
@@ -40,6 +41,7 @@ export class Settings extends Phaser.Scene {
   create() {
     const centerX = VIEW.width / 2;
     if (this.overlay) addDim(this, FILLS.dim.strongAlpha);
+    else addBackdrop(this);
     const area = addCenteredPanel(this, PANEL.width, PANEL.height);
     this.add
       .text(centerX, area.y + TITLE_OFFSET, this.text.title, TEXT_STYLES.title)

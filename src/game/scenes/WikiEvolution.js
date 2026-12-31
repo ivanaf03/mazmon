@@ -10,6 +10,7 @@ import {
 import { createPortraitLoader } from '../assets/portraits.js';
 import { addBackControl } from '../ui/backControl.js';
 import { fillTemplate } from '../ui/format.js';
+import { addPage } from '../ui/kit/backdrop.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { TEXT_STYLES } from '../ui/theme.js';
@@ -49,6 +50,7 @@ export class WikiEvolution extends Phaser.Scene {
   }
 
   create() {
+    addPage(this);
     const text = this.registry.get('text');
     const { pokemon, pokedex } = this;
     const name = this.isKnown(pokemon) ? pokemon.name : text.wiki.unknown;

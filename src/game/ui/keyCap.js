@@ -1,15 +1,14 @@
-import { COLORS, FILLS, SPACING, TEXT_STYLES } from './theme.js';
+import { PLAQUE, dress } from './kit/skin.js';
+import { FILLS, SPACING, TEXT_STYLES } from './theme.js';
 
 const HEIGHT = 11;
-const BORDER_WIDTH = 1;
 const TEXT_OFFSET = { x: 0.5, y: -1.5 };
 
 export function createKeyCap(scene, { y, key }) {
-  const label = scene.add.text(0, TEXT_OFFSET.y, '', TEXT_STYLES.body).setOrigin(0.5);
-  const cap = scene.add
-    .rectangle(0, 0, HEIGHT, HEIGHT, FILLS.raised)
+  const label = scene.add.text(0, TEXT_OFFSET.y, '', TEXT_STYLES.ink).setOrigin(0.5);
+  const cap = dress(scene, PLAQUE, { x: 0, y: 0, width: HEIGHT, height: HEIGHT })
     .setOrigin(0, 0.5)
-    .setStrokeStyle(BORDER_WIDTH, FILLS.silk);
+    .setTint(FILLS.silk);
 
   let width = HEIGHT;
 
@@ -28,8 +27,7 @@ export function createKeyCap(scene, { y, key }) {
     },
     setKey,
     setLit(isLit) {
-      cap.setStrokeStyle(BORDER_WIDTH, isLit ? FILLS.accent : FILLS.silk);
-      label.setColor(isLit ? COLORS.highlight : COLORS.text);
+      cap.setTint(isLit ? FILLS.accent : FILLS.silk);
     },
   };
 }

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { has } from '../../core/run/collection.js';
 import { addBackControl } from '../ui/backControl.js';
+import { addPage } from '../ui/kit/backdrop.js';
 import { goTo } from '../ui/sceneTransition.js';
 import { BROWSER_LAYOUT, createPokemonBrowser } from '../wiki/pokemonBrowser.js';
 import { addWikiTabs } from '../wiki/tabs.js';
@@ -22,6 +23,7 @@ export class Wiki extends Phaser.Scene {
   }
 
   create() {
+    addPage(this);
     const text = this.registry.get('text');
     const pokedex = this.registry.get('pokedex');
     const collection = this.registry.get('collection');
