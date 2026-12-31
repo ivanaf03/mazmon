@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { balance } from './balance.js';
 import { chamberMap } from './chamberMap.js';
 import { SEPARATOR, filesIn, validate } from './readFiles.js';
 import { roomLayout } from './roomLayout.js';
@@ -6,7 +7,7 @@ import { TYPE_IDS } from './schemas.js';
 
 const CHAMBERS_FOLDER = 'chambers/';
 const JSON_EXTENSION = '.json';
-const AMBIENCES = ['fireflies', 'sparks'];
+const MIRROR_SUFFIX = '-mirror';
 const { widthInTiles, heightInTiles, roomClasses, chamber } = roomLayout;
 const knownCells = Object.values(chamber.cells);
 
@@ -15,7 +16,7 @@ const chamberSchema = z.strictObject({
   class: z.enum(roomClasses),
   environment: z.string().min(1),
   types: z.array(z.enum(TYPE_IDS)).min(1),
-  ambience: z.enum(AMBIENCES).optional(),
+  ambience: z.enum(Object.keys(balance.ambience)).optional(),
   props: z.record(z.string().length(1), z.string()),
   rows: z.array(z.string().length(widthInTiles)).length(heightInTiles),
 });
@@ -74,7 +75,21 @@ function chamberFrom(sheet, location, { sceneryById, report }) {
     scenery,
     props: placeProps(sheet.rows, propOf, report),
     map: chamberMap(sheet, propOf),
+    isMirror: false,
   };
+}
+
+function mirrorOf(sheet) {
+  return { ...sheet, rows: sheet.rows.map((row) => [...row].reverse().join('')) };
+}
+
+function chamberPair(sheet, location, context) {
+  const chamber = chamberFrom(sheet, location, context);
+  if (!chamber || sheet.class !== roomLayout.combatClass) return chamber ?? [];
+  const mirrored = mirrorOf(sheet);
+  if (mirrored.rows.every((row, y) => row === sheet.rows[y])) return chamber;
+  const twin = chamberFrom(mirrored, location, context);
+  return [chamber, { ...twin, id: `${chamber.id}${MIRROR_SUFFIX}`, isMirror: true }];
 }
 
 export function readChambers(files, { sceneryById, environmentsById }, errors) {
@@ -86,6 +101,6 @@ export function readChambers(files, { sceneryById, environmentsById }, errors) {
       return null;
     };
     if (!environmentsById.has(sheet.environment)) report('environment: Unknown environment');
-    return chamberFrom(sheet, location, { sceneryById, report }) ?? [];
+    return chamberPair(sheet, location, { sceneryById, report });
   });
 }

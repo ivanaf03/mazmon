@@ -3,7 +3,8 @@ import { MUSIC_TRACKS } from '../audio/soundEvents.js';
 import { loadRoom } from '../rooms/roomLoader.js';
 import { fillTemplate } from '../ui/format.js';
 import { showLoadingScreen } from '../ui/loadingScreen.js';
-import { floorPokemon, floorTracks } from './roomVisit.js';
+import { floorTracks } from './roomPlace.js';
+import { floorPokemon } from './roomVisit.js';
 
 function testPokemon(visit) {
   const bosses = visit.bosses.flatMap(({ pokemon, helpers }) => [pokemon, ...helpers]);

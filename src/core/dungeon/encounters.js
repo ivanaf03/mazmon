@@ -1,19 +1,9 @@
 import { pickOne, pickWeighted, shuffle } from '../random/pick.js';
 import { nativeCandidates, sharesTypes } from './enemyPool.js';
+import { createPlacePicker } from './places.js';
 import { averageRating } from './rating.js';
 import { pickRhythms } from './rhythm.js';
 import { mixRoles, splitIntoWaves } from './waves.js';
-
-function createBag(roll) {
-  let used = [];
-  return (items) => {
-    const unused = items.filter((item) => !used.includes(item));
-    if (unused.length === 0) used = [];
-    const item = pickOne(unused.length > 0 ? unused : items, roll);
-    used = [...used, item];
-    return item;
-  };
-}
 
 function enemyCount(level, scale, { enemies }) {
   const wanted = (enemies.base + enemies.perLevel * level) * scale;
@@ -22,7 +12,7 @@ function enemyCount(level, scale, { enemies }) {
 
 function typeQuotas([mainType, ...kinTypes], count, { mainTypeShare }, roll) {
   const mainCount = Math.max(1, Math.round(count * mainTypeShare));
-  const kin = shuffle(kinTypes, roll);
+  const kin = shuffle(kinTypes.length > 0 ? kinTypes : [mainType], roll);
   return Array.from({ length: count }, (_, index) =>
     index < mainCount ? mainType : kin[(index - mainCount) % kin.length],
   );
@@ -60,27 +50,29 @@ function pickGuardian(candidates, { types, guardians }, roll) {
   const escorts = types
     .map((type) => others.find((pokemon) => sharesTypes(pokemon, [type])))
     .filter(Boolean);
-  return {
-    pokemonId: guardian.id,
-    escortIds: [...new Set(escorts.map(({ id }) => id))].slice(0, guardians.escortPool),
-  };
+  const escortIds = [...new Set([...escorts, ...others].map(({ id }) => id))];
+  return { pokemonId: guardian.id, escortIds: escortIds.slice(0, guardians.escortPool) };
 }
 
 export function generateEncounters(context, roll) {
-  const { rooms, levelOf, pool, strength, templates, environments, rules, roleOf } = context;
-  const { guardians, horde, isGuardian, isHorde, neighborsOf, progress } = context;
+  const { rooms, levelOf, pool, strength, places, rules, roleOf } = context;
+  const { allyTypesOf, guardians, horde, isGuardian, isHorde, neighborsOf, progress } = context;
   const { early, late } = rules.livingTerrainChance;
   const livingTerrainChance = early + (late - early) * progress;
-  const nextEnvironment = createBag(roll);
-  const nextTemplate = createBag(roll);
+  const picker = createPlacePicker(places, roll);
   const cells = rooms.map((room) => room.cell);
   const rhythms = pickRhythms(cells, { rules, neighborsOf }, roll);
   return rooms.map((room) => {
     const { cell } = room;
     const level = levelOf(cell);
-    const { id: environment, types } = nextEnvironment(environments);
-    const template = nextTemplate(templates).id;
-    const candidates = nativeCandidates(pool, { types, level, strength, stages: rules.stages });
+    const nativesOf = ({ types }) =>
+      nativeCandidates(pool, { types, level, strength, stages: rules.stages });
+    const allyTypes = allyTypesOf(cell);
+    const place = allyTypes
+      ? picker.homeOf(allyTypes)
+      : picker.next((option) => nativesOf(option).length >= rules.minimumNatives);
+    const { environment, types, template } = place;
+    const candidates = nativesOf(place);
     const isRestless = roll() < livingTerrainChance;
     const shared = { cell, template, environment, level };
     if (isGuardian(room)) {

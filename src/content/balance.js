@@ -389,6 +389,15 @@ export const balance = {
   ambience: {
     fireflies: { count: 16, speed: 7, lifeMs: 4200 },
     sparks: { count: 14, speed: 16, lifeMs: 1500 },
+    embers: { count: 22, speed: 8, wind: { x: 2, y: -20 }, lifeMs: 3200 },
+    snow: { count: 46, speed: 6, wind: { x: -7, y: 26 }, lifeMs: 4600 },
+    petals: { count: 24, speed: 6, wind: { x: -16, y: 13 }, lifeMs: 5200 },
+    spores: { count: 22, speed: 5, wind: { x: 3, y: -6 }, lifeMs: 5200 },
+    motes: { count: 18, speed: 4, lifeMs: 5000 },
+    dust: { count: 20, speed: 5, wind: { x: 14, y: 1 }, lifeMs: 4200 },
+    feathers: { count: 16, speed: 7, wind: { x: -26, y: 7 }, lifeMs: 4600 },
+    wisps: { count: 16, speed: 6, wind: { x: 0, y: -9 }, lifeMs: 4800 },
+    breeze: { count: 14, speed: 5, wind: { x: 18, y: 3 }, lifeMs: 4600 },
   },
   dungeon: {
     layout: {
@@ -401,6 +410,7 @@ export const balance = {
     encounters: {
       weightPower: 2,
       mainTypeShare: 0.4,
+      minimumNatives: 4,
       stages: { evolvedLevel: 20, finalFormLevel: 40, weakRating: 20 },
       enemies: { base: 2.6, perLevel: 0.06, minimum: 3, maximum: 12, waveSize: 3, maxAlive: 5 },
       rhythms: {

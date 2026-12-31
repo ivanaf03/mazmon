@@ -44,22 +44,6 @@ export function drawPillar({ ramp, ink, broken = false, moss, seed = 1 }) {
   return castShadow(canvas, ink, { lift: 3, reach: 0.46, height: 3 });
 }
 
-export function drawBlockStone({ ramp, ink, size, glyph, glyphColors, rise = 10 }) {
-  const canvas = createCanvas(size.width, size.height + rise);
-  const face = { x: 1, y: size.height - 2, width: size.width - 2, height: rise + 1 };
-  shadeRect(canvas, { x: 1, y: 1, width: size.width - 2, height: size.height - 2 }, tonesOf(ramp));
-  eachPixel(face, (x, y, column, row) =>
-    canvas.set(x, y, toneAt(ramp, 0.42 - row * 0.02 - (x % 8 === 0 ? 0.12 : 0))),
-  );
-  if (glyph) {
-    const left = Math.round((size.width - glyph[0].length) / 2);
-    const top = Math.round((size.height - glyph.length) / 2);
-    drawRows(canvas, { x: left, y: top }, glyph, glyphColors);
-  }
-  outline(canvas, ink);
-  return canvas;
-}
-
 export function drawGrave({ ramp, ink, mark, seed, moss }) {
   const canvas = createCanvas(22, 26);
   eachPixel({ x: 4, y: 3, width: 14, height: 19 }, (x, y, column, row) => {

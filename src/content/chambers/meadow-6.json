@@ -1,0 +1,39 @@
+{
+  "name": "El laberinto de setos",
+  "class": "combat",
+  "environment": "meadow",
+  "types": ["normal", "fairy", "flying", "grass"],
+  "ambience": "breeze",
+  "props": {
+    "H": "hedge",
+    "A": "appleTree",
+    "S": "sunflower",
+    "s": "scarecrow",
+    "B": "bunting",
+    "F": "flowers",
+    "T": "tallGrass"
+  },
+  "rows": [
+    "###################################",
+    "####BBB###BBB###DDD###BBB###BBB####",
+    "#.AAFF..F.......:::............AA.#",
+    "#.AA.FFoo.e.....:::...F.e.oo.F.AA.#",
+    "#...F.....T.....:::....FFF..T...T.#",
+    "#....HHHHHHHH.e.:::.F.HHHHHHHH....#",
+    "#..eFH..S.S.FT..:::...F.S.S..HTTT.#",
+    "#....H.e....H.s.:::...H.F.FeFH....#",
+    "#........H..H...:::...H..H..T.TF..#",
+    "D:::::::::::::::::::::::::::::::::D",
+    "D:::::::::::::::::::::::::::::::::D",
+    "D:::::::::::::::::::::::::::::::::D",
+    "#..T.T...H..H...:::...H..H....F.F.#",
+    "#.TT.H.e.F.FH...:::.s.H.T..e.H....#",
+    "#.TT.H..S.S..T..:::.F..FS.S..H.eT.#",
+    "#....HHHHHHHH...:::..eHHHHHHHH....#",
+    "#......FTFFT....:::..F....F..FT...#",
+    "#.AA...ooFeF...F:::..T..eTooF..AA.#",
+    "#.AA....TT..T...:::..........F.AA.#",
+    "#T.......T......:::.....FF..FF....#",
+    "################DDD################"
+  ]
+}

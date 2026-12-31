@@ -1,0 +1,43 @@
+{
+  "name": "El té de las hadas",
+  "class": "combat",
+  "environment": "garden",
+  "types": ["fairy"],
+  "ambience": "petals",
+  "props": {
+    "G": "gazebo",
+    "C": "cherry",
+    "T": "topiary",
+    "t": "toadstool",
+    "B": "bellflower",
+    "L": "lantern",
+    "g": "garland",
+    "F": "flowers",
+    "P": "petals",
+    "b": "butterflies",
+    "S": "sprig"
+  },
+  "rows": [
+    "###################################",
+    "####ggg###ggg###DDD###ggg###ggg####",
+    "#PP.F.FFF.......:::.........F.....#",
+    "#...e.FFooS.CCbb:::.....FF.FFCC...#",
+    "#.......F...CC.::::...CCF.e..CC...#",
+    "#...GGGG.e.::::::::...CCFbbF...e..#",
+    "#S..GGGGF:::::e::::.e.............#",
+    "#......bb::::::::....bb.BStt..oo..#",
+    "#.SB....L::::T....PP.T..PPtte.....#",
+    "D:::::::::::::::::::::::::::::::::D",
+    "D:::::::::::::::::::::::::::::::::D",
+    "D:::::::::::::::::::::::::::::::::D",
+    "#..S..e..B...T..S.S..T..:::L.S.B..#",
+    "#....oo...............:::::.PP.S..#",
+    "#.........CC..PP...:e::::::GGGG...#",
+    "#PPCC..e..CCbb..:::::::::::GGGGF..#",
+    "#..CC....F......::::::::e.....FF.S#",
+    "#.....ttF...e.o.:::::CC....F.F.F..#",
+    "#.....ttFFF...o.:::..CC....FF.e...#",
+    "#.....F.FFbb....:::..bb.......PP..#",
+    "################DDD################"
+  ]
+}

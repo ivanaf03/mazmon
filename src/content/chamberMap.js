@@ -6,6 +6,8 @@ const { cells } = chamber;
 const FIRST_GID = 1;
 const EMPTY_GID = 0;
 const HALF = 2;
+const PATH_CELLS = [cells.path, cells.door];
+const GROUND_CELLS = [...PATH_CELLS, cells.floor, cells.hazard, cells.wall];
 const HAZARD_PIECES = pieceLegend['~'].pieces;
 const BREAKABLE_PIECES = pieceLegend.b.pieces;
 const WALL_PIECES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
@@ -35,11 +37,28 @@ function doorPieceAt(x, y) {
   return door?.open ?? wallTiles.fill;
 }
 
-function floorPieceAt(cell, prop, { x, y }) {
+function floorPieceAt(cell, prop, { x, y, rows }) {
   if (cell === cells.hazard) return HAZARD_PIECES[(x + y) % HAZARD_PIECES.length];
   if (prop?.spansHazard) return chamber.underpassPiece;
-  const isPath = cell === cells.path || cell === cells.door;
+  const isPath = GROUND_CELLS.includes(cell)
+    ? PATH_CELLS.includes(cell)
+    : liesOnPath(rows, { x, y });
   return blockPiece(isPath ? chamber.pathBlock : chamber.floorBlock, x, y);
+}
+
+function groundCell(rows, { x, y }, step) {
+  let [column, row] = [x + step.x, y + step.y];
+  while (!GROUND_CELLS.includes(rows[row]?.[column] ?? cells.wall)) {
+    column += step.x;
+    row += step.y;
+  }
+  return rows[row]?.[column];
+}
+
+function liesOnPath(rows, tile) {
+  const isPath = (step) => PATH_CELLS.includes(groundCell(rows, tile, step));
+  const isBetween = ({ x, y }) => isPath({ x, y }) && isPath({ x: -x, y: -y });
+  return isBetween({ x: 1, y: 0 }) || isBetween({ x: 0, y: 1 });
 }
 
 function wallPieceAt(cell, prop, { x, y }) {
@@ -61,7 +80,7 @@ function gridOf(rows) {
 function tileLayer(name, id, { rows, propOf }) {
   const read = PIECE_READERS[name];
   const data = gridOf(rows).map(({ cell, x, y }) => {
-    const piece = read(cell, propOf(cell), { x, y });
+    const piece = read(cell, propOf(cell), { x, y, rows });
     return piece === null ? EMPTY_GID : piece + FIRST_GID;
   });
   return {

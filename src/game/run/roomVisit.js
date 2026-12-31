@@ -7,42 +7,9 @@ import { doorsOf, isCleared } from '../../core/run/runState.js';
 import { leaderOf } from '../../core/run/team.js';
 import { choosePlace, sideNames } from '../rooms/place.js';
 import { runRoomBuild, testRoomBuild } from '../rooms/roomBuild.js';
+import { CHALLENGE_CLASSES, placeOf } from './roomPlace.js';
 
 const SEED_RANGE = 2 ** 32;
-const PEACEFUL_CLASSES = [
-  ROOM_CLASSES.stone,
-  ROOM_CLASSES.ally,
-  ROOM_CLASSES.treasure,
-  ROOM_CLASSES.trade,
-  ROOM_CLASSES.altar,
-  ROOM_CLASSES.secret,
-  ROOM_CLASSES.lookout,
-  ROOM_CLASSES.legend,
-  ROOM_CLASSES.garden,
-];
-const CLASS_ENVIRONMENTS = {
-  [ROOM_CLASSES.garden]: 'garden',
-  [ROOM_CLASSES.champion]: 'champion',
-  [ROOM_CLASSES.nest]: 'nest',
-};
-const CHALLENGE_CLASSES = [ROOM_CLASSES.dojo, ROOM_CLASSES.champion];
-const REST_LIKE_CLASSES = [...PEACEFUL_CLASSES, ...CHALLENGE_CLASSES, ROOM_CLASSES.nest];
-
-function templateOf(pokedex, { encounter, roomClass }) {
-  if (encounter) return pokedex.getRoom(encounter.template);
-  const templateClass = REST_LIKE_CLASSES.includes(roomClass) ? ROOM_CLASSES.rest : roomClass;
-  return pokedex.roomsOfClass(templateClass)[0];
-}
-
-function environmentIdOf(pokedex, { encounter, roomClass, ally }) {
-  if (roomClass === ROOM_CLASSES.legend) return pokedex.getLegend(ally).environment;
-  return encounter?.environment ?? CLASS_ENVIRONMENTS[roomClass];
-}
-
-function environmentOf(pokedex, plan, planned) {
-  const own = environmentIdOf(pokedex, planned);
-  return pokedex.getEnvironment(own ?? plan.environment);
-}
 
 function opponentOf({ pokedex, balance }, { pokemonId, floor, helpers, startInSecondPhase }) {
   const pokemon = pokedex.getPokemon(pokemonId);
@@ -114,8 +81,7 @@ export function runVisit(context, { plan, run }) {
     guardian: guardianOf(pokedex, situation),
     livingTerrain: Boolean(planned.encounter?.livingTerrain) && waves.length > 0,
     planned,
-    room: templateOf(pokedex, planned),
-    environment: environmentOf(pokedex, plan, planned),
+    ...placeOf(pokedex, plan, planned),
     sides: sidesFromNeighbors(sideNames(layout), doorsOf(run, planned)),
     player: pokedex.getPokemon(leaderOf(run.team).pokemonId),
     playerLevel: leaderOf(run.team).level,
@@ -188,15 +154,10 @@ export function floorPokemon(pokedex, { plan, run }, specialRules) {
   return [...ids].map((id) => pokedex.getPokemon(id));
 }
 
-export function floorTracks(pokedex, plan, bossTrack) {
-  const tracks = plan.rooms.map((planned) => environmentOf(pokedex, plan, planned).music);
-  return [...new Set([...tracks, bossTrack])];
-}
-
 export function roomTrack(visit, bossTrack) {
   return visit.bosses.length > 0 ? bossTrack : visit.environment.music;
 }
 
-export function roomNameOf({ planned, environment }, text) {
-  return text.roomClasses[planned.roomClass] ?? environment.name;
+export function roomNameOf({ planned, room }, text) {
+  return text.roomClasses[planned.roomClass] ?? room.name;
 }

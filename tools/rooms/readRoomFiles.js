@@ -14,7 +14,7 @@ function readFolder(folder) {
     .map((file) => [file, JSON.parse(fs.readFileSync(path.join(CONTENT, folder, file), 'utf8'))]);
 }
 
-function readHandmade() {
+export function readChamberFiles() {
   const files = Object.fromEntries(
     FOLDERS.flatMap((folder) =>
       readFolder(folder).map(([file, data]) => [`./${folder}/${file}`, data]),
@@ -30,7 +30,7 @@ function readHandmade() {
 }
 
 export function readRoomFiles() {
-  const { chambers, errors } = readHandmade();
+  const { chambers, errors } = readChamberFiles();
   const rooms = readFolder(ROOMS).map(([file, map]) => ({ label: file, map, hasSlots: true }));
   const handmade = chambers.map(({ id, map }) => ({ label: id, map, hasSlots: false }));
   return { rooms: [...rooms, ...handmade], errors };

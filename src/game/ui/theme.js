@@ -308,7 +308,19 @@ export const CAPSULE_MACHINE = {
 
 export const ENVIRONMENT_SHADES = { outline: 0.3, shadow: 0.25, dust: 1.1 };
 
-export const AMBIENCE_COLORS = { fireflies: 0xf4f29a, sparks: 0x9ff4ff };
+export const AMBIENCE_COLORS = {
+  fireflies: 0xf4f29a,
+  sparks: 0x9ff4ff,
+  embers: [0xffb347, 0xff6a2b, 0xffe08a],
+  snow: 0xffffff,
+  petals: [0xffb7d5, 0xff8fbd, 0xffe3ef],
+  spores: [0xc58af0, 0xd6f08a],
+  motes: [0xe7b8ff, 0xfff4c9],
+  dust: [0xe8cfa0, 0xc9a877],
+  feathers: [0xffffff, 0xd5e8ff],
+  wisps: [0x8ad4ff, 0xb5a4ff],
+  breeze: [0xffffff, 0xfff1b8],
+};
 
 export const EFFECT_LIGHT = { highlight: 0xfff1d6, offset: { x: 1, y: 1 } };
 

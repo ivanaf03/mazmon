@@ -5,5 +5,5 @@
   "tileset": "tilesets/foundry.png",
   "music": "heat",
   "event": "lightning",
-  "hazard": "pit"
+  "hazard": "lava"
 }

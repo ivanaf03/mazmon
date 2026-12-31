@@ -298,6 +298,8 @@ Build **Ember, Water Gun and Razor Leaf** first (Ascuas, Pistola Agua and Hoja A
 
 ## Rooms, floors and bosses
 
+Since 2.0 every combat room is a finished drawing in `src/content/chambers`, with its own painted biome: 54 rooms of a single type and 36 mixed ones (see the `new-room` skill). The structures and pieces below only serve the start, rest and boss rooms.
+
 Draw the structure of each room by hand in Tiled and let a seeded assembler fill it with obstacle pieces. A room generated entirely by code tends to feel bland or unfair; a fixed room gets repetitive. Mixing both is what _Isaac_ does with its room pools.
 
 ```text

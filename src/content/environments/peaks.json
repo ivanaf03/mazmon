@@ -5,5 +5,5 @@
   "tileset": "tilesets/peaks.png",
   "music": "cold",
   "event": "icicle",
-  "hazard": "water"
+  "hazard": "pit"
 }

@@ -1,0 +1,43 @@
+{
+  "name": "La glorieta",
+  "class": "combat",
+  "environment": "garden",
+  "types": ["fairy"],
+  "ambience": "petals",
+  "props": {
+    "F": "fountain",
+    "C": "cherry",
+    "H": "hedge",
+    "L": "lantern",
+    "T": "topiary",
+    "B": "bellflower",
+    "G": "garland",
+    "f": "flowers",
+    "P": "petals",
+    "b": "butterflies",
+    "S": "sprig"
+  },
+  "rows": [
+    "###################################",
+    "###GGG##GGG#GGG#DDD#GGG#GGG##GGG###",
+    "#....PPS.S......:::.bbf.f...PP....#",
+    "#...fff.CC.ooB..:::...oo.CC.......#",
+    "#..CC.f.CC......:::....f.CC...CC..#",
+    "#..CC.eff.bb..eS:::...fffSf.e.CC..#",
+    "#.S.f.f...HHH..:::::..HHHf....bb..#",
+    "#..oo.T.e.H..L:::::::L..H.e.T.oo..#",
+    "#.B.........:::::::::::.PP........#",
+    "D:::::::::::::::FFF:::::::::::::::D",
+    "D:::::::::::e:::FFF:::e:::::::::::D",
+    "D:::::::::::::::::::::::::::::::::D",
+    "#.....PP....:::::::::::..bb.....B.#",
+    "#bboo.T.e.H..L:::::::L..H.e.T.oo..#",
+    "#S........HHH..:::::..HHH.Sff.f...#",
+    "#..CCbb..f.f.PP.:::.e......f..CC..#",
+    "#..CC.e.CC.ff...:::..bb..CCfe.CC..#",
+    "#.......CCfoo...:::..BooSCCf......#",
+    "#..PP...f...f...:::.......ff......#",
+    "#S.......f.S....:::..PP...........#",
+    "################DDD################"
+  ]
+}

@@ -66,6 +66,7 @@ function createPrimitives(scene, { config, roll }) {
 
 const PIXEL_TEXTURE = 'effect-pixel';
 const DUST_ALPHA = [0, 0.5, 0];
+const STILL_AIR = Object.freeze({ x: 0, y: 0 });
 
 function ensurePixelTexture(scene, size) {
   if (scene.textures.exists(PIXEL_TEXTURE)) return;
@@ -76,15 +77,15 @@ function ensurePixelTexture(scene, size) {
 }
 
 function createDust(scene, { config, reduced }) {
-  return (area, { color, count, speed, lifeMs, depth = LOW_DEPTH }) => {
+  return (area, { color, count, speed, lifeMs, wind = STILL_AIR, depth = LOW_DEPTH }) => {
     ensurePixelTexture(scene, config.pixelSize);
     const total = reduced() ? Math.ceil(count / HALF) : count;
     return scene.add
       .particles(0, 0, PIXEL_TEXTURE, {
         x: { min: area.x, max: area.x + area.width },
         y: { min: area.y, max: area.y + area.height },
-        speedX: { min: -speed, max: speed },
-        speedY: { min: -speed, max: speed / HALF },
+        speedX: { min: wind.x - speed, max: wind.x + speed },
+        speedY: { min: wind.y - speed, max: wind.y + speed / HALF },
         alpha: { values: DUST_ALPHA },
         tint: color,
         lifespan: lifeMs,
