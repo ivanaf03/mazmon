@@ -35,6 +35,7 @@ export function spawnFighter(scene, spec, context) {
     looks,
   });
   actor.setMovementMode(movementModeOf(pokemon.types, context.hazard));
+  actor.look.markTeam(traits.team);
   return fighters.add({
     ...traits,
     actor,
