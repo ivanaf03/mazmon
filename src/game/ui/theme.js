@@ -379,6 +379,8 @@ export const FEEDBACK_COLORS = {
 
 export const ROOM_SHADOW = { color: 0x0b0908, alpha: 0.3 };
 
+export const TEAM_RINGS = { player: 0x4aa8ff, enemy: 0xff4a4a };
+
 export const ATTACK_OUTLINE = { color: 0x0b0908, width: 1, alphaScale: 2 };
 
 export const ELEMENT_ART = {

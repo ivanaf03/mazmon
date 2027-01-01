@@ -185,6 +185,7 @@ export const balance = {
     defeat: { durationMs: 250 },
     dust: { everyMs: 200 },
     shadow: { width: 14, height: 5, alpha: 0.35 },
+    ring: { width: 20, height: 8, lineWidth: 1, fillAlpha: 0.3, strokeAlpha: 0.9 },
     hover: { height: 4, amplitude: 1.5, periodMs: 1600 },
   },
   feedback: {
