@@ -1,0 +1,21 @@
+{
+  "id": "silver-wing",
+  "name": "Ala Plateada",
+  "image": "items/silver-wing.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "orbit",
+      "count": 2,
+      "radius": 34,
+      "size": 10,
+      "healthRatio": 0.08,
+      "periodMs": 1400,
+      "restMs": 450,
+      "kin": {
+        "types": ["flying", "psychic"],
+        "count": 3
+      }
+    }
+  ]
+}

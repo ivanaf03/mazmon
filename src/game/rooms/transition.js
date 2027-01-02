@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { closeIris, openIris } from '../ui/lanternIris.js';
+import { closeIris, openIris } from '../ui/ballIris.js';
 
 const CAMERA_EVENTS = Phaser.Cameras.Scene2D.Events;
 const BLACK = [0, 0, 0];
 
-const lanternSpot = ({ player }) => ({ x: player.actor.x, y: player.actor.y });
+const irisSpot = ({ player }) => ({ x: player.actor.x, y: player.actor.y });
 
 function lock(scene) {
   scene.locked = true;
@@ -27,7 +27,7 @@ export function fadeInThenUnlock(scene, durationMs) {
   onceCamera(scene, CAMERA_EVENTS.FADE_IN_COMPLETE, unlock).fadeIn(
     durationMs,
     ...BLACK,
-    openIris(scene, lanternSpot(scene)),
+    openIris(scene, irisSpot(scene)),
   );
 }
 
@@ -37,6 +37,6 @@ export function lockAndFadeOut(scene, durationMs, then) {
   onceCamera(scene, CAMERA_EVENTS.FADE_OUT_COMPLETE, then).fadeOut(
     durationMs,
     ...BLACK,
-    closeIris(scene, lanternSpot(scene)),
+    closeIris(scene, irisSpot(scene)),
   );
 }

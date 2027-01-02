@@ -1,0 +1,30 @@
+{
+  "id": "hearthflame-mask",
+  "name": "Máscara Fuego Ascuas",
+  "image": "items/hearthflame-mask.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "burnOnHit",
+      "chance": 0.15,
+      "power": 2.4,
+      "tickMs": 600,
+      "durationMs": 3000,
+      "restMs": 500,
+      "kin": {
+        "types": ["fire"],
+        "chance": 0.35
+      }
+    },
+    {
+      "id": "spreadBurnOnKill",
+      "targets": 3,
+      "radius": 120
+    },
+    {
+      "id": "power",
+      "multiplier": 1.3,
+      "forTypes": ["fire"]
+    }
+  ]
+}

@@ -76,7 +76,13 @@ function createSlot(scene, { x, y, healthTemplate }) {
       template: healthTemplate,
     }),
     experience: scene.add
-      .rectangle(left, y + rows.experience, EXPERIENCE.width, EXPERIENCE.height, FILLS.lantern.core)
+      .rectangle(
+        left,
+        y + rows.experience,
+        EXPERIENCE.width,
+        EXPERIENCE.height,
+        FILLS.warmLight.core,
+      )
       .setOrigin(0),
     name: scene.add.text(left, y + rows.name, '', TEXT_STYLES.body),
     level: scene.add.text(infoX, y + rows.key, '', TEXT_STYLES.chip),

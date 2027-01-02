@@ -1,4 +1,5 @@
 import { benchShareOf, boostedRatings, healingMultiplier } from '../combat/held/heldEffects.js';
+import { effectsForHolder } from '../combat/held/kinship.js';
 import { resizeHealth } from '../combat/health.js';
 import { maxHealthAt } from '../combat/stats.js';
 import { createRandom } from '../random/rng.js';
@@ -26,7 +27,11 @@ export function holdItem(team, index, { slot, itemId, maxHealthOf }) {
 }
 
 export function createHeldLookup({ getItem, getPokemon }, formulas) {
-  const effectsOf = (member) => heldIdsOf(member).flatMap((id) => getItem(id).effects);
+  const effectsOf = (member) =>
+    effectsForHolder(
+      heldIdsOf(member).flatMap((id) => getItem(id).effects),
+      getPokemon(member.pokemonId).types,
+    );
 
   function boostedPokemonOf(member) {
     const pokemon = getPokemon(member.pokemonId);

@@ -4,7 +4,14 @@
   "image": "items/rusted-shield.png",
   "rarity": "legendary",
   "effects": [
-    { "id": "barrier", "restMs": 8000 },
-    { "id": "resist", "multiplier": 0.85 }
+    {
+      "id": "reflect",
+      "restMs": 6000,
+      "powerMultiplier": 2,
+      "kin": {
+        "types": ["fairy", "steel", "fighting"],
+        "restMs": 3000
+      }
+    }
   ]
 }

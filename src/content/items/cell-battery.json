@@ -2,7 +2,7 @@
   "id": "cell-battery",
   "name": "Pila",
   "image": "items/cell-battery.png",
-  "rarity": "rare",
+  "rarity": "epic",
   "effects": [
     {
       "id": "discharge",

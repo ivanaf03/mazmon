@@ -9,7 +9,7 @@ import { createBar } from '../ui/kit/bar.js';
 import { DEPTHS, DURATIONS, FILLS, TEXT_STYLES } from '../ui/theme.js';
 import { layoutOf } from '../ui/viewport.js';
 
-const TOWARD_LANTERN = Math.PI;
+const TOWARD_SHRINE = Math.PI;
 const ROW = { left: 344, spacing: 52, startOffset: 340 };
 const FEET_BELOW_CENTER = 7;
 const MAXIMUM_HEIGHT = 36;
@@ -24,7 +24,7 @@ const healthRatio = ({ health }) => health.current / health.max;
 function addCreature(scene, member) {
   const textureKey = textureKeyFor(member.pokemonId);
   const spriteData = spriteDataFor(scene, textureKey);
-  const { row, flipX } = angleToFacing(TOWARD_LANTERN, spriteData.directions);
+  const { row, flipX } = angleToFacing(TOWARD_SHRINE, spriteData.directions);
   const height = headOffsetFor(scene, textureKey) + FEET_BELOW_CENTER;
   const scale = Math.min(1, MAXIMUM_HEIGHT / height);
   const sprite = scene.add

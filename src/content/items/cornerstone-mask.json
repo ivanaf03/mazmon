@@ -1,0 +1,21 @@
+{
+  "id": "cornerstone-mask",
+  "name": "Máscara Cimiento",
+  "image": "items/cornerstone-mask.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "crystalShell",
+      "restMs": 6000,
+      "shards": 8,
+      "power": 7,
+      "speed": 220,
+      "radius": 5,
+      "range": 140,
+      "kin": {
+        "types": ["rock"],
+        "restMs": 4000
+      }
+    }
+  ]
+}

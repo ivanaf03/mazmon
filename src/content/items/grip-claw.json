@@ -1,0 +1,12 @@
+{
+  "id": "grip-claw",
+  "name": "Garra Garfio",
+  "image": "items/grip-claw.png",
+  "rarity": "epic",
+  "effects": [
+    {
+      "id": "inflictedDuration",
+      "multiplier": 2
+    }
+  ]
+}

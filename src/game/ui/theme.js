@@ -48,7 +48,7 @@ export const DURATIONS = {
   press: FAST,
   hover: FAST,
   pageFade: FAST,
-  lanternFade: MEDIUM,
+  ballFade: MEDIUM,
   tooltipDelay: SLOW,
   loadingGrace: MEDIUM,
   barFill: SLOW,
@@ -58,13 +58,14 @@ export const DURATIONS = {
 
 export const AMBIENT_LOOPS = {
   tipRotation: 3500,
-  lanternFlicker: 900,
+  lightFlicker: 900,
+  shrinePulse: 900,
   eyesAway: 1600,
   eyesStare: 1300,
   titleFloat: 2400,
   splashPulse: 700,
   noticeHold: 2000,
-  lanternSway: 1800,
+  ballRock: 1800,
   blinkEvery: 3200,
   smokeEvery: 1400,
   slotGlow: 1100,
@@ -159,7 +160,6 @@ export const FILLS = {
   exitRim: 0xa07a45,
   exitGlow: 0xffb54d,
   finaleDoor: 0xd85a45,
-  guardianGlow: 0xff2e2e,
   reinforcement: 0xff8a75,
   placeholder: 0xffffff,
   coin: 0xffd84a,
@@ -177,7 +177,8 @@ export const FILLS = {
   },
   silk: 0xf3e6cc,
   restLight: { dim: 0x6cbc5e, strong: 0x5fe06a, radiant: 0xa8ff8a },
-  lantern: { core: 0xffd27a, glow: 0xff9a3c },
+  warmLight: { core: 0xffd27a, glow: 0xff9a3c },
+  irisBall: { top: 0xb8342b, bottom: 0xd9cfbd, band: 0x1b1612 },
   dim: { color: 0x050403, alpha: 0.7, strongAlpha: 0.85, curtainAlpha: 0.96 },
   team: {
     defeated: { tint: 0x5a4f45, alpha: 0.5 },
@@ -249,12 +250,20 @@ export const CAPSULE_ART = {
   gem: { dark: 0x1f8a80, mid: 0x4fd6c8, light: 0xb8fff4 },
   mouth: { dark: 0x0b0908, teeth: 0xf3e6cc },
   steel: { dark: 0x3a3836, mid: 0x5e5a55, light: 0x8e877e },
-  paper: {
-    off: { dark: 0x3e3029, mid: 0x5c4a3d, light: 0x7a6553 },
-    pulsing: { dark: 0x7a4026, mid: 0xb0663a, light: 0xd98c55 },
-    lit: { dark: 0xc0703c, mid: 0xffb54d, light: 0xffe3b0 },
+  amber: { dark: 0xc0703c, mid: 0xffb54d, light: 0xffe3b0 },
+  ball: {
+    shell: { dark: 0xa89e90, mid: 0xe8e2d6, light: 0xffffff },
+    band: 0x1b1612,
+    button: { closed: 0xe8e2d6, lit: 0xfff1a8, open: 0xffffff },
+    kinds: {
+      poke: { dark: 0x9c1c1c, mid: 0xe03a2e, light: 0xff7a5c, mark: null },
+      great: { dark: 0x1c4a9c, mid: 0x3a78e0, light: 0x7ab2ff, mark: 0xe03a2e },
+      ultra: { dark: 0x1b1612, mid: 0x34302b, light: 0x5c564e, mark: 0xffd84a },
+      luxury: { dark: 0x1b1612, mid: 0x2a2420, light: 0x4a403a, mark: 0xe03a2e },
+      beast: { dark: 0x1c3e8a, mid: 0x3a64c8, light: 0x7a9cf0, mark: 0xffd84a },
+      master: { dark: 0x4a1c6e, mid: 0x7a3aa8, light: 0xb07ae0, mark: 0xff7ad0 },
+    },
   },
-  lanternFrame: { mid: 0x5a3f26, light: 0x8a6a44 },
   light: 0xffffff,
   coin: { dark: 0xa07a1e, mid: 0xffd84a, light: 0xfff1a8 },
   workshop: {
@@ -270,19 +279,16 @@ export const REST_ART = {
   outline: 0x0b0908,
   stone: { dark: 0x3a3836, mid: 0x5e5a55, light: 0x8e877e },
   wood: { dark: 0x3a2616, mid: 0x5a3f26, light: 0x8a6a44 },
+  shade: 0x1a120c,
   leaf: { dark: 0x1f4a2c, mid: 0x2f6e3c, light: 0x57a04e },
-  bud: { outer: 0x2a3a2c, core: 0x4a5e48 },
-  glass: {
+  rope: { mid: 0xc9b98f, light: 0xf3e6cc },
+  crystal: {
     off: { dark: 0x141c18, mid: 0x1c2822, light: 0x3a4a40 },
     dim: { dark: 0x1a3e24, mid: 0x285a34, light: 0x4f8a50 },
     strong: { dark: 0x1f6a34, mid: 0x2f9446, light: 0x7ad880 },
     radiant: { dark: 0x3fb84e, mid: 0x74e070, light: 0xd8ffc0 },
   },
-  flame: {
-    dim: { outer: 0x6cbc5e, core: 0xb4e89a },
-    strong: { outer: 0x7af07a, core: 0xe0ffc8 },
-    radiant: { outer: 0xd0ffa8, core: 0xffffff },
-  },
+  spark: { dim: 0xb4e89a, strong: 0xe0ffc8, radiant: 0xffffff },
 };
 
 export const NEST_ART = {
@@ -380,6 +386,10 @@ export const FEEDBACK_COLORS = {
 export const ROOM_SHADOW = { color: 0x0b0908, alpha: 0.3 };
 
 export const TEAM_RINGS = { player: 0x4aa8ff, enemy: 0xff4a4a };
+
+export const TEAM_OUTLINES = { player: 0xf3e6cc, enemy: 0x5c1212 };
+
+export const FOOT_LIGHTS = { player: 0xffc46b, enemy: 0xff4a3c };
 
 export const ATTACK_OUTLINE = { color: 0x0b0908, width: 1, alphaScale: 2 };
 

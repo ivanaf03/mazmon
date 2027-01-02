@@ -183,14 +183,17 @@ Defense divides every hit, contact and burns included. It does not grow with lev
 
 ### Held items
 
-- 86 items, one file each in `src/content/items`: 18 that boost the moves of one type by 20 % and 68 with other effects. All come from the Pokémon games except Concha Shuckle, made for this one. None looks like one of the 18 stones.
-- Each one has a `rarity`: 38 common, 29 rare, 12 epic and 7 legendary, by how strong it is. `core/run/itemRarity.js` first draws the rarity with `balance.rewards.itemRarities` (51, 33, 14 and 2) and then an item of that rarity, all equally likely. Every room draws the same way, with two exceptions: winning a dojo always gives a legendary item (`balance.specialRooms.dojo.prizeRarities`), and Kecleon never offers one (`balance.specialRooms.trade.excludedRarities`). The color of the rarity frames the item in the bag, the trade and the wiki, and lights it on the floor and on pedestals.
+- 106 items, one file each in `src/content/items`: 18 that boost the moves of one type by 20 % and 88 with other effects. All come from the Pokémon games except Concha Shuckle, made for this one. None looks like one of the 18 stones.
+- Each one has a `rarity`: 40 common, 30 rare, 17 epic and 19 legendary, by how strong it is. `core/run/itemRarity.js` first draws the rarity with `balance.rewards.itemRarities` (50, 33, 14 and 3) and then an item of that rarity, all equally likely. Every room draws the same way, with two exceptions: winning a dojo always gives a legendary item (`balance.specialRooms.dojo.prizeRarities`), and Kecleon never offers one (`balance.specialRooms.trade.excludedRarities`). The color of the rarity frames the item in the bag, the trade and the wiki, and lights it on the floor and on pedestals.
 - Each Pokémon holds one (`heldItem` of the member). The _Objetos_ tab of the bag lists them by rarity, best first, and puts them on, swaps them or takes them off, out of combat: drag to a Pokémon, press its key, or click what it holds to take it off. Dragging a held item to another Pokémon moves it, and swaps if that one held something. The old one goes back to the bag, also when its holder is replaced by an ally. Evolving keeps it.
 - `isExclusive` marks an item found in one place only: `poolHeldItems()` leaves it out of every draw, and the wiki shows a hint (`text.wiki.items.exclusiveWhere`) instead of its odds. Concha Shuckle is the only one: it swaps Attack and Defense (`swapStats`, before any other bonus to them), and gives 10 % speed and 10 % damage with Rock and Bug moves.
 - Combat effects work only while the holder leads. Huevo Suerte and Repartir Exp also work from the bench, and Raíz Grande boosts every healing.
 - An item is a list of effects with their numbers, validated by `src/content/itemSchema.js`. The text the player reads is built from those numbers with `text.heldEffects`.
-- `core/combat/held/heldEffects.js` has the passive ones (damage, resistance, speed, recharge), `heldAttack.js` the ones that change the move itself (range, homing), `heldHandlers.js` and `heldAreas.js` the ones that react to a combat announcement or tick every few seconds, and `game/combat/heldGuards.js` the ones that stop a hit (Globo Helio, Banda Focus, Refleluz, Polvo Brillo, Botón Escape).
-- A reaction returns outcomes, which `game/combat/outcomes.js` and `areaOutcomes.js` carry out. One with `delayMs` waits in `delayedOutcomes.js`: explosions and repeated moves use it, so a chain of defeats never nests inside the first one.
+- Legendaries change how a Pokémon plays, and many favor some types. The type always counts by the holder, never by the move. Any effect can carry `forTypes` (it only works if the holder has one of those types) or `kin` (numbers that replace the base ones when the holder shares a type, read as "Si es de tipo …" with `text.heldEffects.kinChanges`). `core/combat/held/kinship.js` resolves both when the held lookup reads a member's effects, so the handlers never see them.
+- `core/combat/held/heldEffects.js` has the passive ones (damage, resistance, speed, recharge), `heldAttack.js` the ones that change the move itself (range, homing, piercing, passing through walls, aiming at the foe's weakness, longer ailments), `heldHandlers.js`, `heldAreas.js`, `heldShots.js` (shots that split, slash or copy the other move) and `heldStatuses.js` (statuses on hit, the Orbe Adamantino stop, spreading burns) and `heldTallies.js` (counts kept between hits: Metrónomo, Seguro Fallo) the ones that react to a combat announcement or tick every few seconds, and `game/combat/heldGuards.js` the ones that stop a hit (Globo Helio, Banda Focus, Refleluz, Polvo Brillo, Botón Escape, the Máscara Cimiento shell and the Escudo Oxidado reflection).
+- Two legendaries leave things on the field: the Ala Plateada feathers that circle the holder (`game/combat/orbits.js`) and the Gracidea flowers (`game/combat/blooms.js`), joined in `heldCharms.js` with their numbers in `balance.heldCharms`.
+- The Piedra Eterna stops evolution (`EVOLUTION_BLOCKS.held` in `core/run/evolve.js`) and makes the holder hit harder while it could still evolve.
+- A reaction returns outcomes, which `game/combat/outcomes.js`, `areaOutcomes.js` and `shotOutcomes.js` carry out. One with `delayMs` waits in `delayedOutcomes.js`: explosions and repeated moves use it, so a chain of defeats never nests inside the first one.
 - A defeat by burn or terrain counts as the leader's, so Magmatizador, Toxisfera and Energía Potenciadora also work with it.
 - Master Ball captures through a delayed outcome, so the hit that triggers it ends first. It ignores bosses, guardians, dojo masters and Cynthia's team (`isElite` in `held/holders.js`).
 - Cascabel Alivio and Ala Arcoíris act when a fight is won, except in the dojo (`game/run/heldClear.js`).
@@ -385,7 +388,7 @@ A simplified version of the [original _Isaac_ algorithm](https://boristhebrave.c
 2. Pop a room from the queue and look at its four neighbors.
 3. Discard a neighbor if it is occupied, if it already touches another room, if there are no rooms left to place or, half of the time, at random.
 4. If it passes the filter, create the room and add it to the queue. A room that creates no neighbor is a dead end.
-5. The farthest dead end is the boss. Another dead end is the rest room, with the lantern that heals the team.
+5. The farthest dead end is the boss. Another dead end is the rest room, with the shrine that heals the team.
 6. If rooms are missing or the boss touches the start, discard the map and repeat. It takes milliseconds.
 
 Then `core/dungeon/specialRooms.js` turns combat rooms into special ones: one guardian on floors 1 to 5 and two on floors 6 to 10, in dead ends when possible and never next to each other; and each remaining combat room has a 2.5 % chance of holding only a stone and another 2.5 % of holding only an ally. In between it places the extras of `balance.dungeon.specials.extras`, also in dead ends when possible. Last, `core/dungeon/rareRoom.js` may add the room of a legend and `core/dungeon/secretRoom.js` adds the hidden room.
@@ -459,8 +462,8 @@ Difficulty comes from levels, species and behavior, never from hidden multiplier
 - **Rhythm:** quiet, normal and intense rooms with 80 %, 100 % and 125 % of the enemies, picked from the seed. Two intense rooms are never neighbors.
 - **Fairness:** no hit takes more than 35 % of the full health bar of a creature of the player's team. Enemies have no such cap.
 - **Guardians:** a room with one strong species of its biome that glows red. It has × 4 health, × 1.4 damage, × 1.3 defense and × 1.1 speed, its own health bar, and resists statuses like a boss. It calls two escorts at the start and more every 12 s, up to two alive; they flee when it falls. It leaves a guaranteed stone and item, and extra experience. Numbers in `balance.dungeon.guardians`.
-- **Recovery:** boss 25 %, a room cleared without being hit 5 %, and the rest room lantern.
-- **Rest room lantern:** the Farol Brote stands in the middle of the room and is used once per floor with `E`. Its light, visible from the door, comes from the seed: dim heals 25 % (60 of 100 rooms), strong 50 % (30) and very strong 100 % (10). Only the very strong one brings back defeated creatures. Until it is used it keeps its mark on the map, so the player can come back later. Weights and healing are in `balance.rest.lights`. Using it plays a cinematic in the style of the bosses, saved before it starts.
+- **Recovery:** boss 25 %, a room cleared without being hit 5 %, and the rest room shrine.
+- **Rest room shrine:** the Santuario de Celebi, a small wooden shrine with a floating green crystal, stands in the middle of the room and is used once per floor with `E`. The glow of its crystal, visible from the door, comes from the seed: dim heals 25 % (60 of 100 rooms), strong 50 % (30) and very strong 100 % (10). Only the very strong one brings back defeated creatures. Until it is used it keeps its mark on the map, so the player can come back later. Weights and healing are in `balance.rest.lights`. Using it plays a cinematic in the style of the bosses, saved before it starts.
 - **Allies:** 28 % of combat rooms (see [Room rewards](#room-rewards)). One guaranteed ally per floor boss, also when there are two.
 
 All 94 legendaries can be bosses: 67 on floors 1 to 9 (stat sum up to 659), five Normal ones on floor 8 (the copy pattern) and 22 on floor 10 (660 or more), Arceus among them. The shared pool is dealt from a seeded shuffle, weakest first, so no boss repeats in a run. Two bosses that fight together never share a type. The weakest ones, like Cosmog or Meltan, therefore usually fall on the first floors.
@@ -1456,6 +1459,18 @@ Rules: the coin is charged and the result saved when the lever completes its tur
 6. Choose the [music](#music) by place, with several boss themes and one for the end.
 
 **Done when:** a full run looks and sounds like one game, and no rule has changed.
+
+### Phase 18. Version 2.3
+
+**Goal:** Poké Balls instead of lanterns, creatures that stand out on the floor, and legendary items that change how a Pokémon plays.
+
+1. Capsule machine: Poké Balls instead of lanterns (`tools/capsuleArt/ballArt.js`). The ball falls, shakes three times like a capture and may climb one kind on each shake, Poké, Super, Ultra, Lujo, Ente and Master, for common to legendary (`RARITY_BALLS` in `machineGeometry.js`, `ascendingStep` in `pullFlow.js`). The last shake shows the rarity and the ball opens.
+2. Rest room: the Santuario de Celebi replaces the Farol Brote (`game/rest/restShrine.js`, `tools/restArt/shrineArt.js`). The three lights and their healing do not change.
+3. Between scenes and rooms a Poké Ball closes around the center or the player (`ui/ballIris.js`). The loading screen shakes two balls, and the menu sconces hold a lit ball instead of a flame (`ui/pokeBall.js`, `menu/torch.js`). Dungeon and biome lanterns stay: they light the rooms.
+4. Every fighter gets a 1 px outline by side (cream for allies, dark red for enemies, `TEAM_OUTLINES`) and a soft light under its feet (`FOOT_LIGHTS`, `balance.motion.footLight`). Bosses, guardians, dojo masters and Cynthia's team wear a pulsing aura and an outline in the color of their first type (`effects/eliteAura.js`, `balance.motion.eliteAura`).
+5. Items: 20 new ones and a full review, see [Held items](#held-items). 13 new legendaries (the three orbs of Sinnoh, Orbe Rojo, Orbe Azul, Punta ADN, Tabla Legendaria, Ala Plateada, Meteorito, Rollo Oscuridad, Máscara Fuego Ascuas, Máscara Cimiento and Gracidea) and 7 others. Espada and Escudo Oxidado are remade with their own mechanics, Flauta Azur and Pila move to epic, and Rocío Bondad favors Psychic and Dragon holders. Rarity odds go to 50, 33, 14 and 3.
+
+**Done when:** no lantern is left outside the rooms, a creature can be told apart from the floor at a glance, and each legendary makes its holder play differently.
 
 ### After
 

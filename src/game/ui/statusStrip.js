@@ -12,7 +12,7 @@ export function createStatusStrip(scene, { text }) {
   const time = addLabel(TEXT_STYLES.body);
   const waves = addLabel(TEXT_STYLES.accent);
   const icon = scene.add.graphics();
-  drawPixelIcon(icon, 'clock', { x: 0, y: 1, color: FILLS.lantern.core });
+  drawPixelIcon(icon, 'clock', { x: 0, y: 1, color: FILLS.warmLight.core });
 
   function placeBesideTime() {
     icon.setX(Math.round(RIGHT - time.width - SPACING.small - PIXEL_ICON_SIZE));

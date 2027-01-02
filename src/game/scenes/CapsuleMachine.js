@@ -273,7 +273,7 @@ export class CapsuleMachine extends Phaser.Scene {
 
   release() {
     this.portraits.stop();
-    this.view.lanterns.maskShape?.destroy();
+    this.view.balls.maskShape?.destroy();
     releaseCapsuleArt(this.textures);
   }
 }

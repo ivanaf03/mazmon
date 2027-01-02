@@ -1,0 +1,20 @@
+{
+  "id": "griseous-orb",
+  "name": "Orbe Griseo",
+  "image": "items/griseous-orb.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "phasing"
+    },
+    {
+      "id": "pierce",
+      "extra": 2
+    },
+    {
+      "id": "power",
+      "multiplier": 1.35,
+      "forTypes": ["ghost", "dragon"]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import {
   addStatus,
+  cleanseCombatant,
   healCombatant,
   protectCombatant,
   wearCombatant,
@@ -14,6 +15,7 @@ import { chainPath } from '../../core/combat/effects/chainPath.js';
 import { drawBolt } from '../attacks/drawing.js';
 import { FEEDBACK_COLORS } from '../ui/theme.js';
 import { createAreaOutcomes } from './areaOutcomes.js';
+import { createShotOutcomes } from './shotOutcomes.js';
 
 const ZAP_WIDTH = 1;
 const PLAYER_TEAM = 'player';
@@ -35,7 +37,7 @@ function chainHops(fighters, outcome) {
 }
 
 export function createOutcomeHandlers(context) {
-  const { fighters, combat, flashes, colorOf, visuals, effects, now, rules } = context;
+  const { fighters, combat, flashes, colorOf, visuals, effects, now, rules, charms } = context;
 
   function zap(from, to, attack) {
     const style = { color: colorOf(attack.type), alpha: 1, width: ZAP_WIDTH };
@@ -73,6 +75,7 @@ export function createOutcomeHandlers(context) {
 
   return {
     ...createAreaOutcomes(context, { applyStatus }),
+    ...createShotOutcomes(context),
     applyStatus,
     tally: ({ targetId, id }) => fighters.get(targetId).held.tally(id),
     clearTally: ({ targetId, id }) => fighters.get(targetId).held.clearTally(id),
@@ -134,5 +137,18 @@ export function createOutcomeHandlers(context) {
         combat.hurt(attacker, foe, amount);
       }
     },
+    spread(outcome) {
+      for (const { from, to, foe } of chainHops(fighters, outcome)) {
+        zap(from, to, outcome);
+        applyStatus({ targetId: foe.id, effect: outcome.effect });
+      }
+    },
+    cleanse({ targetId }) {
+      const target = livingFighter(fighters, targetId);
+      if (!target) return;
+      target.combatant = cleanseCombatant(target.combatant);
+      effects.status(target.actor, FEEDBACK_COLORS.held);
+    },
+    bloom: (outcome) => charms.bloom(outcome),
   };
 }

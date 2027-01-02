@@ -3,7 +3,6 @@ export const MACHINE_SIZE = Object.freeze({ width: 128, height: 184 });
 export const MACHINE_PARTS = Object.freeze({
   roof: { x: 0, y: 0, width: 128, height: 26 },
   glass: { x: 20, y: 24, width: 88, height: 70 },
-  rack: { y: 30, rowGap: 26 },
   chute: { x: 56, y: 86, width: 16, height: 8 },
   body: { x: 14, y: 94, width: 100, height: 82 },
   feet: { y: 176, height: 8, width: 12, inset: 4 },
@@ -26,29 +25,62 @@ export const MACHINE_PARTS = Object.freeze({
   crank: { x: 102, y: 150, length: 18, hub: 4, knob: 4, size: 45, reach: 25 },
 });
 
-export const LANTERN_SIZE = Object.freeze({ width: 12, height: 16, string: 3 });
+export const BALL_SIZE = Object.freeze({ width: 13, height: 16, centerY: 9, radius: 5 });
 
-export const LANTERN_FRAMES = Object.freeze({ off: 0, pulsing: 1, lit: 2, open: 3 });
+export const BALL_KINDS = Object.freeze(['poke', 'great', 'ultra', 'luxury', 'beast', 'master']);
+
+export const BALL_FRAMES = Object.freeze({ closed: 0, lit: 1, open: 2 });
+
+export const RARITY_BALLS = Object.freeze({
+  common: 'poke',
+  uncommon: 'great',
+  rare: 'ultra',
+  veryRare: 'luxury',
+  epic: 'beast',
+  legendary: 'master',
+});
+
+const FRAMES_PER_KIND = Object.keys(BALL_FRAMES).length;
+
+export function ballFrame(kind, state) {
+  return BALL_KINDS.indexOf(kind) * FRAMES_PER_KIND + BALL_FRAMES[state];
+}
+
+export const BALL_PIVOT = Object.freeze({
+  x: 0.5,
+  y: (BALL_SIZE.centerY + 0.5) / BALL_SIZE.height,
+});
 
 export const LIGHT_SIZE = 48;
 
-export const HANGING_LANTERNS = Object.freeze([
-  { x: 37, row: 0 },
-  { x: 55, row: 0 },
-  { x: 73, row: 0 },
-  { x: 91, row: 0 },
-  { x: 46, row: 1 },
-  { x: 64, row: 1 },
-  { x: 82, row: 1 },
+export const PILED_BALLS = Object.freeze([
+  { x: 28, y: 80, kind: 'poke' },
+  { x: 40, y: 80, kind: 'great' },
+  { x: 52, y: 80, kind: 'poke' },
+  { x: 64, y: 80, kind: 'poke' },
+  { x: 76, y: 80, kind: 'ultra' },
+  { x: 88, y: 80, kind: 'poke' },
+  { x: 100, y: 80, kind: 'great' },
+  { x: 34, y: 70, kind: 'poke' },
+  { x: 46, y: 70, kind: 'luxury' },
+  { x: 58, y: 70, kind: 'poke' },
+  { x: 70, y: 70, kind: 'great' },
+  { x: 82, y: 70, kind: 'poke' },
+  { x: 94, y: 70, kind: 'beast' },
+  { x: 40, y: 60, kind: 'ultra' },
+  { x: 52, y: 60, kind: 'poke' },
+  { x: 64, y: 60, kind: 'master' },
+  { x: 76, y: 60, kind: 'poke' },
+  { x: 88, y: 60, kind: 'great' },
 ]);
 
-export const DROPPING_LANTERN = 5;
+export const DROPPING_BALL = 3;
 
 export const MINI_MACHINE = Object.freeze({ width: 26, height: 34, frames: 2 });
 
 export const HELP_ICON_SIZE = 16;
 
-export const HELP_POINTS = Object.freeze(['coin', 'crank', 'lantern', 'collection', 'earn']);
+export const HELP_POINTS = Object.freeze(['coin', 'crank', 'ball', 'collection', 'earn']);
 
 export const HELP_ICONS = Object.freeze([...HELP_POINTS, 'done']);
 
@@ -79,8 +111,8 @@ export const CAPSULE_TEXTURES = Object.freeze({
     'coin-dish',
     'coin-cue',
   ],
-  lantern: 'lantern',
-  light: 'lantern-light',
+  balls: 'poke-balls',
+  light: 'ball-light',
   workshop: 'workshop',
   mini: 'mini-machine',
   helpIcons: 'help-icons',

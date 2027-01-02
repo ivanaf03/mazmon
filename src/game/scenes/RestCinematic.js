@@ -6,7 +6,7 @@ import { createSlash } from '../cinematic/slash.js';
 import { createSpeechBox } from '../cinematic/speechBox.js';
 import { flashCamera, shakeCamera } from '../effects/cameraEffects.js';
 import { createEffectKit } from '../effects/effectKit.js';
-import { createLanternPerformer } from '../rest/lanternPerformer.js';
+import { createShrinePerformer } from '../rest/shrinePerformer.js';
 import { LIGHT_LOOKS } from '../rest/lightLooks.js';
 import { REST_CINEMATIC_SCENE } from '../rest/restStop.js';
 import { createTeamRow } from '../rest/teamRow.js';
@@ -41,12 +41,12 @@ export class RestCinematic extends Phaser.Scene {
     this.frame = createFrame(this);
     this.frame.open();
     this.slash = createSlash(this, { color, pace: stage.pace, roll });
-    this.lantern = createLanternPerformer(this, { light: this.light, look: this.look });
+    this.shrine = createShrinePerformer(this, { light: this.light, look: this.look });
     this.team = createTeamRow(this, { ...this.members, text: this.text });
     this.effects = createEffectKit(this, { config: this.balance.effects, roll });
     this.speech = this.createSpeech();
     this.team.enter();
-    this.lantern.enter(() => this.shine());
+    this.shrine.enter(() => this.shine());
     listenAdvance(this, () => this.advance());
   }
 
@@ -55,7 +55,7 @@ export class RestCinematic extends Phaser.Scene {
     const { name, line } = rest.lights[this.light.id];
     const percent = formatPercent(this.light.healRatio * FULL_PERCENT, this.text);
     return createSpeechBox(this, {
-      name: rest.lantern,
+      name: rest.shrine,
       moment: fillTemplate(rest.moment, { light: name, percent }),
       line,
       hint: cinematic.hint,
@@ -68,9 +68,9 @@ export class RestCinematic extends Phaser.Scene {
     this.audio.play(sound);
     flashCamera(this, DURATIONS.medium);
     if (stage.shake > 0) shakeCamera(this, DURATIONS.medium, stage.shake);
-    this.lantern.ignite();
-    this.effects.reward(this.lantern.bulb, color);
-    this.threads = this.effects.threads(this.lantern.bulb, {
+    this.shrine.ignite();
+    this.effects.reward(this.shrine.crystal, color);
+    this.threads = this.effects.threads(this.shrine.crystal, {
       color,
       count: stage.threads,
       radius: THREADS_RADIUS,
@@ -94,7 +94,7 @@ export class RestCinematic extends Phaser.Scene {
     this.isReady = false;
     this.speech.close();
     this.threads.destroy();
-    this.lantern.leave();
+    this.shrine.leave();
     this.team.leave();
     this.slash.close();
     this.frame.close();

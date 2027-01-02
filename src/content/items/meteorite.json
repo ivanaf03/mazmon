@@ -1,0 +1,19 @@
+{
+  "id": "meteorite",
+  "name": "Meteorito",
+  "image": "items/meteorite.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "meteor",
+      "shots": 4,
+      "healthRatio": 0.3,
+      "radius": 56,
+      "delayMs": 600,
+      "kin": {
+        "types": ["psychic"],
+        "shots": 3
+      }
+    }
+  ]
+}

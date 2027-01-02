@@ -1,4 +1,4 @@
-import { LANTERN_FRAMES, MACHINE_PARTS as PARTS } from './machineGeometry.js';
+import { MACHINE_PARTS as PARTS, PILED_BALLS, ballFrame } from './machineGeometry.js';
 import { CAPSULE_SOUNDS } from '../audio/soundEvents.js';
 import { CAPSULE_MACHINE, DURATIONS } from '../ui/theme.js';
 
@@ -18,10 +18,10 @@ function drawRing(ring, angle) {
   ring.arc(0, 0, PARTS.crank.reach, POINTING_UP, end).strokePath();
 }
 
-function lightLanterns(lanterns, progress) {
-  const litCount = Math.round(lanterns.length * progress);
-  lanterns.forEach((lantern, index) =>
-    lantern.setFrame(index < litCount ? LANTERN_FRAMES.pulsing : LANTERN_FRAMES.off),
+function lightBalls(balls, progress) {
+  const litCount = Math.round(balls.length * progress);
+  balls.forEach((ball, index) =>
+    ball.setFrame(ballFrame(PILED_BALLS[index].kind, index < litCount ? 'lit' : 'closed')),
   );
 }
 
@@ -49,7 +49,7 @@ export function createCrankRig(scene, { view, notches, audio, reduced }) {
     const reached = Math.min(notches, Math.floor(angle / notchAngle + NOTCH_TOLERANCE));
     if (reached <= passed) return;
     passed = reached;
-    lightLanterns(view.lanterns.hanging, passed / notches);
+    lightBalls(view.balls.piled, passed / notches);
     audio.play(CAPSULE_SOUNDS.crank);
   }
 
@@ -73,7 +73,7 @@ export function createCrankRig(scene, { view, notches, audio, reduced }) {
   function reset() {
     hold();
     passed = 0;
-    lightLanterns(view.lanterns.hanging, 0);
+    lightBalls(view.balls.piled, 0);
     pose(0);
   }
 

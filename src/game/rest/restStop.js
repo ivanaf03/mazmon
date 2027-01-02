@@ -2,7 +2,7 @@ import { createHeldLookup } from '../../core/run/heldItems.js';
 import { restTeam } from '../../core/run/restLight.js';
 import { fillTemplate, formatPercent } from '../ui/format.js';
 import { LIGHT_LOOKS } from './lightLooks.js';
-import { createRestLantern } from './restLantern.js';
+import { createRestShrine } from './restShrine.js';
 
 export const REST_CINEMATIC_SCENE = 'RestCinematic';
 const FULL_PERCENT = 100;
@@ -10,7 +10,7 @@ const FULL_PERCENT = 100;
 export function createRestStop(scene, { flow, squad, pokedex, balance, text, room, effects }) {
   const light = flow.restLight();
   const { healingOf } = createHeldLookup(pokedex, balance.formulas);
-  const lantern = createRestLantern(scene, {
+  const shrine = createRestShrine(scene, {
     room,
     visitor: squad.fighter.actor,
     light,
@@ -23,18 +23,18 @@ export function createRestStop(scene, { flow, squad, pokedex, balance, text, roo
         percent: formatPercent(light.healRatio * FULL_PERCENT, text),
       }),
   });
-  if (!flow.isRestUsed()) lantern.turnOn();
+  if (!flow.isRestUsed()) shrine.turnOn();
 
   function finish() {
     scene.scene.resume();
-    lantern.turnOff();
+    shrine.turnOff();
     effects.heal(squad.fighter.actor);
   }
 
   return {
-    update: (actor) => lantern.update(actor),
+    update: (actor) => shrine.update(actor),
     use() {
-      if (!lantern.isNear(squad.fighter.actor)) return;
+      if (!shrine.isNear(squad.fighter.actor)) return;
       const before = squad.team().members;
       squad.apply((team) => restTeam(team, light, healingOf));
       flow.recordRest();

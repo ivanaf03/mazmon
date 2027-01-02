@@ -44,6 +44,8 @@ export function createPullDirector(scene, { pulses, context, onStep }) {
       ...context,
       tracker,
       pull,
+      pulse: flow.pulse,
+      pulses,
       revealsRarity: isRarityShown(flow, pulses),
       done: () => {
         if (flow === current) enter(advanceFlow(flow, pulses));

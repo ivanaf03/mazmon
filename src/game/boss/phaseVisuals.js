@@ -1,4 +1,5 @@
 import { flashCamera, shakeCamera } from '../effects/cameraEffects.js';
+import { createEliteAura } from '../effects/eliteAura.js';
 import { DURATIONS, FEEDBACK_COLORS, FILLS } from '../ui/theme.js';
 
 const AURA_DEPTH_OFFSET = 1;
@@ -8,8 +9,9 @@ const PULSE_MS = DURATIONS.slow;
 const FLASH_MS = DURATIONS.medium;
 const SECOND_PHASE_AURA = FILLS.secondPhaseAura;
 
-export function createPhaseVisuals(scene, { boss, visuals }) {
+export function createPhaseVisuals(scene, { boss, visuals, elite }) {
   const { aura: auraSize } = visuals;
+  const eliteAura = createEliteAura(scene, boss.actor, elite);
   const aura = scene.add
     .ellipse(
       boss.actor.x,
@@ -54,6 +56,7 @@ export function createPhaseVisuals(scene, { boss, visuals }) {
   }
 
   function update() {
+    eliteAura.update();
     aura
       .setPosition(boss.actor.x, boss.actor.y + AURA_FEET_OFFSET)
       .setDepth(boss.actor.depth - AURA_DEPTH_OFFSET);
@@ -62,6 +65,7 @@ export function createPhaseVisuals(scene, { boss, visuals }) {
   function destroy() {
     pulse.remove();
     aura.destroy();
+    eliteAura.destroy();
   }
 
   return { enterSecondPhase, showSurvivor, showType, update, destroy };

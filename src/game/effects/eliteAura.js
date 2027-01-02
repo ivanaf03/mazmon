@@ -1,12 +1,12 @@
-import { AMBIENT_LOOPS, FILLS } from '../ui/theme.js';
+import { AMBIENT_LOOPS } from '../ui/theme.js';
 import { usesReducedEffects } from '../ui/reducedEffects.js';
 
 const BEHIND = 0.02;
 const PULSE_EASE = 'Sine.easeInOut';
 const TRANSPARENT = 0;
 
-export function createGuardianGlow(scene, actor, { radius, alpha, dimAlpha, scale }) {
-  const color = FILLS.guardianGlow;
+export function createEliteAura(scene, actor, { color, rules }) {
+  const { radius, alpha, dimAlpha, scale } = rules;
   const halo = scene.add
     .circle(actor.x, actor.y, radius)
     .setFillRadialGradient(radius, radius, 0, radius, [color, { color, alpha: TRANSPARENT }])

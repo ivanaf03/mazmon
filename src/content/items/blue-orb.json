@@ -1,0 +1,27 @@
+{
+  "id": "blue-orb",
+  "name": "Orbe Azul",
+  "image": "items/blue-orb.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "typePower",
+      "type": "water",
+      "multiplier": 1.3
+    },
+    {
+      "id": "tide",
+      "hits": 6,
+      "healthRatio": 0.2,
+      "radius": 90,
+      "speed": 260,
+      "durationMs": 400,
+      "delayMs": 80,
+      "restMs": 150,
+      "kin": {
+        "types": ["water"],
+        "hits": 4
+      }
+    }
+  ]
+}

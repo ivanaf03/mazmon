@@ -1,0 +1,20 @@
+{
+  "id": "gracidea",
+  "name": "Gracidea",
+  "image": "items/gracidea.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "bloomOnKill",
+      "healthRatio": 0.05,
+      "lifeMs": 8000,
+      "radius": 18,
+      "boostMultiplier": 1,
+      "boostMs": 4000,
+      "kin": {
+        "types": ["grass"],
+        "boostMultiplier": 1.25
+      }
+    }
+  ]
+}

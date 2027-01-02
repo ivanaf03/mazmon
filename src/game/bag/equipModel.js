@@ -5,6 +5,8 @@ import { fillTemplate } from '../ui/format.js';
 import { rarityColorOf } from '../ui/itemRarity.js';
 import { describeEffects } from '../ui/itemText.js';
 
+const EVOLVING_EFFECTS = Object.freeze(['evolvingResist', 'evolvingPower']);
+
 export function createEquipModel({ access, pokedex, text }, { slot, sectionsOf }) {
   const labels = text.bag;
   const nameOf = (itemId) => pokedex.getItem(itemId).name;
@@ -14,7 +16,7 @@ export function createEquipModel({ access, pokedex, text }, { slot, sectionsOf }
     if (boost && !pokemon.types.includes(boost.type))
       return fillTemplate(labels.uselessType, { type: pokedex.typeChart[boost.type].name });
     if (hasEffect(effects, 'float') && pokemon.types.includes('flying')) return labels.uselessFloat;
-    const needsEvolution = hasEffect(effects, 'evolvingResist');
+    const needsEvolution = EVOLVING_EFFECTS.some((id) => hasEffect(effects, id));
     return needsEvolution && pokemon.evolutions.length === 0 ? labels.uselessEvolution : null;
   }
 

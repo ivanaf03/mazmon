@@ -55,7 +55,7 @@ export const text = {
   },
   storageUnavailable: 'No se puede guardar: tu progreso solo durará esta sesión',
   loading: {
-    caption: 'Encendiendo los faroles...',
+    caption: 'Preparando las Poké Balls...',
     tips: [
       'Cada tipo tiene su propio ataque. Dos tipos, dos ataques: echa cuentas.',
       {
@@ -69,7 +69,7 @@ export const text = {
         desktop: '¿No te apañas con las teclas? Cámbialas en Ajustes > Controles.',
         touch: 'El botón 1 o 2, junto al joystick derecho, cambia de ataque.',
       },
-      'El farol verde cura una vez por piso. Cuanto más brilla, más cura.',
+      'El Santuario de Celebi cura una vez por piso. Cuanto más brilla su cristal, más cura.',
       'Hay 10 pisos. Desde el quinto, los jefes vienen de dos en dos. Qué detalle.',
       'Si limpias una sala sin que te toquen, tu equipo recupera algunos PS.',
       'Kecleon te cambia dos piedras por una que elijas entre tres. Dice que pierde dinero.',
@@ -371,6 +371,7 @@ export const text = {
       final: 'No evoluciona más',
       stone: 'Necesita tipo {types}',
       defeated: 'Debilitado: no puede evolucionar',
+      held: 'Lleva una Piedra Eterna: no puede evolucionar',
       standing: 'No está debilitado',
       sameItem: 'Ya lleva uno igual',
       combat: 'Solo fuera de combate',
@@ -438,7 +439,7 @@ export const text = {
       'Cada {hits} golpes, suelta una descarga con un daño igual al {ratio} de sus PS máximos',
     explodeOnKill:
       'Los enemigos explotan al caer y hacen un daño igual al {ratio} de sus PS máximos',
-    poolOnKill: 'Los enemigos dejan al caer un charco tóxico durante {duration} s',
+    poolOnKill: 'Los enemigos dejan al caer un charco de tipo {type} durante {duration} s',
     chainOnKill:
       'Al derrotar a un enemigo, un rayo salta a {targets} cercanos con el {ratio} de los PS máximos del caído como daño',
     healOnKill: 'Al derrotar a un enemigo, recupera el {ratio} de sus PS máximos',
@@ -458,6 +459,52 @@ export const text = {
     reviveOnClear:
       'Al limpiar una sala, cura un {teamShare} al equipo y revive a un debilitado con el {ratio} de sus PS',
     float: 'Flota sobre los obstáculos, como un tipo Volador',
+    pierce: 'Sus disparos atraviesan {extra} enemigos más',
+    phasing: 'Sus ataques atraviesan los muros',
+    weaknessType: 'Sus ataques cambian al tipo más eficaz contra cada enemigo',
+    splitOnHit:
+      'Al golpear, el ataque se parte en {count} fragmentos con el {power} del poder (una vez cada {rest} s)',
+    timeLock: 'Cada {hits} golpes seguidos, el enemigo se queda parado en el tiempo {duration} s',
+    tide: 'Cada {hits} golpes, una marea a su alrededor empuja y hace un daño igual al {ratio} de sus PS máximos',
+    splice:
+      'Al atacar, lanza también su otro ataque con el {power} del poder. Si solo tiene uno, lo lanza también hacia atrás',
+    orbit:
+      '{count} plumas giran a su alrededor: borran disparos y hacen un daño igual al {ratio} de sus PS máximos',
+    meteor:
+      'Cada {shots} ataques, cae un meteorito sobre el enemigo con más PS: daño igual al {ratio} de sus PS máximos',
+    spreadBurnOnKill: 'Si cae un enemigo quemado, la quemadura salta a {targets} enemigos cercanos',
+    crystalShell:
+      'Un caparazón anula un golpe, suelta {shards} esquirlas de roca y se rehace a los {rest} s',
+    bloomOnKill:
+      'Al derrotar a un enemigo brota una flor: al pisarla recupera el {ratio} de sus PS máximos',
+    reflect:
+      'Anula un golpe y devuelve el disparo con el {reflected} de su poder. Se rehace a los {rest} s',
+    slashOnFire: 'Cada ataque lanza además un tajo con el {power} del poder',
+    inflictedDuration: 'Los estados que causa duran un {gain} más',
+    blunderPower: 'Si un ataque no golpea a nadie, su siguiente golpe hace +{gain} de daño',
+    evolvingPower: '+{gain} de daño si aún puede evolucionar',
+    preventEvolution: 'No puede evolucionar mientras la lleve',
+    cleanse: 'Cada {every} s se quita los estados negativos',
+    healOnHurt:
+      'Al recibir un golpe, recupera el {ratio} de sus PS máximos (una vez cada {rest} s)',
+    entrySpeed: 'Al salir a combatir, +{gain} de velocidad durante {duration} s',
+    kin: 'Si es de tipo {kinTypes}: {effect}',
+    kinSeparator: ', ',
+    lastKinSeparator: ' o ',
+    kinChanges: {
+      splitOnHit: 'fragmentos con el {power} del poder',
+      timeLock: 'cada {hits} golpes',
+      tide: 'cada {hits} golpes',
+      orbit: '{count} plumas',
+      meteor: 'cada {shots} ataques',
+      crystalShell: 'se rehace a los {rest} s',
+      reflect: 'se rehace a los {rest} s',
+      burnOnHit: '{chance} de probabilidad de quemar',
+      critChance: 'todos sus golpes son críticos',
+      power: '+{gain} de daño',
+      poolOnKill: 'charcos más grandes',
+      bloomOnKill: 'sus flores también dan +{boost} de daño durante {boostDuration} s',
+    },
     statusNames: {
       burn: 'quemaduras',
       toxin: 'envenenamiento',
@@ -477,21 +524,21 @@ export const text = {
   cinematic: { hint: { desktop: 'Enter o clic para seguir', touch: 'Toca para seguir' } },
   rest: {
     prompt: '{light}\n{keyInteract}: curar un {percent}',
-    lantern: 'Farol Brote',
+    shrine: 'Santuario de Celebi',
     moment: '{light}: {percent}',
     gain: '+{amount}',
     lights: {
       dim: {
         name: 'Luz tenue',
-        line: 'Una brasa verde os calienta las patas. Algo es algo.',
+        line: 'El cristal apenas brilla. Celebi debe de andar de paseo.',
       },
       strong: {
         name: 'Luz fuerte',
-        line: 'La llama crece y las heridas se cierran solas.',
+        line: 'El bosque susurra y las heridas se cierran solas.',
       },
       radiant: {
         name: 'Luz muy fuerte',
-        line: '¡Brilla como un bosque entero! ¡Todos en pie!',
+        line: '¡Celebi os bendice con la luz del bosque entero! ¡Todos en pie!',
       },
     },
   },
@@ -702,8 +749,8 @@ export const text = {
       turn: '¡Moneda dentro! Ahora gira la palanca',
       turning: '¡Sigue girando! Una vuelta entera',
       crank: 'La máquina se pone en marcha...',
-      drop: '¡Cae un farol!',
-      pulse: 'El farol late... ¿qué rareza será?',
+      drop: '¡Cae una Poké Ball!',
+      pulse: 'La Poké Ball se sacude... ¿subirá de nivel?',
       open: '¡Se abre!',
       blocked: 'La palanca no se mueve: primero mete una moneda',
       wrongWay: 'Al revés no: gírala hacia la derecha',
@@ -749,7 +796,7 @@ export const text = {
           desktop: 'Gira la palanca en círculo, haz clic en ella o pulsa Enter.',
           touch: 'Gira la palanca en círculo o tócala.',
         },
-        lantern: 'Cae un farol y late {pulses} veces. El último latido muestra la rareza.',
+        ball: 'Cae una Poké Ball y se sacude {pulses} veces. En cada sacudida puede mejorar: Poké, Super, Ultra, Lujo, Ente y Master Ball. La última muestra la rareza.',
         collection: 'Si es nuevo, se une a tu colección. Si está repetido, no ganas nada.',
         earn: 'Ganas {price} cuando aparece un aliado que ya tenías.',
       },

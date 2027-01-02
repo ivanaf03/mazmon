@@ -9,6 +9,7 @@ import { createAttackController } from './attackController.js';
 import { createCombatRules, createTypeColors } from './combatRules.js';
 import { createCombatSystem } from './combatSystem.js';
 import { createFighters } from './fighters.js';
+import { createHeldCharms } from './heldCharms.js';
 
 function showHurtFeedback(scene, { events, balance, audio, onHurt }) {
   const damageNumbers = createDamageNumbers(scene, balance.feedback.damageNumbers);
@@ -51,6 +52,14 @@ export function createDungeonCombat(scene, setup) {
     hurt: (...hurt) => parts.combat.hurt(...hurt),
     afflict: (...affliction) => parts.combat.afflict(...affliction),
   });
+  const charms = createHeldCharms(scene, {
+    fighters,
+    attacks: parts.attacks,
+    now,
+    rules: balance.heldCharms,
+    hurt: (...hurt) => parts.combat.hurt(...hurt),
+    apply: (outcome) => parts.combat.apply(outcome),
+  });
   parts.combat = createCombatSystem({
     fighters,
     rules: createCombatRules(balance, pokedex.typeChart),
@@ -63,6 +72,8 @@ export function createDungeonCombat(scene, setup) {
     flashes: parts.attacks.flashes,
     floor: parts.attacks.floor,
     visuals: balance.attackVisuals,
+    charms,
+    charmRules: balance.heldCharms,
     onDefeat,
     onRetreat,
   });

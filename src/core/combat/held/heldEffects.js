@@ -1,6 +1,7 @@
 import { AILMENTS } from '../effects/statuses.js';
 import { MATCHUPS } from '../effectiveness.js';
 import { boostedRating } from '../stats.js';
+import { BLUNDER_TALLIES } from './holders.js';
 
 export const NO_EFFECTS = Object.freeze([]);
 
@@ -29,6 +30,8 @@ const ATTACK_BOOSTS = {
   desperatePower: ({ bonus }, { holder }) => 1 + bonus * (1 - healthShareOf(holder)),
   streakPower: ({ id, step, bonus }, { held }) => 1 + Math.min(bonus, step * held.countOf(id)),
   teamPower: ({ bonus }, { held }) => 1 + bonus * held.allies,
+  evolvingPower: (effect, { held }) => boostWhen(held.canEvolve, effect),
+  blunderPower: (effect, { held }) => boostWhen(held.countOf(BLUNDER_TALLIES.armed) > 0, effect),
 };
 
 export function fighterEffects({ held }) {
@@ -63,11 +66,17 @@ export function heldMatchup(effects, matchup) {
 }
 
 export function entryStatuses(effects) {
-  return effectsWith(effects, 'entryPower').map(({ multiplier, durationMs }) => ({
+  const rages = effectsWith(effects, 'entryPower').map(({ multiplier, durationMs }) => ({
     id: 'rage',
     durationMs,
     damageMultiplier: multiplier,
   }));
+  const hastes = effectsWith(effects, 'entrySpeed').map(({ multiplier, durationMs }) => ({
+    id: 'haste',
+    durationMs,
+    speedMultiplier: multiplier,
+  }));
+  return [...rages, ...hastes];
 }
 
 export function resistanceModifiers(fighter) {
@@ -108,6 +117,7 @@ export function criticalMultiplier(effects, usual) {
 export const cooldownMultiplier = (effects) => multiplierOf(effects, 'cooldown');
 export const speedMultiplier = (effects) => multiplierOf(effects, 'speed');
 export const healingMultiplier = (effects) => multiplierOf(effects, 'healing');
+export const inflictedDurationMultiplier = (effects) => multiplierOf(effects, 'inflictedDuration');
 export const experienceMultiplier = (effects) => multiplierOf(effects, 'experience');
 
 export function benchShareOf(effects) {

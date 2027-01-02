@@ -10,11 +10,12 @@ import {
   fillRect,
   line,
   outline,
+  litTone,
   paste,
   shadeRect,
 } from './pixelCanvas.js';
 
-const MINI_LANTERNS = [7, 12, 17];
+const MINI_BALLS = [7, 12, 17];
 
 function drawMiniRoof(canvas) {
   for (let y = 1; y < 6; y += 1) {
@@ -30,10 +31,10 @@ function drawMiniRoof(canvas) {
 
 function drawMiniGlass(canvas, lit) {
   fillRect(canvas, { x: 4, y: 7, width: MINI_MACHINE.width - 8, height: 9 }, ART.glass.mid);
-  const paper = lit ? ART.paper.lit : ART.paper.off;
-  MINI_LANTERNS.forEach((x) => {
-    fillRect(canvas, { x, y: 9, width: 2, height: 3 }, paper.mid);
-    canvas.set(x, 9, paper.light);
+  MINI_BALLS.forEach((x) => {
+    fillRect(canvas, { x, y: 12, width: 3, height: 2 }, ART.ball.kinds.poke.mid);
+    fillRect(canvas, { x, y: 14, width: 3, height: 1 }, ART.ball.shell.mid);
+    canvas.set(x + 1, 14, lit ? ART.ball.button.lit : ART.ball.band);
   });
   canvas.set(5, 8, ART.glass.shine);
 }
@@ -85,10 +86,12 @@ const ICON_PAINTERS = {
     shadedDisc(canvas, { x: 4, y: 8, radius: 2 }, ART.brass);
     shadedDisc(canvas, { x: 12, y: 8, radius: 2 }, ART.gem);
   },
-  lantern(canvas) {
-    fillRect(canvas, { x: 6, y: 2, width: 4, height: 1 }, ART.lanternFrame.light);
-    shadeRect(canvas, { x: 4, y: 3, width: 8, height: 9 }, ART.paper.lit);
-    fillRect(canvas, { x: 6, y: 12, width: 4, height: 1 }, ART.lanternFrame.light);
+  ball(canvas) {
+    fillEllipse(canvas, { x: CENTER, y: CENTER, radiusX: 5 }, (px, py, nx, ny) => {
+      if (py === CENTER) canvas.set(px, py, ART.ball.band);
+      else canvas.set(px, py, litTone(py < CENTER ? ART.ball.kinds.poke : ART.ball.shell, nx, ny));
+    });
+    canvas.set(CENTER, CENTER, ART.ball.button.lit);
   },
   collection(canvas) {
     const points = [

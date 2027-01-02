@@ -1,0 +1,20 @@
+{
+  "id": "scroll-of-darkness",
+  "name": "Rollo Oscuridad",
+  "image": "items/scroll-of-darkness.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "critChance",
+      "bonus": 0.15,
+      "kin": {
+        "types": ["dark"],
+        "bonus": 1
+      }
+    },
+    {
+      "id": "critDamage",
+      "multiplier": 2.5
+    }
+  ]
+}

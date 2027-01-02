@@ -118,7 +118,8 @@ export function createCombatSystem(context) {
     const raw = damageFor(attacker, target, attack, context);
     const damage = { ...raw, amount: fairAmount(target, raw.amount, context.rules) };
     const { impact } = attack;
-    if (isInvulnerable(target.combatant.health, now()) || guards.blocks(target)) return;
+    if (isInvulnerable(target.combatant.health, now())) return;
+    if (guards.blocks(target, { attacker, attack })) return;
     const amount = absorbed(target, damage);
     const result = hitCombatant(target.combatant, { amount, impact }, now());
     target.combatant = result.combatant;
@@ -176,6 +177,7 @@ export function createCombatSystem(context) {
 
   function update(delta) {
     delayed.update(delta);
+    context.charms.update();
     for (const fighter of fighters.living()) {
       if (fighter.shielded) continue;
       const ticked = tickCombatant(fighter.combatant, delta);
@@ -196,11 +198,13 @@ export function createCombatSystem(context) {
   }
 
   const system = { events, strike, touch, hurt, scorch, afflict, update };
-  const outcomes = createOutcomeHandlers({ ...context, combat: system, now });
+  const schedule = (outcome) => applyOutcome(outcome);
+  const outcomes = createOutcomeHandlers({ ...context, combat: system, now, schedule });
   const applyNow = (outcome) => outcomes[outcome.kind](outcome);
   const delayed = createDelayedOutcomes(applyNow);
   const applyOutcome = (outcome) =>
     outcome.delayMs === undefined ? applyNow(outcome) : delayed.add(outcome);
+  system.apply = applyOutcome;
   const disconnects = [
     connectEffects(events, EFFECT_HANDLERS, applyOutcome),
     connectHeld(events, { now, roll: context.roll, applyOutcome }),

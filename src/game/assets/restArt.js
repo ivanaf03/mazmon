@@ -1,15 +1,15 @@
-import { LANTERN_FRAME, LANTERN_ROWS, REST_ART_FOLDER } from '../rest/lanternGeometry.js';
+import { REST_ART_FOLDER, SHRINE_FRAME, SHRINE_ROWS } from '../rest/shrineGeometry.js';
 
-export const REST_TEXTURES = Object.freeze({ lantern: 'rest-lantern', light: 'rest-light' });
+export const REST_TEXTURES = Object.freeze({ shrine: 'rest-shrine', light: 'rest-light' });
 
-const FLICKER_RATE = 6;
+const GLIMMER_RATE = 6;
 const FOREVER = -1;
 
-export const lanternAnimation = (state) => `${REST_TEXTURES.lantern}-${state}`;
+export const shrineAnimation = (state) => `${REST_TEXTURES.shrine}-${state}`;
 
 export function queueRestArt(load) {
-  const { width, height } = LANTERN_FRAME;
-  load.spritesheet(REST_TEXTURES.lantern, `${REST_ART_FOLDER}lantern.png`, {
+  const { width, height } = SHRINE_FRAME;
+  load.spritesheet(REST_TEXTURES.shrine, `${REST_ART_FOLDER}shrine.png`, {
     frameWidth: width,
     frameHeight: height,
   });
@@ -17,16 +17,16 @@ export function queueRestArt(load) {
 }
 
 export function registerRestAnimations(anims) {
-  const { flickers } = LANTERN_FRAME;
-  Object.entries(LANTERN_ROWS).forEach(([state, row]) => {
-    const start = row * flickers;
+  const { glimmers } = SHRINE_FRAME;
+  Object.entries(SHRINE_ROWS).forEach(([state, row]) => {
+    const start = row * glimmers;
     anims.create({
-      key: lanternAnimation(state),
-      frames: anims.generateFrameNumbers(REST_TEXTURES.lantern, {
+      key: shrineAnimation(state),
+      frames: anims.generateFrameNumbers(REST_TEXTURES.shrine, {
         start,
-        end: start + flickers - 1,
+        end: start + glimmers - 1,
       }),
-      frameRate: FLICKER_RATE,
+      frameRate: GLIMMER_RATE,
       repeat: FOREVER,
     });
   });

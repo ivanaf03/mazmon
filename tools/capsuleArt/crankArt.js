@@ -43,7 +43,7 @@ function drawCueArc(canvas, { center, reach }) {
       canvas.set(
         center + Math.cos(angle) * radius,
         center + Math.sin(angle) * radius,
-        ART.paper.lit.mid,
+        ART.amber.mid,
       );
     }
   }
@@ -58,7 +58,7 @@ function drawCueHead(canvas, { center, reach }) {
       canvas.set(
         center + Math.cos(angle) * (middle + offset),
         center + Math.sin(angle) * (middle + offset),
-        ART.paper.lit.light,
+        ART.amber.light,
       );
     }
   }

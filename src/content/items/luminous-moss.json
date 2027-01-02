@@ -1,0 +1,13 @@
+{
+  "id": "luminous-moss",
+  "name": "Musgo Brillante",
+  "image": "items/luminous-moss.png",
+  "rarity": "common",
+  "effects": [
+    {
+      "id": "healOnHurt",
+      "healthRatio": 0.03,
+      "restMs": 2000
+    }
+  ]
+}

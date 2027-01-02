@@ -31,7 +31,7 @@ Every room is a finished drawing, with nothing random inside: one file per room 
 
 - One `class` per kind: `start`, `rest`, `treasure`, `trade`, `altar`, `secret`, `stone`, `lookout`, `dojo`, `champion`, `garden`, `nest` and `legend`. The name of the file is free (`onsen-2`). With several rooms of a class, `game/run/roomPlace.js` picks one from the seed; a legend uses the room of its own environment.
 - They have their own scenery (`camp`, `onsen`, `vault`, `bazaar`, `keystone`, `observatory`, `geode`, `dojo`, `orchard`, `champion`, `nest` and one per legend) in an environment with `isExclusive`. Secret rooms use `cave`.
-- `game/special/` places what matters around the center tile (17,10): the host or the lantern on it, three pedestals or berry trees 72 px apart, the prizes of the champion 96 px away. Keep nine by five tiles free there. A floor emblem centered on that tile frames it.
+- `game/special/` places what matters around the center tile (17,10): the host or the shrine on it, three pedestals or berry trees 72 px apart, the prizes of the champion 96 px away. Keep nine by five tiles free there. A floor emblem centered on that tile frames it.
 - Dojos, the champion and the nest hold fights: 10 enemy spawns and an open middle.
 - The start room and the rooms without fights need no `e`. They get no mirrored twin.
 

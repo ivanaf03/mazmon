@@ -1,13 +1,15 @@
 import { insertCoin } from './coinStep.js';
 import { turnCrank } from './crankStep.js';
-import { machineParts, toWorld } from './machineView.js';
+import { machineParts, toWorld, trayBallPoint } from './machineView.js';
 import {
-  DROPPING_LANTERN,
-  LANTERN_FRAMES,
-  LANTERN_SIZE,
+  BALL_KINDS,
+  BALL_SIZE,
+  DROPPING_BALL,
   MACHINE_PARTS as PARTS,
+  RARITY_BALLS,
+  ballFrame,
 } from './machineGeometry.js';
-import { PULL_STEPS } from '../../core/meta/pullFlow.js';
+import { PULL_STEPS, ascendingStep } from '../../core/meta/pullFlow.js';
 import { CAPSULE_SOUNDS, capsuleMelody } from '../audio/soundEvents.js';
 import { CAPSULE_MACHINE, DURATIONS } from '../ui/theme.js';
 
@@ -15,6 +17,14 @@ const DROP_HEIGHT = 18;
 const HALF = 2;
 const LIGHT = { start: 0.6, peak: 0.9, rest: 0.55, openGrow: 1.4 };
 const JOLT = { distance: 1, repeat: 2 };
+const WOBBLE = { angle: 0.4, ease: 'Sine.easeInOut' };
+const RISE_FLASH_RADIUS = 10;
+const FIRST_KIND = BALL_KINDS[0];
+
+export function ballKindAt({ pull, pulse, pulses }) {
+  const finalStep = BALL_KINDS.indexOf(RARITY_BALLS[pull.pokemon.rarity]);
+  return BALL_KINDS[ascendingStep(finalStep, { pulse, pulses })];
+}
 
 function joltMachine({ view, tracker, reduced, done }) {
   if (reduced) {
@@ -33,15 +43,15 @@ function joltMachine({ view, tracker, reduced, done }) {
 
 function landInTray(context) {
   const { view, tracker, timings, reduced } = context;
-  const { lantern } = view.tray;
-  const rest = PARTS.trayRest;
-  lantern.setFrame(LANTERN_FRAMES.off).setVisible(true);
+  const { ball } = view.tray;
+  const rest = trayBallPoint();
+  ball.setFrame(ballFrame(FIRST_KIND, 'closed')).setRotation(0).setVisible(true);
   const landing = reduced
     ? { from: { y: rest.y, alpha: 0 }, to: { alpha: 1 }, ease: 'Sine.easeOut' }
     : { from: { y: rest.y - DROP_HEIGHT, alpha: 1 }, to: { y: rest.y }, ease: 'Bounce.easeOut' };
-  lantern.setPosition(rest.x, landing.from.y).setAlpha(landing.from.alpha);
+  ball.setPosition(rest.x, landing.from.y).setAlpha(landing.from.alpha);
   tracker.tween({
-    targets: lantern,
+    targets: ball,
     ...landing.to,
     duration: timings.dropMs / HALF,
     ease: landing.ease,
@@ -49,17 +59,17 @@ function landInTray(context) {
   });
 }
 
-function dropLantern(context) {
+function dropBall(context) {
   const { view, tracker, timings, audio, lookAt } = context;
   lookAt(toWorld(view, PARTS.trayRest));
-  const { hanging, falling } = view.lanterns;
-  const source = hanging[DROPPING_LANTERN];
+  const { piled, falling } = view.balls;
+  const source = piled[DROPPING_BALL];
   source.setVisible(false);
   falling.setPosition(source.x, source.y).setRotation(source.rotation).setVisible(true);
   audio.play(CAPSULE_SOUNDS.rolling);
   tracker.tween({
     targets: falling,
-    y: PARTS.glass.y + PARTS.glass.height + LANTERN_SIZE.height,
+    y: PARTS.glass.y + PARTS.glass.height + BALL_SIZE.height,
     rotation: 0,
     duration: timings.dropMs / HALF,
     ease: 'Quad.easeIn',
@@ -70,15 +80,10 @@ function dropLantern(context) {
   });
 }
 
-function pulseLantern(context) {
-  const { view, tracker, timings, audio, pull, revealsRarity, done } = context;
-  const { lantern, light } = view.tray;
-  const scale = revealsRarity ? pull.rule.lightScale : 1;
-  lantern.setFrame(revealsRarity ? LANTERN_FRAMES.lit : LANTERN_FRAMES.pulsing);
-  light.setTint(revealsRarity ? pull.color : CAPSULE_MACHINE.neutralLight);
-  light.setScale(LIGHT.start).setAlpha(0);
-  audio.play(CAPSULE_SOUNDS.pulse);
-  if (revealsRarity) context.showRarity(context);
+function glow(context, { color, scale }) {
+  const { view, tracker, timings, revealsRarity, done } = context;
+  const { light } = view.tray;
+  light.setTint(color).setScale(LIGHT.start).setAlpha(0);
   tracker.tween({
     targets: light,
     alpha: LIGHT.peak,
@@ -86,17 +91,46 @@ function pulseLantern(context) {
     duration: timings.pulseMs / HALF,
     ease: 'Sine.easeOut',
     yoyo: !revealsRarity,
-    onComplete: () => {
-      if (!revealsRarity) lantern.setFrame(LANTERN_FRAMES.off);
-      tracker.delay(timings.pulseGapMs, done);
-    },
+    onComplete: () => tracker.delay(timings.pulseGapMs, done),
   });
 }
 
-function openLantern(context) {
+function settleBall(context) {
+  const { view, effects, pull, revealsRarity } = context;
+  const { ball } = view.tray;
+  const kind = ballKindAt(context);
+  const hasRisen = kind !== ballKindAt({ ...context, pulse: context.pulse - 1 });
+  ball.setRotation(0).setFrame(ballFrame(kind, revealsRarity ? 'lit' : 'closed'));
+  if (hasRisen) {
+    const color = CAPSULE_MACHINE.neutralLight;
+    effects.flash(toWorld(view, ball), { color, radius: RISE_FLASH_RADIUS });
+  }
+  if (revealsRarity) context.showRarity(context);
+  const scale = revealsRarity ? pull.rule.lightScale : 1;
+  glow(context, { color: revealsRarity ? pull.color : CAPSULE_MACHINE.neutralLight, scale });
+}
+
+function shakeBall(context) {
+  const { view, tracker, timings, audio, reduced } = context;
+  audio.play(CAPSULE_SOUNDS.pulse);
+  if (reduced) {
+    settleBall(context);
+    return;
+  }
+  tracker.tween({
+    targets: view.tray.ball,
+    rotation: [0, WOBBLE.angle, -WOBBLE.angle, 0],
+    interpolation: 'linear',
+    duration: timings.pulseMs,
+    ease: WOBBLE.ease,
+    onComplete: () => settleBall(context),
+  });
+}
+
+function openBall(context) {
   const { view, tracker, timings, audio, effects, pull, done } = context;
-  const { lantern, light } = view.tray;
-  lantern.setFrame(LANTERN_FRAMES.open);
+  const { ball, light } = view.tray;
+  ball.setFrame(ballFrame(RARITY_BALLS[pull.pokemon.rarity], 'open'));
   audio.play(CAPSULE_SOUNDS.open);
   audio.play(capsuleMelody(pull.pokemon.rarity), { steadyPitch: true });
   pull.melodyPlayed = true;
@@ -114,9 +148,9 @@ function openLantern(context) {
 export const STEP_ANIMATIONS = Object.freeze({
   [PULL_STEPS.coin]: insertCoin,
   [PULL_STEPS.crank]: turnCrank,
-  [PULL_STEPS.drop]: dropLantern,
-  [PULL_STEPS.pulse]: pulseLantern,
-  [PULL_STEPS.open]: openLantern,
+  [PULL_STEPS.drop]: dropBall,
+  [PULL_STEPS.pulse]: shakeBall,
+  [PULL_STEPS.open]: openBall,
 });
 
 export const REVEAL_LIGHT = LIGHT;

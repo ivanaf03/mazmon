@@ -1,9 +1,10 @@
 import { writeFileSync } from 'node:fs';
 import { packSheet } from './biomeArt/packSheet.js';
+import { drawBall } from './capsuleArt/ballArt.js';
 import { createCanvas, writeCanvas } from './capsuleArt/pixelCanvas.js';
 import { paintArch } from './menuArt/arch.js';
 import { paintDecor, paintVignette } from './menuArt/decor.js';
-import { drawEyes, drawFlames, drawSconce } from './menuArt/fixtures.js';
+import { drawEyes, drawSconce } from './menuArt/fixtures.js';
 import { drawFurniture } from './menuArt/furniture.js';
 import { paintGround, paintRug } from './menuArt/ground.js';
 import { HALL } from './menuArt/hallPlan.js';
@@ -45,7 +46,7 @@ function drawFrames() {
     ...drawFurniture(),
     sconce: drawSconce(),
     ...prefixed('button', drawButtons()),
-    ...prefixed('flame', drawFlames()),
+    'sconce-ball': drawBall('poke', 'lit'),
     ...prefixed('icon', drawIcons()),
     ...Object.fromEntries(eyes),
   };

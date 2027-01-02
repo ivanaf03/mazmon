@@ -5,6 +5,7 @@ import {
   stoneTypesFor,
   targetsWith,
 } from '../../core/run/evolve.js';
+import { createHeldLookup } from '../../core/run/heldItems.js';
 import { REVIVE_ID } from '../../core/run/revives.js';
 import { isMemberDefeated } from '../../core/run/team.js';
 import { itemKeyFor } from '../assets/items.js';
@@ -15,6 +16,7 @@ const FULL_PERCENT = 100;
 
 export function createUseModel({ access, pokedex, balance, text }) {
   const labels = text.bag;
+  const held = createHeldLookup(pokedex, balance.formulas);
   const typeName = (type) => pokedex.typeChart[type].name;
 
   function blockReason(block, pokemon) {
@@ -30,7 +32,7 @@ export function createUseModel({ access, pokedex, balance, text }) {
   }
 
   function evolutionUse(member, pokemon, stoneType) {
-    const block = evolutionBlock(member, pokemon, stoneType);
+    const block = evolutionBlock(member, pokemon, { stoneType, effects: held.effectsOf(member) });
     if (block !== null) return { blocked: blockReason(block, pokemon) };
     return { blocked: null, ready: readyText(pokemon, stoneType) };
   }

@@ -558,6 +558,7 @@ export class Dungeon extends Phaser.Scene {
       combat: this.combat,
       attacks: this.attacks,
       fighters: this.fighters,
+      colorOf: this.colorOf,
       now: () => this.clock.now(),
       banterRoll: this.random.channel(BANTER_CHANNEL),
       trap: () => this.trapPlayer(),

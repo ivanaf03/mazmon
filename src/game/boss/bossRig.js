@@ -32,7 +32,11 @@ export function createBossRig(scene, context) {
     markRatio: rules.phaseThreshold,
     row: context.seat.index,
   });
-  const visuals = createPhaseVisuals(scene, { boss, visuals: rules.visuals });
+  const visuals = createPhaseVisuals(scene, {
+    boss,
+    visuals: rules.visuals,
+    elite: { color: colorOf(pokemon.types[0]), rules: balance.motion.eliteAura },
+  });
   const runner = createPlanRunner({
     telegraphs,
     attacks,

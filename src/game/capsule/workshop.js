@@ -10,7 +10,7 @@ export function createWorkshop(scene, { effects, rules }) {
   WORKSHOP_LAMPS.forEach((lamp, index) =>
     createLantern(scene, {
       ...lamp,
-      delay: (index * AMBIENT_LOOPS.lanternFlicker) / WORKSHOP_LAMPS.length,
+      delay: (index * AMBIENT_LOOPS.lightFlicker) / WORKSHOP_LAMPS.length,
     }),
   );
   effects.dust(
