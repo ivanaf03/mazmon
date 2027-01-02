@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
 import { playMove } from '../audio/interfaceSound.js';
-import { shrinkText } from '../ui/fitText.js';
+import { fitText } from '../ui/fitText.js';
 import { createCell } from '../ui/kit/cell.js';
 import { onClick } from '../ui/kit/click.js';
 import { createMark } from '../ui/kit/mark.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 
-const ROW = { height: 52, gap: 2, iconX: 20, textX: 40 };
+const ROW = { height: 34, gap: 2, iconX: 18, textX: 36 };
 const NOTHING = -1;
 
 function createOffer(scene, { x, y, width, offer, onPick, onHover }) {
@@ -18,18 +18,19 @@ function createOffer(scene, { x, y, width, offer, onPick, onHover }) {
     .on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => onHover(false));
   onClick(frame.box, onPick);
   scene.add.image(x + ROW.iconX, middle, offer.textureKey);
-  const wordWrap = { width: width - ROW.textX - SPACING.small };
-  const name = scene.add.text(x + ROW.textX, y, offer.name, TEXT_STYLES.accent);
-  const effect = scene.add.text(x + ROW.textX, y, offer.effect, { ...TEXT_STYLES.body, wordWrap });
-  shrinkText(effect, { height: ROW.height - name.height });
-  const top = Math.max(y, middle - (name.height + effect.height) / 2);
+  const textWidth = width - ROW.textX - SPACING.small;
+  const name = scene.add.text(x + ROW.textX, y, '', TEXT_STYLES.accent);
+  const summary = scene.add.text(x + ROW.textX, y, '', TEXT_STYLES.muted);
+  fitText(name, offer.name, textWidth);
+  fitText(summary, offer.summary, textWidth);
+  const top = Math.max(y, middle - (name.height + summary.height) / 2);
   name.setY(top);
-  effect.setY(top + name.height);
+  summary.setY(top + name.height);
   const mark = createMark(scene, { x, y });
   return { frame, mark };
 }
 
-export function createOfferList(scene, { x, y, width, offers, onPick }) {
+export function createOfferList(scene, { x, y, width, offers, onPick, onPreview }) {
   let focused = NOTHING;
   let hovered = NOTHING;
   let chosen = NOTHING;
@@ -44,6 +45,7 @@ export function createOfferList(scene, { x, y, width, offers, onPick }) {
       onHover(isOver) {
         hovered = isOver ? index : NOTHING;
         draw();
+        if (isOver) onPreview(index);
       },
     }),
   );
@@ -63,6 +65,7 @@ export function createOfferList(scene, { x, y, width, offers, onPick }) {
     if (index !== NOTHING && index !== focused) playMove(scene);
     focused = index;
     draw();
+    if (index !== NOTHING) onPreview(index);
   }
 
   draw();

@@ -26,9 +26,16 @@ export function listenScroll(scene, { stepHeight, onScroll }) {
     onScroll(steps);
   }
 
-  scene.input.on(Phaser.Input.Events.POINTER_WHEEL, (pointer, currentlyOver, deltaX, deltaY) =>
-    onScroll(Math.sign(deltaY)),
-  );
+  function wheel(pointer, currentlyOver, deltaX, deltaY) {
+    onScroll(Math.sign(deltaY));
+  }
+
+  scene.input.on(Phaser.Input.Events.POINTER_WHEEL, wheel);
   scene.input.on(Phaser.Input.Events.POINTER_DOWN, begin);
   scene.input.on(Phaser.Input.Events.POINTER_MOVE, follow);
+  return () => {
+    scene.input.off(Phaser.Input.Events.POINTER_WHEEL, wheel);
+    scene.input.off(Phaser.Input.Events.POINTER_DOWN, begin);
+    scene.input.off(Phaser.Input.Events.POINTER_MOVE, follow);
+  };
 }

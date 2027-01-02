@@ -25,7 +25,7 @@ export function createTradeModel({ access, pokedex, balance, text }) {
     return {
       id: type,
       name,
-      effect,
+      summary: effect,
       textureKey: stoneKeyFor(type),
       description: fillTemplate(text.bag.item, { name, effect }),
     };
@@ -37,7 +37,7 @@ export function createTradeModel({ access, pokedex, balance, text }) {
     return {
       id,
       name: item.name,
-      effect,
+      summary: text.rarities[item.rarity],
       color: rarityColorOf(item),
       textureKey: itemKeyFor(id),
       description: fillTemplate(text.bag.item, { name: item.name, effect }),

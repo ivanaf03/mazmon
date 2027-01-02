@@ -17,6 +17,8 @@ export function describeEffects({ effects }, { text, typeChart }) {
     kin,
     kinSeparator,
     lastKinSeparator,
+    kinChangeSeparator,
+    lastKinChangeSeparator,
     kinChanges,
     ...templates
   } = text.heldEffects;
@@ -90,15 +92,28 @@ export function describeEffects({ effects }, { text, typeChart }) {
     };
   }
 
-  function describe({ forTypes, kin: kinship, ...effect }) {
+  function partsOf({ forTypes, kin: kinship, ...effect }) {
     const sentence = fillTemplate(templates[effect.id], valuesOf(effect));
-    if (forTypes)
-      return fillTemplate(kin, { kinTypes: listKin(forTypes), effect: lowerFirst(sentence) });
-    if (!kinship) return sentence;
+    if (forTypes) return { kinTypes: listKin(forTypes), change: lowerFirst(sentence) };
+    if (!kinship) return { sentence };
     const { types, ...overrides } = kinship;
     const change = fillTemplate(kinChanges[effect.id], valuesOf({ ...effect, ...overrides }));
-    return `${sentence}${separator}${fillTemplate(kin, { kinTypes: listKin(types), effect: change })}`;
+    return { sentence, kinTypes: listKin(types), change };
   }
 
-  return effects.map(describe).join(separator);
+  function kinSentences(parts) {
+    const changesByKin = Map.groupBy(
+      parts.filter(({ kinTypes }) => kinTypes),
+      ({ kinTypes }) => kinTypes,
+    );
+    return [...changesByKin].map(([kinTypes, kinParts]) => {
+      const changes = kinParts.map(({ change }) => change);
+      const effect = listOf(changes, [kinChangeSeparator, lastKinChangeSeparator]);
+      return fillTemplate(kin, { kinTypes, effect });
+    });
+  }
+
+  const parts = effects.map(partsOf);
+  const sentences = parts.map(({ sentence }) => sentence).filter(Boolean);
+  return [...sentences, ...kinSentences(parts)].join(separator);
 }

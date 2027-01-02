@@ -1,28 +1,32 @@
 import Phaser from 'phaser';
 import { REWARD_KINDS, rewardChance } from '../../core/dungeon/rewards.js';
+import { ALL_GROUPS, filterSections } from '../../core/wiki/itemQuery.js';
 import { listenNavigation } from '../../platform/input.js';
-import { itemKeyFor } from '../assets/items.js';
+import { createItemShelf } from '../bag/itemShelf.js';
 import { addBackControl } from '../ui/backControl.js';
-import { createItemGrid } from '../ui/itemGrid.js';
-import { rarityColorOf } from '../ui/itemRarity.js';
 import { addPage } from '../ui/kit/backdrop.js';
 import { createPanel } from '../ui/kit/panel.js';
 import { goTo } from '../ui/sceneTransition.js';
+import { TEXT_STYLES } from '../ui/theme.js';
+import { createItemFilters } from '../wiki/itemFilters.js';
 import { createItemPanel } from '../wiki/itemPanel.js';
+import { groupOptions, itemSections } from '../wiki/itemSections.js';
 import { addWikiTabs } from '../wiki/tabs.js';
 import { WIKI_LAYOUT } from '../wiki/wikiLayout.js';
 
-const NO_CAPTION = '';
 const LAYOUT = {
-  grid: { x: 4, y: 22, columns: 5, visibleRows: 7, cell: { width: 33, height: 33, gap: 2 } },
-  frame: { x: 186, y: 22, width: 290, height: 244 },
-  panel: { x: 193, y: 28, width: 276, bottom: 266 },
+  filters: { x: 4, y: 22, width: 182 },
+  shelfFrame: { x: 2, y: 54, width: 186, height: 212 },
+  shelf: { x: 8, y: 60, columns: 5, height: 200 },
+  empty: { x: 10, y: 60, width: 170 },
+  frame: { x: 190, y: 22, width: 286, height: 244 },
+  panel: { x: 197, y: 26, width: 272, bottom: 266 },
 };
+const ARROW_PREFIX = 'Arrow';
+const SPACE = ' ';
 
-function bestFirst(items, itemRarities) {
-  const rarities = Object.keys(itemRarities);
-  const rankOf = ({ rarity }) => rarities.indexOf(rarity);
-  return items.toSorted((first, second) => rankOf(second) - rankOf(first));
+function isArrow(event) {
+  return event?.key?.startsWith(ARROW_PREFIX) ?? false;
 }
 
 export class WikiItems extends Phaser.Scene {
@@ -34,18 +38,39 @@ export class WikiItems extends Phaser.Scene {
     addPage(this);
     const text = this.registry.get('text');
     const pokedex = this.registry.get('pokedex');
-    const { rewards, revives } = this.registry.get('balance');
-    const usable = pokedex.allItems().filter(({ effects }) => effects === undefined);
-    const held = bestFirst(pokedex.allHeldItems(), rewards.itemRarities);
-    const items = [...held, ...usable, ...pokedex.allBerries()];
+    const { rewards } = this.registry.get('balance');
+    this.sections = itemSections({ pokedex, text, itemRarities: rewards.itemRarities });
+    this.shelf = null;
     addWikiTabs(this, { ...WIKI_LAYOUT.tabs, text, current: 'items' });
     addBackControl(this, {
       ...WIKI_LAYOUT.back,
       label: text.back,
-      onBack: () => goTo(this, 'Menu'),
+      onBack: () => {
+        if (!this.leaveFilters()) goTo(this, 'Menu');
+      },
     });
+    createPanel(this, LAYOUT.shelfFrame);
     createPanel(this, LAYOUT.frame);
-    const panel = createItemPanel(this, {
+    this.panel = this.createPanel(text, pokedex);
+    this.empty = this.add
+      .text(LAYOUT.empty.x, LAYOUT.empty.y, text.wiki.items.noResults, {
+        ...TEXT_STYLES.muted,
+        wordWrap: { width: LAYOUT.empty.width },
+      })
+      .setVisible(false);
+    this.filters = createItemFilters(this, {
+      ...LAYOUT.filters,
+      text,
+      groups: groupOptions(this.sections, text),
+      onChange: (filters) => this.showShelf(filters),
+    });
+    this.showShelf({ group: ALL_GROUPS, search: '' });
+    this.listenKeys();
+  }
+
+  createPanel(text, pokedex) {
+    const { rewards, revives } = this.registry.get('balance');
+    return createItemPanel(this, {
       ...LAYOUT.panel,
       text,
       typeChart: pokedex.typeChart,
@@ -54,26 +79,59 @@ export class WikiItems extends Phaser.Scene {
       reviveRatio: revives.healthRatio,
       itemRarities: rewards.itemRarities,
     });
-    const grid = createItemGrid(this, {
-      ...LAYOUT.grid,
-      items: items.map((item) => ({
-        textureKey: itemKeyFor(item.id),
-        color: rarityColorOf(item),
-        caption: NO_CAPTION,
-      })),
-      onPreview: (index) => panel.show(items[index]),
-    });
-    grid.focus(0);
-    this.listenKeys(grid);
   }
 
-  listenKeys(grid) {
+  showShelf(filters) {
+    this.shelf?.destroy();
+    const sections = filterSections(this.sections, filters);
+    const isEmpty = sections.length === 0;
+    this.empty.setVisible(isEmpty);
+    this.shelf = isEmpty
+      ? null
+      : createItemShelf(this, {
+          ...LAYOUT.shelf,
+          sections,
+          onFocus: (item) => this.panel.show(item),
+          onPreview: (item) => this.panel.show(item),
+        });
+    if (isEmpty) this.panel.clear();
+    else this.shelf.focus(0);
+  }
+
+  leaveFilters() {
+    if (!this.filters.isTyping() && !this.filters.hasFocus()) return false;
+    this.filters.leave();
+    return true;
+  }
+
+  navigate(stepX, stepY) {
+    if (this.filters.hasFocus()) {
+      if (stepY !== 0) this.filters.move(stepY);
+    } else if (stepY < 0 && (this.shelf?.isOnFirstRow() ?? true)) this.filters.enter();
+    else this.shelf?.move(stepX, stepY);
+  }
+
+  confirm(event) {
+    if (this.filters.isTyping()) {
+      if (event?.key !== SPACE) this.filters.leave();
+    } else if (this.filters.hasFocus()) this.filters.press();
+  }
+
+  listenKeys() {
+    const step = (stepX, stepY) => (event) => {
+      if (this.filters.isTyping() && !isArrow(event)) return;
+      this.navigate(stepX, stepY);
+    };
     const stopNavigation = listenNavigation(this.input.keyboard, {
-      up: () => grid.move(0, -1),
-      down: () => grid.move(0, 1),
-      left: () => grid.move(-1, 0),
-      right: () => grid.move(1, 0),
+      up: step(0, -1),
+      down: step(0, 1),
+      left: step(-1, 0),
+      right: step(1, 0),
+      confirm: (event) => this.confirm(event),
     });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopNavigation);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      stopNavigation();
+      this.filters.stop();
+    });
   }
 }
