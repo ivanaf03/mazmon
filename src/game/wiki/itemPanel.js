@@ -7,7 +7,7 @@ import { rarityColorOf } from '../ui/itemRarity.js';
 import { describeEffects } from '../ui/itemText.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 
-const LAYOUT = { iconSize: 60, textX: 72, nameY: 14, rarityY: 30, effectY: 64 };
+const LAYOUT = { iconSize: 60, textX: 72, nameY: 14, rarityY: 30, effectY: 62 };
 const LEGENDARY = 'legendary';
 const FULL_PERCENT = 100;
 const EMPTY_TEXTURE = '__DEFAULT';
@@ -97,6 +97,10 @@ export function createItemPanel(scene, config) {
   }
 
   return {
+    clear() {
+      icon.setVisible(false);
+      [name, rarityLine, ...paragraphs].forEach((label) => label.setText(''));
+    },
     show(item) {
       icon
         .setTexture(itemKeyFor(item.id))

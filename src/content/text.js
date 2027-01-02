@@ -4,7 +4,7 @@ import { splashes } from './splashes.js';
 export const text = {
   locale: 'es-ES',
   banter: banterLines,
-  percent: '{value} %',
+  percent: '{value}\u00A0%',
   back: 'Menú (Esc)',
   close: 'Cerrar (Esc)',
   listSeparator: ', ',
@@ -175,7 +175,7 @@ export const text = {
     credits: 'Créditos',
     testRoom: 'Sala de pruebas',
     capsule: 'Gachapón ({coins})',
-    version: 'Mazmon 2.0',
+    version: 'Mazmon 2.4',
     splashes,
     offline: {
       downloading: 'Descargando para jugar sin conexión: {percent} %',
@@ -395,7 +395,7 @@ export const text = {
     evolvingResist: 'Recibe un {gain} menos de daño si aún puede evolucionar',
     regen: 'En combate, recupera el {ratio} de sus PS máximos cada {every} s',
     typeRegen: 'Si es de tipo {type}, recupera el {ratio} de sus PS máximos cada {every} s',
-    typeWear: 'Si no es de tipo {type}, pierde el {ratio} cada {every} s',
+    typeWear: 'Si no es de tipo {type}, pierde el {ratio} de sus PS máximos cada {every} s',
     healOnHit: 'Al golpear, recupera el {ratio} de sus PS máximos (una vez cada {rest} s)',
     recoil: 'Al golpear, pierde el {ratio} de sus PS máximos (una vez cada {rest} s)',
     lifesteal: 'Al golpear, recupera en PS el {share} del daño que hace',
@@ -441,7 +441,7 @@ export const text = {
       'Los enemigos explotan al caer y hacen un daño igual al {ratio} de sus PS máximos',
     poolOnKill: 'Los enemigos dejan al caer un charco de tipo {type} durante {duration} s',
     chainOnKill:
-      'Al derrotar a un enemigo, un rayo salta a {targets} cercanos con el {ratio} de los PS máximos del caído como daño',
+      'Al derrotar a un enemigo, un rayo salta a {targets} cercanos y hace un daño igual al {ratio} de los PS máximos del caído',
     healOnKill: 'Al derrotar a un enemigo, recupera el {ratio} de sus PS máximos',
     rechargeOnKill: 'Al derrotar a un enemigo, recarga sus ataques al instante',
     capture: 'Al golpear, captura a los enemigos normales por debajo del {ratio} de sus PS',
@@ -491,6 +491,8 @@ export const text = {
     kin: 'Si es de tipo {kinTypes}: {effect}',
     kinSeparator: ', ',
     lastKinSeparator: ' o ',
+    kinChangeSeparator: ', ',
+    lastKinChangeSeparator: ' y ',
     kinChanges: {
       splitOnHit: 'fragmentos con el {power} del poder',
       timeLock: 'cada {hits} golpes',
@@ -952,6 +954,10 @@ export const text = {
     },
     items: {
       rarity: '{rarity} (sale un {chance})',
+      show: 'Mostrar: {value}',
+      showTitle: 'Mostrar',
+      groups: { all: 'Todo', other: 'Otros', berries: 'Bayas' },
+      noResults: 'Ningún objeto coincide',
       where:
         'Puedes encontrarlo en las salas del tesoro, en el {chance} de las salas de combate y al vencer a guardianes y jefes.',
       legendaryWhere:

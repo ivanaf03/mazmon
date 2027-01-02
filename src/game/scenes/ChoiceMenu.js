@@ -4,11 +4,13 @@ import { playSound } from '../audio/interfaceSound.js';
 import { SOUND_EVENTS } from '../audio/soundEvents.js';
 import { createChoiceColumns } from '../ui/choiceColumns.js';
 import { CHOICE_MENU_SCENE } from '../ui/choiceMenu.js';
+import { createTextFitter } from '../ui/fitText.js';
 import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
 import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
 import { SPACING, TEXT_STYLES } from '../ui/theme.js';
+import { VIEW } from '../ui/viewport.js';
 
-const PANEL = { minimumWidth: 230, padding: 8, titleHeight: 20, detailHeight: 36 };
+const PANEL = { minimumWidth: 230, padding: 8, titleHeight: 20, detailHeight: 52, margin: 4 };
 const TOP_RIGHT = [1, 0];
 
 export class ChoiceMenu extends Phaser.Scene {
@@ -18,7 +20,8 @@ export class ChoiceMenu extends Phaser.Scene {
 
   init(data) {
     this.request = data;
-    this.detail = null;
+    this.hasDetail = data.options.some(({ detail }) => detail);
+    this.describe = null;
     this.closed = false;
   }
 
@@ -31,7 +34,8 @@ export class ChoiceMenu extends Phaser.Scene {
     this.columns = createChoiceColumns(this, {
       options,
       currentIndex,
-      onFocus: (index) => this.detail?.setText(options[index].detail ?? ''),
+      ...this.listLimits(),
+      onFocus: (index) => this.describe?.(options[index].detail ?? ''),
       onPick: (index) => this.pick(index),
     });
     this.addFrame();
@@ -39,8 +43,17 @@ export class ChoiceMenu extends Phaser.Scene {
     this.listenKeys();
   }
 
+  listLimits() {
+    const detailHeight = this.hasDetail ? PANEL.detailHeight : 0;
+    const frame = PANEL.titleHeight + detailHeight + PANEL.padding + PANEL.margin * 2;
+    return {
+      maxWidth: VIEW.width - (PANEL.padding + PANEL.margin) * 2,
+      maxHeight: VIEW.height - frame,
+    };
+  }
+
   addFrame() {
-    const hasDetail = this.request.options.some(({ detail }) => detail);
+    const { hasDetail } = this;
     const width = Math.max(PANEL.minimumWidth, this.columns.width);
     const listBottom = PANEL.titleHeight + this.columns.height;
     const area = addCenteredPanel(
@@ -52,11 +65,12 @@ export class ChoiceMenu extends Phaser.Scene {
     const left = area.x + PANEL.padding;
     this.addTitle({ left, right: left + width, y: area.y + SPACING.tiny });
     this.columns.place(left, area.y + PANEL.titleHeight, width);
-    if (hasDetail)
-      this.detail = this.add.text(left, area.y + listBottom + SPACING.small, '', {
-        ...TEXT_STYLES.muted,
-        wordWrap: { width },
-      });
+    if (hasDetail) this.addDetail({ left, top: area.y + listBottom + SPACING.small, width });
+  }
+
+  addDetail({ left, top, width }) {
+    const detail = this.add.text(left, top, '', { ...TEXT_STYLES.muted, wordWrap: { width } });
+    this.describe = createTextFitter(detail, { height: PANEL.detailHeight - SPACING.small });
   }
 
   addTitle({ left, right, y }) {

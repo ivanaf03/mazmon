@@ -10,7 +10,7 @@ export const DEFAULT_FILTERS = Object.freeze({
 const NAME_LOCALE = 'es';
 const COMBINING_MARKS = /\p{M}/gu;
 
-function normalizeName(name) {
+export function normalizeName(name) {
   return name.normalize('NFD').replace(COMBINING_MARKS, '').toLowerCase().trim();
 }
 

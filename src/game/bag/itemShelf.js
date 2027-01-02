@@ -51,13 +51,15 @@ function createHeader(scene, { x, width, section }) {
   const line = scene.add
     .rectangle(lineX, 0, x + width - lineX, SPACING.hairline, FILLS.divider)
     .setOrigin(0);
+  const parts = [mark, label, line];
   return {
+    parts,
     placeAt(y) {
       mark.setY(y + SPACING.tiny);
       label.setY(y - SPACING.tiny - rise);
       line.setY(y + HEADER.height / 2);
     },
-    setVisible: (visible) => [mark, label, line].forEach((part) => part.setVisible(visible)),
+    setVisible: (visible) => parts.forEach((part) => part.setVisible(visible)),
   };
 }
 
@@ -74,6 +76,7 @@ function createItemCell(scene, item, { x, onHover, onPick }) {
     .setOrigin(1);
   return {
     box: cell.box,
+    parts: [...cell.parts, image, count],
     show: cell.show,
     placeAt(y) {
       cell.placeAt(y);
@@ -184,19 +187,20 @@ export function createItemShelf(scene, config) {
     focus(nextRow[Math.min(column, nextRow.length - 1)]);
   }
 
-  cells.forEach(({ box }, index) =>
-    makeDraggable(scene, box, {
-      canDrag: (pointer) => !isVerticalSwipe(pointer),
-      ghost: () => ({ textureKey: items[index].textureKey }),
-      targetAt: dropTargets.at,
-      onStart: () => focus(index),
-      onAim: dropTargets.aim,
-      onDrop: (target) => {
-        if (target !== null) onGive(target);
-      },
-    }),
-  );
-  listenScroll(scene, {
+  if (dropTargets)
+    cells.forEach(({ box }, index) =>
+      makeDraggable(scene, box, {
+        canDrag: (pointer) => !isVerticalSwipe(pointer),
+        ghost: () => ({ textureKey: items[index].textureKey }),
+        targetAt: dropTargets.at,
+        onStart: () => focus(index),
+        onAim: dropTargets.aim,
+        onDrop: (target) => {
+          if (target !== null) onGive(target);
+        },
+      }),
+    );
+  const stopScroll = listenScroll(scene, {
     stepHeight: CELL.height + CELL.gap,
     onScroll: (steps) => scrollTo(firstLine + steps),
   });
@@ -215,6 +219,13 @@ export function createItemShelf(scene, config) {
     isAtRightEdge() {
       const row = rows[rowOf(focused)];
       return row.indexOf(focused) === row.length - 1;
+    },
+    isOnFirstRow: () => rowOf(focused) <= 0,
+    destroy() {
+      stopScroll();
+      scrollbar.destroy();
+      const parts = [...cells, ...headers.values()].flatMap((entry) => entry.parts);
+      parts.forEach((part) => part.destroy());
     },
   };
 }

@@ -9,6 +9,7 @@ import { openCompareView } from '../bag/compareView.js';
 import { createItemShelf } from '../bag/itemShelf.js';
 import { createTeamRows } from '../bag/teamRows.js';
 import { BAG_SCENE } from '../run/bagControl.js';
+import { createTextFitter } from '../ui/fitText.js';
 import { BUTTON_VARIANTS, createButton } from '../ui/kit/button.js';
 import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
 import { createTabs } from '../ui/kit/tabs.js';
@@ -85,9 +86,12 @@ export class Bag extends Phaser.Scene {
     label({ x: LAYOUT.title.x, y: LAYOUT.helpY }, this.helpText(), TEXT_STYLES.muted);
     this.shelfHeight = usesLargerText(this) ? SHELF_HEIGHT.larger : SHELF_HEIGHT.normal;
     const descriptionY = LAYOUT.items.y + this.shelfHeight + DESCRIPTION_GAP;
-    this.description = label({ x: LAYOUT.items.x, y: descriptionY }, '', {
+    const description = label({ x: LAYOUT.items.x, y: descriptionY }, '', {
       ...TEXT_STYLES.body,
       wordWrap: { width: LAYOUT.textWidth },
+    });
+    this.describe = createTextFitter(description, {
+      height: LAYOUT.helpY - descriptionY - DESCRIPTION_GAP,
     });
     this.portraits = createPortraitLoader(this, this.pokedex.typeChart);
     this.rows = createTeamRows(this, {
@@ -133,7 +137,7 @@ export class Bag extends Phaser.Scene {
       sections: this.sections,
       dropTargets: this.rows.dropTargets,
       onFocus: ({ id }) => this.selectItem(id),
-      onPreview: ({ description }) => this.description.setText(description),
+      onPreview: ({ description }) => this.describe(description),
       onGive: (index) => this.rows.pick(index),
     });
     const ids = this.sections.flatMap(({ items }) => items.map(({ id }) => id));
@@ -146,9 +150,9 @@ export class Bag extends Phaser.Scene {
   }
 
   describeHeld(held) {
-    if (held) this.description.setText(held.description);
+    if (held) this.describe(held.description);
     else if (this.shelf) this.shelf.preview();
-    else this.description.setText('');
+    else this.describe('');
   }
 
   listenKeys() {

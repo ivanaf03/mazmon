@@ -36,5 +36,6 @@ export function createScrollbar(scene, { x, y, width, height, visibleRows, onScr
       thumb.setSize(width, Math.max(MINIMUM_THUMB, (height * visibleRows) / rowCount));
       thumb.setY(y + ((height - thumb.height) * firstRow) / lastFirstRow);
     },
+    destroy: () => [track, thumb, hitArea].forEach((part) => part.destroy()),
   };
 }

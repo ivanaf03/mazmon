@@ -18,6 +18,11 @@ export function shrinkText(
   return label;
 }
 
+export function createTextFitter(label, box) {
+  const fullSize = fontSizeOf(label);
+  return (value) => shrinkText(label.setText(value), box, fullSize);
+}
+
 export function fitText(label, value, maxWidth) {
   label.setText(value);
   for (let length = value.length - 1; label.width > maxWidth && length > 0; length -= 1) {

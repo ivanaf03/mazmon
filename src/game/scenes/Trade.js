@@ -5,12 +5,13 @@ import { TRADE_SCENE } from '../special/tradeStop.js';
 import { createOfferList } from '../trade/offerList.js';
 import { TRADE_ORDER, createTradeModel, toggleGiven } from '../trade/tradeModel.js';
 import { addBackControl } from '../ui/backControl.js';
+import { createTextFitter } from '../ui/fitText.js';
 import { fillTemplate } from '../ui/format.js';
 import { createItemGrid } from '../ui/itemGrid.js';
 import { createButton } from '../ui/kit/button.js';
 import { addCenteredPanel, addDim } from '../ui/kit/overlay.js';
 import { createTabs } from '../ui/kit/tabs.js';
-import { TEXT_STYLES } from '../ui/theme.js';
+import { SPACING, TEXT_STYLES } from '../ui/theme.js';
 
 const PANEL = { width: 464, height: 254 };
 const LEFT = 10;
@@ -21,7 +22,7 @@ const LAYOUT = {
   tabs: { x: 70, y: 4 },
   giveTitle: { x: LEFT, y: 24, width: 154 },
   give: { x: LEFT, y: 40 },
-  giveDescription: { x: LEFT, y: 150, width: 154 },
+  description: { x: LEFT, y: 150, width: 444 },
   takeTitle: { x: RIGHT, y: 24, width: 282 },
   take: { x: RIGHT, y: 40, width: 282 },
   confirm: { x: 313, y: 217, width: 140 },
@@ -104,11 +105,16 @@ export class Trade extends Phaser.Scene {
       label: trade.confirm,
       onPress: () => this.trade(),
     });
+    const description = this.label(LAYOUT.description, '');
+    this.describe = createTextFitter(description, {
+      height: LAYOUT.confirm.y - LAYOUT.description.y - SPACING.small,
+    });
     this.take = createOfferList(this, {
       ...LAYOUT.take,
       ...this.at(LAYOUT.take),
       offers: this.offers,
       onPick: (index) => this.pickOffer(index),
+      onPreview: (index) => this.describe(this.offers[index].description),
     });
     this.showOwned();
     this.focusZone(this.give ? ZONES.give : ZONES.take);
@@ -126,12 +132,11 @@ export class Trade extends Phaser.Scene {
       return;
     }
     this.giveTitle = this.label(LAYOUT.giveTitle, '', TEXT_STYLES.accent);
-    this.giveDescription = this.label(LAYOUT.giveDescription, '');
     this.give = createItemGrid(this, {
       ...this.at(LAYOUT.give),
       ...GIVE_GRID,
       items: this.owned,
-      onPreview: (index) => this.giveDescription.setText(this.owned[index].description),
+      onPreview: (index) => this.describe(this.owned[index].description),
       onPick: (index) => this.pickOwned(index),
     });
   }
