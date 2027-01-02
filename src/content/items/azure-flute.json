@@ -2,6 +2,14 @@
   "id": "azure-flute",
   "name": "Flauta Azur",
   "image": "items/azure-flute.png",
-  "rarity": "legendary",
-  "effects": [{ "id": "cooldown", "multiplier": 0.75 }, { "id": "rechargeOnKill" }]
+  "rarity": "epic",
+  "effects": [
+    {
+      "id": "cooldown",
+      "multiplier": 0.85
+    },
+    {
+      "id": "rechargeOnKill"
+    }
+  ]
 }

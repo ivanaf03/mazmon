@@ -1,8 +1,10 @@
 import { isDefeated } from '../combatant.js';
-import { scaleEffect } from '../effects/scaleEffect.js';
 import { MATCHUPS } from '../effectiveness.js';
 import { COMBAT_EVENTS } from '../events.js';
 import { AREA_HANDLERS } from './heldAreas.js';
+import { SHOT_HANDLERS } from './heldShots.js';
+import { STATUS_HANDLERS } from './heldStatuses.js';
+import { TALLY_HANDLERS } from './heldTallies.js';
 import { HOLDERS, healthPortion, isElite, isEnemyHit } from './holders.js';
 
 function isStandingWeaknessHit({ target, damage }) {
@@ -13,21 +15,11 @@ function isCapturableHit({ target }) {
   return !isElite(target) && !isDefeated(target.combatant);
 }
 
-function afflictOnHit(statusId) {
-  return {
-    on: COMBAT_EVENTS.hit,
-    holder: HOLDERS.attacker,
-    apply(effect, { attacker, target, roll }) {
-      const { chance, ...settings } = effect;
-      if (roll() >= chance) return [];
-      const status = scaleEffect({ ...settings, id: statusId }, attacker.combatant.growth);
-      return [{ kind: 'applyStatus', targetId: target.id, effect: status }];
-    },
-  };
-}
-
 const HELD_HANDLERS = Object.freeze({
   ...AREA_HANDLERS,
+  ...SHOT_HANDLERS,
+  ...STATUS_HANDLERS,
+  ...TALLY_HANDLERS,
   healOnHit: {
     on: COMBAT_EVENTS.hit,
     holder: HOLDERS.attacker,
@@ -76,9 +68,6 @@ const HELD_HANDLERS = Object.freeze({
       },
     ],
   },
-  stunOnHit: afflictOnHit('stun'),
-  burnOnHit: afflictOnHit('burn'),
-  slowOnHit: afflictOnHit('slow'),
   echo: {
     on: COMBAT_EVENTS.fire,
     holder: HOLDERS.attacker,
@@ -87,20 +76,6 @@ const HELD_HANDLERS = Object.freeze({
       return [{ kind: 'repeat', delayMs, attackerId: attacker.id, attack }];
     },
   },
-  streakPower: [
-    {
-      on: COMBAT_EVENTS.hit,
-      holder: HOLDERS.attacker,
-      apply: ({ id }, { attacker }) => [{ kind: 'tally', targetId: attacker.id, id }],
-    },
-    {
-      on: COMBAT_EVENTS.hurt,
-      holder: HOLDERS.target,
-      when: isEnemyHit,
-      ignoresRest: true,
-      apply: ({ id }, { target }) => [{ kind: 'clearTally', targetId: target.id, id }],
-    },
-  ],
   surgeOnKill: {
     on: COMBAT_EVENTS.kill,
     holder: HOLDERS.attacker,
@@ -138,6 +113,31 @@ const HELD_HANDLERS = Object.freeze({
       { kind: 'heal', targetId: target.id, amount: healthPortion(effect, target) },
     ],
   },
+  healOnHurt: {
+    on: COMBAT_EVENTS.hurt,
+    holder: HOLDERS.target,
+    when: isEnemyHit,
+    apply: (effect, { target }) => [
+      { kind: 'heal', targetId: target.id, amount: healthPortion(effect, target) },
+    ],
+  },
+  bloomOnKill: {
+    on: COMBAT_EVENTS.kill,
+    holder: HOLDERS.attacker,
+    apply(effect, { attacker, target }) {
+      const { lifeMs, radius, boostMultiplier, boostMs } = effect;
+      const boost = { id: 'rage', durationMs: boostMs, damageMultiplier: boostMultiplier };
+      return [
+        {
+          kind: 'bloom',
+          centerId: target.id,
+          team: attacker.team,
+          flower: { lifeMs, radius, amount: healthPortion(effect, attacker) },
+          boost: boostMultiplier > 1 ? boost : null,
+        },
+      ];
+    },
+  },
   thorns: {
     on: COMBAT_EVENTS.hurt,
     holder: HOLDERS.target,
@@ -161,11 +161,13 @@ const PERIODIC_OUTCOMES = {
   regen: () => 'heal',
   typeRegen: ({ type }, { types }) => (types.includes(type) ? 'heal' : null),
   typeWear: ({ type }, { types }) => (types.includes(type) ? null : 'wear'),
+  cleanse: () => 'cleanse',
 };
 
 export function periodicOutcomes(effect, fighter) {
   const kind = PERIODIC_OUTCOMES[effect.id]?.(effect, fighter.combatant) ?? null;
-  return kind === null
-    ? []
-    : [{ kind, targetId: fighter.id, amount: healthPortion(effect, fighter) }];
+  if (kind === null) return [];
+  const outcome = { kind, targetId: fighter.id };
+  if (effect.healthRatio === undefined) return [outcome];
+  return [{ ...outcome, amount: healthPortion(effect, fighter) }];
 }

@@ -4,7 +4,18 @@
   "image": "items/soul-dew.png",
   "rarity": "epic",
   "effects": [
-    { "id": "power", "multiplier": 1.2 },
-    { "id": "resist", "multiplier": 0.8 }
+    {
+      "id": "power",
+      "multiplier": 1.1,
+      "kin": {
+        "types": ["psychic", "dragon"],
+        "multiplier": 1.3
+      }
+    },
+    {
+      "id": "resist",
+      "multiplier": 0.75,
+      "forTypes": ["psychic", "dragon"]
+    }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "id": "adamant-orb",
+  "name": "Orbe Adamantino",
+  "image": "items/adamant-orb.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "timeLock",
+      "hits": 4,
+      "windowMs": 3000,
+      "durationMs": 1500,
+      "restMs": 2500,
+      "kin": {
+        "types": ["steel", "dragon"],
+        "hits": 2
+      }
+    }
+  ]
+}

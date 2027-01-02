@@ -12,8 +12,8 @@ const TRANSPARENT = 0;
 function addGlow(scene, { x, y }) {
   const glow = scene.add.graphics().setPosition(x, y);
   glow.fillRadialGradient(0, 0, 0, GLOW.radius, [
-    { color: FILLS.lantern.glow, alpha: GLOW.alpha, offset: 0 },
-    { color: FILLS.lantern.glow, alpha: TRANSPARENT, offset: 1 },
+    { color: FILLS.warmLight.glow, alpha: GLOW.alpha, offset: 0 },
+    { color: FILLS.warmLight.glow, alpha: TRANSPARENT, offset: 1 },
   ]);
   glow.fillCircle(0, 0, GLOW.radius);
   scene.tweens.add({

@@ -8,7 +8,7 @@ function helpPointsOf(points, { cost, earned, pulses, withBosses }) {
   return {
     ...points,
     coin: fillTemplate(points.coin, { cost }),
-    lantern: fillTemplate(points.lantern, { pulses }),
+    ball: fillTemplate(points.ball, { pulses }),
     earn: withBosses(fillTemplate(points.earn, { price: earned })),
   };
 }

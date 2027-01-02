@@ -1,4 +1,5 @@
 import {
+  AILMENTS,
   NO_STATUSES,
   applyStatus,
   updateStatuses,
@@ -91,6 +92,13 @@ export function spareCombatant(combatant) {
 export function addStatus(combatant, effect) {
   if (isDead(combatant.health)) return combatant;
   return { ...combatant, statuses: applyStatus(combatant.statuses, effect) };
+}
+
+export function cleanseCombatant(combatant) {
+  const statuses = Object.fromEntries(
+    Object.entries(combatant.statuses).filter(([id]) => !AILMENTS.includes(id)),
+  );
+  return { ...combatant, statuses };
 }
 
 export function tickCombatant(combatant, delta) {

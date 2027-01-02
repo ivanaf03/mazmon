@@ -94,6 +94,7 @@ export function createAttackSystem(scene, options) {
     animationFor: (attack) => shapes[attack.shape].animation,
     perform,
     shoot: (fighter, attack, launches) => shapes.projectile.shoot(fighter, attack, launches),
+    erase: (...circle) => kit.eraseShots(...circle),
     spill: (fighter, attack, { center, spec }) =>
       kit.zones.spawn({ fighter, attack, center, spec }),
     dangersFor,

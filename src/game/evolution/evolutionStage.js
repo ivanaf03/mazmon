@@ -60,8 +60,8 @@ function createHalo(scene) {
     .setDepth(DEPTH.halo)
     .setScale(0);
   halo.fillRadialGradient(0, 0, 0, HALO.radius, [
-    { color: FILLS.lantern.core, alpha: HALO.alpha, offset: 0 },
-    { color: FILLS.lantern.glow, alpha: 0, offset: 1 },
+    { color: FILLS.warmLight.core, alpha: HALO.alpha, offset: 0 },
+    { color: FILLS.warmLight.glow, alpha: 0, offset: 1 },
   ]);
   return halo.fillCircle(0, 0, HALO.radius);
 }

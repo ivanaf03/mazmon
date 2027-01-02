@@ -1,0 +1,29 @@
+{
+  "id": "red-orb",
+  "name": "Orbe Rojo",
+  "image": "items/red-orb.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "typesPower",
+      "types": ["fire", "ground"],
+      "multiplier": 1.3
+    },
+    {
+      "id": "poolOnKill",
+      "type": "fire",
+      "power": 4,
+      "radius": 30,
+      "tickMs": 500,
+      "durationMs": 4000,
+      "kin": {
+        "types": ["fire", "ground"],
+        "radius": 45
+      }
+    },
+    {
+      "id": "immunity",
+      "statuses": ["burn", "freeze"]
+    }
+  ]
+}

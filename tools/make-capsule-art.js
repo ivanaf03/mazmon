@@ -1,8 +1,8 @@
 import { CAPSULE_TEXTURES, MACHINE_PARTS } from '../src/game/capsule/machineGeometry.js';
+import { drawBallSheet, drawLight } from './capsuleArt/ballArt.js';
 import { drawCoin, drawCoinCue, drawCoinDish, drawLargeCoin } from './capsuleArt/coinArt.js';
 import { drawCrankArm, drawCrankCue, drawCrankKnob } from './capsuleArt/crankArt.js';
 import { drawHelpIcons, drawMiniMachine } from './capsuleArt/iconArt.js';
-import { drawLanternSheet, drawLight } from './capsuleArt/lanternArt.js';
 import {
   drawEye,
   drawFace,
@@ -39,7 +39,7 @@ const IMAGES = {
   'coin-large': drawLargeCoin,
   'coin-dish': drawCoinDish,
   'coin-cue': drawCoinCue,
-  [CAPSULE_TEXTURES.lantern]: drawLanternSheet,
+  [CAPSULE_TEXTURES.balls]: drawBallSheet,
   [CAPSULE_TEXTURES.light]: drawLight,
   [CAPSULE_TEXTURES.workshop]: drawWorkshop,
   [CAPSULE_TEXTURES.mini]: drawMiniMachine,

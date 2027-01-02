@@ -3,32 +3,27 @@ import { capsuleKey } from './capsuleAssets.js';
 import { CAPSULE_LAYOUT } from './capsuleLayout.js';
 import {
   CAPSULE_TEXTURES,
-  DROPPING_LANTERN,
-  HANGING_LANTERNS,
-  LANTERN_FRAMES,
-  LANTERN_SIZE,
+  BALL_PIVOT,
+  BALL_SIZE,
+  DROPPING_BALL,
   MACHINE_PARTS as PARTS,
+  PILED_BALLS,
+  ballFrame,
 } from './machineGeometry.js';
 import { CAPSULE_MACHINE } from '../ui/theme.js';
 
-const CENTER = 0.5;
-const HOOK_OFFSET = 2;
 const LIGHT_LIFT = 8;
+const TRAY_KIND = 'poke';
 const SLOT_TOUCH_MARGIN = 6;
 const BELOW_GLASS = ['glass-back'];
 const ABOVE_TRAY = ['glass-front', 'roof'];
 
 const layer = (scene, name) => scene.add.image(0, 0, capsuleKey(name)).setOrigin(0);
 
-function hangPoint({ x, row }) {
-  const y = PARTS.rack.y + row * PARTS.rack.rowGap + HOOK_OFFSET + LANTERN_SIZE.string;
-  return { x: x + 1, y };
-}
-
-function lanternSprite(scene, { x, y }) {
+function ballSprite(scene, { x, y, kind }) {
   return scene.add
-    .sprite(x, y, capsuleKey(CAPSULE_TEXTURES.lantern), LANTERN_FRAMES.off)
-    .setOrigin(CENTER, 0);
+    .sprite(x, y, capsuleKey(CAPSULE_TEXTURES.balls), ballFrame(kind, 'closed'))
+    .setOrigin(BALL_PIVOT.x, BALL_PIVOT.y);
 }
 
 function maskToGlass(scene, group) {
@@ -40,12 +35,17 @@ function maskToGlass(scene, group) {
   return shape;
 }
 
-function createLanternGroup(scene) {
-  const hanging = HANGING_LANTERNS.map((spot) => lanternSprite(scene, hangPoint(spot)));
-  const falling = lanternSprite(scene, hangPoint(HANGING_LANTERNS[DROPPING_LANTERN]));
+function createBallGroup(scene) {
+  const piled = PILED_BALLS.map((spot) => ballSprite(scene, spot));
+  const falling = ballSprite(scene, PILED_BALLS[DROPPING_BALL]);
   const { x, y } = CAPSULE_LAYOUT.machine;
-  const group = scene.add.container(x, y, [...hanging, falling.setVisible(false)]);
-  return { group, hanging, falling, maskShape: maskToGlass(scene, group) };
+  const group = scene.add.container(x, y, [...piled, falling.setVisible(false)]);
+  return { group, piled, falling, maskShape: maskToGlass(scene, group) };
+}
+
+export function trayBallPoint() {
+  const { trayRest } = PARTS;
+  return { x: trayRest.x, y: trayRest.y - (BALL_SIZE.height - BALL_SIZE.centerY) + 1 };
 }
 
 function createEyes(scene) {
@@ -65,12 +65,12 @@ function createGears(scene) {
 
 function createTrayParts(scene) {
   const { trayRest } = PARTS;
-  const lantern = lanternSprite(scene, trayRest).setOrigin(CENTER, 1).setVisible(false);
+  const ball = ballSprite(scene, { ...trayBallPoint(), kind: TRAY_KIND }).setVisible(false);
   const light = scene.add
     .image(trayRest.x, trayRest.y - LIGHT_LIFT, capsuleKey(CAPSULE_TEXTURES.light))
     .setBlendMode(Phaser.BlendModes.ADD)
     .setAlpha(0);
-  return { lantern, light };
+  return { ball, light };
 }
 
 function createSlotParts(scene) {
@@ -109,7 +109,7 @@ export function createMachineView(scene) {
     y,
     BELOW_GLASS.map((name) => layer(scene, name)),
   );
-  const lanterns = createLanternGroup(scene);
+  const balls = createBallGroup(scene);
   const gears = createGears(scene);
   const eyes = createEyes(scene);
   const slot = createSlotParts(scene);
@@ -122,7 +122,7 @@ export function createMachineView(scene) {
     ...eyes.flatMap(({ eye, pupil }) => [eye, pupil]),
     layer(scene, 'slot'),
     slot.glow,
-    tray.lantern,
+    tray.ball,
     layer(scene, 'tray'),
     tray.light,
     ...ABOVE_TRAY.map((name) => layer(scene, name)),
@@ -133,11 +133,11 @@ export function createMachineView(scene) {
     crank.knob,
     crank.zone,
   ]);
-  return { back, container, lanterns, gears, eyes, slot, tray, crank };
+  return { back, container, balls, gears, eyes, slot, tray, crank };
 }
 
 export function machineParts(view) {
-  return [view.back, view.lanterns.group, view.container];
+  return [view.back, view.balls.group, view.container];
 }
 
 export function toWorld(view, point) {

@@ -4,9 +4,17 @@ import { drawCircle } from '../attacks/drawing.js';
 import { FEEDBACK_COLORS } from '../ui/theme.js';
 
 const POOL_ATTACK = { id: 'heldPool', obstacles: 'pass' };
+const METEOR_TYPE = 'psychic';
+
+function sturdiestOf(foes) {
+  return foes.reduce((sturdiest, foe) =>
+    foe.combatant.health.current > sturdiest.combatant.health.current ? foe : sturdiest,
+  );
+}
 
 export function createAreaOutcomes(context, { applyStatus }) {
   const { fighters, combat, attacks, flashes, floor, effects, colorOf, visuals, now } = context;
+  const { schedule } = context;
 
   function centerOf(id) {
     const { x, y } = fighters.get(id).actor;
@@ -24,9 +32,9 @@ export function createAreaOutcomes(context, { applyStatus }) {
   }
 
   return {
-    blast({ attackerId, centerId, radius, amount, type }) {
+    blast({ attackerId, centerId, center: point, radius, amount, type }) {
       const attacker = fighters.get(attackerId);
-      const center = centerOf(centerId);
+      const center = point ?? centerOf(centerId);
       floor.flash(circleArea(center, radius), { color: colorOf(type), type });
       foesNear(attacker, center, radius).forEach((foe) => combat.hurt(attacker, foe, amount));
     },
@@ -41,6 +49,14 @@ export function createAreaOutcomes(context, { applyStatus }) {
         if (foe.knockback) foe.actor.knockBack(center, { speed, durationMs }, now());
         applyStatus({ targetId: foe.id, effect: { id: 'stun', durationMs } });
       });
+    },
+    meteor({ attackerId, radius, delayMs, amount }) {
+      const foes = fighters.foesOf(fighters.get(attackerId));
+      if (foes.length === 0) return;
+      const center = centerOf(sturdiestOf(foes).id);
+      const look = { color: colorOf(METEOR_TYPE), type: METEOR_TYPE };
+      floor.warn(circleArea(center, radius), look, delayMs);
+      schedule({ kind: 'blast', delayMs, attackerId, center, radius, amount, type: METEOR_TYPE });
     },
     repeat({ attackerId, attack }) {
       const attacker = fighters.get(attackerId);

@@ -11,14 +11,14 @@ const GLOW_ALPHA = { low: 0.25, high: 0.8 };
 const SMOKE_SOURCE = { x: MACHINE_PARTS.roof.width / 2, y: 0 };
 const SMOKE_SPREAD = 6;
 
-function swayLanterns(scene, lanterns, angle) {
-  lanterns.forEach((lantern, index) => {
-    lantern.setRotation(-angle);
+function rockBalls(scene, balls, angle) {
+  balls.forEach((ball, index) => {
+    ball.setRotation(-angle);
     scene.tweens.add({
-      targets: lantern,
+      targets: ball,
       rotation: angle,
-      duration: AMBIENT_LOOPS.lanternSway,
-      delay: (index * AMBIENT_LOOPS.lanternSway) / lanterns.length,
+      duration: AMBIENT_LOOPS.ballRock,
+      delay: (index * AMBIENT_LOOPS.ballRock) / balls.length,
       ease: SWAY_EASE,
       yoyo: true,
       repeat: FOREVER,
@@ -110,7 +110,7 @@ function createSlotGlow(scene, glow) {
 
 export function startIdleLife(scene, { view, effects, roll, rules }) {
   const reduced = effects.isReduced();
-  swayLanterns(scene, view.lanterns.hanging, rules.swayAngle);
+  rockBalls(scene, view.balls.piled, rules.rockAngle);
   puffSmoke(scene, { view, effects, roll, count: rules.smokeCount });
   return {
     blink: blinkEyes(scene, view.eyes, rules.blinkMs),

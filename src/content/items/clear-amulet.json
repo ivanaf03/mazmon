@@ -1,0 +1,12 @@
+{
+  "id": "clear-amulet",
+  "name": "Amuleto Puro",
+  "image": "items/clear-amulet.png",
+  "rarity": "rare",
+  "effects": [
+    {
+      "id": "immunity",
+      "statuses": ["weaken", "rend", "webbed"]
+    }
+  ]
+}

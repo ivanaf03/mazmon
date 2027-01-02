@@ -6,7 +6,8 @@ import { isMemberDefeated } from '../../core/run/team.js';
 
 function memberView(member, { bag, cap, pokedex, balance }) {
   const isMaxLevel = member.level >= cap;
-  const pokemon = createHeldLookup(pokedex, balance.formulas).boostedPokemonOf(member);
+  const { boostedPokemonOf, effectsOf } = createHeldLookup(pokedex, balance.formulas);
+  const pokemon = boostedPokemonOf(member);
   return {
     pokemonId: member.pokemonId,
     current: member.health.current,
@@ -20,7 +21,7 @@ function memberView(member, { bag, cap, pokedex, balance }) {
     heldIds: heldIdsOf(member),
     heldItem: member.heldItem,
     heldBerry: member.heldBerry,
-    stoneType: usableStoneFor(member, pokemon, bag),
+    stoneType: usableStoneFor(member, pokemon, { bag, effects: effectsOf(member) }),
   };
 }
 

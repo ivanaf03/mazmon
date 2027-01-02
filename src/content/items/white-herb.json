@@ -1,0 +1,12 @@
+{
+  "id": "white-herb",
+  "name": "Hierba Blanca",
+  "image": "items/white-herb.png",
+  "rarity": "rare",
+  "effects": [
+    {
+      "id": "cleanse",
+      "everyMs": 6000
+    }
+  ]
+}

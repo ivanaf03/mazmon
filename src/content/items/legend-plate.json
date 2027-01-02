@@ -1,0 +1,11 @@
+{
+  "id": "legend-plate",
+  "name": "Tabla Legendaria",
+  "image": "items/legend-plate.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "weaknessType"
+    }
+  ]
+}

@@ -8,19 +8,19 @@ const TRANSPARENT = 0;
 export function createLantern(scene, { x, y, depth = 0, delay = 0 }) {
   const glow = scene.add.graphics().setPosition(x, y).setDepth(depth);
   glow.fillRadialGradient(0, 0, 0, LANTERN.glowRadius, [
-    { color: FILLS.lantern.glow, alpha: LANTERN.glowAlpha, offset: 0 },
-    { color: FILLS.lantern.glow, alpha: TRANSPARENT, offset: 1 },
+    { color: FILLS.warmLight.glow, alpha: LANTERN.glowAlpha, offset: 0 },
+    { color: FILLS.warmLight.glow, alpha: TRANSPARENT, offset: 1 },
   ]);
   glow.fillCircle(0, 0, LANTERN.glowRadius);
   const body = scene.add
     .rectangle(x, y, LANTERN.bodyWidth, LANTERN.bodyHeight)
     .setStrokeStyle(1, FILLS.frame)
     .setDepth(depth);
-  const core = scene.add.circle(x, y, LANTERN.coreRadius, FILLS.lantern.core).setDepth(depth);
+  const core = scene.add.circle(x, y, LANTERN.coreRadius, FILLS.warmLight.core).setDepth(depth);
   scene.tweens.add({
     targets: [glow, core],
     alpha: FLICKER.lowAlpha,
-    duration: AMBIENT_LOOPS.lanternFlicker,
+    duration: AMBIENT_LOOPS.lightFlicker,
     delay,
     ease: FLICKER.ease,
     yoyo: true,

@@ -1,0 +1,15 @@
+{
+  "id": "everstone",
+  "name": "Piedra Eterna",
+  "image": "items/everstone.png",
+  "rarity": "epic",
+  "effects": [
+    {
+      "id": "evolvingPower",
+      "multiplier": 1.35
+    },
+    {
+      "id": "preventEvolution"
+    }
+  ]
+}

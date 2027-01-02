@@ -1,0 +1,12 @@
+{
+  "id": "dna-splicers",
+  "name": "Punta ADN",
+  "image": "items/dna-splicers.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "splice",
+      "powerRatio": 0.6
+    }
+  ]
+}

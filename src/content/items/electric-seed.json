@@ -1,0 +1,13 @@
+{
+  "id": "electric-seed",
+  "name": "Semilla Eléctrica",
+  "image": "items/electric-seed.png",
+  "rarity": "common",
+  "effects": [
+    {
+      "id": "entrySpeed",
+      "multiplier": 1.25,
+      "durationMs": 5000
+    }
+  ]
+}

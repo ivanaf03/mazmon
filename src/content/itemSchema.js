@@ -27,8 +27,20 @@ const ailment = z.enum([
   'webbed',
 ]);
 
+const holderTypes = z.array(type).min(1);
+
+function kinOf(fields) {
+  const overrides = Object.entries(fields).map(([name, schema]) => [name, schema.optional()]);
+  return z.strictObject({ types: holderTypes, ...Object.fromEntries(overrides) });
+}
+
 function effect(id, fields = {}) {
-  return z.strictObject({ id: z.literal(id), ...fields });
+  return z.strictObject({
+    id: z.literal(id),
+    ...fields,
+    forTypes: holderTypes.optional(),
+    kin: kinOf(fields).optional(),
+  });
 }
 
 const heldEffectSchema = z.discriminatedUnion('id', [
@@ -101,6 +113,7 @@ const heldEffectSchema = z.discriminatedUnion('id', [
   }),
   effect('explodeOnKill', { healthRatio: share, radius: distance, delayMs: milliseconds }),
   effect('poolOnKill', {
+    type,
     power: z.number().positive(),
     radius: distance,
     tickMs: milliseconds,
@@ -134,6 +147,73 @@ const heldEffectSchema = z.discriminatedUnion('id', [
   effect('healOnClear', { healthRatio: share }),
   effect('reviveOnClear', { healthRatio: share, teamRatio: share }),
   effect('float'),
+  effect('pierce', { extra: count }),
+  effect('phasing'),
+  effect('weaknessType'),
+  effect('splitOnHit', {
+    count,
+    spreadDegrees: z.number().positive().max(360),
+    powerRatio: share,
+    speed: distance,
+    radius: distance,
+    range: distance,
+    restMs: milliseconds,
+  }),
+  effect('timeLock', {
+    hits: count,
+    windowMs: milliseconds,
+    durationMs: milliseconds,
+    restMs: milliseconds,
+  }),
+  effect('tide', {
+    hits: count,
+    healthRatio: share,
+    radius: distance,
+    speed: distance,
+    durationMs: milliseconds,
+    delayMs: milliseconds,
+    restMs: milliseconds,
+  }),
+  effect('splice', { powerRatio: share }),
+  effect('orbit', {
+    count,
+    radius: distance,
+    size: distance,
+    healthRatio: share,
+    periodMs: milliseconds,
+    restMs: milliseconds,
+  }),
+  effect('meteor', { shots: count, healthRatio: share, radius: distance, delayMs: milliseconds }),
+  effect('spreadBurnOnKill', { targets: count, radius: distance }),
+  effect('crystalShell', {
+    restMs: milliseconds,
+    shards: count,
+    power: z.number().positive(),
+    speed: distance,
+    radius: distance,
+    range: distance,
+  }),
+  effect('bloomOnKill', {
+    healthRatio: share,
+    lifeMs: milliseconds,
+    radius: distance,
+    boostMultiplier: multiplier,
+    boostMs: milliseconds,
+  }),
+  effect('reflect', { restMs: milliseconds, powerMultiplier: multiplier }),
+  effect('slashOnFire', {
+    powerRatio: share,
+    speed: distance,
+    radius: distance,
+    range: distance,
+  }),
+  effect('inflictedDuration', { multiplier }),
+  effect('blunderPower', { multiplier }),
+  effect('evolvingPower', { multiplier }),
+  effect('preventEvolution'),
+  effect('cleanse', { everyMs: milliseconds }),
+  effect('healOnHurt', { healthRatio: share, restMs: milliseconds }),
+  effect('entrySpeed', { multiplier, durationMs: milliseconds }),
 ]);
 
 export const itemSchema = z

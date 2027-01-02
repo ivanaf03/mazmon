@@ -1,0 +1,22 @@
+{
+  "id": "lustrous-orb",
+  "name": "Orbe Lustroso",
+  "image": "items/lustrous-orb.png",
+  "rarity": "legendary",
+  "effects": [
+    {
+      "id": "splitOnHit",
+      "count": 3,
+      "spreadDegrees": 70,
+      "powerRatio": 0.35,
+      "speed": 240,
+      "radius": 5,
+      "range": 110,
+      "restMs": 250,
+      "kin": {
+        "types": ["water", "dragon"],
+        "powerRatio": 0.6
+      }
+    }
+  ]
+}

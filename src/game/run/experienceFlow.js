@@ -59,7 +59,7 @@ export function createExperienceFlow(scene, context) {
     const { actor } = squad.fighter;
     const pokemon = boostedPokemonOf(leaderOf(squad.team()));
     const gains = describeGains(gainedStats(pokemon, levelUp, balance.formulas), text);
-    effects.reward(actor, FILLS.lantern.core);
+    effects.reward(actor, FILLS.warmLight.core);
     floatLabel(scene, actor, fillTemplate(text.run.levelUp, { level: levelUp.to, gains }));
   }
 

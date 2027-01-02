@@ -76,3 +76,7 @@ export function isRarityShown(flow, pulses) {
   if (flow.step === PULL_STEPS.open || flow.step === PULL_STEPS.reveal) return true;
   return flow.step === PULL_STEPS.pulse && flow.pulse >= pulses;
 }
+
+export function ascendingStep(finalStep, { pulse, pulses }) {
+  return Math.round((finalStep * Math.max(0, pulse)) / pulses);
+}

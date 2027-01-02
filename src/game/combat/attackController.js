@@ -21,9 +21,9 @@ export function createAttackController({ attacks, events, warningMs }) {
     slot.streak = streak;
     startCooldown(fighter, slot, now);
     if (!fighter.aimsLive) fighter.aim = aim;
+    events.emit(COMBAT_EVENTS.fire, { attacker: fighter, attack });
     attacks.perform(fighter, attack, aim);
     fighter.actor.performOnce(attacks.animationFor(attack), now);
-    events.emit(COMBAT_EVENTS.fire, { attacker: fighter, attack });
   }
 
   function lockAim(fighter, aim, now) {

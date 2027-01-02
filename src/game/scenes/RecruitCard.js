@@ -90,7 +90,10 @@ export class RecruitCard extends Phaser.Scene {
       pokemon,
       member,
       stats: statsAt(this.held.boostedPokemonOf(member), member.level, this.balance.formulas),
-      stoneType: usableStoneFor(member, pokemon, this.request.bag),
+      stoneType: usableStoneFor(member, pokemon, {
+        bag: this.request.bag,
+        effects: this.held.effectsOf(member),
+      }),
     };
   }
 

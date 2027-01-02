@@ -1,10 +1,5 @@
 import { CAPSULE_ART as ART } from '../../src/game/ui/theme.js';
-import {
-  HANGING_LANTERNS,
-  LANTERN_SIZE,
-  MACHINE_PARTS as PARTS,
-  MACHINE_SIZE,
-} from '../../src/game/capsule/machineGeometry.js';
+import { MACHINE_PARTS as PARTS, MACHINE_SIZE } from '../../src/game/capsule/machineGeometry.js';
 import { createCanvas, fillEllipse, fillRect, line, outline, shadeRect } from './pixelCanvas.js';
 
 const ROOF = { ridgeY: 2, ridgeInset: 42, eaveTopY: 4, eaveBottomY: 19, topInset: 38, tileRows: 3 };
@@ -72,23 +67,6 @@ function drawGlassInterior(canvas) {
   }
 }
 
-function drawRacks(canvas) {
-  const { x, width } = PARTS.glass;
-  [0, 1].forEach((row) => {
-    const y = PARTS.rack.y + row * PARTS.rack.rowGap;
-    fillRect(canvas, { x: x + 4, y, width: width - 8, height: 1 }, ART.brass.light);
-    fillRect(canvas, { x: x + 4, y: y + 1, width: width - 8, height: 1 }, ART.brass.dark);
-  });
-  HANGING_LANTERNS.forEach(({ x: hookX, row }) => {
-    const y = PARTS.rack.y + row * PARTS.rack.rowGap + 2;
-    fillRect(
-      canvas,
-      { x: hookX, y, width: 1, height: LANTERN_SIZE.string },
-      ART.lanternFrame.light,
-    );
-  });
-}
-
 function drawFunnel(canvas) {
   const { chute } = PARTS;
   const center = chute.x + chute.width / 2;
@@ -114,7 +92,6 @@ function drawGearBackdrop(canvas) {
 export function drawGlassBack() {
   const canvas = blankLayer();
   drawGlassInterior(canvas);
-  drawRacks(canvas);
   drawFunnel(canvas);
   drawGearBackdrop(canvas);
   return canvas;

@@ -15,7 +15,7 @@ const STAGES = [
   { id: 'crank', icon: 'crank', steps: [PULL_STEPS.ready, PULL_STEPS.crank] },
   {
     id: 'prize',
-    icon: 'lantern',
+    icon: 'ball',
     steps: [PULL_STEPS.drop, PULL_STEPS.pulse, PULL_STEPS.open, PULL_STEPS.reveal],
   },
 ];

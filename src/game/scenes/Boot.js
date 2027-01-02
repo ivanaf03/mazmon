@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { queueAttackArt, registerAttackArt } from '../assets/attackArt.js';
 import { queueBerryTrees } from '../assets/berryTrees.js';
 import { queueItems } from '../assets/items.js';
-import { queueKitArt, registerKitAnimations } from '../assets/kitArt.js';
+import { queueKitArt } from '../assets/kitArt.js';
 import { queueNestArt } from '../assets/nestArt.js';
 import { queueRestArt, registerRestAnimations } from '../assets/restArt.js';
 import { queueStones } from '../assets/stones.js';
@@ -43,7 +43,6 @@ export class Boot extends Phaser.Scene {
   create() {
     registerRestAnimations(this.anims);
     registerAttackArt(this);
-    registerKitAnimations(this);
     this.scene.start('Menu');
   }
 }

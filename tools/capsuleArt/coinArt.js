@@ -67,14 +67,14 @@ export function drawCoinCue() {
   fillRect(
     canvas,
     { x: 1, y: middle - 1, width: CUE.shaft, height: CUE.thickness + 1 },
-    ART.paper.lit.mid,
+    ART.amber.mid,
   );
   for (let column = 0; column < CUE.head; column += 1) {
     const half = CUE.head - 1 - column;
     fillRect(
       canvas,
       { x: 1 + CUE.shaft + column, y: middle - half, width: 1, height: half * 2 + 1 },
-      ART.paper.lit.light,
+      ART.amber.light,
     );
   }
   return outline(canvas, ART.outline);

@@ -145,9 +145,14 @@ export const balance = {
     },
     fixedAllies: { nest: SHUCKLE_ID },
     fixedItems: { nest: 'shuckle-shell' },
-    itemRarities: { common: 51, rare: 33, epic: 14, legendary: 2 },
+    itemRarities: { common: 50, rare: 33, epic: 14, legendary: 3 },
   },
   itemDrop: { scale: 0.6, distance: 30, pickupDistance: 14 },
+  heldCharms: {
+    reflectShot: { speed: 280, radius: 6, range: 260 },
+    orbitScale: 0.7,
+    bloom: { scale: 0.8, maxActive: 10 },
+  },
   typeMultipliers: {
     effective: 1.5,
     neutral: 1,
@@ -186,6 +191,8 @@ export const balance = {
     dust: { everyMs: 200 },
     shadow: { width: 14, height: 5, alpha: 0.35 },
     ring: { width: 20, height: 8, lineWidth: 1, fillAlpha: 0.3, strokeAlpha: 0.9 },
+    footLight: { radius: 18, squash: 0.45, alpha: 0.5 },
+    eliteAura: { radius: 26, alpha: 0.7, dimAlpha: 0.35, scale: 1.2 },
     hover: { height: 4, amplitude: 1.5, periodMs: 1600 },
   },
   feedback: {
@@ -285,7 +292,7 @@ export const balance = {
       pressLockMs: 250,
     },
     idle: {
-      swayAngle: 0.07,
+      rockAngle: 0.07,
       blinkMs: 120,
       pupilReach: 2,
       smokeCount: 2,
@@ -453,7 +460,6 @@ export const balance = {
         playerDistance: 64,
         attempts: 16,
       },
-      glow: { radius: 26, alpha: 0.7, dimAlpha: 0.35, scale: 1.2 },
     },
     cleanClearHealRatio: 0.05,
     transitionFadeMs: 250,

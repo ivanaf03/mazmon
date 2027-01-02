@@ -95,7 +95,7 @@ export function createProjectiles(kit, size) {
     shot.setActive(true).setVisible(true);
   }
 
-  function launch(fighter, attack, { angle, origin = fighter.actor }) {
+  function launch(fighter, attack, { angle, origin = fighter.actor, sparedIds = [] }) {
     const shot = pool.getFirstDead(false);
     if (!shot) return null;
     const { settings } = attack;
@@ -117,6 +117,7 @@ export function createProjectiles(kit, size) {
       last: { x: origin.x, y: origin.y },
     });
     shot.flight.hits.clear();
+    sparedIds.forEach((id) => shot.flight.hits.set(id, kit.now()));
     placeShot(shot, origin);
     setVelocity(shot);
     kit.effects.flash(pointAt(origin, angle, kit.hurtRadius), {
@@ -129,10 +130,8 @@ export function createProjectiles(kit, size) {
   function burstIntoShards({ fighter, attack, angle, origin, struckIds }) {
     const shards = shardAttack(attack);
     const backwards = angle + Math.PI;
-    for (const shardAngle of fanAngles(backwards, attack.settings.shards)) {
-      const shard = launch(fighter, shards, { angle: shardAngle, origin });
-      struckIds.forEach((id) => shard?.flight.hits.set(id, kit.now()));
-    }
+    for (const shardAngle of fanAngles(backwards, attack.settings.shards))
+      launch(fighter, shards, { angle: shardAngle, origin, sparedIds: struckIds });
   }
 
   function update(delta) {

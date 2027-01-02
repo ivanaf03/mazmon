@@ -1,0 +1,12 @@
+{
+  "id": "blunder-policy",
+  "name": "Seguro Fallo",
+  "image": "items/blunder-policy.png",
+  "rarity": "epic",
+  "effects": [
+    {
+      "id": "blunderPower",
+      "multiplier": 2
+    }
+  ]
+}

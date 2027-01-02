@@ -1,11 +1,11 @@
-import { CAPSULE_TEXTURES, HELP_ICON_SIZE, LANTERN_SIZE, MINI_MACHINE } from './machineGeometry.js';
+import { BALL_SIZE, CAPSULE_TEXTURES, HELP_ICON_SIZE, MINI_MACHINE } from './machineGeometry.js';
 
 export const capsuleKey = (name) => `capsule-${name}`;
 
 const urlOf = (name) => `${CAPSULE_TEXTURES.folder}${name}.png`;
 
 const SHEETS = {
-  [CAPSULE_TEXTURES.lantern]: { frameWidth: LANTERN_SIZE.width, frameHeight: LANTERN_SIZE.height },
+  [CAPSULE_TEXTURES.balls]: { frameWidth: BALL_SIZE.width, frameHeight: BALL_SIZE.height },
   [CAPSULE_TEXTURES.helpIcons]: { frameWidth: HELP_ICON_SIZE, frameHeight: HELP_ICON_SIZE },
 };
 

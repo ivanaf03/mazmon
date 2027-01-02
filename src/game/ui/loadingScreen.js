@@ -3,11 +3,11 @@ import { pickOne } from '../../core/random/pick.js';
 import { createRandom } from '../../core/random/rng.js';
 import { seedFromTime } from '../../core/random/seed.js';
 import { createBar } from './kit/bar.js';
-import { createLantern } from './lantern.js';
+import { createPokeBall } from './pokeBall.js';
 import { AMBIENT_LOOPS, DURATIONS, FONT, LOGO, SPACING, TEXT_STYLES } from './theme.js';
 import { centerOfArea, layoutOf } from './viewport.js';
 
-const LAYOUT = { titleY: 92, lanternGap: 96, captionY: 150, barY: 166, tipY: 210 };
+const LAYOUT = { titleY: 92, ballGap: 96, captionY: 150, barY: 166, tipY: 210 };
 const BAR = { width: 200, height: 6 };
 const TIP_WIDTH = 400;
 const TIPS_CHANNEL = 'tips';
@@ -55,12 +55,12 @@ function buildView(scene, { title, logo, caption, tips, version }) {
   const texts = [
     scene.add.text(centerX, LAYOUT.captionY, caption, TEXT_STYLES.body).setOrigin(0.5),
   ];
-  const lanterns = [
-    ...createLantern(scene, { x: centerX - LAYOUT.lanternGap, y: LAYOUT.titleY }),
-    ...createLantern(scene, {
-      x: centerX + LAYOUT.lanternGap,
+  const balls = [
+    createPokeBall(scene, { x: centerX - LAYOUT.ballGap, y: LAYOUT.titleY }),
+    createPokeBall(scene, {
+      x: centerX + LAYOUT.ballGap,
       y: LAYOUT.titleY,
-      delay: AMBIENT_LOOPS.lanternFlicker / 2,
+      delay: AMBIENT_LOOPS.ballRock / 2,
     }),
   ];
   const bar = createBar(scene, {
@@ -77,7 +77,7 @@ function buildView(scene, { title, logo, caption, tips, version }) {
     refresh: () => texts.forEach((text) => text.updateText()),
     destroy() {
       tipView?.stop();
-      [heading, ...texts, ...lanterns, ...bar.parts].forEach((part) => part.destroy());
+      [heading, ...texts, ...balls, ...bar.parts].forEach((part) => part.destroy());
     },
   };
 }

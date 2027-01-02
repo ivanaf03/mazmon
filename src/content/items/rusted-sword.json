@@ -3,5 +3,22 @@
   "name": "Espada Oxidada",
   "image": "items/rusted-sword.png",
   "rarity": "legendary",
-  "effects": [{ "id": "power", "multiplier": 1.5 }]
+  "effects": [
+    {
+      "id": "pierce",
+      "extra": 5
+    },
+    {
+      "id": "power",
+      "multiplier": 1.15
+    },
+    {
+      "id": "slashOnFire",
+      "powerRatio": 0.6,
+      "speed": 260,
+      "radius": 14,
+      "range": 160,
+      "forTypes": ["fairy", "steel", "fighting"]
+    }
+  ]
 }

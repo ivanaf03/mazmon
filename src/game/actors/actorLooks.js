@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { ROOM_DEPTHS } from '../rooms/obstacleArt.js';
-import { ROOM_SHADOW, TEAM_RINGS } from '../ui/theme.js';
+import { FOOT_LIGHTS, ROOM_SHADOW, TEAM_OUTLINES, TEAM_RINGS } from '../ui/theme.js';
 import { createMotionFeel } from './motionFeel.js';
 
 const OUTLINE_OFFSETS = [
@@ -10,9 +10,12 @@ const OUTLINE_OFFSETS = [
   [0, -1],
 ];
 const BEHIND = 0.01;
+const LIGHT_ABOVE_FLOOR_SHADOWS = 0.5;
 const RING_ABOVE_FLOOR_SHADOWS = 1;
 const ABOVE_FLOOR_SHADOWS = 2;
 const FULL_TURN = Math.PI * 2;
+const TRANSPARENT = 0;
+const ADDITIVE = 'ADD';
 
 function createOutlines(scene, actor, color) {
   return OUTLINE_OFFSETS.map(() =>
@@ -40,9 +43,26 @@ function createRing(scene, actor, shape) {
     .setDepth(ROOM_DEPTHS.shadows + RING_ABOVE_FLOOR_SHADOWS);
 }
 
+function createFootLight(scene, actor, { radius, squash }) {
+  return scene.add
+    .circle(actor.x, actor.y, radius)
+    .setScale(1, squash)
+    .setBlendMode(ADDITIVE)
+    .setDepth(ROOM_DEPTHS.shadows + LIGHT_ABOVE_FLOOR_SHADOWS);
+}
+
+function lightUp(light, { color, rules }) {
+  const { radius, alpha } = rules;
+  light.setFillRadialGradient(radius, radius, 0, radius, [
+    { color, alpha, offset: 0 },
+    { color, alpha: TRANSPARENT, offset: 1 },
+  ]);
+}
+
 function dressActor(scene, actor, { config }) {
   const outlines = createOutlines(scene, actor, config.outlineColor);
   const ring = createRing(scene, actor, config.motion.ring);
+  const light = createFootLight(scene, actor, config.motion.footLight);
   const { shadow: shape } = config.motion;
   const shadow = scene.add
     .ellipse(actor.x, actor.y, shape.width, shape.height, ROOM_SHADOW.color, shape.alpha)
@@ -51,6 +71,7 @@ function dressActor(scene, actor, { config }) {
   const saved = { x: 0, y: 0 };
   const { hover } = config.motion;
   let hovering = false;
+  let isLit = false;
 
   function lift() {
     if (!hovering) return 0;
@@ -70,6 +91,10 @@ function dressActor(scene, actor, { config }) {
     outlines.forEach((outline, index) => syncOutline(outline, actor, OUTLINE_OFFSETS[index]));
     shadow.setPosition(actor.x, groundY).setVisible(actor.visible);
     ring.setPosition(actor.x, groundY).setAlpha(actor.alpha).setVisible(actor.visible);
+    light
+      .setPosition(actor.x, groundY)
+      .setAlpha(actor.alpha)
+      .setVisible(isLit && actor.visible);
   }
 
   function afterRender() {
@@ -80,17 +105,22 @@ function dressActor(scene, actor, { config }) {
     outlines.forEach((outline) => outline.setDepth(depth - BEHIND));
   }
 
+  function setOutlineColor(color) {
+    outlines.forEach((outline) => outline.setTint(color));
+  }
+
   return {
     beforeRender,
     afterRender,
     placeAt,
-    setOutlineColor(color) {
-      outlines.forEach((outline) => outline.setTint(color));
-    },
+    setOutlineColor,
     markTeam(team) {
       const { fillAlpha, strokeAlpha, lineWidth } = config.motion.ring;
       const color = TEAM_RINGS[team];
       ring.setFillStyle(color, fillAlpha).setStrokeStyle(lineWidth, color, strokeAlpha);
+      setOutlineColor(TEAM_OUTLINES[team]);
+      lightUp(light, { color: FOOT_LIGHTS[team], rules: config.motion.footLight });
+      isLit = true;
     },
     setHovering(value) {
       hovering = value;
